@@ -1,0 +1,5 @@
+gstreamer-editing-services1.0 (1.1.90-1) experimental; urgency=low
+
+  * Initial upload.
+
+ -- Sebastian Dröge <slomo@debian.org>  Mon, 30 Sep 2013 15:47:58 +0200
