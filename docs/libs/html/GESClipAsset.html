@@ -1,0 +1,150 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>GESClipAsset</title>
+<meta name="generator" content="DocBook XSL Stylesheets V1.78.1">
+<link rel="home" href="index.html" title="GStreamer Editing Services 1.1.90 Reference Manual">
+<link rel="up" href="ch09.html" title="Assets">
+<link rel="prev" href="ch09.html" title="Assets">
+<link rel="next" href="GESTrackElementAsset.html" title="GESTrackElementAsset">
+<meta name="generator" content="GTK-Doc V1.19 (XML mode)">
+<link rel="stylesheet" href="style.css" type="text/css">
+</head>
+<body bgcolor="white" text="black" link="#0000FF" vlink="#840084" alink="#0000FF">
+<table class="navigation" id="top" width="100%" summary="Navigation header" cellpadding="2" cellspacing="2">
+<tr valign="middle">
+<td><a accesskey="p" href="ch09.html"><img src="left.png" width="24" height="24" border="0" alt="Prev"></a></td>
+<td><a accesskey="u" href="ch09.html"><img src="up.png" width="24" height="24" border="0" alt="Up"></a></td>
+<td><a accesskey="h" href="index.html"><img src="home.png" width="24" height="24" border="0" alt="Home"></a></td>
+<th width="100%" align="center">GStreamer Editing Services 1.1.90 Reference Manual</th>
+<td><a accesskey="n" href="GESTrackElementAsset.html"><img src="right.png" width="24" height="24" border="0" alt="Next"></a></td>
+</tr>
+<tr><td colspan="5" class="shortcuts">
+<a href="#GESClipAsset.synopsis" class="shortcut">Top</a>
+                   | 
+                  <a href="#GESClipAsset.description" class="shortcut">Description</a>
+                   | 
+                  <a href="#GESClipAsset.object-hierarchy" class="shortcut">Object Hierarchy</a>
+                   | 
+                  <a href="#GESClipAsset.implemented-interfaces" class="shortcut">Implemented Interfaces</a>
+</td></tr>
+</table>
+<div class="refentry">
+<a name="GESClipAsset"></a><div class="titlepage"></div>
+<div class="refnamediv"><table width="100%"><tr>
+<td valign="top">
+<h2><span class="refentrytitle"><a name="GESClipAsset.top_of_page"></a>GESClipAsset</span></h2>
+<p>GESClipAsset — A GESAsset subclass specialized in GESClip extraction</p>
+</td>
+<td valign="top" align="right"></td>
+</tr></table></div>
+<div class="refsynopsisdiv">
+<a name="GESClipAsset.synopsis"></a><h2>Synopsis</h2>
+<pre class="synopsis">
+#include &lt;ges/ges.h&gt;
+
+                    <a class="link" href="GESClipAsset.html#GESClipAsset-struct" title="GESClipAsset">GESClipAsset</a>;
+<a href="http://library.gnome.org/devel/gobject/unstable/gobject-Type-Information.html#GType"><span class="returnvalue">GType</span></a>               <a class="link" href="GESClipAsset.html#ges-clip-asset-get-type" title="ges_clip_asset_get_type ()">ges_clip_asset_get_type</a>             (<em class="parameter"><code><span class="type">void</span></code></em>);
+<span class="returnvalue">void</span>                <a class="link" href="GESClipAsset.html#ges-clip-asset-set-supported-formats" title="ges_clip_asset_set_supported_formats ()">ges_clip_asset_set_supported_formats</a>
+                                                        (<em class="parameter"><code><a class="link" href="GESClipAsset.html" title="GESClipAsset"><span class="type">GESClipAsset</span></a> *self</code></em>,
+                                                         <em class="parameter"><code><a class="link" href="ges-GES-Enums.html#GESTrackType" title="enum GESTrackType"><span class="type">GESTrackType</span></a> supportedformats</code></em>);
+<a class="link" href="ges-GES-Enums.html#GESTrackType" title="enum GESTrackType"><span class="returnvalue">GESTrackType</span></a>        <a class="link" href="GESClipAsset.html#ges-clip-asset-get-supported-formats" title="ges_clip_asset_get_supported_formats ()">ges_clip_asset_get_supported_formats</a>
+                                                        (<em class="parameter"><code><a class="link" href="GESClipAsset.html" title="GESClipAsset"><span class="type">GESClipAsset</span></a> *self</code></em>);
+</pre>
+</div>
+<div class="refsect1">
+<a name="GESClipAsset.object-hierarchy"></a><h2>Object Hierarchy</h2>
+<pre class="synopsis">
+  <a href="http://library.gnome.org/devel/gobject/unstable/gobject-The-Base-Object-Type.html#GObject">GObject</a>
+   +----<a class="link" href="GESAsset.html" title="GESAsset">GESAsset</a>
+         +----GESClipAsset
+               +----<a class="link" href="GESUriClipAsset.html" title="GESUriClipAsset">GESUriClipAsset</a>
+</pre>
+</div>
+<div class="refsect1">
+<a name="GESClipAsset.implemented-interfaces"></a><h2>Implemented Interfaces</h2>
+<p>
+GESClipAsset implements
+ <a href="http://library.gnome.org/devel/gio/unstable/GAsyncInitable.html">GAsyncInitable</a>,  <a href="http://library.gnome.org/devel/gio/unstable/GInitable.html">GInitable</a> and  <a class="link" href="GESMetaContainer.html" title="GESMetaContainer">GESMetaContainer</a>.</p>
+</div>
+<div class="refsect1">
+<a name="GESClipAsset.description"></a><h2>Description</h2>
+<p>
+The <a class="link" href="GESUriClipAsset.html" title="GESUriClipAsset"><span class="type">GESUriClipAsset</span></a> is a special <a class="link" href="GESAsset.html" title="GESAsset"><span class="type">GESAsset</span></a> specilized in <a class="link" href="GESClip.html" title="GESClip"><span class="type">GESClip</span></a>.
+it is mostly used to get information about the <span class="type">GESTrackType-s</span> the objects extracted
+from it can potentialy create <a class="link" href="GESTrackElement.html" title="GESTrackElement"><span class="type">GESTrackElement</span></a> for.
+</p>
+</div>
+<div class="refsect1">
+<a name="GESClipAsset.details"></a><h2>Details</h2>
+<div class="refsect2">
+<a name="GESClipAsset-struct"></a><h3>GESClipAsset</h3>
+<pre class="programlisting">typedef struct _GESClipAsset GESClipAsset;</pre>
+</div>
+<hr>
+<div class="refsect2">
+<a name="ges-clip-asset-get-type"></a><h3>ges_clip_asset_get_type ()</h3>
+<pre class="programlisting"><a href="http://library.gnome.org/devel/gobject/unstable/gobject-Type-Information.html#GType"><span class="returnvalue">GType</span></a>               ges_clip_asset_get_type             (<em class="parameter"><code><span class="type">void</span></code></em>);</pre>
+</div>
+<hr>
+<div class="refsect2">
+<a name="ges-clip-asset-set-supported-formats"></a><h3>ges_clip_asset_set_supported_formats ()</h3>
+<pre class="programlisting"><span class="returnvalue">void</span>                ges_clip_asset_set_supported_formats
+                                                        (<em class="parameter"><code><a class="link" href="GESClipAsset.html" title="GESClipAsset"><span class="type">GESClipAsset</span></a> *self</code></em>,
+                                                         <em class="parameter"><code><a class="link" href="ges-GES-Enums.html#GESTrackType" title="enum GESTrackType"><span class="type">GESTrackType</span></a> supportedformats</code></em>);</pre>
+<p>
+Sets track types for which objects extracted from <em class="parameter"><code>self</code></em> can create <a class="link" href="GESTrackElement.html" title="GESTrackElement"><span class="type">GESTrackElement</span></a>
+</p>
+<div class="variablelist"><table border="0" class="variablelist">
+<colgroup>
+<col align="left" valign="top">
+<col>
+</colgroup>
+<tbody>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>self</code></em> :</span></p></td>
+<td>a <a class="link" href="GESClipAsset.html" title="GESClipAsset"><span class="type">GESClipAsset</span></a>
+</td>
+</tr>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>supportedformats</code></em> :</span></p></td>
+<td>The track types supported by the GESClipAsset</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<hr>
+<div class="refsect2">
+<a name="ges-clip-asset-get-supported-formats"></a><h3>ges_clip_asset_get_supported_formats ()</h3>
+<pre class="programlisting"><a class="link" href="ges-GES-Enums.html#GESTrackType" title="enum GESTrackType"><span class="returnvalue">GESTrackType</span></a>        ges_clip_asset_get_supported_formats
+                                                        (<em class="parameter"><code><a class="link" href="GESClipAsset.html" title="GESClipAsset"><span class="type">GESClipAsset</span></a> *self</code></em>);</pre>
+<p>
+Gets track types for which objects extracted from <em class="parameter"><code>self</code></em> can create <a class="link" href="GESTrackElement.html" title="GESTrackElement"><span class="type">GESTrackElement</span></a>
+</p>
+<div class="variablelist"><table border="0" class="variablelist">
+<colgroup>
+<col align="left" valign="top">
+<col>
+</colgroup>
+<tbody>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>self</code></em> :</span></p></td>
+<td>a <a class="link" href="GESClipAsset.html" title="GESClipAsset"><span class="type">GESClipAsset</span></a>
+</td>
+</tr>
+<tr>
+<td><p><span class="term"><span class="emphasis"><em>Returns</em></span> :</span></p></td>
+<td>The track types on which <em class="parameter"><code>self</code></em> will create TrackElement when added to
+a layer</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+</div>
+</div>
+<div class="footer">
+<hr>
+          Generated by GTK-Doc V1.19</div>
+</body>
+</html>

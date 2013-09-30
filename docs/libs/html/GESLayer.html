@@ -1,0 +1,601 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>GESLayer</title>
+<meta name="generator" content="DocBook XSL Stylesheets V1.78.1">
+<link rel="home" href="index.html" title="GStreamer Editing Services 1.1.90 Reference Manual">
+<link rel="up" href="ch02.html" title="Base Classes">
+<link rel="prev" href="GESTimeline.html" title="GESTimeline">
+<link rel="next" href="GESTimelineElement.html" title="GESTimelineElement">
+<meta name="generator" content="GTK-Doc V1.19 (XML mode)">
+<link rel="stylesheet" href="style.css" type="text/css">
+</head>
+<body bgcolor="white" text="black" link="#0000FF" vlink="#840084" alink="#0000FF">
+<table class="navigation" id="top" width="100%" summary="Navigation header" cellpadding="2" cellspacing="2">
+<tr valign="middle">
+<td><a accesskey="p" href="GESTimeline.html"><img src="left.png" width="24" height="24" border="0" alt="Prev"></a></td>
+<td><a accesskey="u" href="ch02.html"><img src="up.png" width="24" height="24" border="0" alt="Up"></a></td>
+<td><a accesskey="h" href="index.html"><img src="home.png" width="24" height="24" border="0" alt="Home"></a></td>
+<th width="100%" align="center">GStreamer Editing Services 1.1.90 Reference Manual</th>
+<td><a accesskey="n" href="GESTimelineElement.html"><img src="right.png" width="24" height="24" border="0" alt="Next"></a></td>
+</tr>
+<tr><td colspan="5" class="shortcuts">
+<a href="#GESLayer.synopsis" class="shortcut">Top</a>
+                   | 
+                  <a href="#GESLayer.description" class="shortcut">Description</a>
+                   | 
+                  <a href="#GESLayer.object-hierarchy" class="shortcut">Object Hierarchy</a>
+                   | 
+                  <a href="#GESLayer.implemented-interfaces" class="shortcut">Implemented Interfaces</a>
+                   | 
+                  <a href="#GESLayer.properties" class="shortcut">Properties</a>
+                   | 
+                  <a href="#GESLayer.signals" class="shortcut">Signals</a>
+</td></tr>
+</table>
+<div class="refentry">
+<a name="GESLayer"></a><div class="titlepage"></div>
+<div class="refnamediv"><table width="100%"><tr>
+<td valign="top">
+<h2><span class="refentrytitle"><a name="GESLayer.top_of_page"></a>GESLayer</span></h2>
+<p>GESLayer — Non-overlapping sequence of GESClip</p>
+</td>
+<td valign="top" align="right"></td>
+</tr></table></div>
+<div class="refsynopsisdiv">
+<a name="GESLayer.synopsis"></a><h2>Synopsis</h2>
+<pre class="synopsis">
+#include &lt;ges/ges.h&gt;
+
+                    <a class="link" href="GESLayer.html#GESLayer-struct" title="GESLayer">GESLayer</a>;
+                    <a class="link" href="GESLayer.html#GESLayerClass" title="GESLayerClass">GESLayerClass</a>;
+<a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gboolean"><span class="returnvalue">gboolean</span></a>            <a class="link" href="GESLayer.html#ges-layer-add-clip" title="ges_layer_add_clip ()">ges_layer_add_clip</a>                  (<em class="parameter"><code><a class="link" href="GESLayer.html" title="GESLayer"><span class="type">GESLayer</span></a> *layer</code></em>,
+                                                         <em class="parameter"><code><a class="link" href="GESClip.html" title="GESClip"><span class="type">GESClip</span></a> *clip</code></em>);
+<a class="link" href="GESClip.html" title="GESClip"><span class="returnvalue">GESClip</span></a> *           <a class="link" href="GESLayer.html#ges-layer-add-asset" title="ges_layer_add_asset ()">ges_layer_add_asset</a>                 (<em class="parameter"><code><a class="link" href="GESLayer.html" title="GESLayer"><span class="type">GESLayer</span></a> *layer</code></em>,
+                                                         <em class="parameter"><code><a class="link" href="GESAsset.html" title="GESAsset"><span class="type">GESAsset</span></a> *asset</code></em>,
+                                                         <em class="parameter"><code><a href="http://gstreamer.freedesktop.org/data/doc/gstreamer/head/gstreamer/html/GstClock.html#GstClockTime"><span class="type">GstClockTime</span></a> start</code></em>,
+                                                         <em class="parameter"><code><a href="http://gstreamer.freedesktop.org/data/doc/gstreamer/head/gstreamer/html/GstClock.html#GstClockTime"><span class="type">GstClockTime</span></a> inpoint</code></em>,
+                                                         <em class="parameter"><code><a href="http://gstreamer.freedesktop.org/data/doc/gstreamer/head/gstreamer/html/GstClock.html#GstClockTime"><span class="type">GstClockTime</span></a> duration</code></em>,
+                                                         <em class="parameter"><code><a class="link" href="ges-GES-Enums.html#GESTrackType" title="enum GESTrackType"><span class="type">GESTrackType</span></a> track_types</code></em>);
+<a class="link" href="GESLayer.html" title="GESLayer"><span class="returnvalue">GESLayer</span></a> *          <a class="link" href="GESLayer.html#ges-layer-new" title="ges_layer_new ()">ges_layer_new</a>                       (<em class="parameter"><code><span class="type">void</span></code></em>);
+<a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gboolean"><span class="returnvalue">gboolean</span></a>            <a class="link" href="GESLayer.html#ges-layer-remove-clip" title="ges_layer_remove_clip ()">ges_layer_remove_clip</a>               (<em class="parameter"><code><a class="link" href="GESLayer.html" title="GESLayer"><span class="type">GESLayer</span></a> *layer</code></em>,
+                                                         <em class="parameter"><code><a class="link" href="GESClip.html" title="GESClip"><span class="type">GESClip</span></a> *clip</code></em>);
+<span class="returnvalue">void</span>                <a class="link" href="GESLayer.html#ges-layer-set-priority" title="ges_layer_set_priority ()">ges_layer_set_priority</a>              (<em class="parameter"><code><a class="link" href="GESLayer.html" title="GESLayer"><span class="type">GESLayer</span></a> *layer</code></em>,
+                                                         <em class="parameter"><code><a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#guint"><span class="type">guint</span></a> priority</code></em>);
+<a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#guint"><span class="returnvalue">guint</span></a>               <a class="link" href="GESLayer.html#ges-layer-get-priority" title="ges_layer_get_priority ()">ges_layer_get_priority</a>              (<em class="parameter"><code><a class="link" href="GESLayer.html" title="GESLayer"><span class="type">GESLayer</span></a> *layer</code></em>);
+<a href="http://library.gnome.org/devel/glib/unstable/glib-Doubly-Linked-Lists.html#GList"><span class="returnvalue">GList</span></a> *             <a class="link" href="GESLayer.html#ges-layer-get-clips" title="ges_layer_get_clips ()">ges_layer_get_clips</a>                 (<em class="parameter"><code><a class="link" href="GESLayer.html" title="GESLayer"><span class="type">GESLayer</span></a> *layer</code></em>);
+<a class="link" href="GESTimeline.html" title="GESTimeline"><span class="returnvalue">GESTimeline</span></a> *       <a class="link" href="GESLayer.html#ges-layer-get-timeline" title="ges_layer_get_timeline ()">ges_layer_get_timeline</a>              (<em class="parameter"><code><a class="link" href="GESLayer.html" title="GESLayer"><span class="type">GESLayer</span></a> *layer</code></em>);
+<a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gboolean"><span class="returnvalue">gboolean</span></a>            <a class="link" href="GESLayer.html#ges-layer-get-auto-transition" title="ges_layer_get_auto_transition ()">ges_layer_get_auto_transition</a>       (<em class="parameter"><code><a class="link" href="GESLayer.html" title="GESLayer"><span class="type">GESLayer</span></a> *layer</code></em>);
+<span class="returnvalue">void</span>                <a class="link" href="GESLayer.html#ges-layer-set-auto-transition" title="ges_layer_set_auto_transition ()">ges_layer_set_auto_transition</a>       (<em class="parameter"><code><a class="link" href="GESLayer.html" title="GESLayer"><span class="type">GESLayer</span></a> *layer</code></em>,
+                                                         <em class="parameter"><code><a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gboolean"><span class="type">gboolean</span></a> auto_transition</code></em>);
+<a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gboolean"><span class="returnvalue">gboolean</span></a>            <a class="link" href="GESLayer.html#ges-layer-is-empty" title="ges_layer_is_empty ()">ges_layer_is_empty</a>                  (<em class="parameter"><code><a class="link" href="GESLayer.html" title="GESLayer"><span class="type">GESLayer</span></a> *layer</code></em>);
+#define             <a class="link" href="GESLayer.html#GES-TIMELINE-GET-LAYERS:CAPS" title="GES_TIMELINE_GET_LAYERS()">GES_TIMELINE_GET_LAYERS</a>             (obj)
+#define             <a class="link" href="GESLayer.html#GES-TIMELINE-GET-TRACKS:CAPS" title="GES_TIMELINE_GET_TRACKS()">GES_TIMELINE_GET_TRACKS</a>             (obj)
+</pre>
+</div>
+<div class="refsect1">
+<a name="GESLayer.object-hierarchy"></a><h2>Object Hierarchy</h2>
+<pre class="synopsis">
+  <a href="http://library.gnome.org/devel/gobject/unstable/gobject-The-Base-Object-Type.html#GObject">GObject</a>
+   +----<a href="http://library.gnome.org/devel/gobject/unstable/gobject-The-Base-Object-Type.html#GInitiallyUnowned">GInitiallyUnowned</a>
+         +----GESLayer
+               +----<a class="link" href="GESSimpleLayer.html" title="GESSimpleLayer">GESSimpleLayer</a>
+</pre>
+</div>
+<div class="refsect1">
+<a name="GESLayer.implemented-interfaces"></a><h2>Implemented Interfaces</h2>
+<p>
+GESLayer implements
+ <a class="link" href="ges-GESExtractableInterface.html#GESExtractable">GESExtractable</a> and  <a class="link" href="GESMetaContainer.html" title="GESMetaContainer">GESMetaContainer</a>.</p>
+</div>
+<div class="refsect1">
+<a name="GESLayer.properties"></a><h2>Properties</h2>
+<pre class="synopsis">
+  "<a class="link" href="GESLayer.html#GESLayer--auto-transition" title='The "auto-transition" property'>auto-transition</a>"          <a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gboolean"><span class="type">gboolean</span></a>              : Read / Write
+  "<a class="link" href="GESLayer.html#GESLayer--priority" title='The "priority" property'>priority</a>"                 <a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#guint"><span class="type">guint</span></a>                 : Read / Write
+</pre>
+</div>
+<div class="refsect1">
+<a name="GESLayer.signals"></a><h2>Signals</h2>
+<pre class="synopsis">
+  "<a class="link" href="GESLayer.html#GESLayer-clip-added" title='The "clip-added" signal'>clip-added</a>"                                     : <a href="http://library.gnome.org/devel/gobject/unstable/gobject-Signals.html#G-SIGNAL-RUN-FIRST:CAPS"><code class="literal">Run First</code></a>
+  "<a class="link" href="GESLayer.html#GESLayer-clip-removed" title='The "clip-removed" signal'>clip-removed</a>"                                   : <a href="http://library.gnome.org/devel/gobject/unstable/gobject-Signals.html#G-SIGNAL-RUN-FIRST:CAPS"><code class="literal">Run First</code></a>
+</pre>
+</div>
+<div class="refsect1">
+<a name="GESLayer.description"></a><h2>Description</h2>
+<p>
+Responsible for the ordering of the various contained Clip(s). A
+timeline layer has a "priority" property, which is used to manage the
+priorities of individual Clips. Two layers should not have the
+same priority within a given timeline.
+</p>
+</div>
+<div class="refsect1">
+<a name="GESLayer.details"></a><h2>Details</h2>
+<div class="refsect2">
+<a name="GESLayer-struct"></a><h3>GESLayer</h3>
+<pre class="programlisting">typedef struct {
+  GESTimeline *timeline;
+} GESLayer;
+</pre>
+<div class="variablelist"><table border="0" class="variablelist">
+<colgroup>
+<col align="left" valign="top">
+<col>
+</colgroup>
+<tbody><tr>
+<td><p><span class="term"><a class="link" href="GESTimeline.html" title="GESTimeline"><span class="type">GESTimeline</span></a> *<em class="structfield"><code><a name="GESLayer-struct.timeline"></a>timeline</code></em>;</span></p></td>
+<td>the <a class="link" href="GESTimeline.html" title="GESTimeline"><span class="type">GESTimeline</span></a> where this layer is being used.</td>
+</tr></tbody>
+</table></div>
+</div>
+<hr>
+<div class="refsect2">
+<a name="GESLayerClass"></a><h3>GESLayerClass</h3>
+<pre class="programlisting">typedef struct {
+  /* virtual methods for subclasses */
+  GList *(*get_objects) (GESLayer * layer);
+} GESLayerClass;
+</pre>
+<p>
+Subclasses can override the <em class="parameter"><code>get_objects</code></em> if they can provide a more
+efficient way of providing the list of contained <a class="link" href="GESClip.html" title="GESClip"><span class="type">GESClip</span></a>(s).
+</p>
+<div class="variablelist"><table border="0" class="variablelist">
+<colgroup>
+<col align="left" valign="top">
+<col>
+</colgroup>
+<tbody><tr>
+<td><p><span class="term"><em class="structfield"><code><a name="GESLayerClass.get-objects"></a>get_objects</code></em> ()</span></p></td>
+<td>method to get the objects contained in the layer</td>
+</tr></tbody>
+</table></div>
+</div>
+<hr>
+<div class="refsect2">
+<a name="ges-layer-add-clip"></a><h3>ges_layer_add_clip ()</h3>
+<pre class="programlisting"><a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gboolean"><span class="returnvalue">gboolean</span></a>            ges_layer_add_clip                  (<em class="parameter"><code><a class="link" href="GESLayer.html" title="GESLayer"><span class="type">GESLayer</span></a> *layer</code></em>,
+                                                         <em class="parameter"><code><a class="link" href="GESClip.html" title="GESClip"><span class="type">GESClip</span></a> *clip</code></em>);</pre>
+<p>
+Adds the given clip to the layer. Sets the clip's parent, and thus
+takes ownership of the clip.
+</p>
+<p>
+An clip can only be added to one layer.
+</p>
+<p>
+Calling this method will construct and properly set all the media related
+elements on <em class="parameter"><code>clip</code></em>. If you need to know when those objects (actually <a class="link" href="GESTrackElement.html" title="GESTrackElement"><span class="type">GESTrackElement</span></a>)
+are constructed, you should connect to the container::child-added signal which
+is emited right after those elements are ready to be used.
+</p>
+<div class="variablelist"><table border="0" class="variablelist">
+<colgroup>
+<col align="left" valign="top">
+<col>
+</colgroup>
+<tbody>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>layer</code></em> :</span></p></td>
+<td>a <a class="link" href="GESLayer.html" title="GESLayer"><span class="type">GESLayer</span></a>
+</td>
+</tr>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>clip</code></em> :</span></p></td>
+<td>the <a class="link" href="GESClip.html" title="GESClip"><span class="type">GESClip</span></a> to add. <span class="annotation">[<acronym title="Free data after the code is done."><span class="acronym">transfer full</span></acronym>]</span>
+</td>
+</tr>
+<tr>
+<td><p><span class="term"><span class="emphasis"><em>Returns</em></span> :</span></p></td>
+<td>TRUE if the clip was properly added to the layer, or FALSE
+if the <em class="parameter"><code>layer</code></em> refuses to add the clip.</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<hr>
+<div class="refsect2">
+<a name="ges-layer-add-asset"></a><h3>ges_layer_add_asset ()</h3>
+<pre class="programlisting"><a class="link" href="GESClip.html" title="GESClip"><span class="returnvalue">GESClip</span></a> *           ges_layer_add_asset                 (<em class="parameter"><code><a class="link" href="GESLayer.html" title="GESLayer"><span class="type">GESLayer</span></a> *layer</code></em>,
+                                                         <em class="parameter"><code><a class="link" href="GESAsset.html" title="GESAsset"><span class="type">GESAsset</span></a> *asset</code></em>,
+                                                         <em class="parameter"><code><a href="http://gstreamer.freedesktop.org/data/doc/gstreamer/head/gstreamer/html/GstClock.html#GstClockTime"><span class="type">GstClockTime</span></a> start</code></em>,
+                                                         <em class="parameter"><code><a href="http://gstreamer.freedesktop.org/data/doc/gstreamer/head/gstreamer/html/GstClock.html#GstClockTime"><span class="type">GstClockTime</span></a> inpoint</code></em>,
+                                                         <em class="parameter"><code><a href="http://gstreamer.freedesktop.org/data/doc/gstreamer/head/gstreamer/html/GstClock.html#GstClockTime"><span class="type">GstClockTime</span></a> duration</code></em>,
+                                                         <em class="parameter"><code><a class="link" href="ges-GES-Enums.html#GESTrackType" title="enum GESTrackType"><span class="type">GESTrackType</span></a> track_types</code></em>);</pre>
+<p>
+Creates Clip from asset, adds it to layer and
+returns a reference to it.
+</p>
+<div class="variablelist"><table border="0" class="variablelist">
+<colgroup>
+<col align="left" valign="top">
+<col>
+</colgroup>
+<tbody>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>layer</code></em> :</span></p></td>
+<td>a <a class="link" href="GESLayer.html" title="GESLayer"><span class="type">GESLayer</span></a>
+</td>
+</tr>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>asset</code></em> :</span></p></td>
+<td>The asset to add to</td>
+</tr>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>start</code></em> :</span></p></td>
+<td>The start value to set on the new <a class="link" href="GESClip.html" title="GESClip"><span class="type">GESClip</span></a>
+</td>
+</tr>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>inpoint</code></em> :</span></p></td>
+<td>The inpoint value to set on the new <a class="link" href="GESClip.html" title="GESClip"><span class="type">GESClip</span></a>
+</td>
+</tr>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>duration</code></em> :</span></p></td>
+<td>The duration value to set on the new <a class="link" href="GESClip.html" title="GESClip"><span class="type">GESClip</span></a>
+</td>
+</tr>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>track_types</code></em> :</span></p></td>
+<td>The <a class="link" href="ges-GES-Enums.html#GESTrackType" title="enum GESTrackType"><span class="type">GESTrackType</span></a> to set on the the new <a class="link" href="GESClip.html" title="GESClip"><span class="type">GESClip</span></a>
+</td>
+</tr>
+<tr>
+<td><p><span class="term"><span class="emphasis"><em>Returns</em></span> :</span></p></td>
+<td>Created <a class="link" href="GESClip.html" title="GESClip"><span class="type">GESClip</span></a>. <span class="annotation">[<acronym title="Don't free data after the code is done."><span class="acronym">transfer none</span></acronym>]</span>
+</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<hr>
+<div class="refsect2">
+<a name="ges-layer-new"></a><h3>ges_layer_new ()</h3>
+<pre class="programlisting"><a class="link" href="GESLayer.html" title="GESLayer"><span class="returnvalue">GESLayer</span></a> *          ges_layer_new                       (<em class="parameter"><code><span class="type">void</span></code></em>);</pre>
+<p>
+Creates a new <a class="link" href="GESLayer.html" title="GESLayer"><span class="type">GESLayer</span></a>.
+</p>
+<div class="variablelist"><table border="0" class="variablelist">
+<colgroup>
+<col align="left" valign="top">
+<col>
+</colgroup>
+<tbody><tr>
+<td><p><span class="term"><span class="emphasis"><em>Returns</em></span> :</span></p></td>
+<td>A new <a class="link" href="GESLayer.html" title="GESLayer"><span class="type">GESLayer</span></a>
+</td>
+</tr></tbody>
+</table></div>
+</div>
+<hr>
+<div class="refsect2">
+<a name="ges-layer-remove-clip"></a><h3>ges_layer_remove_clip ()</h3>
+<pre class="programlisting"><a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gboolean"><span class="returnvalue">gboolean</span></a>            ges_layer_remove_clip               (<em class="parameter"><code><a class="link" href="GESLayer.html" title="GESLayer"><span class="type">GESLayer</span></a> *layer</code></em>,
+                                                         <em class="parameter"><code><a class="link" href="GESClip.html" title="GESClip"><span class="type">GESClip</span></a> *clip</code></em>);</pre>
+<p>
+Removes the given <em class="parameter"><code>clip</code></em> from the <em class="parameter"><code>layer</code></em> and unparents it.
+Unparenting it means the reference owned by <em class="parameter"><code>layer</code></em> on the <em class="parameter"><code>clip</code></em> will be
+removed. If you wish to use the <em class="parameter"><code>clip</code></em> after this function, make sure you
+call <a href="http://gstreamer.freedesktop.org/data/doc/gstreamer/head/gstreamer/html/GstObject.html#gst-object-ref"><code class="function">gst_object_ref()</code></a> before removing it from the <em class="parameter"><code>layer</code></em>.
+</p>
+<div class="variablelist"><table border="0" class="variablelist">
+<colgroup>
+<col align="left" valign="top">
+<col>
+</colgroup>
+<tbody>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>layer</code></em> :</span></p></td>
+<td>a <a class="link" href="GESLayer.html" title="GESLayer"><span class="type">GESLayer</span></a>
+</td>
+</tr>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>clip</code></em> :</span></p></td>
+<td>the <a class="link" href="GESClip.html" title="GESClip"><span class="type">GESClip</span></a> to remove</td>
+</tr>
+<tr>
+<td><p><span class="term"><span class="emphasis"><em>Returns</em></span> :</span></p></td>
+<td>TRUE if the clip could be removed, FALSE if the layer does
+not want to remove the clip.</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<hr>
+<div class="refsect2">
+<a name="ges-layer-set-priority"></a><h3>ges_layer_set_priority ()</h3>
+<pre class="programlisting"><span class="returnvalue">void</span>                ges_layer_set_priority              (<em class="parameter"><code><a class="link" href="GESLayer.html" title="GESLayer"><span class="type">GESLayer</span></a> *layer</code></em>,
+                                                         <em class="parameter"><code><a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#guint"><span class="type">guint</span></a> priority</code></em>);</pre>
+<p>
+Sets the layer to the given <em class="parameter"><code>priority</code></em>. See the documentation of the
+priority property for more information.
+</p>
+<div class="variablelist"><table border="0" class="variablelist">
+<colgroup>
+<col align="left" valign="top">
+<col>
+</colgroup>
+<tbody>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>layer</code></em> :</span></p></td>
+<td>a <a class="link" href="GESLayer.html" title="GESLayer"><span class="type">GESLayer</span></a>
+</td>
+</tr>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>priority</code></em> :</span></p></td>
+<td>the priority to set</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<hr>
+<div class="refsect2">
+<a name="ges-layer-get-priority"></a><h3>ges_layer_get_priority ()</h3>
+<pre class="programlisting"><a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#guint"><span class="returnvalue">guint</span></a>               ges_layer_get_priority              (<em class="parameter"><code><a class="link" href="GESLayer.html" title="GESLayer"><span class="type">GESLayer</span></a> *layer</code></em>);</pre>
+<p>
+Get the priority of <em class="parameter"><code>layer</code></em> within the timeline.
+</p>
+<div class="variablelist"><table border="0" class="variablelist">
+<colgroup>
+<col align="left" valign="top">
+<col>
+</colgroup>
+<tbody>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>layer</code></em> :</span></p></td>
+<td>a <a class="link" href="GESLayer.html" title="GESLayer"><span class="type">GESLayer</span></a>
+</td>
+</tr>
+<tr>
+<td><p><span class="term"><span class="emphasis"><em>Returns</em></span> :</span></p></td>
+<td>The priority of the <em class="parameter"><code>layer</code></em> within the timeline.</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<hr>
+<div class="refsect2">
+<a name="ges-layer-get-clips"></a><h3>ges_layer_get_clips ()</h3>
+<pre class="programlisting"><a href="http://library.gnome.org/devel/glib/unstable/glib-Doubly-Linked-Lists.html#GList"><span class="returnvalue">GList</span></a> *             ges_layer_get_clips                 (<em class="parameter"><code><a class="link" href="GESLayer.html" title="GESLayer"><span class="type">GESLayer</span></a> *layer</code></em>);</pre>
+<p>
+Get the clips this layer contains.
+</p>
+<div class="variablelist"><table border="0" class="variablelist">
+<colgroup>
+<col align="left" valign="top">
+<col>
+</colgroup>
+<tbody>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>layer</code></em> :</span></p></td>
+<td>a <a class="link" href="GESLayer.html" title="GESLayer"><span class="type">GESLayer</span></a>
+</td>
+</tr>
+<tr>
+<td><p><span class="term"><span class="emphasis"><em>Returns</em></span> :</span></p></td>
+<td>a <a href="http://library.gnome.org/devel/glib/unstable/glib-Doubly-Linked-Lists.html#GList"><span class="type">GList</span></a> of
+clips. The user is responsible for
+unreffing the contained objects and freeing the list. <span class="annotation">[<acronym title="Free data after the code is done."><span class="acronym">transfer full</span></acronym>][<acronym title="Generics and defining elements of containers and arrays."><span class="acronym">element-type</span></acronym> GESClip]</span>
+</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<hr>
+<div class="refsect2">
+<a name="ges-layer-get-timeline"></a><h3>ges_layer_get_timeline ()</h3>
+<pre class="programlisting"><a class="link" href="GESTimeline.html" title="GESTimeline"><span class="returnvalue">GESTimeline</span></a> *       ges_layer_get_timeline              (<em class="parameter"><code><a class="link" href="GESLayer.html" title="GESLayer"><span class="type">GESLayer</span></a> *layer</code></em>);</pre>
+<p>
+Get the <a class="link" href="GESTimeline.html" title="GESTimeline"><span class="type">GESTimeline</span></a> in which <a class="link" href="GESLayer.html" title="GESLayer"><span class="type">GESLayer</span></a> currently is.
+</p>
+<div class="variablelist"><table border="0" class="variablelist">
+<colgroup>
+<col align="left" valign="top">
+<col>
+</colgroup>
+<tbody>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>layer</code></em> :</span></p></td>
+<td>The <a class="link" href="GESLayer.html" title="GESLayer"><span class="type">GESLayer</span></a> to get the parent <a class="link" href="GESTimeline.html" title="GESTimeline"><span class="type">GESTimeline</span></a> from</td>
+</tr>
+<tr>
+<td><p><span class="term"><span class="emphasis"><em>Returns</em></span> :</span></p></td>
+<td>the <a class="link" href="GESTimeline.html" title="GESTimeline"><span class="type">GESTimeline</span></a> in which <a class="link" href="GESLayer.html" title="GESLayer"><span class="type">GESLayer</span></a>
+currently is or <a href="http://library.gnome.org/devel/glib/unstable/glib-Standard-Macros.html#NULL:CAPS"><code class="literal">NULL</code></a> if not in any timeline yet. <span class="annotation">[<acronym title="Don't free data after the code is done."><span class="acronym">transfer none</span></acronym>]</span>
+</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<hr>
+<div class="refsect2">
+<a name="ges-layer-get-auto-transition"></a><h3>ges_layer_get_auto_transition ()</h3>
+<pre class="programlisting"><a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gboolean"><span class="returnvalue">gboolean</span></a>            ges_layer_get_auto_transition       (<em class="parameter"><code><a class="link" href="GESLayer.html" title="GESLayer"><span class="type">GESLayer</span></a> *layer</code></em>);</pre>
+<p>
+Gets whether transitions are automatically added when objects
+overlap or not.
+</p>
+<div class="variablelist"><table border="0" class="variablelist">
+<colgroup>
+<col align="left" valign="top">
+<col>
+</colgroup>
+<tbody>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>layer</code></em> :</span></p></td>
+<td>a <a class="link" href="GESLayer.html" title="GESLayer"><span class="type">GESLayer</span></a>
+</td>
+</tr>
+<tr>
+<td><p><span class="term"><span class="emphasis"><em>Returns</em></span> :</span></p></td>
+<td>
+<a href="http://library.gnome.org/devel/glib/unstable/glib-Standard-Macros.html#TRUE:CAPS"><code class="literal">TRUE</code></a> if transitions are automatically added, else <a href="http://library.gnome.org/devel/glib/unstable/glib-Standard-Macros.html#FALSE:CAPS"><code class="literal">FALSE</code></a>.</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<hr>
+<div class="refsect2">
+<a name="ges-layer-set-auto-transition"></a><h3>ges_layer_set_auto_transition ()</h3>
+<pre class="programlisting"><span class="returnvalue">void</span>                ges_layer_set_auto_transition       (<em class="parameter"><code><a class="link" href="GESLayer.html" title="GESLayer"><span class="type">GESLayer</span></a> *layer</code></em>,
+                                                         <em class="parameter"><code><a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gboolean"><span class="type">gboolean</span></a> auto_transition</code></em>);</pre>
+<p>
+Sets the layer to the given <em class="parameter"><code>auto_transition</code></em>. See the documentation of the
+property auto_transition for more information.
+</p>
+<div class="variablelist"><table border="0" class="variablelist">
+<colgroup>
+<col align="left" valign="top">
+<col>
+</colgroup>
+<tbody>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>layer</code></em> :</span></p></td>
+<td>a <a class="link" href="GESLayer.html" title="GESLayer"><span class="type">GESLayer</span></a>
+</td>
+</tr>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>auto_transition</code></em> :</span></p></td>
+<td>whether the auto_transition is active</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<hr>
+<div class="refsect2">
+<a name="ges-layer-is-empty"></a><h3>ges_layer_is_empty ()</h3>
+<pre class="programlisting"><a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gboolean"><span class="returnvalue">gboolean</span></a>            ges_layer_is_empty                  (<em class="parameter"><code><a class="link" href="GESLayer.html" title="GESLayer"><span class="type">GESLayer</span></a> *layer</code></em>);</pre>
+<p>
+Convenience method to check if <em class="parameter"><code>layer</code></em> is empty (doesn't contain any clip),
+or not.
+</p>
+<div class="variablelist"><table border="0" class="variablelist">
+<colgroup>
+<col align="left" valign="top">
+<col>
+</colgroup>
+<tbody>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>layer</code></em> :</span></p></td>
+<td>The <a class="link" href="GESLayer.html" title="GESLayer"><span class="type">GESLayer</span></a> to check</td>
+</tr>
+<tr>
+<td><p><span class="term"><span class="emphasis"><em>Returns</em></span> :</span></p></td>
+<td>
+<a href="http://library.gnome.org/devel/glib/unstable/glib-Standard-Macros.html#TRUE:CAPS"><code class="literal">TRUE</code></a> if <em class="parameter"><code>layer</code></em> is empty, <a href="http://library.gnome.org/devel/glib/unstable/glib-Standard-Macros.html#FALSE:CAPS"><code class="literal">FALSE</code></a> if it already contains at least
+one <a class="link" href="GESClip.html" title="GESClip"><span class="type">GESClip</span></a>
+</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<hr>
+<div class="refsect2">
+<a name="GES-TIMELINE-GET-LAYERS:CAPS"></a><h3>GES_TIMELINE_GET_LAYERS()</h3>
+<pre class="programlisting">#define GES_TIMELINE_GET_LAYERS(obj) (GES_TIMELINE (obj)-&gt;layers)
+</pre>
+</div>
+<hr>
+<div class="refsect2">
+<a name="GES-TIMELINE-GET-TRACKS:CAPS"></a><h3>GES_TIMELINE_GET_TRACKS()</h3>
+<pre class="programlisting">#define GES_TIMELINE_GET_TRACKS(obj) (GES_TIMELINE (obj)-&gt;tracks)
+</pre>
+</div>
+</div>
+<div class="refsect1">
+<a name="GESLayer.property-details"></a><h2>Property Details</h2>
+<div class="refsect2">
+<a name="GESLayer--auto-transition"></a><h3>The <code class="literal">"auto-transition"</code> property</h3>
+<pre class="programlisting">  "auto-transition"          <a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gboolean"><span class="type">gboolean</span></a>              : Read / Write</pre>
+<p>
+Sets whether transitions are added automagically when clips overlap.
+</p>
+<p>Default value: FALSE</p>
+</div>
+<hr>
+<div class="refsect2">
+<a name="GESLayer--priority"></a><h3>The <code class="literal">"priority"</code> property</h3>
+<pre class="programlisting">  "priority"                 <a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#guint"><span class="type">guint</span></a>                 : Read / Write</pre>
+<p>
+The priority of the layer in the <a class="link" href="GESTimeline.html" title="GESTimeline"><span class="type">GESTimeline</span></a>. 0 is the highest
+priority. Conceptually, a <a class="link" href="GESTimeline.html" title="GESTimeline"><span class="type">GESTimeline</span></a> is a stack of GESLayers,
+and the priority of the layer represents its position in the stack. Two
+layers should not have the same priority within a given GESTimeline.
+</p>
+<p>Default value: 0</p>
+</div>
+</div>
+<div class="refsect1">
+<a name="GESLayer.signal-details"></a><h2>Signal Details</h2>
+<div class="refsect2">
+<a name="GESLayer-clip-added"></a><h3>The <code class="literal">"clip-added"</code> signal</h3>
+<pre class="programlisting"><span class="returnvalue">void</span>                user_function                      (<a class="link" href="GESLayer.html" title="GESLayer"><span class="type">GESLayer</span></a> *layer,
+                                                        <a class="link" href="GESClip.html" title="GESClip"><span class="type">GESClip</span></a>  *clip,
+                                                        <a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gpointer"><span class="type">gpointer</span></a>  user_data)      : <a href="http://library.gnome.org/devel/gobject/unstable/gobject-Signals.html#G-SIGNAL-RUN-FIRST:CAPS"><code class="literal">Run First</code></a></pre>
+<p>
+Will be emitted after the clip was added to the layer.
+</p>
+<div class="variablelist"><table border="0" class="variablelist">
+<colgroup>
+<col align="left" valign="top">
+<col>
+</colgroup>
+<tbody>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>layer</code></em> :</span></p></td>
+<td>the <a class="link" href="GESLayer.html" title="GESLayer"><span class="type">GESLayer</span></a>
+</td>
+</tr>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>clip</code></em> :</span></p></td>
+<td>the <a class="link" href="GESClip.html" title="GESClip"><span class="type">GESClip</span></a> that was added.</td>
+</tr>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>user_data</code></em> :</span></p></td>
+<td>user data set when the signal handler was connected.</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<hr>
+<div class="refsect2">
+<a name="GESLayer-clip-removed"></a><h3>The <code class="literal">"clip-removed"</code> signal</h3>
+<pre class="programlisting"><span class="returnvalue">void</span>                user_function                      (<a class="link" href="GESLayer.html" title="GESLayer"><span class="type">GESLayer</span></a> *layer,
+                                                        <a class="link" href="GESClip.html" title="GESClip"><span class="type">GESClip</span></a>  *clip,
+                                                        <a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gpointer"><span class="type">gpointer</span></a>  user_data)      : <a href="http://library.gnome.org/devel/gobject/unstable/gobject-Signals.html#G-SIGNAL-RUN-FIRST:CAPS"><code class="literal">Run First</code></a></pre>
+<p>
+Will be emitted after the clip was removed from the layer.
+</p>
+<div class="variablelist"><table border="0" class="variablelist">
+<colgroup>
+<col align="left" valign="top">
+<col>
+</colgroup>
+<tbody>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>layer</code></em> :</span></p></td>
+<td>the <a class="link" href="GESLayer.html" title="GESLayer"><span class="type">GESLayer</span></a>
+</td>
+</tr>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>clip</code></em> :</span></p></td>
+<td>the <a class="link" href="GESClip.html" title="GESClip"><span class="type">GESClip</span></a> that was removed</td>
+</tr>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>user_data</code></em> :</span></p></td>
+<td>user data set when the signal handler was connected.</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+</div>
+</div>
+<div class="footer">
+<hr>
+          Generated by GTK-Doc V1.19</div>
+</body>
+</html>

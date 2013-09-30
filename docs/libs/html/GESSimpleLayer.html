@@ -1,0 +1,370 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>GESSimpleLayer</title>
+<meta name="generator" content="DocBook XSL Stylesheets V1.78.1">
+<link rel="home" href="index.html" title="GStreamer Editing Services 1.1.90 Reference Manual">
+<link rel="up" href="ch05.html" title="Simple Timeline interface">
+<link rel="prev" href="ch05.html" title="Simple Timeline interface">
+<link rel="next" href="ch06.html" title="Convenience classes">
+<meta name="generator" content="GTK-Doc V1.19 (XML mode)">
+<link rel="stylesheet" href="style.css" type="text/css">
+</head>
+<body bgcolor="white" text="black" link="#0000FF" vlink="#840084" alink="#0000FF">
+<table class="navigation" id="top" width="100%" summary="Navigation header" cellpadding="2" cellspacing="2">
+<tr valign="middle">
+<td><a accesskey="p" href="ch05.html"><img src="left.png" width="24" height="24" border="0" alt="Prev"></a></td>
+<td><a accesskey="u" href="ch05.html"><img src="up.png" width="24" height="24" border="0" alt="Up"></a></td>
+<td><a accesskey="h" href="index.html"><img src="home.png" width="24" height="24" border="0" alt="Home"></a></td>
+<th width="100%" align="center">GStreamer Editing Services 1.1.90 Reference Manual</th>
+<td><a accesskey="n" href="ch06.html"><img src="right.png" width="24" height="24" border="0" alt="Next"></a></td>
+</tr>
+<tr><td colspan="5" class="shortcuts">
+<a href="#GESSimpleLayer.synopsis" class="shortcut">Top</a>
+                   | 
+                  <a href="#GESSimpleLayer.description" class="shortcut">Description</a>
+                   | 
+                  <a href="#GESSimpleLayer.object-hierarchy" class="shortcut">Object Hierarchy</a>
+                   | 
+                  <a href="#GESSimpleLayer.implemented-interfaces" class="shortcut">Implemented Interfaces</a>
+                   | 
+                  <a href="#GESSimpleLayer.properties" class="shortcut">Properties</a>
+                   | 
+                  <a href="#GESSimpleLayer.signals" class="shortcut">Signals</a>
+</td></tr>
+</table>
+<div class="refentry">
+<a name="GESSimpleLayer"></a><div class="titlepage"></div>
+<div class="refnamediv"><table width="100%"><tr>
+<td valign="top">
+<h2><span class="refentrytitle"><a name="GESSimpleLayer.top_of_page"></a>GESSimpleLayer</span></h2>
+<p>GESSimpleLayer — High-level GESLayer</p>
+</td>
+<td valign="top" align="right"></td>
+</tr></table></div>
+<div class="refsynopsisdiv">
+<a name="GESSimpleLayer.synopsis"></a><h2>Synopsis</h2>
+<pre class="synopsis">
+#include &lt;ges/ges.h&gt;
+
+                    <a class="link" href="GESSimpleLayer.html#GESSimpleLayer-struct" title="GESSimpleLayer">GESSimpleLayer</a>;
+<a class="link" href="GESSimpleLayer.html" title="GESSimpleLayer"><span class="returnvalue">GESSimpleLayer</span></a> *    <a class="link" href="GESSimpleLayer.html#ges-simple-layer-new" title="ges_simple_layer_new ()">ges_simple_layer_new</a>                (<em class="parameter"><code><span class="type">void</span></code></em>);
+<a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gboolean"><span class="returnvalue">gboolean</span></a>            <a class="link" href="GESSimpleLayer.html#ges-simple-layer-add-object" title="ges_simple_layer_add_object ()">ges_simple_layer_add_object</a>         (<em class="parameter"><code><a class="link" href="GESSimpleLayer.html" title="GESSimpleLayer"><span class="type">GESSimpleLayer</span></a> *layer</code></em>,
+                                                         <em class="parameter"><code><a class="link" href="GESClip.html" title="GESClip"><span class="type">GESClip</span></a> *object</code></em>,
+                                                         <em class="parameter"><code><a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gint"><span class="type">gint</span></a> position</code></em>);
+<a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gboolean"><span class="returnvalue">gboolean</span></a>            <a class="link" href="GESSimpleLayer.html#ges-simple-layer-move-object" title="ges_simple_layer_move_object ()">ges_simple_layer_move_object</a>        (<em class="parameter"><code><a class="link" href="GESSimpleLayer.html" title="GESSimpleLayer"><span class="type">GESSimpleLayer</span></a> *layer</code></em>,
+                                                         <em class="parameter"><code><a class="link" href="GESClip.html" title="GESClip"><span class="type">GESClip</span></a> *clip</code></em>,
+                                                         <em class="parameter"><code><a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gint"><span class="type">gint</span></a> newposition</code></em>);
+<a class="link" href="GESClip.html" title="GESClip"><span class="returnvalue">GESClip</span></a> *           <a class="link" href="GESSimpleLayer.html#ges-simple-layer-nth" title="ges_simple_layer_nth ()">ges_simple_layer_nth</a>                (<em class="parameter"><code><a class="link" href="GESSimpleLayer.html" title="GESSimpleLayer"><span class="type">GESSimpleLayer</span></a> *layer</code></em>,
+                                                         <em class="parameter"><code><a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gint"><span class="type">gint</span></a> position</code></em>);
+<a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gint"><span class="returnvalue">gint</span></a>                <a class="link" href="GESSimpleLayer.html#ges-simple-layer-index" title="ges_simple_layer_index ()">ges_simple_layer_index</a>              (<em class="parameter"><code><a class="link" href="GESSimpleLayer.html" title="GESSimpleLayer"><span class="type">GESSimpleLayer</span></a> *layer</code></em>,
+                                                         <em class="parameter"><code><a class="link" href="GESClip.html" title="GESClip"><span class="type">GESClip</span></a> *clip</code></em>);
+<a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gboolean"><span class="returnvalue">gboolean</span></a>            <a class="link" href="GESSimpleLayer.html#ges-simple-layer-is-valid" title="ges_simple_layer_is_valid ()">ges_simple_layer_is_valid</a>           (<em class="parameter"><code><a class="link" href="GESSimpleLayer.html" title="GESSimpleLayer"><span class="type">GESSimpleLayer</span></a> *layer</code></em>);
+</pre>
+</div>
+<div class="refsect1">
+<a name="GESSimpleLayer.object-hierarchy"></a><h2>Object Hierarchy</h2>
+<pre class="synopsis">
+  <a href="http://library.gnome.org/devel/gobject/unstable/gobject-The-Base-Object-Type.html#GObject">GObject</a>
+   +----<a href="http://library.gnome.org/devel/gobject/unstable/gobject-The-Base-Object-Type.html#GInitiallyUnowned">GInitiallyUnowned</a>
+         +----<a class="link" href="GESLayer.html" title="GESLayer">GESLayer</a>
+               +----GESSimpleLayer
+</pre>
+</div>
+<div class="refsect1">
+<a name="GESSimpleLayer.implemented-interfaces"></a><h2>Implemented Interfaces</h2>
+<p>
+GESSimpleLayer implements
+ <a class="link" href="ges-GESExtractableInterface.html#GESExtractable">GESExtractable</a> and  <a class="link" href="GESMetaContainer.html" title="GESMetaContainer">GESMetaContainer</a>.</p>
+</div>
+<div class="refsect1">
+<a name="GESSimpleLayer.properties"></a><h2>Properties</h2>
+<pre class="synopsis">
+  "<a class="link" href="GESSimpleLayer.html#GESSimpleLayer--valid" title='The "valid" property'>valid</a>"                    <a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gboolean"><span class="type">gboolean</span></a>              : Read
+</pre>
+</div>
+<div class="refsect1">
+<a name="GESSimpleLayer.signals"></a><h2>Signals</h2>
+<pre class="synopsis">
+  "<a class="link" href="GESSimpleLayer.html#GESSimpleLayer-object-moved" title='The "object-moved" signal'>object-moved</a>"                                   : <a href="http://library.gnome.org/devel/gobject/unstable/gobject-Signals.html#G-SIGNAL-RUN-FIRST:CAPS"><code class="literal">Run First</code></a>
+</pre>
+</div>
+<div class="refsect1">
+<a name="GESSimpleLayer.description"></a><h2>Description</h2>
+<p>
+<a class="link" href="GESSimpleLayer.html" title="GESSimpleLayer"><span class="type">GESSimpleLayer</span></a> allows using <a class="link" href="GESClip.html" title="GESClip"><span class="type">GESClip</span></a>(s) with a list-like
+API. Clients can add any type of GESClip to a
+GESSimpleLayer, and the layer will automatically compute the
+appropriate start times.
+</p>
+<p>
+Users should be aware that GESBaseTransitionClip objects are considered to
+have a negative duration for the purposes of positioning GESSourceClip
+objects (i.e., adding a GESBaseTransitionClip creates an overlap between
+the two adjacent sources.
+</p>
+</div>
+<div class="refsect1">
+<a name="GESSimpleLayer.details"></a><h2>Details</h2>
+<div class="refsect2">
+<a name="GESSimpleLayer-struct"></a><h3>GESSimpleLayer</h3>
+<pre class="programlisting">typedef struct _GESSimpleLayer GESSimpleLayer;</pre>
+</div>
+<hr>
+<div class="refsect2">
+<a name="ges-simple-layer-new"></a><h3>ges_simple_layer_new ()</h3>
+<pre class="programlisting"><a class="link" href="GESSimpleLayer.html" title="GESSimpleLayer"><span class="returnvalue">GESSimpleLayer</span></a> *    ges_simple_layer_new                (<em class="parameter"><code><span class="type">void</span></code></em>);</pre>
+<p>
+Creates a new <a class="link" href="GESSimpleLayer.html" title="GESSimpleLayer"><span class="type">GESSimpleLayer</span></a>.
+</p>
+<div class="variablelist"><table border="0" class="variablelist">
+<colgroup>
+<col align="left" valign="top">
+<col>
+</colgroup>
+<tbody><tr>
+<td><p><span class="term"><span class="emphasis"><em>Returns</em></span> :</span></p></td>
+<td>The new <a class="link" href="GESSimpleLayer.html" title="GESSimpleLayer"><span class="type">GESSimpleLayer</span></a>
+</td>
+</tr></tbody>
+</table></div>
+</div>
+<hr>
+<div class="refsect2">
+<a name="ges-simple-layer-add-object"></a><h3>ges_simple_layer_add_object ()</h3>
+<pre class="programlisting"><a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gboolean"><span class="returnvalue">gboolean</span></a>            ges_simple_layer_add_object         (<em class="parameter"><code><a class="link" href="GESSimpleLayer.html" title="GESSimpleLayer"><span class="type">GESSimpleLayer</span></a> *layer</code></em>,
+                                                         <em class="parameter"><code><a class="link" href="GESClip.html" title="GESClip"><span class="type">GESClip</span></a> *object</code></em>,
+                                                         <em class="parameter"><code><a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gint"><span class="type">gint</span></a> position</code></em>);</pre>
+<p>
+Adds the object at the given position in the layer. The position is where
+the object will be inserted. To put the object before all objects, use
+position 0. To put after all objects, use position -1.
+</p>
+<p>
+When adding transitions, it is important that the adjacent objects
+(objects at position, and position + 1) be (1) A derivative of
+GESSourceClip or other non-transition, and (2) have a duration at least
+as long as the duration of the transition.
+</p>
+<p>
+The layer will steal a reference to the provided object.
+</p>
+<div class="variablelist"><table border="0" class="variablelist">
+<colgroup>
+<col align="left" valign="top">
+<col>
+</colgroup>
+<tbody>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>layer</code></em> :</span></p></td>
+<td>a <a class="link" href="GESSimpleLayer.html" title="GESSimpleLayer"><span class="type">GESSimpleLayer</span></a>
+</td>
+</tr>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>object</code></em> :</span></p></td>
+<td>the <a class="link" href="GESClip.html" title="GESClip"><span class="type">GESClip</span></a> to add</td>
+</tr>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>position</code></em> :</span></p></td>
+<td>the position at which to add the object</td>
+</tr>
+<tr>
+<td><p><span class="term"><span class="emphasis"><em>Returns</em></span> :</span></p></td>
+<td>TRUE if the object was successfuly added, else FALSE.</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<hr>
+<div class="refsect2">
+<a name="ges-simple-layer-move-object"></a><h3>ges_simple_layer_move_object ()</h3>
+<pre class="programlisting"><a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gboolean"><span class="returnvalue">gboolean</span></a>            ges_simple_layer_move_object        (<em class="parameter"><code><a class="link" href="GESSimpleLayer.html" title="GESSimpleLayer"><span class="type">GESSimpleLayer</span></a> *layer</code></em>,
+                                                         <em class="parameter"><code><a class="link" href="GESClip.html" title="GESClip"><span class="type">GESClip</span></a> *clip</code></em>,
+                                                         <em class="parameter"><code><a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gint"><span class="type">gint</span></a> newposition</code></em>);</pre>
+<p>
+Moves the clip to the given position in the layer. To put the clip before
+all other objects, use position 0. To put the objects after all objects, use
+position -1.
+</p>
+<div class="variablelist"><table border="0" class="variablelist">
+<colgroup>
+<col align="left" valign="top">
+<col>
+</colgroup>
+<tbody>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>layer</code></em> :</span></p></td>
+<td>a <a class="link" href="GESSimpleLayer.html" title="GESSimpleLayer"><span class="type">GESSimpleLayer</span></a>
+</td>
+</tr>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>clip</code></em> :</span></p></td>
+<td>the <a class="link" href="GESClip.html" title="GESClip"><span class="type">GESClip</span></a> to move</td>
+</tr>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>newposition</code></em> :</span></p></td>
+<td>the new position at which to move the clip</td>
+</tr>
+<tr>
+<td><p><span class="term"><span class="emphasis"><em>Returns</em></span> :</span></p></td>
+<td>TRUE if the clip was successfuly moved, else FALSE.</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<hr>
+<div class="refsect2">
+<a name="ges-simple-layer-nth"></a><h3>ges_simple_layer_nth ()</h3>
+<pre class="programlisting"><a class="link" href="GESClip.html" title="GESClip"><span class="returnvalue">GESClip</span></a> *           ges_simple_layer_nth                (<em class="parameter"><code><a class="link" href="GESSimpleLayer.html" title="GESSimpleLayer"><span class="type">GESSimpleLayer</span></a> *layer</code></em>,
+                                                         <em class="parameter"><code><a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gint"><span class="type">gint</span></a> position</code></em>);</pre>
+<p>
+Gets the clip at the given position.
+</p>
+<div class="variablelist"><table border="0" class="variablelist">
+<colgroup>
+<col align="left" valign="top">
+<col>
+</colgroup>
+<tbody>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>layer</code></em> :</span></p></td>
+<td>a <a class="link" href="GESSimpleLayer.html" title="GESSimpleLayer"><span class="type">GESSimpleLayer</span></a>
+</td>
+</tr>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>position</code></em> :</span></p></td>
+<td>The position in position to get, starting from 0.</td>
+</tr>
+<tr>
+<td><p><span class="term"><span class="emphasis"><em>Returns</em></span> :</span></p></td>
+<td>The <a class="link" href="GESClip.html" title="GESClip"><span class="type">GESClip</span></a> at the given position or NULL if
+the position is off the end of the layer. <span class="annotation">[<acronym title="Don't free data after the code is done."><span class="acronym">transfer none</span></acronym>]</span>
+</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<hr>
+<div class="refsect2">
+<a name="ges-simple-layer-index"></a><h3>ges_simple_layer_index ()</h3>
+<pre class="programlisting"><a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gint"><span class="returnvalue">gint</span></a>                ges_simple_layer_index              (<em class="parameter"><code><a class="link" href="GESSimpleLayer.html" title="GESSimpleLayer"><span class="type">GESSimpleLayer</span></a> *layer</code></em>,
+                                                         <em class="parameter"><code><a class="link" href="GESClip.html" title="GESClip"><span class="type">GESClip</span></a> *clip</code></em>);</pre>
+<p>
+Gets the position of the given clip within the given layer.
+</p>
+<div class="variablelist"><table border="0" class="variablelist">
+<colgroup>
+<col align="left" valign="top">
+<col>
+</colgroup>
+<tbody>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>layer</code></em> :</span></p></td>
+<td>a <a class="link" href="GESSimpleLayer.html" title="GESSimpleLayer"><span class="type">GESSimpleLayer</span></a>
+</td>
+</tr>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>clip</code></em> :</span></p></td>
+<td>a <a class="link" href="GESClip.html" title="GESClip"><span class="type">GESClip</span></a> in the layer</td>
+</tr>
+<tr>
+<td><p><span class="term"><span class="emphasis"><em>Returns</em></span> :</span></p></td>
+<td>The position of the clip starting from 0, or -1 if the
+clip was not found.</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<hr>
+<div class="refsect2">
+<a name="ges-simple-layer-is-valid"></a><h3>ges_simple_layer_is_valid ()</h3>
+<pre class="programlisting"><a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gboolean"><span class="returnvalue">gboolean</span></a>            ges_simple_layer_is_valid           (<em class="parameter"><code><a class="link" href="GESSimpleLayer.html" title="GESSimpleLayer"><span class="type">GESSimpleLayer</span></a> *layer</code></em>);</pre>
+<p>
+Checks whether the arrangement of objects in the layer would cause errors
+or unexpected output during playback. Do not set the containing pipeline
+state to PLAYING when this property is FALSE.
+</p>
+<div class="variablelist"><table border="0" class="variablelist">
+<colgroup>
+<col align="left" valign="top">
+<col>
+</colgroup>
+<tbody>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>layer</code></em> :</span></p></td>
+<td>a <a class="link" href="GESSimpleLayer.html" title="GESSimpleLayer"><span class="type">GESSimpleLayer</span></a>
+</td>
+</tr>
+<tr>
+<td><p><span class="term"><span class="emphasis"><em>Returns</em></span> :</span></p></td>
+<td>
+<a href="http://library.gnome.org/devel/glib/unstable/glib-Standard-Macros.html#TRUE:CAPS"><span class="type">TRUE</span></a> if current arrangement of the layer is valid else <a href="http://library.gnome.org/devel/glib/unstable/glib-Standard-Macros.html#FALSE:CAPS"><span class="type">FALSE</span></a>.</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+</div>
+<div class="refsect1">
+<a name="GESSimpleLayer.property-details"></a><h2>Property Details</h2>
+<div class="refsect2">
+<a name="GESSimpleLayer--valid"></a><h3>The <code class="literal">"valid"</code> property</h3>
+<pre class="programlisting">  "valid"                    <a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gboolean"><span class="type">gboolean</span></a>              : Read</pre>
+<p>
+FALSE when the arrangement of objects in the layer would cause errors or
+unexpected output during playback. Do not set the containing pipeline
+state to PLAYING when this property is FALSE.
+</p>
+<p>Default value: FALSE</p>
+</div>
+</div>
+<div class="refsect1">
+<a name="GESSimpleLayer.signal-details"></a><h2>Signal Details</h2>
+<div class="refsect2">
+<a name="GESSimpleLayer-object-moved"></a><h3>The <code class="literal">"object-moved"</code> signal</h3>
+<pre class="programlisting"><span class="returnvalue">void</span>                user_function                      (<a class="link" href="GESSimpleLayer.html" title="GESSimpleLayer"><span class="type">GESSimpleLayer</span></a> *layer,
+                                                        <a class="link" href="GESClip.html" title="GESClip"><span class="type">GESClip</span></a>        *object,
+                                                        <a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gint"><span class="type">gint</span></a>            old,
+                                                        <a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gint"><span class="type">gint</span></a>            new,
+                                                        <a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gpointer"><span class="type">gpointer</span></a>        user_data)      : <a href="http://library.gnome.org/devel/gobject/unstable/gobject-Signals.html#G-SIGNAL-RUN-FIRST:CAPS"><code class="literal">Run First</code></a></pre>
+<p>
+Will be emitted when an object is moved with
+<a class="link" href="GESSimpleLayer.html#ges-simple-layer-move-object" title="ges_simple_layer_move_object ()"><span class="type">ges_simple_layer_move_object</span></a>.
+</p>
+<div class="variablelist"><table border="0" class="variablelist">
+<colgroup>
+<col align="left" valign="top">
+<col>
+</colgroup>
+<tbody>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>layer</code></em> :</span></p></td>
+<td>the <a class="link" href="GESSimpleLayer.html" title="GESSimpleLayer"><span class="type">GESSimpleLayer</span></a>
+</td>
+</tr>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>object</code></em> :</span></p></td>
+<td>the <a class="link" href="GESClip.html" title="GESClip"><span class="type">GESClip</span></a> that was added</td>
+</tr>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>old</code></em> :</span></p></td>
+<td>the previous position of the object</td>
+</tr>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>new</code></em> :</span></p></td>
+<td>the new position of the object</td>
+</tr>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>user_data</code></em> :</span></p></td>
+<td>user data set when the signal handler was connected.</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+</div>
+</div>
+<div class="footer">
+<hr>
+          Generated by GTK-Doc V1.19</div>
+</body>
+</html>

@@ -1,0 +1,1027 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>GESTimelineElement</title>
+<meta name="generator" content="DocBook XSL Stylesheets V1.78.1">
+<link rel="home" href="index.html" title="GStreamer Editing Services 1.1.90 Reference Manual">
+<link rel="up" href="ch02.html" title="Base Classes">
+<link rel="prev" href="GESLayer.html" title="GESLayer">
+<link rel="next" href="GESContainer.html" title="GESContainer">
+<meta name="generator" content="GTK-Doc V1.19 (XML mode)">
+<link rel="stylesheet" href="style.css" type="text/css">
+</head>
+<body bgcolor="white" text="black" link="#0000FF" vlink="#840084" alink="#0000FF">
+<table class="navigation" id="top" width="100%" summary="Navigation header" cellpadding="2" cellspacing="2">
+<tr valign="middle">
+<td><a accesskey="p" href="GESLayer.html"><img src="left.png" width="24" height="24" border="0" alt="Prev"></a></td>
+<td><a accesskey="u" href="ch02.html"><img src="up.png" width="24" height="24" border="0" alt="Up"></a></td>
+<td><a accesskey="h" href="index.html"><img src="home.png" width="24" height="24" border="0" alt="Home"></a></td>
+<th width="100%" align="center">GStreamer Editing Services 1.1.90 Reference Manual</th>
+<td><a accesskey="n" href="GESContainer.html"><img src="right.png" width="24" height="24" border="0" alt="Next"></a></td>
+</tr>
+<tr><td colspan="5" class="shortcuts">
+<a href="#GESTimelineElement.synopsis" class="shortcut">Top</a>
+                   | 
+                  <a href="#GESTimelineElement.description" class="shortcut">Description</a>
+                   | 
+                  <a href="#GESTimelineElement.object-hierarchy" class="shortcut">Object Hierarchy</a>
+                   | 
+                  <a href="#GESTimelineElement.implemented-interfaces" class="shortcut">Implemented Interfaces</a>
+</td></tr>
+</table>
+<div class="refentry">
+<a name="GESTimelineElement"></a><div class="titlepage"></div>
+<div class="refnamediv"><table width="100%"><tr>
+<td valign="top">
+<h2><span class="refentrytitle"><a name="GESTimelineElement.top_of_page"></a>GESTimelineElement</span></h2>
+<p>GESTimelineElement — Base Class for all elements that will be in a way or
+another inside a GESTimeline.</p>
+</td>
+<td valign="top" align="right"></td>
+</tr></table></div>
+<div class="refsynopsisdiv">
+<a name="GESTimelineElement.synopsis"></a><h2>Synopsis</h2>
+<pre class="synopsis">
+#include &lt;ges/ges.h&gt;
+
+                    <a class="link" href="GESTimelineElement.html#GESTimelineElement-struct" title="GESTimelineElement">GESTimelineElement</a>;
+                    <a class="link" href="GESTimelineElement.html#GESTimelineElementClass" title="GESTimelineElementClass">GESTimelineElementClass</a>;
+<a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gboolean"><span class="returnvalue">gboolean</span></a>            <a class="link" href="GESTimelineElement.html#ges-timeline-element-set-parent" title="ges_timeline_element_set_parent ()">ges_timeline_element_set_parent</a>     (<em class="parameter"><code><a class="link" href="GESTimelineElement.html" title="GESTimelineElement"><span class="type">GESTimelineElement</span></a> *self</code></em>,
+                                                         <em class="parameter"><code><a class="link" href="GESTimelineElement.html" title="GESTimelineElement"><span class="type">GESTimelineElement</span></a> *parent</code></em>);
+<a class="link" href="GESTimelineElement.html" title="GESTimelineElement"><span class="returnvalue">GESTimelineElement</span></a> * <a class="link" href="GESTimelineElement.html#ges-timeline-element-get-parent" title="ges_timeline_element_get_parent ()">ges_timeline_element_get_parent</a>    (<em class="parameter"><code><a class="link" href="GESTimelineElement.html" title="GESTimelineElement"><span class="type">GESTimelineElement</span></a> *self</code></em>);
+<a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gboolean"><span class="returnvalue">gboolean</span></a>            <a class="link" href="GESTimelineElement.html#ges-timeline-element-set-timeline" title="ges_timeline_element_set_timeline ()">ges_timeline_element_set_timeline</a>   (<em class="parameter"><code><a class="link" href="GESTimelineElement.html" title="GESTimelineElement"><span class="type">GESTimelineElement</span></a> *self</code></em>,
+                                                         <em class="parameter"><code><a class="link" href="GESTimeline.html" title="GESTimeline"><span class="type">GESTimeline</span></a> *timeline</code></em>);
+<a class="link" href="GESTimeline.html" title="GESTimeline"><span class="returnvalue">GESTimeline</span></a> *       <a class="link" href="GESTimelineElement.html#ges-timeline-element-get-timeline" title="ges_timeline_element_get_timeline ()">ges_timeline_element_get_timeline</a>   (<em class="parameter"><code><a class="link" href="GESTimelineElement.html" title="GESTimelineElement"><span class="type">GESTimelineElement</span></a> *self</code></em>);
+<span class="returnvalue">void</span>                <a class="link" href="GESTimelineElement.html#ges-timeline-element-set-start" title="ges_timeline_element_set_start ()">ges_timeline_element_set_start</a>      (<em class="parameter"><code><a class="link" href="GESTimelineElement.html" title="GESTimelineElement"><span class="type">GESTimelineElement</span></a> *self</code></em>,
+                                                         <em class="parameter"><code><a href="http://gstreamer.freedesktop.org/data/doc/gstreamer/head/gstreamer/html/GstClock.html#GstClockTime"><span class="type">GstClockTime</span></a> start</code></em>);
+<span class="returnvalue">void</span>                <a class="link" href="GESTimelineElement.html#ges-timeline-element-set-inpoint" title="ges_timeline_element_set_inpoint ()">ges_timeline_element_set_inpoint</a>    (<em class="parameter"><code><a class="link" href="GESTimelineElement.html" title="GESTimelineElement"><span class="type">GESTimelineElement</span></a> *self</code></em>,
+                                                         <em class="parameter"><code><a href="http://gstreamer.freedesktop.org/data/doc/gstreamer/head/gstreamer/html/GstClock.html#GstClockTime"><span class="type">GstClockTime</span></a> inpoint</code></em>);
+<span class="returnvalue">void</span>                <a class="link" href="GESTimelineElement.html#ges-timeline-element-set-duration" title="ges_timeline_element_set_duration ()">ges_timeline_element_set_duration</a>   (<em class="parameter"><code><a class="link" href="GESTimelineElement.html" title="GESTimelineElement"><span class="type">GESTimelineElement</span></a> *self</code></em>,
+                                                         <em class="parameter"><code><a href="http://gstreamer.freedesktop.org/data/doc/gstreamer/head/gstreamer/html/GstClock.html#GstClockTime"><span class="type">GstClockTime</span></a> duration</code></em>);
+<span class="returnvalue">void</span>                <a class="link" href="GESTimelineElement.html#ges-timeline-element-set-max-duration" title="ges_timeline_element_set_max_duration ()">ges_timeline_element_set_max_duration</a>
+                                                        (<em class="parameter"><code><a class="link" href="GESTimelineElement.html" title="GESTimelineElement"><span class="type">GESTimelineElement</span></a> *self</code></em>,
+                                                         <em class="parameter"><code><a href="http://gstreamer.freedesktop.org/data/doc/gstreamer/head/gstreamer/html/GstClock.html#GstClockTime"><span class="type">GstClockTime</span></a> maxduration</code></em>);
+<span class="returnvalue">void</span>                <a class="link" href="GESTimelineElement.html#ges-timeline-element-set-priority" title="ges_timeline_element_set_priority ()">ges_timeline_element_set_priority</a>   (<em class="parameter"><code><a class="link" href="GESTimelineElement.html" title="GESTimelineElement"><span class="type">GESTimelineElement</span></a> *self</code></em>,
+                                                         <em class="parameter"><code><a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#guint32"><span class="type">guint32</span></a> priority</code></em>);
+<a href="http://gstreamer.freedesktop.org/data/doc/gstreamer/head/gstreamer/html/GstClock.html#GstClockTime"><span class="returnvalue">GstClockTime</span></a>        <a class="link" href="GESTimelineElement.html#ges-timeline-element-get-start" title="ges_timeline_element_get_start ()">ges_timeline_element_get_start</a>      (<em class="parameter"><code><a class="link" href="GESTimelineElement.html" title="GESTimelineElement"><span class="type">GESTimelineElement</span></a> *self</code></em>);
+<a href="http://gstreamer.freedesktop.org/data/doc/gstreamer/head/gstreamer/html/GstClock.html#GstClockTime"><span class="returnvalue">GstClockTime</span></a>        <a class="link" href="GESTimelineElement.html#ges-timeline-element-get-inpoint" title="ges_timeline_element_get_inpoint ()">ges_timeline_element_get_inpoint</a>    (<em class="parameter"><code><a class="link" href="GESTimelineElement.html" title="GESTimelineElement"><span class="type">GESTimelineElement</span></a> *self</code></em>);
+<a href="http://gstreamer.freedesktop.org/data/doc/gstreamer/head/gstreamer/html/GstClock.html#GstClockTime"><span class="returnvalue">GstClockTime</span></a>        <a class="link" href="GESTimelineElement.html#ges-timeline-element-get-duration" title="ges_timeline_element_get_duration ()">ges_timeline_element_get_duration</a>   (<em class="parameter"><code><a class="link" href="GESTimelineElement.html" title="GESTimelineElement"><span class="type">GESTimelineElement</span></a> *self</code></em>);
+<a href="http://gstreamer.freedesktop.org/data/doc/gstreamer/head/gstreamer/html/GstClock.html#GstClockTime"><span class="returnvalue">GstClockTime</span></a>        <a class="link" href="GESTimelineElement.html#ges-timeline-element-get-max-duration" title="ges_timeline_element_get_max_duration ()">ges_timeline_element_get_max_duration</a>
+                                                        (<em class="parameter"><code><a class="link" href="GESTimelineElement.html" title="GESTimelineElement"><span class="type">GESTimelineElement</span></a> *self</code></em>);
+<a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#guint32"><span class="returnvalue">guint32</span></a>             <a class="link" href="GESTimelineElement.html#ges-timeline-element-get-priority" title="ges_timeline_element_get_priority ()">ges_timeline_element_get_priority</a>   (<em class="parameter"><code><a class="link" href="GESTimelineElement.html" title="GESTimelineElement"><span class="type">GESTimelineElement</span></a> *self</code></em>);
+<a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gboolean"><span class="returnvalue">gboolean</span></a>            <a class="link" href="GESTimelineElement.html#ges-timeline-element-ripple" title="ges_timeline_element_ripple ()">ges_timeline_element_ripple</a>         (<em class="parameter"><code><a class="link" href="GESTimelineElement.html" title="GESTimelineElement"><span class="type">GESTimelineElement</span></a> *self</code></em>,
+                                                         <em class="parameter"><code><a href="http://gstreamer.freedesktop.org/data/doc/gstreamer/head/gstreamer/html/GstClock.html#GstClockTime"><span class="type">GstClockTime</span></a> start</code></em>);
+<a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gboolean"><span class="returnvalue">gboolean</span></a>            <a class="link" href="GESTimelineElement.html#ges-timeline-element-ripple-end" title="ges_timeline_element_ripple_end ()">ges_timeline_element_ripple_end</a>     (<em class="parameter"><code><a class="link" href="GESTimelineElement.html" title="GESTimelineElement"><span class="type">GESTimelineElement</span></a> *self</code></em>,
+                                                         <em class="parameter"><code><a href="http://gstreamer.freedesktop.org/data/doc/gstreamer/head/gstreamer/html/GstClock.html#GstClockTime"><span class="type">GstClockTime</span></a> end</code></em>);
+<a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gboolean"><span class="returnvalue">gboolean</span></a>            <a class="link" href="GESTimelineElement.html#ges-timeline-element-roll-start" title="ges_timeline_element_roll_start ()">ges_timeline_element_roll_start</a>     (<em class="parameter"><code><a class="link" href="GESTimelineElement.html" title="GESTimelineElement"><span class="type">GESTimelineElement</span></a> *self</code></em>,
+                                                         <em class="parameter"><code><a href="http://gstreamer.freedesktop.org/data/doc/gstreamer/head/gstreamer/html/GstClock.html#GstClockTime"><span class="type">GstClockTime</span></a> start</code></em>);
+<a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gboolean"><span class="returnvalue">gboolean</span></a>            <a class="link" href="GESTimelineElement.html#ges-timeline-element-roll-end" title="ges_timeline_element_roll_end ()">ges_timeline_element_roll_end</a>       (<em class="parameter"><code><a class="link" href="GESTimelineElement.html" title="GESTimelineElement"><span class="type">GESTimelineElement</span></a> *self</code></em>,
+                                                         <em class="parameter"><code><a href="http://gstreamer.freedesktop.org/data/doc/gstreamer/head/gstreamer/html/GstClock.html#GstClockTime"><span class="type">GstClockTime</span></a> end</code></em>);
+<a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gboolean"><span class="returnvalue">gboolean</span></a>            <a class="link" href="GESTimelineElement.html#ges-timeline-element-trim" title="ges_timeline_element_trim ()">ges_timeline_element_trim</a>           (<em class="parameter"><code><a class="link" href="GESTimelineElement.html" title="GESTimelineElement"><span class="type">GESTimelineElement</span></a> *self</code></em>,
+                                                         <em class="parameter"><code><a href="http://gstreamer.freedesktop.org/data/doc/gstreamer/head/gstreamer/html/GstClock.html#GstClockTime"><span class="type">GstClockTime</span></a> start</code></em>);
+<a class="link" href="GESTimelineElement.html" title="GESTimelineElement"><span class="returnvalue">GESTimelineElement</span></a> * <a class="link" href="GESTimelineElement.html#ges-timeline-element-get-toplevel-parent" title="ges_timeline_element_get_toplevel_parent ()">ges_timeline_element_get_toplevel_parent</a>
+                                                        (<em class="parameter"><code><a class="link" href="GESTimelineElement.html" title="GESTimelineElement"><span class="type">GESTimelineElement</span></a> *self</code></em>);
+#define             <a class="link" href="GESTimelineElement.html#GES-TIMELINE-ELEMENT-PARENT:CAPS" title="GES_TIMELINE_ELEMENT_PARENT()">GES_TIMELINE_ELEMENT_PARENT</a>         (obj)
+#define             <a class="link" href="GESTimelineElement.html#GES-TIMELINE-ELEMENT-TIMELINE:CAPS" title="GES_TIMELINE_ELEMENT_TIMELINE()">GES_TIMELINE_ELEMENT_TIMELINE</a>       (obj)
+#define             <a class="link" href="GESTimelineElement.html#GES-TIMELINE-ELEMENT-START:CAPS" title="GES_TIMELINE_ELEMENT_START()">GES_TIMELINE_ELEMENT_START</a>          (obj)
+#define             <a class="link" href="GESTimelineElement.html#GES-TIMELINE-ELEMENT-END:CAPS" title="GES_TIMELINE_ELEMENT_END()">GES_TIMELINE_ELEMENT_END</a>            (obj)
+#define             <a class="link" href="GESTimelineElement.html#GES-TIMELINE-ELEMENT-INPOINT:CAPS" title="GES_TIMELINE_ELEMENT_INPOINT()">GES_TIMELINE_ELEMENT_INPOINT</a>        (obj)
+#define             <a class="link" href="GESTimelineElement.html#GES-TIMELINE-ELEMENT-DURATION:CAPS" title="GES_TIMELINE_ELEMENT_DURATION()">GES_TIMELINE_ELEMENT_DURATION</a>       (obj)
+#define             <a class="link" href="GESTimelineElement.html#GES-TIMELINE-ELEMENT-MAX-DURATION:CAPS" title="GES_TIMELINE_ELEMENT_MAX_DURATION()">GES_TIMELINE_ELEMENT_MAX_DURATION</a>   (obj)
+#define             <a class="link" href="GESTimelineElement.html#GES-TIMELINE-ELEMENT-PRIORITY:CAPS" title="GES_TIMELINE_ELEMENT_PRIORITY()">GES_TIMELINE_ELEMENT_PRIORITY</a>       (obj)
+</pre>
+</div>
+<div class="refsect1">
+<a name="GESTimelineElement.object-hierarchy"></a><h2>Object Hierarchy</h2>
+<pre class="synopsis">
+  <a href="http://library.gnome.org/devel/gobject/unstable/gobject-The-Base-Object-Type.html#GObject">GObject</a>
+   +----<a href="http://library.gnome.org/devel/gobject/unstable/gobject-The-Base-Object-Type.html#GInitiallyUnowned">GInitiallyUnowned</a>
+         +----GESTimelineElement
+               +----<a class="link" href="GESContainer.html" title="GESContainer">GESContainer</a>
+               +----<a class="link" href="GESTrackElement.html" title="GESTrackElement">GESTrackElement</a>
+</pre>
+</div>
+<div class="refsect1">
+<a name="GESTimelineElement.implemented-interfaces"></a><h2>Implemented Interfaces</h2>
+<p>
+GESTimelineElement implements
+ <a class="link" href="ges-GESExtractableInterface.html#GESExtractable">GESExtractable</a> and  <a class="link" href="GESMetaContainer.html" title="GESMetaContainer">GESMetaContainer</a>.</p>
+</div>
+<div class="refsect1">
+<a name="GESTimelineElement.description"></a><h2>Description</h2>
+<p>
+The GESTimelineElement base class implements the notion of timing as well
+as priority. A GESTimelineElement can have a parent object which will be
+responsible for controlling its timing properties.
+</p>
+</div>
+<div class="refsect1">
+<a name="GESTimelineElement.details"></a><h2>Details</h2>
+<div class="refsect2">
+<a name="GESTimelineElement-struct"></a><h3>GESTimelineElement</h3>
+<pre class="programlisting">typedef struct {
+  /*&lt; read only &gt;*/
+  GESTimelineElement *parent;
+  GESAsset *asset;
+  GstClockTime start;
+  GstClockTime inpoint;
+  GstClockTime duration;
+  GstClockTime maxduration;
+  guint32 priority;
+  GESTimeline *timeline;
+} GESTimelineElement;
+</pre>
+<p>
+Those filed can be accessed from outside but in no case should
+be changed from there. Subclasses can write them but should make
+sure to properly call g_object_notify.
+</p>
+<div class="variablelist"><table border="0" class="variablelist">
+<colgroup>
+<col align="left" valign="top">
+<col>
+</colgroup>
+<tbody>
+<tr>
+<td><p><span class="term"><a class="link" href="GESTimelineElement.html" title="GESTimelineElement"><span class="type">GESTimelineElement</span></a> *<em class="structfield"><code><a name="GESTimelineElement-struct.parent"></a>parent</code></em>;</span></p></td>
+<td>The <a class="link" href="GESTimelineElement.html" title="GESTimelineElement"><span class="type">GESTimelineElement</span></a> that controls the object</td>
+</tr>
+<tr>
+<td><p><span class="term"><a class="link" href="GESAsset.html" title="GESAsset"><span class="type">GESAsset</span></a> *<em class="structfield"><code><a name="GESTimelineElement-struct.asset"></a>asset</code></em>;</span></p></td>
+<td>The <a class="link" href="GESAsset.html" title="GESAsset"><span class="type">GESAsset</span></a> from which the object has been extracted</td>
+</tr>
+<tr>
+<td><p><span class="term"><a href="http://gstreamer.freedesktop.org/data/doc/gstreamer/head/gstreamer/html/GstClock.html#GstClockTime"><span class="type">GstClockTime</span></a> <em class="structfield"><code><a name="GESTimelineElement-struct.start"></a>start</code></em>;</span></p></td>
+<td>position (in time) of the object</td>
+</tr>
+<tr>
+<td><p><span class="term"><a href="http://gstreamer.freedesktop.org/data/doc/gstreamer/head/gstreamer/html/GstClock.html#GstClockTime"><span class="type">GstClockTime</span></a> <em class="structfield"><code><a name="GESTimelineElement-struct.inpoint"></a>inpoint</code></em>;</span></p></td>
+<td>Position in the media from which the object should be used</td>
+</tr>
+<tr>
+<td><p><span class="term"><a href="http://gstreamer.freedesktop.org/data/doc/gstreamer/head/gstreamer/html/GstClock.html#GstClockTime"><span class="type">GstClockTime</span></a> <em class="structfield"><code><a name="GESTimelineElement-struct.duration"></a>duration</code></em>;</span></p></td>
+<td>duration of the object to be used</td>
+</tr>
+<tr>
+<td><p><span class="term"><a href="http://gstreamer.freedesktop.org/data/doc/gstreamer/head/gstreamer/html/GstClock.html#GstClockTime"><span class="type">GstClockTime</span></a> <em class="structfield"><code><a name="GESTimelineElement-struct.maxduration"></a>maxduration</code></em>;</span></p></td>
+<td>The maximum duration the object can have</td>
+</tr>
+<tr>
+<td><p><span class="term"><a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#guint32"><span class="type">guint32</span></a> <em class="structfield"><code><a name="GESTimelineElement-struct.priority"></a>priority</code></em>;</span></p></td>
+<td>priority of the object in the layer (0:top priority)</td>
+</tr>
+<tr>
+<td><p><span class="term"><a class="link" href="GESTimeline.html" title="GESTimeline"><span class="type">GESTimeline</span></a> *<em class="structfield"><code><a name="GESTimelineElement-struct.timeline"></a>timeline</code></em>;</span></p></td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<hr>
+<div class="refsect2">
+<a name="GESTimelineElementClass"></a><h3>GESTimelineElementClass</h3>
+<pre class="programlisting">typedef struct {
+  GInitiallyUnownedClass parent_class;
+
+  gboolean (*set_parent)       (GESTimelineElement * self, GESTimelineElement *parent);
+  gboolean (*set_start)        (GESTimelineElement * self, GstClockTime start);
+  gboolean (*set_inpoint)      (GESTimelineElement * self, GstClockTime inpoint);
+  gboolean (*set_duration)     (GESTimelineElement * self, GstClockTime duration);
+  gboolean (*set_max_duration) (GESTimelineElement * self, GstClockTime maxduration);
+  gboolean (*set_priority)     (GESTimelineElement * self, guint32 priority);
+
+  gboolean (*ripple)           (GESTimelineElement *self, guint64  start);
+  gboolean (*ripple_end)       (GESTimelineElement *self, guint64  end);
+  gboolean (*roll_start)       (GESTimelineElement *self, guint64  start);
+  gboolean (*roll_end)         (GESTimelineElement *self, guint64  end);
+  gboolean (*trim)             (GESTimelineElement *self, guint64  start);
+  void (*deep_copy)            (GESTimelineElement *self, GESTimelineElement *copy);
+} GESTimelineElementClass;
+</pre>
+<p>
+The GESTimelineElement base class. Subclasses should override at least
+<em class="parameter"><code>set_start</code></em> <em class="parameter"><code>set_inpoint</code></em> <em class="parameter"><code>set_duration</code></em> <em class="parameter"><code>ripple</code></em> <em class="parameter"><code>ripple_end</code></em> <em class="parameter"><code>roll_start</code></em>
+<em class="parameter"><code>roll_end</code></em> and <em class="parameter"><code>trim</code></em>.
+</p>
+<p>
+Vmethods in subclasses should apply all the operation they need to but
+the real method implementation is in charge of setting the proper field,
+and emit the notify signal.
+</p>
+<div class="variablelist"><table border="0" class="variablelist">
+<colgroup>
+<col align="left" valign="top">
+<col>
+</colgroup>
+<tbody>
+<tr>
+<td><p><span class="term"><a href="http://library.gnome.org/devel/gobject/unstable/gobject-The-Base-Object-Type.html#GInitiallyUnownedClass"><span class="type">GInitiallyUnownedClass</span></a> <em class="structfield"><code><a name="GESTimelineElementClass.parent-class"></a>parent_class</code></em>;</span></p></td>
+<td></td>
+</tr>
+<tr>
+<td><p><span class="term"><em class="structfield"><code><a name="GESTimelineElementClass.set-parent"></a>set_parent</code></em> ()</span></p></td>
+<td>method to set the parent of a <a class="link" href="GESTimelineElement.html" title="GESTimelineElement"><span class="type">GESTimelineElement</span></a>.</td>
+</tr>
+<tr>
+<td><p><span class="term"><em class="structfield"><code><a name="GESTimelineElementClass.set-start"></a>set_start</code></em> ()</span></p></td>
+<td>method to set the start of a <a class="link" href="GESTimelineElement.html" title="GESTimelineElement"><span class="type">GESTimelineElement</span></a>
+</td>
+</tr>
+<tr>
+<td><p><span class="term"><em class="structfield"><code><a name="GESTimelineElementClass.set-inpoint"></a>set_inpoint</code></em> ()</span></p></td>
+<td>method to set the inpoint of a <a class="link" href="GESTimelineElement.html" title="GESTimelineElement"><span class="type">GESTimelineElement</span></a>
+</td>
+</tr>
+<tr>
+<td><p><span class="term"><em class="structfield"><code><a name="GESTimelineElementClass.set-duration"></a>set_duration</code></em> ()</span></p></td>
+<td>method to set the duration of a <a class="link" href="GESTimelineElement.html" title="GESTimelineElement"><span class="type">GESTimelineElement</span></a>
+</td>
+</tr>
+<tr>
+<td><p><span class="term"><em class="structfield"><code><a name="GESTimelineElementClass.set-max-duration"></a>set_max_duration</code></em> ()</span></p></td>
+<td>method to set the maximun duration of a <a class="link" href="GESTimelineElement.html" title="GESTimelineElement"><span class="type">GESTimelineElement</span></a>
+</td>
+</tr>
+<tr>
+<td><p><span class="term"><em class="structfield"><code><a name="GESTimelineElementClass.set-priority"></a>set_priority</code></em> ()</span></p></td>
+<td>method to set the priority of a <a class="link" href="GESTimelineElement.html" title="GESTimelineElement"><span class="type">GESTimelineElement</span></a>
+</td>
+</tr>
+<tr>
+<td><p><span class="term"><em class="structfield"><code><a name="GESTimelineElementClass.ripple"></a>ripple</code></em> ()</span></p></td>
+<td>method to ripple an object</td>
+</tr>
+<tr>
+<td><p><span class="term"><em class="structfield"><code><a name="GESTimelineElementClass.ripple-end"></a>ripple_end</code></em> ()</span></p></td>
+<td>method to ripple an object on its <a class="link" href="ges-GES-Enums.html#GES-EDGE-END:CAPS"><span class="type">GES_EDGE_END</span></a> edge</td>
+</tr>
+<tr>
+<td><p><span class="term"><em class="structfield"><code><a name="GESTimelineElementClass.roll-start"></a>roll_start</code></em> ()</span></p></td>
+<td>method to roll an object on its <a class="link" href="ges-GES-Enums.html#GES-EDGE-START:CAPS"><span class="type">GES_EDGE_START</span></a> edge</td>
+</tr>
+<tr>
+<td><p><span class="term"><em class="structfield"><code><a name="GESTimelineElementClass.roll-end"></a>roll_end</code></em> ()</span></p></td>
+<td>method to roll an object on its <a class="link" href="ges-GES-Enums.html#GES-EDGE-END:CAPS"><span class="type">GES_EDGE_END</span></a> edge</td>
+</tr>
+<tr>
+<td><p><span class="term"><em class="structfield"><code><a name="GESTimelineElementClass.trim"></a>trim</code></em> ()</span></p></td>
+<td>method to trim an object</td>
+</tr>
+<tr>
+<td><p><span class="term"><em class="structfield"><code><a name="GESTimelineElementClass.deep-copy"></a>deep_copy</code></em> ()</span></p></td>
+<td>Copy the children properties of <em class="parameter"><code>self</code></em> into <em class="parameter"><code>copy</code></em>
+</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<hr>
+<div class="refsect2">
+<a name="ges-timeline-element-set-parent"></a><h3>ges_timeline_element_set_parent ()</h3>
+<pre class="programlisting"><a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gboolean"><span class="returnvalue">gboolean</span></a>            ges_timeline_element_set_parent     (<em class="parameter"><code><a class="link" href="GESTimelineElement.html" title="GESTimelineElement"><span class="type">GESTimelineElement</span></a> *self</code></em>,
+                                                         <em class="parameter"><code><a class="link" href="GESTimelineElement.html" title="GESTimelineElement"><span class="type">GESTimelineElement</span></a> *parent</code></em>);</pre>
+<p>
+Sets the parent of <em class="parameter"><code>self</code></em> to <em class="parameter"><code>parent</code></em>. The object's reference count will
+be incremented, and any floating reference will be removed (see <a href="http://gstreamer.freedesktop.org/data/doc/gstreamer/head/gstreamer/html/GstObject.html#gst-object-ref-sink"><code class="function">gst_object_ref_sink()</code></a>).
+</p>
+<div class="variablelist"><table border="0" class="variablelist">
+<colgroup>
+<col align="left" valign="top">
+<col>
+</colgroup>
+<tbody>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>self</code></em> :</span></p></td>
+<td>a <a class="link" href="GESTimelineElement.html" title="GESTimelineElement"><span class="type">GESTimelineElement</span></a>
+</td>
+</tr>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>parent</code></em> :</span></p></td>
+<td>new parent of self</td>
+</tr>
+<tr>
+<td><p><span class="term"><span class="emphasis"><em>Returns</em></span> :</span></p></td>
+<td>
+<a href="http://library.gnome.org/devel/glib/unstable/glib-Standard-Macros.html#TRUE:CAPS"><code class="literal">TRUE</code></a> if <em class="parameter"><code>parent</code></em> could be set or <a href="http://library.gnome.org/devel/glib/unstable/glib-Standard-Macros.html#FALSE:CAPS"><code class="literal">FALSE</code></a> when <em class="parameter"><code>self</code></em>
+already had a parent or <em class="parameter"><code>self</code></em> and <em class="parameter"><code>parent</code></em> are the same.</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<hr>
+<div class="refsect2">
+<a name="ges-timeline-element-get-parent"></a><h3>ges_timeline_element_get_parent ()</h3>
+<pre class="programlisting"><a class="link" href="GESTimelineElement.html" title="GESTimelineElement"><span class="returnvalue">GESTimelineElement</span></a> * ges_timeline_element_get_parent    (<em class="parameter"><code><a class="link" href="GESTimelineElement.html" title="GESTimelineElement"><span class="type">GESTimelineElement</span></a> *self</code></em>);</pre>
+<p>
+Returns the parent of <em class="parameter"><code>self</code></em>. This function increases the refcount
+of the parent object so you should <a href="http://gstreamer.freedesktop.org/data/doc/gstreamer/head/gstreamer/html/GstObject.html#gst-object-unref"><code class="function">gst_object_unref()</code></a> it after usage.
+</p>
+<div class="variablelist"><table border="0" class="variablelist">
+<colgroup>
+<col align="left" valign="top">
+<col>
+</colgroup>
+<tbody>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>self</code></em> :</span></p></td>
+<td>a <a class="link" href="GESTimelineElement.html" title="GESTimelineElement"><span class="type">GESTimelineElement</span></a>
+</td>
+</tr>
+<tr>
+<td><p><span class="term"><span class="emphasis"><em>Returns</em></span> :</span></p></td>
+<td>parent of <em class="parameter"><code>self</code></em>, this can be <a href="http://library.gnome.org/devel/glib/unstable/glib-Standard-Macros.html#NULL:CAPS"><code class="literal">NULL</code></a> if <em class="parameter"><code>self</code></em>
+has no parent. unref after usage. <span class="annotation">[<acronym title="Free data after the code is done."><span class="acronym">transfer full</span></acronym>]</span>
+</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<hr>
+<div class="refsect2">
+<a name="ges-timeline-element-set-timeline"></a><h3>ges_timeline_element_set_timeline ()</h3>
+<pre class="programlisting"><a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gboolean"><span class="returnvalue">gboolean</span></a>            ges_timeline_element_set_timeline   (<em class="parameter"><code><a class="link" href="GESTimelineElement.html" title="GESTimelineElement"><span class="type">GESTimelineElement</span></a> *self</code></em>,
+                                                         <em class="parameter"><code><a class="link" href="GESTimeline.html" title="GESTimeline"><span class="type">GESTimeline</span></a> *timeline</code></em>);</pre>
+<p>
+Sets the timeline of <em class="parameter"><code>self</code></em> to <em class="parameter"><code>timeline</code></em>.
+</p>
+<div class="variablelist"><table border="0" class="variablelist">
+<colgroup>
+<col align="left" valign="top">
+<col>
+</colgroup>
+<tbody>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>self</code></em> :</span></p></td>
+<td>a <a class="link" href="GESTimelineElement.html" title="GESTimelineElement"><span class="type">GESTimelineElement</span></a>
+</td>
+</tr>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>timeline</code></em> :</span></p></td>
+<td>The <a class="link" href="GESTimeline.html" title="GESTimeline"><span class="type">GESTimeline</span></a> <em class="parameter"><code>self</code></em> is in</td>
+</tr>
+<tr>
+<td><p><span class="term"><span class="emphasis"><em>Returns</em></span> :</span></p></td>
+<td>
+<a href="http://library.gnome.org/devel/glib/unstable/glib-Standard-Macros.html#TRUE:CAPS"><code class="literal">TRUE</code></a> if <em class="parameter"><code>timeline</code></em> could be set or <a href="http://library.gnome.org/devel/glib/unstable/glib-Standard-Macros.html#FALSE:CAPS"><code class="literal">FALSE</code></a> when <em class="parameter"><code>timeline</code></em>
+already had a timeline.</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<hr>
+<div class="refsect2">
+<a name="ges-timeline-element-get-timeline"></a><h3>ges_timeline_element_get_timeline ()</h3>
+<pre class="programlisting"><a class="link" href="GESTimeline.html" title="GESTimeline"><span class="returnvalue">GESTimeline</span></a> *       ges_timeline_element_get_timeline   (<em class="parameter"><code><a class="link" href="GESTimelineElement.html" title="GESTimelineElement"><span class="type">GESTimelineElement</span></a> *self</code></em>);</pre>
+<p>
+Returns the timeline of <em class="parameter"><code>self</code></em>. This function increases the refcount
+of the timeline so you should <a href="http://gstreamer.freedesktop.org/data/doc/gstreamer/head/gstreamer/html/GstObject.html#gst-object-unref"><code class="function">gst_object_unref()</code></a> it after usage.
+</p>
+<div class="variablelist"><table border="0" class="variablelist">
+<colgroup>
+<col align="left" valign="top">
+<col>
+</colgroup>
+<tbody>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>self</code></em> :</span></p></td>
+<td>a <a class="link" href="GESTimelineElement.html" title="GESTimelineElement"><span class="type">GESTimelineElement</span></a>
+</td>
+</tr>
+<tr>
+<td><p><span class="term"><span class="emphasis"><em>Returns</em></span> :</span></p></td>
+<td>timeline of <em class="parameter"><code>self</code></em>, this can be <a href="http://library.gnome.org/devel/glib/unstable/glib-Standard-Macros.html#NULL:CAPS"><code class="literal">NULL</code></a> if <em class="parameter"><code>self</code></em>
+has no timeline. unref after usage. <span class="annotation">[<acronym title="Free data after the code is done."><span class="acronym">transfer full</span></acronym>]</span>
+</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<hr>
+<div class="refsect2">
+<a name="ges-timeline-element-set-start"></a><h3>ges_timeline_element_set_start ()</h3>
+<pre class="programlisting"><span class="returnvalue">void</span>                ges_timeline_element_set_start      (<em class="parameter"><code><a class="link" href="GESTimelineElement.html" title="GESTimelineElement"><span class="type">GESTimelineElement</span></a> *self</code></em>,
+                                                         <em class="parameter"><code><a href="http://gstreamer.freedesktop.org/data/doc/gstreamer/head/gstreamer/html/GstClock.html#GstClockTime"><span class="type">GstClockTime</span></a> start</code></em>);</pre>
+<p>
+Set the position of the object in its containing layer
+</p>
+<p>
+Note that if the timeline snap-distance property of the timeline containing
+<em class="parameter"><code>self</code></em> is set, <em class="parameter"><code>self</code></em> will properly snap to its neighboors.
+</p>
+<div class="variablelist"><table border="0" class="variablelist">
+<colgroup>
+<col align="left" valign="top">
+<col>
+</colgroup>
+<tbody>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>self</code></em> :</span></p></td>
+<td>a <a class="link" href="GESTimelineElement.html" title="GESTimelineElement"><span class="type">GESTimelineElement</span></a>
+</td>
+</tr>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>start</code></em> :</span></p></td>
+<td>the position in <a href="http://gstreamer.freedesktop.org/data/doc/gstreamer/head/gstreamer/html/GstClock.html#GstClockTime"><span class="type">GstClockTime</span></a>
+</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<hr>
+<div class="refsect2">
+<a name="ges-timeline-element-set-inpoint"></a><h3>ges_timeline_element_set_inpoint ()</h3>
+<pre class="programlisting"><span class="returnvalue">void</span>                ges_timeline_element_set_inpoint    (<em class="parameter"><code><a class="link" href="GESTimelineElement.html" title="GESTimelineElement"><span class="type">GESTimelineElement</span></a> *self</code></em>,
+                                                         <em class="parameter"><code><a href="http://gstreamer.freedesktop.org/data/doc/gstreamer/head/gstreamer/html/GstClock.html#GstClockTime"><span class="type">GstClockTime</span></a> inpoint</code></em>);</pre>
+<p>
+Set the in-point, that is the moment at which the <em class="parameter"><code>self</code></em> will start
+outputting data from its contents.
+</p>
+<div class="variablelist"><table border="0" class="variablelist">
+<colgroup>
+<col align="left" valign="top">
+<col>
+</colgroup>
+<tbody>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>self</code></em> :</span></p></td>
+<td>a <a class="link" href="GESTimelineElement.html" title="GESTimelineElement"><span class="type">GESTimelineElement</span></a>
+</td>
+</tr>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>inpoint</code></em> :</span></p></td>
+<td>the in-point in <a href="http://gstreamer.freedesktop.org/data/doc/gstreamer/head/gstreamer/html/GstClock.html#GstClockTime"><span class="type">GstClockTime</span></a>
+</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<hr>
+<div class="refsect2">
+<a name="ges-timeline-element-set-duration"></a><h3>ges_timeline_element_set_duration ()</h3>
+<pre class="programlisting"><span class="returnvalue">void</span>                ges_timeline_element_set_duration   (<em class="parameter"><code><a class="link" href="GESTimelineElement.html" title="GESTimelineElement"><span class="type">GESTimelineElement</span></a> *self</code></em>,
+                                                         <em class="parameter"><code><a href="http://gstreamer.freedesktop.org/data/doc/gstreamer/head/gstreamer/html/GstClock.html#GstClockTime"><span class="type">GstClockTime</span></a> duration</code></em>);</pre>
+<p>
+Set the duration of the object
+</p>
+<p>
+Note that if the timeline snap-distance property of the timeline containing
+<em class="parameter"><code>self</code></em> is set, <em class="parameter"><code>self</code></em> will properly snap to its neighboors.
+</p>
+<div class="variablelist"><table border="0" class="variablelist">
+<colgroup>
+<col align="left" valign="top">
+<col>
+</colgroup>
+<tbody>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>self</code></em> :</span></p></td>
+<td>a <a class="link" href="GESTimelineElement.html" title="GESTimelineElement"><span class="type">GESTimelineElement</span></a>
+</td>
+</tr>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>duration</code></em> :</span></p></td>
+<td>the duration in <a href="http://gstreamer.freedesktop.org/data/doc/gstreamer/head/gstreamer/html/GstClock.html#GstClockTime"><span class="type">GstClockTime</span></a>
+</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<hr>
+<div class="refsect2">
+<a name="ges-timeline-element-set-max-duration"></a><h3>ges_timeline_element_set_max_duration ()</h3>
+<pre class="programlisting"><span class="returnvalue">void</span>                ges_timeline_element_set_max_duration
+                                                        (<em class="parameter"><code><a class="link" href="GESTimelineElement.html" title="GESTimelineElement"><span class="type">GESTimelineElement</span></a> *self</code></em>,
+                                                         <em class="parameter"><code><a href="http://gstreamer.freedesktop.org/data/doc/gstreamer/head/gstreamer/html/GstClock.html#GstClockTime"><span class="type">GstClockTime</span></a> maxduration</code></em>);</pre>
+<p>
+Set the maximun duration of the object
+</p>
+<div class="variablelist"><table border="0" class="variablelist">
+<colgroup>
+<col align="left" valign="top">
+<col>
+</colgroup>
+<tbody>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>self</code></em> :</span></p></td>
+<td>a <a class="link" href="GESTimelineElement.html" title="GESTimelineElement"><span class="type">GESTimelineElement</span></a>
+</td>
+</tr>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>maxduration</code></em> :</span></p></td>
+<td>the maximum duration in <a href="http://gstreamer.freedesktop.org/data/doc/gstreamer/head/gstreamer/html/GstClock.html#GstClockTime"><span class="type">GstClockTime</span></a>
+</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<hr>
+<div class="refsect2">
+<a name="ges-timeline-element-set-priority"></a><h3>ges_timeline_element_set_priority ()</h3>
+<pre class="programlisting"><span class="returnvalue">void</span>                ges_timeline_element_set_priority   (<em class="parameter"><code><a class="link" href="GESTimelineElement.html" title="GESTimelineElement"><span class="type">GESTimelineElement</span></a> *self</code></em>,
+                                                         <em class="parameter"><code><a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#guint32"><span class="type">guint32</span></a> priority</code></em>);</pre>
+<p>
+Sets the priority of the object within the containing layer
+</p>
+<div class="variablelist"><table border="0" class="variablelist">
+<colgroup>
+<col align="left" valign="top">
+<col>
+</colgroup>
+<tbody>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>self</code></em> :</span></p></td>
+<td>a <a class="link" href="GESTimelineElement.html" title="GESTimelineElement"><span class="type">GESTimelineElement</span></a>
+</td>
+</tr>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>priority</code></em> :</span></p></td>
+<td>the priority</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<hr>
+<div class="refsect2">
+<a name="ges-timeline-element-get-start"></a><h3>ges_timeline_element_get_start ()</h3>
+<pre class="programlisting"><a href="http://gstreamer.freedesktop.org/data/doc/gstreamer/head/gstreamer/html/GstClock.html#GstClockTime"><span class="returnvalue">GstClockTime</span></a>        ges_timeline_element_get_start      (<em class="parameter"><code><a class="link" href="GESTimelineElement.html" title="GESTimelineElement"><span class="type">GESTimelineElement</span></a> *self</code></em>);</pre>
+<div class="variablelist"><table border="0" class="variablelist">
+<colgroup>
+<col align="left" valign="top">
+<col>
+</colgroup>
+<tbody>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>self</code></em> :</span></p></td>
+<td>a <a class="link" href="GESTimelineElement.html" title="GESTimelineElement"><span class="type">GESTimelineElement</span></a>
+</td>
+</tr>
+<tr>
+<td><p><span class="term"><span class="emphasis"><em>Returns</em></span> :</span></p></td>
+<td>The <em class="parameter"><code>start</code></em> of <em class="parameter"><code>self</code></em>
+</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<hr>
+<div class="refsect2">
+<a name="ges-timeline-element-get-inpoint"></a><h3>ges_timeline_element_get_inpoint ()</h3>
+<pre class="programlisting"><a href="http://gstreamer.freedesktop.org/data/doc/gstreamer/head/gstreamer/html/GstClock.html#GstClockTime"><span class="returnvalue">GstClockTime</span></a>        ges_timeline_element_get_inpoint    (<em class="parameter"><code><a class="link" href="GESTimelineElement.html" title="GESTimelineElement"><span class="type">GESTimelineElement</span></a> *self</code></em>);</pre>
+<div class="variablelist"><table border="0" class="variablelist">
+<colgroup>
+<col align="left" valign="top">
+<col>
+</colgroup>
+<tbody>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>self</code></em> :</span></p></td>
+<td>a <a class="link" href="GESTimelineElement.html" title="GESTimelineElement"><span class="type">GESTimelineElement</span></a>
+</td>
+</tr>
+<tr>
+<td><p><span class="term"><span class="emphasis"><em>Returns</em></span> :</span></p></td>
+<td>The <em class="parameter"><code>inpoint</code></em> of <em class="parameter"><code>self</code></em>
+</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<hr>
+<div class="refsect2">
+<a name="ges-timeline-element-get-duration"></a><h3>ges_timeline_element_get_duration ()</h3>
+<pre class="programlisting"><a href="http://gstreamer.freedesktop.org/data/doc/gstreamer/head/gstreamer/html/GstClock.html#GstClockTime"><span class="returnvalue">GstClockTime</span></a>        ges_timeline_element_get_duration   (<em class="parameter"><code><a class="link" href="GESTimelineElement.html" title="GESTimelineElement"><span class="type">GESTimelineElement</span></a> *self</code></em>);</pre>
+<div class="variablelist"><table border="0" class="variablelist">
+<colgroup>
+<col align="left" valign="top">
+<col>
+</colgroup>
+<tbody>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>self</code></em> :</span></p></td>
+<td>a <a class="link" href="GESTimelineElement.html" title="GESTimelineElement"><span class="type">GESTimelineElement</span></a>
+</td>
+</tr>
+<tr>
+<td><p><span class="term"><span class="emphasis"><em>Returns</em></span> :</span></p></td>
+<td>The <em class="parameter"><code>duration</code></em> of <em class="parameter"><code>self</code></em>
+</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<hr>
+<div class="refsect2">
+<a name="ges-timeline-element-get-max-duration"></a><h3>ges_timeline_element_get_max_duration ()</h3>
+<pre class="programlisting"><a href="http://gstreamer.freedesktop.org/data/doc/gstreamer/head/gstreamer/html/GstClock.html#GstClockTime"><span class="returnvalue">GstClockTime</span></a>        ges_timeline_element_get_max_duration
+                                                        (<em class="parameter"><code><a class="link" href="GESTimelineElement.html" title="GESTimelineElement"><span class="type">GESTimelineElement</span></a> *self</code></em>);</pre>
+<div class="variablelist"><table border="0" class="variablelist">
+<colgroup>
+<col align="left" valign="top">
+<col>
+</colgroup>
+<tbody>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>self</code></em> :</span></p></td>
+<td>a <a class="link" href="GESTimelineElement.html" title="GESTimelineElement"><span class="type">GESTimelineElement</span></a>
+</td>
+</tr>
+<tr>
+<td><p><span class="term"><span class="emphasis"><em>Returns</em></span> :</span></p></td>
+<td>The <em class="parameter"><code>maxduration</code></em> of <em class="parameter"><code>self</code></em>
+</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<hr>
+<div class="refsect2">
+<a name="ges-timeline-element-get-priority"></a><h3>ges_timeline_element_get_priority ()</h3>
+<pre class="programlisting"><a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#guint32"><span class="returnvalue">guint32</span></a>             ges_timeline_element_get_priority   (<em class="parameter"><code><a class="link" href="GESTimelineElement.html" title="GESTimelineElement"><span class="type">GESTimelineElement</span></a> *self</code></em>);</pre>
+<div class="variablelist"><table border="0" class="variablelist">
+<colgroup>
+<col align="left" valign="top">
+<col>
+</colgroup>
+<tbody>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>self</code></em> :</span></p></td>
+<td>a <a class="link" href="GESTimelineElement.html" title="GESTimelineElement"><span class="type">GESTimelineElement</span></a>
+</td>
+</tr>
+<tr>
+<td><p><span class="term"><span class="emphasis"><em>Returns</em></span> :</span></p></td>
+<td>The <em class="parameter"><code>priority</code></em> of <em class="parameter"><code>self</code></em>
+</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<hr>
+<div class="refsect2">
+<a name="ges-timeline-element-ripple"></a><h3>ges_timeline_element_ripple ()</h3>
+<pre class="programlisting"><a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gboolean"><span class="returnvalue">gboolean</span></a>            ges_timeline_element_ripple         (<em class="parameter"><code><a class="link" href="GESTimelineElement.html" title="GESTimelineElement"><span class="type">GESTimelineElement</span></a> *self</code></em>,
+                                                         <em class="parameter"><code><a href="http://gstreamer.freedesktop.org/data/doc/gstreamer/head/gstreamer/html/GstClock.html#GstClockTime"><span class="type">GstClockTime</span></a> start</code></em>);</pre>
+<p>
+Edits <em class="parameter"><code>self</code></em> in ripple mode. It allows you to modify the
+start of <em class="parameter"><code>self</code></em> and move the following neighbours accordingly.
+This will change the overall timeline duration.
+</p>
+<div class="variablelist"><table border="0" class="variablelist">
+<colgroup>
+<col align="left" valign="top">
+<col>
+</colgroup>
+<tbody>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>self</code></em> :</span></p></td>
+<td>The <a class="link" href="GESTimelineElement.html" title="GESTimelineElement"><span class="type">GESTimelineElement</span></a> to ripple.</td>
+</tr>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>start</code></em> :</span></p></td>
+<td>The new start of <em class="parameter"><code>self</code></em> in ripple mode.</td>
+</tr>
+<tr>
+<td><p><span class="term"><span class="emphasis"><em>Returns</em></span> :</span></p></td>
+<td>
+<a href="http://library.gnome.org/devel/glib/unstable/glib-Standard-Macros.html#TRUE:CAPS"><code class="literal">TRUE</code></a> if the self as been rippled properly, <a href="http://library.gnome.org/devel/glib/unstable/glib-Standard-Macros.html#FALSE:CAPS"><code class="literal">FALSE</code></a> if an error
+occured</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<hr>
+<div class="refsect2">
+<a name="ges-timeline-element-ripple-end"></a><h3>ges_timeline_element_ripple_end ()</h3>
+<pre class="programlisting"><a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gboolean"><span class="returnvalue">gboolean</span></a>            ges_timeline_element_ripple_end     (<em class="parameter"><code><a class="link" href="GESTimelineElement.html" title="GESTimelineElement"><span class="type">GESTimelineElement</span></a> *self</code></em>,
+                                                         <em class="parameter"><code><a href="http://gstreamer.freedesktop.org/data/doc/gstreamer/head/gstreamer/html/GstClock.html#GstClockTime"><span class="type">GstClockTime</span></a> end</code></em>);</pre>
+<p>
+Edits <em class="parameter"><code>self</code></em> in ripple mode. It allows you to modify the
+duration of a <em class="parameter"><code>self</code></em> and move the following neighbours accordingly.
+This will change the overall timeline duration.
+</p>
+<div class="variablelist"><table border="0" class="variablelist">
+<colgroup>
+<col align="left" valign="top">
+<col>
+</colgroup>
+<tbody>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>self</code></em> :</span></p></td>
+<td>The <a class="link" href="GESTimelineElement.html" title="GESTimelineElement"><span class="type">GESTimelineElement</span></a> to ripple.</td>
+</tr>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>end</code></em> :</span></p></td>
+<td>The new end (start + duration) of <em class="parameter"><code>self</code></em> in ripple mode. It will
+basically only change the duration of <em class="parameter"><code>self</code></em>.</td>
+</tr>
+<tr>
+<td><p><span class="term"><span class="emphasis"><em>Returns</em></span> :</span></p></td>
+<td>
+<a href="http://library.gnome.org/devel/glib/unstable/glib-Standard-Macros.html#TRUE:CAPS"><code class="literal">TRUE</code></a> if the self as been rippled properly, <a href="http://library.gnome.org/devel/glib/unstable/glib-Standard-Macros.html#FALSE:CAPS"><code class="literal">FALSE</code></a> if an error
+occured</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<hr>
+<div class="refsect2">
+<a name="ges-timeline-element-roll-start"></a><h3>ges_timeline_element_roll_start ()</h3>
+<pre class="programlisting"><a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gboolean"><span class="returnvalue">gboolean</span></a>            ges_timeline_element_roll_start     (<em class="parameter"><code><a class="link" href="GESTimelineElement.html" title="GESTimelineElement"><span class="type">GESTimelineElement</span></a> *self</code></em>,
+                                                         <em class="parameter"><code><a href="http://gstreamer.freedesktop.org/data/doc/gstreamer/head/gstreamer/html/GstClock.html#GstClockTime"><span class="type">GstClockTime</span></a> start</code></em>);</pre>
+<p>
+Edits <em class="parameter"><code>self</code></em> in roll mode. It allows you to modify the
+start and inpoint of a <em class="parameter"><code>self</code></em> and "resize" (basicly change the duration
+in this case) of the previous neighbours accordingly.
+This will not change the overall timeline duration.
+</p>
+<div class="variablelist"><table border="0" class="variablelist">
+<colgroup>
+<col align="left" valign="top">
+<col>
+</colgroup>
+<tbody>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>self</code></em> :</span></p></td>
+<td>The <a class="link" href="GESTimelineElement.html" title="GESTimelineElement"><span class="type">GESTimelineElement</span></a> to roll</td>
+</tr>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>start</code></em> :</span></p></td>
+<td>The new start of <em class="parameter"><code>self</code></em> in roll mode, it will also adapat
+the in-point of <em class="parameter"><code>self</code></em> according</td>
+</tr>
+<tr>
+<td><p><span class="term"><span class="emphasis"><em>Returns</em></span> :</span></p></td>
+<td>
+<a href="http://library.gnome.org/devel/glib/unstable/glib-Standard-Macros.html#TRUE:CAPS"><code class="literal">TRUE</code></a> if the self as been roll properly, <a href="http://library.gnome.org/devel/glib/unstable/glib-Standard-Macros.html#FALSE:CAPS"><code class="literal">FALSE</code></a> if an error
+occured</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<hr>
+<div class="refsect2">
+<a name="ges-timeline-element-roll-end"></a><h3>ges_timeline_element_roll_end ()</h3>
+<pre class="programlisting"><a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gboolean"><span class="returnvalue">gboolean</span></a>            ges_timeline_element_roll_end       (<em class="parameter"><code><a class="link" href="GESTimelineElement.html" title="GESTimelineElement"><span class="type">GESTimelineElement</span></a> *self</code></em>,
+                                                         <em class="parameter"><code><a href="http://gstreamer.freedesktop.org/data/doc/gstreamer/head/gstreamer/html/GstClock.html#GstClockTime"><span class="type">GstClockTime</span></a> end</code></em>);</pre>
+<p>
+Edits <em class="parameter"><code>self</code></em> in roll mode. It allows you to modify the
+duration of a <em class="parameter"><code>self</code></em> and trim (basicly change the start + inpoint
+in this case) the following neighbours accordingly.
+This will not change the overall timeline duration.
+</p>
+<div class="variablelist"><table border="0" class="variablelist">
+<colgroup>
+<col align="left" valign="top">
+<col>
+</colgroup>
+<tbody>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>self</code></em> :</span></p></td>
+<td>The <a class="link" href="GESTimelineElement.html" title="GESTimelineElement"><span class="type">GESTimelineElement</span></a> to roll.</td>
+</tr>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>end</code></em> :</span></p></td>
+<td>The new end (start + duration) of <em class="parameter"><code>self</code></em> in roll mode</td>
+</tr>
+<tr>
+<td><p><span class="term"><span class="emphasis"><em>Returns</em></span> :</span></p></td>
+<td>
+<a href="http://library.gnome.org/devel/glib/unstable/glib-Standard-Macros.html#TRUE:CAPS"><code class="literal">TRUE</code></a> if the self as been rolled properly, <a href="http://library.gnome.org/devel/glib/unstable/glib-Standard-Macros.html#FALSE:CAPS"><code class="literal">FALSE</code></a> if an error
+occured</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<hr>
+<div class="refsect2">
+<a name="ges-timeline-element-trim"></a><h3>ges_timeline_element_trim ()</h3>
+<pre class="programlisting"><a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gboolean"><span class="returnvalue">gboolean</span></a>            ges_timeline_element_trim           (<em class="parameter"><code><a class="link" href="GESTimelineElement.html" title="GESTimelineElement"><span class="type">GESTimelineElement</span></a> *self</code></em>,
+                                                         <em class="parameter"><code><a href="http://gstreamer.freedesktop.org/data/doc/gstreamer/head/gstreamer/html/GstClock.html#GstClockTime"><span class="type">GstClockTime</span></a> start</code></em>);</pre>
+<p>
+Edits <em class="parameter"><code>self</code></em> in trim mode. It allows you to modify the
+inpoint and start of <em class="parameter"><code>self</code></em>.
+This will not change the overall timeline duration.
+</p>
+<p>
+Note that to trim the end of an self you can just set its duration. The same way
+as this method, it will take into account the snapping-distance property of the
+timeline in which <em class="parameter"><code>self</code></em> is.
+</p>
+<div class="variablelist"><table border="0" class="variablelist">
+<colgroup>
+<col align="left" valign="top">
+<col>
+</colgroup>
+<tbody>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>self</code></em> :</span></p></td>
+<td>The <a class="link" href="GESTimelineElement.html" title="GESTimelineElement"><span class="type">GESTimelineElement</span></a> to trim.</td>
+</tr>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>start</code></em> :</span></p></td>
+<td>The new start of <em class="parameter"><code>self</code></em> in trim mode, will adapt the inpoint
+of <em class="parameter"><code>self</code></em> accordingly</td>
+</tr>
+<tr>
+<td><p><span class="term"><span class="emphasis"><em>Returns</em></span> :</span></p></td>
+<td>
+<a href="http://library.gnome.org/devel/glib/unstable/glib-Standard-Macros.html#TRUE:CAPS"><code class="literal">TRUE</code></a> if the self as been trimmed properly, <a href="http://library.gnome.org/devel/glib/unstable/glib-Standard-Macros.html#FALSE:CAPS"><code class="literal">FALSE</code></a> if an error
+occured</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<hr>
+<div class="refsect2">
+<a name="ges-timeline-element-get-toplevel-parent"></a><h3>ges_timeline_element_get_toplevel_parent ()</h3>
+<pre class="programlisting"><a class="link" href="GESTimelineElement.html" title="GESTimelineElement"><span class="returnvalue">GESTimelineElement</span></a> * ges_timeline_element_get_toplevel_parent
+                                                        (<em class="parameter"><code><a class="link" href="GESTimelineElement.html" title="GESTimelineElement"><span class="type">GESTimelineElement</span></a> *self</code></em>);</pre>
+<p>
+Gets the toplevel <a class="link" href="GESTimelineElement.html" title="GESTimelineElement"><span class="type">GESTimelineElement</span></a> controlling <em class="parameter"><code>self</code></em>
+</p>
+<div class="variablelist"><table border="0" class="variablelist">
+<colgroup>
+<col align="left" valign="top">
+<col>
+</colgroup>
+<tbody>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>self</code></em> :</span></p></td>
+<td>The <a class="link" href="GESTimelineElement.html" title="GESTimelineElement"><span class="type">GESTimelineElement</span></a> to get the toplevel parent from</td>
+</tr>
+<tr>
+<td><p><span class="term"><span class="emphasis"><em>Returns</em></span> :</span></p></td>
+<td>The toplevel controlling parent of <em class="parameter"><code>self</code></em>. <span class="annotation">[<acronym title="Free data after the code is done."><span class="acronym">transfer full</span></acronym>]</span>
+</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<hr>
+<div class="refsect2">
+<a name="GES-TIMELINE-ELEMENT-PARENT:CAPS"></a><h3>GES_TIMELINE_ELEMENT_PARENT()</h3>
+<pre class="programlisting">#define GES_TIMELINE_ELEMENT_PARENT(obj) (((GESTimelineElement*)obj)-&gt;parent)
+</pre>
+<p>
+The parent of the object.
+</p>
+<div class="variablelist"><table border="0" class="variablelist">
+<colgroup>
+<col align="left" valign="top">
+<col>
+</colgroup>
+<tbody><tr>
+<td><p><span class="term"><em class="parameter"><code>obj</code></em> :</span></p></td>
+<td>a <a class="link" href="GESTimelineElement.html" title="GESTimelineElement"><span class="type">GESTimelineElement</span></a>
+</td>
+</tr></tbody>
+</table></div>
+</div>
+<hr>
+<div class="refsect2">
+<a name="GES-TIMELINE-ELEMENT-TIMELINE:CAPS"></a><h3>GES_TIMELINE_ELEMENT_TIMELINE()</h3>
+<pre class="programlisting">#define GES_TIMELINE_ELEMENT_TIMELINE(obj) (((GESTimelineElement*)obj)-&gt;timeline)
+</pre>
+<p>
+The timeline in which the object is.
+</p>
+<div class="variablelist"><table border="0" class="variablelist">
+<colgroup>
+<col align="left" valign="top">
+<col>
+</colgroup>
+<tbody><tr>
+<td><p><span class="term"><em class="parameter"><code>obj</code></em> :</span></p></td>
+<td>a <a class="link" href="GESTimelineElement.html" title="GESTimelineElement"><span class="type">GESTimelineElement</span></a>
+</td>
+</tr></tbody>
+</table></div>
+</div>
+<hr>
+<div class="refsect2">
+<a name="GES-TIMELINE-ELEMENT-START:CAPS"></a><h3>GES_TIMELINE_ELEMENT_START()</h3>
+<pre class="programlisting">#define GES_TIMELINE_ELEMENT_START(obj) (((GESTimelineElement*)obj)-&gt;start)
+</pre>
+<p>
+The start position of the object (in nanoseconds).
+</p>
+<div class="variablelist"><table border="0" class="variablelist">
+<colgroup>
+<col align="left" valign="top">
+<col>
+</colgroup>
+<tbody><tr>
+<td><p><span class="term"><em class="parameter"><code>obj</code></em> :</span></p></td>
+<td>a <a class="link" href="GESTimelineElement.html" title="GESTimelineElement"><span class="type">GESTimelineElement</span></a>
+</td>
+</tr></tbody>
+</table></div>
+</div>
+<hr>
+<div class="refsect2">
+<a name="GES-TIMELINE-ELEMENT-END:CAPS"></a><h3>GES_TIMELINE_ELEMENT_END()</h3>
+<pre class="programlisting">#define GES_TIMELINE_ELEMENT_END(obj) ((((GESTimelineElement*)obj)-&gt;start) + (((GESTimelineElement*)obj)-&gt;duration))
+</pre>
+<p>
+The end position of the object (in nanoseconds).
+</p>
+<div class="variablelist"><table border="0" class="variablelist">
+<colgroup>
+<col align="left" valign="top">
+<col>
+</colgroup>
+<tbody><tr>
+<td><p><span class="term"><em class="parameter"><code>obj</code></em> :</span></p></td>
+<td>a <a class="link" href="GESTimelineElement.html" title="GESTimelineElement"><span class="type">GESTimelineElement</span></a>
+</td>
+</tr></tbody>
+</table></div>
+</div>
+<hr>
+<div class="refsect2">
+<a name="GES-TIMELINE-ELEMENT-INPOINT:CAPS"></a><h3>GES_TIMELINE_ELEMENT_INPOINT()</h3>
+<pre class="programlisting">#define GES_TIMELINE_ELEMENT_INPOINT(obj) (((GESTimelineElement*)obj)-&gt;inpoint)
+</pre>
+<p>
+The in-point of the object (in nanoseconds).
+</p>
+<div class="variablelist"><table border="0" class="variablelist">
+<colgroup>
+<col align="left" valign="top">
+<col>
+</colgroup>
+<tbody><tr>
+<td><p><span class="term"><em class="parameter"><code>obj</code></em> :</span></p></td>
+<td>a <a class="link" href="GESTimelineElement.html" title="GESTimelineElement"><span class="type">GESTimelineElement</span></a>
+</td>
+</tr></tbody>
+</table></div>
+</div>
+<hr>
+<div class="refsect2">
+<a name="GES-TIMELINE-ELEMENT-DURATION:CAPS"></a><h3>GES_TIMELINE_ELEMENT_DURATION()</h3>
+<pre class="programlisting">#define GES_TIMELINE_ELEMENT_DURATION(obj) (((GESTimelineElement*)obj)-&gt;duration)
+</pre>
+<p>
+The duration of the object (in nanoseconds).
+</p>
+<div class="variablelist"><table border="0" class="variablelist">
+<colgroup>
+<col align="left" valign="top">
+<col>
+</colgroup>
+<tbody><tr>
+<td><p><span class="term"><em class="parameter"><code>obj</code></em> :</span></p></td>
+<td>a <a class="link" href="GESTimelineElement.html" title="GESTimelineElement"><span class="type">GESTimelineElement</span></a>
+</td>
+</tr></tbody>
+</table></div>
+</div>
+<hr>
+<div class="refsect2">
+<a name="GES-TIMELINE-ELEMENT-MAX-DURATION:CAPS"></a><h3>GES_TIMELINE_ELEMENT_MAX_DURATION()</h3>
+<pre class="programlisting">#define GES_TIMELINE_ELEMENT_MAX_DURATION(obj) (((GESTimelineElement*)obj)-&gt;maxduration)
+</pre>
+<p>
+The maximun duration of the object (in nanoseconds).
+</p>
+<div class="variablelist"><table border="0" class="variablelist">
+<colgroup>
+<col align="left" valign="top">
+<col>
+</colgroup>
+<tbody><tr>
+<td><p><span class="term"><em class="parameter"><code>obj</code></em> :</span></p></td>
+<td>a <a class="link" href="GESTimelineElement.html" title="GESTimelineElement"><span class="type">GESTimelineElement</span></a>
+</td>
+</tr></tbody>
+</table></div>
+</div>
+<hr>
+<div class="refsect2">
+<a name="GES-TIMELINE-ELEMENT-PRIORITY:CAPS"></a><h3>GES_TIMELINE_ELEMENT_PRIORITY()</h3>
+<pre class="programlisting">#define GES_TIMELINE_ELEMENT_PRIORITY(obj) (((GESTimelineElement*)obj)-&gt;priority)
+</pre>
+<p>
+The priority of the object.
+</p>
+<div class="variablelist"><table border="0" class="variablelist">
+<colgroup>
+<col align="left" valign="top">
+<col>
+</colgroup>
+<tbody><tr>
+<td><p><span class="term"><em class="parameter"><code>obj</code></em> :</span></p></td>
+<td>a <a class="link" href="GESTimelineElement.html" title="GESTimelineElement"><span class="type">GESTimelineElement</span></a>
+</td>
+</tr></tbody>
+</table></div>
+</div>
+</div>
+</div>
+<div class="footer">
+<hr>
+          Generated by GTK-Doc V1.19</div>
+</body>
+</html>

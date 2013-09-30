@@ -1,0 +1,128 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>GESVideoUriSource</title>
+<meta name="generator" content="DocBook XSL Stylesheets V1.78.1">
+<link rel="home" href="index.html" title="GStreamer Editing Services 1.1.90 Reference Manual">
+<link rel="up" href="ch04.html" title="Track objects">
+<link rel="prev" href="GESAudioUriSource.html" title="GESAudioUriSource">
+<link rel="next" href="GESTitleSource.html" title="GESTitleSource">
+<meta name="generator" content="GTK-Doc V1.19 (XML mode)">
+<link rel="stylesheet" href="style.css" type="text/css">
+</head>
+<body bgcolor="white" text="black" link="#0000FF" vlink="#840084" alink="#0000FF">
+<table class="navigation" id="top" width="100%" summary="Navigation header" cellpadding="2" cellspacing="2">
+<tr valign="middle">
+<td><a accesskey="p" href="GESAudioUriSource.html"><img src="left.png" width="24" height="24" border="0" alt="Prev"></a></td>
+<td><a accesskey="u" href="ch04.html"><img src="up.png" width="24" height="24" border="0" alt="Up"></a></td>
+<td><a accesskey="h" href="index.html"><img src="home.png" width="24" height="24" border="0" alt="Home"></a></td>
+<th width="100%" align="center">GStreamer Editing Services 1.1.90 Reference Manual</th>
+<td><a accesskey="n" href="GESTitleSource.html"><img src="right.png" width="24" height="24" border="0" alt="Next"></a></td>
+</tr>
+<tr><td colspan="5" class="shortcuts">
+<a href="#GESVideoUriSource.synopsis" class="shortcut">Top</a>
+                   | 
+                  <a href="#GESVideoUriSource.description" class="shortcut">Description</a>
+                   | 
+                  <a href="#GESVideoUriSource.object-hierarchy" class="shortcut">Object Hierarchy</a>
+                   | 
+                  <a href="#GESVideoUriSource.implemented-interfaces" class="shortcut">Implemented Interfaces</a>
+                   | 
+                  <a href="#GESVideoUriSource.properties" class="shortcut">Properties</a>
+</td></tr>
+</table>
+<div class="refentry">
+<a name="GESVideoUriSource"></a><div class="titlepage"></div>
+<div class="refnamediv"><table width="100%"><tr>
+<td valign="top">
+<h2><span class="refentrytitle"><a name="GESVideoUriSource.top_of_page"></a>GESVideoUriSource</span></h2>
+<p>GESVideoUriSource — outputs a single video stream from a given file</p>
+</td>
+<td valign="top" align="right"></td>
+</tr></table></div>
+<div class="refsynopsisdiv">
+<a name="GESVideoUriSource.synopsis"></a><h2>Synopsis</h2>
+<pre class="synopsis">
+#include &lt;ges/ges.h&gt;
+
+                    <a class="link" href="GESVideoUriSource.html#GESVideoUriSource-struct" title="GESVideoUriSource">GESVideoUriSource</a>;
+<a class="link" href="GESVideoUriSource.html" title="GESVideoUriSource"><span class="returnvalue">GESVideoUriSource</span></a> * <a class="link" href="GESVideoUriSource.html#ges-video-uri-source-new" title="ges_video_uri_source_new ()">ges_video_uri_source_new</a>            (<em class="parameter"><code><a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gchar"><span class="type">gchar</span></a> *uri</code></em>);
+</pre>
+</div>
+<div class="refsect1">
+<a name="GESVideoUriSource.object-hierarchy"></a><h2>Object Hierarchy</h2>
+<pre class="synopsis">
+  <a href="http://library.gnome.org/devel/gobject/unstable/gobject-The-Base-Object-Type.html#GObject">GObject</a>
+   +----<a href="http://library.gnome.org/devel/gobject/unstable/gobject-The-Base-Object-Type.html#GInitiallyUnowned">GInitiallyUnowned</a>
+         +----<a class="link" href="GESTimelineElement.html" title="GESTimelineElement">GESTimelineElement</a>
+               +----<a class="link" href="GESTrackElement.html" title="GESTrackElement">GESTrackElement</a>
+                     +----<a class="link" href="GESSource.html" title="GESSource">GESSource</a>
+                           +----<a class="link" href="GESVideoSource.html" title="GESVideoSource">GESVideoSource</a>
+                                 +----GESVideoUriSource
+</pre>
+</div>
+<div class="refsect1">
+<a name="GESVideoUriSource.implemented-interfaces"></a><h2>Implemented Interfaces</h2>
+<p>
+GESVideoUriSource implements
+ <a class="link" href="ges-GESExtractableInterface.html#GESExtractable">GESExtractable</a> and  <a class="link" href="GESMetaContainer.html" title="GESMetaContainer">GESMetaContainer</a>.</p>
+</div>
+<div class="refsect1">
+<a name="GESVideoUriSource.properties"></a><h2>Properties</h2>
+<pre class="synopsis">
+  "<a class="link" href="GESVideoUriSource.html#GESVideoUriSource--uri" title='The "uri" property'>uri</a>"                      <a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gchar"><span class="type">gchar</span></a>*                : Read / Write / Construct Only
+</pre>
+</div>
+<div class="refsect1">
+<a name="GESVideoUriSource.description"></a><h2>Description</h2>
+</div>
+<div class="refsect1">
+<a name="GESVideoUriSource.details"></a><h2>Details</h2>
+<div class="refsect2">
+<a name="GESVideoUriSource-struct"></a><h3>GESVideoUriSource</h3>
+<pre class="programlisting">typedef struct _GESVideoUriSource GESVideoUriSource;</pre>
+</div>
+<hr>
+<div class="refsect2">
+<a name="ges-video-uri-source-new"></a><h3>ges_video_uri_source_new ()</h3>
+<pre class="programlisting"><a class="link" href="GESVideoUriSource.html" title="GESVideoUriSource"><span class="returnvalue">GESVideoUriSource</span></a> * ges_video_uri_source_new            (<em class="parameter"><code><a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gchar"><span class="type">gchar</span></a> *uri</code></em>);</pre>
+<p>
+Creates a new <a class="link" href="GESVideoUriSource.html" title="GESVideoUriSource"><span class="type">GESVideoUriSource</span></a> for the provided <em class="parameter"><code>uri</code></em>.
+</p>
+<div class="variablelist"><table border="0" class="variablelist">
+<colgroup>
+<col align="left" valign="top">
+<col>
+</colgroup>
+<tbody>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>uri</code></em> :</span></p></td>
+<td>the URI the source should control</td>
+</tr>
+<tr>
+<td><p><span class="term"><span class="emphasis"><em>Returns</em></span> :</span></p></td>
+<td>The newly created <a class="link" href="GESVideoUriSource.html" title="GESVideoUriSource"><span class="type">GESVideoUriSource</span></a>, or <a href="http://library.gnome.org/devel/glib/unstable/glib-Standard-Macros.html#NULL:CAPS"><code class="literal">NULL</code></a> if there was an
+error.</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+</div>
+<div class="refsect1">
+<a name="GESVideoUriSource.property-details"></a><h2>Property Details</h2>
+<div class="refsect2">
+<a name="GESVideoUriSource--uri"></a><h3>The <code class="literal">"uri"</code> property</h3>
+<pre class="programlisting">  "uri"                      <a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gchar"><span class="type">gchar</span></a>*                : Read / Write / Construct Only</pre>
+<p>
+The location of the file/resource to use.
+</p>
+<p>Default value: NULL</p>
+</div>
+</div>
+</div>
+<div class="footer">
+<hr>
+          Generated by GTK-Doc V1.19</div>
+</body>
+</html>

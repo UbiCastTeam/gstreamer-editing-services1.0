@@ -1,0 +1,137 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Initialization</title>
+<meta name="generator" content="DocBook XSL Stylesheets V1.78.1">
+<link rel="home" href="index.html" title="GStreamer Editing Services 1.1.90 Reference Manual">
+<link rel="up" href="ch01.html" title="GStreamer Editing Services Overview">
+<link rel="prev" href="ges-architecture.html" title="Overview and architecture">
+<link rel="next" href="ges-GES-Enums.html" title="GES Enums">
+<meta name="generator" content="GTK-Doc V1.19 (XML mode)">
+<link rel="stylesheet" href="style.css" type="text/css">
+</head>
+<body bgcolor="white" text="black" link="#0000FF" vlink="#840084" alink="#0000FF">
+<table class="navigation" id="top" width="100%" summary="Navigation header" cellpadding="2" cellspacing="2">
+<tr valign="middle">
+<td><a accesskey="p" href="ges-architecture.html"><img src="left.png" width="24" height="24" border="0" alt="Prev"></a></td>
+<td><a accesskey="u" href="ch01.html"><img src="up.png" width="24" height="24" border="0" alt="Up"></a></td>
+<td><a accesskey="h" href="index.html"><img src="home.png" width="24" height="24" border="0" alt="Home"></a></td>
+<th width="100%" align="center">GStreamer Editing Services 1.1.90 Reference Manual</th>
+<td><a accesskey="n" href="ges-GES-Enums.html"><img src="right.png" width="24" height="24" border="0" alt="Next"></a></td>
+</tr>
+<tr><td colspan="5" class="shortcuts">
+<a href="#ges-Initialization.synopsis" class="shortcut">Top</a>
+                   | 
+                  <a href="#ges-Initialization.description" class="shortcut">Description</a>
+</td></tr>
+</table>
+<div class="refentry">
+<a name="ges-Initialization"></a><div class="titlepage"></div>
+<div class="refnamediv"><table width="100%"><tr>
+<td valign="top">
+<h2><span class="refentrytitle"><a name="ges-Initialization.top_of_page"></a>Initialization</span></h2>
+<p>Initialization — Initialization.</p>
+</td>
+<td valign="top" align="right"></td>
+</tr></table></div>
+<div class="refsynopsisdiv">
+<a name="ges-Initialization.synopsis"></a><h2>Synopsis</h2>
+<pre class="synopsis">
+#include &lt;ges/ges.h&gt;
+
+<a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gboolean"><span class="returnvalue">gboolean</span></a>            <a class="link" href="ges-Initialization.html#ges-init" title="ges_init ()">ges_init</a>                            (<em class="parameter"><code><span class="type">void</span></code></em>);
+<span class="returnvalue">void</span>                <a class="link" href="ges-Initialization.html#ges-version" title="ges_version ()">ges_version</a>                         (<em class="parameter"><code><a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#guint"><span class="type">guint</span></a> *major</code></em>,
+                                                         <em class="parameter"><code><a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#guint"><span class="type">guint</span></a> *minor</code></em>,
+                                                         <em class="parameter"><code><a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#guint"><span class="type">guint</span></a> *micro</code></em>,
+                                                         <em class="parameter"><code><a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#guint"><span class="type">guint</span></a> *nano</code></em>);
+#define             <a class="link" href="ges-Initialization.html#GES-VERSION-MAJOR:CAPS" title="GES_VERSION_MAJOR">GES_VERSION_MAJOR</a>
+#define             <a class="link" href="ges-Initialization.html#GES-VERSION-MICRO:CAPS" title="GES_VERSION_MICRO">GES_VERSION_MICRO</a>
+#define             <a class="link" href="ges-Initialization.html#GES-VERSION-MINOR:CAPS" title="GES_VERSION_MINOR">GES_VERSION_MINOR</a>
+#define             <a class="link" href="ges-Initialization.html#GES-VERSION-NANO:CAPS" title="GES_VERSION_NANO">GES_VERSION_NANO</a>
+</pre>
+</div>
+<div class="refsect1">
+<a name="ges-Initialization.description"></a><h2>Description</h2>
+</div>
+<div class="refsect1">
+<a name="ges-Initialization.details"></a><h2>Details</h2>
+<div class="refsect2">
+<a name="ges-init"></a><h3>ges_init ()</h3>
+<pre class="programlisting"><a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gboolean"><span class="returnvalue">gboolean</span></a>            ges_init                            (<em class="parameter"><code><span class="type">void</span></code></em>);</pre>
+<p>
+Initialize the GStreamer Editing Service. Call this before any usage of
+GES. You should take care of initilizing GStreamer before calling this
+function.
+</p>
+</div>
+<hr>
+<div class="refsect2">
+<a name="ges-version"></a><h3>ges_version ()</h3>
+<pre class="programlisting"><span class="returnvalue">void</span>                ges_version                         (<em class="parameter"><code><a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#guint"><span class="type">guint</span></a> *major</code></em>,
+                                                         <em class="parameter"><code><a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#guint"><span class="type">guint</span></a> *minor</code></em>,
+                                                         <em class="parameter"><code><a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#guint"><span class="type">guint</span></a> *micro</code></em>,
+                                                         <em class="parameter"><code><a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#guint"><span class="type">guint</span></a> *nano</code></em>);</pre>
+<p>
+Gets the version number of the GStreamer Editing Services library.
+</p>
+<div class="variablelist"><table border="0" class="variablelist">
+<colgroup>
+<col align="left" valign="top">
+<col>
+</colgroup>
+<tbody>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>major</code></em> :</span></p></td>
+<td>pointer to a guint to store the major version number. <span class="annotation">[<acronym title="Parameter for returning results. Default is transfer full."><span class="acronym">out</span></acronym>]</span>
+</td>
+</tr>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>minor</code></em> :</span></p></td>
+<td>pointer to a guint to store the minor version number. <span class="annotation">[<acronym title="Parameter for returning results. Default is transfer full."><span class="acronym">out</span></acronym>]</span>
+</td>
+</tr>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>micro</code></em> :</span></p></td>
+<td>pointer to a guint to store the micro version number. <span class="annotation">[<acronym title="Parameter for returning results. Default is transfer full."><span class="acronym">out</span></acronym>]</span>
+</td>
+</tr>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>nano</code></em> :</span></p></td>
+<td>pointer to a guint to store the nano version number. <span class="annotation">[<acronym title="Parameter for returning results. Default is transfer full."><span class="acronym">out</span></acronym>]</span>
+</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<hr>
+<div class="refsect2">
+<a name="GES-VERSION-MAJOR:CAPS"></a><h3>GES_VERSION_MAJOR</h3>
+<pre class="programlisting">#define GES_VERSION_MAJOR (1)
+</pre>
+</div>
+<hr>
+<div class="refsect2">
+<a name="GES-VERSION-MICRO:CAPS"></a><h3>GES_VERSION_MICRO</h3>
+<pre class="programlisting">#define GES_VERSION_MICRO (0)
+</pre>
+</div>
+<hr>
+<div class="refsect2">
+<a name="GES-VERSION-MINOR:CAPS"></a><h3>GES_VERSION_MINOR</h3>
+<pre class="programlisting">#define GES_VERSION_MINOR (0)
+</pre>
+</div>
+<hr>
+<div class="refsect2">
+<a name="GES-VERSION-NANO:CAPS"></a><h3>GES_VERSION_NANO</h3>
+<pre class="programlisting">#define GES_VERSION_NANO  (0)
+</pre>
+</div>
+</div>
+</div>
+<div class="footer">
+<hr>
+          Generated by GTK-Doc V1.19</div>
+</body>
+</html>

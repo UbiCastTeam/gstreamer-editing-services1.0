@@ -1,0 +1,320 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>GESVideoTransition</title>
+<meta name="generator" content="DocBook XSL Stylesheets V1.78.1">
+<link rel="home" href="index.html" title="GStreamer Editing Services 1.1.90 Reference Manual">
+<link rel="up" href="ch04.html" title="Track objects">
+<link rel="prev" href="GESTransition.html" title="GESTransition">
+<link rel="next" href="GESAudioTransition.html" title="GESAudioTransition">
+<meta name="generator" content="GTK-Doc V1.19 (XML mode)">
+<link rel="stylesheet" href="style.css" type="text/css">
+</head>
+<body bgcolor="white" text="black" link="#0000FF" vlink="#840084" alink="#0000FF">
+<table class="navigation" id="top" width="100%" summary="Navigation header" cellpadding="2" cellspacing="2">
+<tr valign="middle">
+<td><a accesskey="p" href="GESTransition.html"><img src="left.png" width="24" height="24" border="0" alt="Prev"></a></td>
+<td><a accesskey="u" href="ch04.html"><img src="up.png" width="24" height="24" border="0" alt="Up"></a></td>
+<td><a accesskey="h" href="index.html"><img src="home.png" width="24" height="24" border="0" alt="Home"></a></td>
+<th width="100%" align="center">GStreamer Editing Services 1.1.90 Reference Manual</th>
+<td><a accesskey="n" href="GESAudioTransition.html"><img src="right.png" width="24" height="24" border="0" alt="Next"></a></td>
+</tr>
+<tr><td colspan="5" class="shortcuts">
+<a href="#GESVideoTransition.synopsis" class="shortcut">Top</a>
+                   | 
+                  <a href="#GESVideoTransition.description" class="shortcut">Description</a>
+                   | 
+                  <a href="#GESVideoTransition.object-hierarchy" class="shortcut">Object Hierarchy</a>
+                   | 
+                  <a href="#GESVideoTransition.implemented-interfaces" class="shortcut">Implemented Interfaces</a>
+                   | 
+                  <a href="#GESVideoTransition.properties" class="shortcut">Properties</a>
+</td></tr>
+</table>
+<div class="refentry">
+<a name="GESVideoTransition"></a><div class="titlepage"></div>
+<div class="refnamediv"><table width="100%"><tr>
+<td valign="top">
+<h2><span class="refentrytitle"><a name="GESVideoTransition.top_of_page"></a>GESVideoTransition</span></h2>
+<p>GESVideoTransition — implements video crossfade transition</p>
+</td>
+<td valign="top" align="right"></td>
+</tr></table></div>
+<div class="refsynopsisdiv">
+<a name="GESVideoTransition.synopsis"></a><h2>Synopsis</h2>
+<pre class="synopsis">
+#include &lt;ges/ges.h&gt;
+
+                    <a class="link" href="GESVideoTransition.html#GESVideoTransition-struct" title="GESVideoTransition">GESVideoTransition</a>;
+<a class="link" href="GESVideoTransition.html" title="GESVideoTransition"><span class="returnvalue">GESVideoTransition</span></a> * <a class="link" href="GESVideoTransition.html#ges-video-transition-new" title="ges_video_transition_new ()">ges_video_transition_new</a>           (<em class="parameter"><code><span class="type">void</span></code></em>);
+<a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gboolean"><span class="returnvalue">gboolean</span></a>            <a class="link" href="GESVideoTransition.html#ges-video-transition-set-transition-type" title="ges_video_transition_set_transition_type ()">ges_video_transition_set_transition_type</a>
+                                                        (<em class="parameter"><code><a class="link" href="GESVideoTransition.html" title="GESVideoTransition"><span class="type">GESVideoTransition</span></a> *self</code></em>,
+                                                         <em class="parameter"><code><a class="link" href="ges-GES-Enums.html#GESVideoStandardTransitionType" title="enum GESVideoStandardTransitionType"><span class="type">GESVideoStandardTransitionType</span></a> type</code></em>);
+<a class="link" href="ges-GES-Enums.html#GESVideoStandardTransitionType" title="enum GESVideoStandardTransitionType"><span class="returnvalue">GESVideoStandardTransitionType</span></a> <a class="link" href="GESVideoTransition.html#ges-video-transition-get-transition-type" title="ges_video_transition_get_transition_type ()">ges_video_transition_get_transition_type</a>
+                                                        (<em class="parameter"><code><a class="link" href="GESVideoTransition.html" title="GESVideoTransition"><span class="type">GESVideoTransition</span></a> *trans</code></em>);
+<span class="returnvalue">void</span>                <a class="link" href="GESVideoTransition.html#ges-video-transition-set-border" title="ges_video_transition_set_border ()">ges_video_transition_set_border</a>     (<em class="parameter"><code><a class="link" href="GESVideoTransition.html" title="GESVideoTransition"><span class="type">GESVideoTransition</span></a> *self</code></em>,
+                                                         <em class="parameter"><code><a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#guint"><span class="type">guint</span></a> value</code></em>);
+<a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gint"><span class="returnvalue">gint</span></a>                <a class="link" href="GESVideoTransition.html#ges-video-transition-get-border" title="ges_video_transition_get_border ()">ges_video_transition_get_border</a>     (<em class="parameter"><code><a class="link" href="GESVideoTransition.html" title="GESVideoTransition"><span class="type">GESVideoTransition</span></a> *self</code></em>);
+<span class="returnvalue">void</span>                <a class="link" href="GESVideoTransition.html#ges-video-transition-set-inverted" title="ges_video_transition_set_inverted ()">ges_video_transition_set_inverted</a>   (<em class="parameter"><code><a class="link" href="GESVideoTransition.html" title="GESVideoTransition"><span class="type">GESVideoTransition</span></a> *self</code></em>,
+                                                         <em class="parameter"><code><a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gboolean"><span class="type">gboolean</span></a> inverted</code></em>);
+<a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gboolean"><span class="returnvalue">gboolean</span></a>            <a class="link" href="GESVideoTransition.html#ges-video-transition-is-inverted" title="ges_video_transition_is_inverted ()">ges_video_transition_is_inverted</a>    (<em class="parameter"><code><a class="link" href="GESVideoTransition.html" title="GESVideoTransition"><span class="type">GESVideoTransition</span></a> *self</code></em>);
+</pre>
+</div>
+<div class="refsect1">
+<a name="GESVideoTransition.object-hierarchy"></a><h2>Object Hierarchy</h2>
+<pre class="synopsis">
+  <a href="http://library.gnome.org/devel/gobject/unstable/gobject-The-Base-Object-Type.html#GObject">GObject</a>
+   +----<a href="http://library.gnome.org/devel/gobject/unstable/gobject-The-Base-Object-Type.html#GInitiallyUnowned">GInitiallyUnowned</a>
+         +----<a class="link" href="GESTimelineElement.html" title="GESTimelineElement">GESTimelineElement</a>
+               +----<a class="link" href="GESTrackElement.html" title="GESTrackElement">GESTrackElement</a>
+                     +----<a class="link" href="GESOperation.html" title="GESOperation">GESOperation</a>
+                           +----<a class="link" href="GESTransition.html" title="GESTransition">GESTransition</a>
+                                 +----GESVideoTransition
+</pre>
+</div>
+<div class="refsect1">
+<a name="GESVideoTransition.implemented-interfaces"></a><h2>Implemented Interfaces</h2>
+<p>
+GESVideoTransition implements
+ <a class="link" href="ges-GESExtractableInterface.html#GESExtractable">GESExtractable</a> and  <a class="link" href="GESMetaContainer.html" title="GESMetaContainer">GESMetaContainer</a>.</p>
+</div>
+<div class="refsect1">
+<a name="GESVideoTransition.properties"></a><h2>Properties</h2>
+<pre class="synopsis">
+  "<a class="link" href="GESVideoTransition.html#GESVideoTransition--border" title='The "border" property'>border</a>"                   <a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#guint"><span class="type">guint</span></a>                 : Read / Write
+  "<a class="link" href="GESVideoTransition.html#GESVideoTransition--invert" title='The "invert" property'>invert</a>"                   <a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gboolean"><span class="type">gboolean</span></a>              : Read / Write
+  "<a class="link" href="GESVideoTransition.html#GESVideoTransition--transition-type" title='The "transition-type" property'>transition-type</a>"          <a class="link" href="ges-GES-Enums.html#GESVideoStandardTransitionType" title="enum GESVideoStandardTransitionType"><span class="type">GESVideoStandardTransitionType</span></a>  : Read / Write
+</pre>
+</div>
+<div class="refsect1">
+<a name="GESVideoTransition.description"></a><h2>Description</h2>
+</div>
+<div class="refsect1">
+<a name="GESVideoTransition.details"></a><h2>Details</h2>
+<div class="refsect2">
+<a name="GESVideoTransition-struct"></a><h3>GESVideoTransition</h3>
+<pre class="programlisting">typedef struct _GESVideoTransition GESVideoTransition;</pre>
+</div>
+<hr>
+<div class="refsect2">
+<a name="ges-video-transition-new"></a><h3>ges_video_transition_new ()</h3>
+<pre class="programlisting"><a class="link" href="GESVideoTransition.html" title="GESVideoTransition"><span class="returnvalue">GESVideoTransition</span></a> * ges_video_transition_new           (<em class="parameter"><code><span class="type">void</span></code></em>);</pre>
+<p>
+Creates a new <a class="link" href="GESVideoTransition.html" title="GESVideoTransition"><span class="type">GESVideoTransition</span></a>.
+</p>
+<div class="variablelist"><table border="0" class="variablelist">
+<colgroup>
+<col align="left" valign="top">
+<col>
+</colgroup>
+<tbody><tr>
+<td><p><span class="term"><span class="emphasis"><em>Returns</em></span> :</span></p></td>
+<td>The newly created <a class="link" href="GESVideoTransition.html" title="GESVideoTransition"><span class="type">GESVideoTransition</span></a>, or <a href="http://library.gnome.org/devel/glib/unstable/glib-Standard-Macros.html#NULL:CAPS"><code class="literal">NULL</code></a> if there was an
+error.</td>
+</tr></tbody>
+</table></div>
+</div>
+<hr>
+<div class="refsect2">
+<a name="ges-video-transition-set-transition-type"></a><h3>ges_video_transition_set_transition_type ()</h3>
+<pre class="programlisting"><a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gboolean"><span class="returnvalue">gboolean</span></a>            ges_video_transition_set_transition_type
+                                                        (<em class="parameter"><code><a class="link" href="GESVideoTransition.html" title="GESVideoTransition"><span class="type">GESVideoTransition</span></a> *self</code></em>,
+                                                         <em class="parameter"><code><a class="link" href="ges-GES-Enums.html#GESVideoStandardTransitionType" title="enum GESVideoStandardTransitionType"><span class="type">GESVideoStandardTransitionType</span></a> type</code></em>);</pre>
+<p>
+Sets the transition being used to <em class="parameter"><code>type</code></em>.
+</p>
+<div class="variablelist"><table border="0" class="variablelist">
+<colgroup>
+<col align="left" valign="top">
+<col>
+</colgroup>
+<tbody>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>self</code></em> :</span></p></td>
+<td>a <a class="link" href="GESVideoTransition.html" title="GESVideoTransition"><span class="type">GESVideoTransition</span></a>
+</td>
+</tr>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>type</code></em> :</span></p></td>
+<td>a <a class="link" href="ges-GES-Enums.html#GESVideoStandardTransitionType" title="enum GESVideoStandardTransitionType"><span class="type">GESVideoStandardTransitionType</span></a>
+</td>
+</tr>
+<tr>
+<td><p><span class="term"><span class="emphasis"><em>Returns</em></span> :</span></p></td>
+<td>
+<a href="http://library.gnome.org/devel/glib/unstable/glib-Standard-Macros.html#TRUE:CAPS"><code class="literal">TRUE</code></a> if the transition type was properly changed, else <a href="http://library.gnome.org/devel/glib/unstable/glib-Standard-Macros.html#FALSE:CAPS"><code class="literal">FALSE</code></a>.</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<hr>
+<div class="refsect2">
+<a name="ges-video-transition-get-transition-type"></a><h3>ges_video_transition_get_transition_type ()</h3>
+<pre class="programlisting"><a class="link" href="ges-GES-Enums.html#GESVideoStandardTransitionType" title="enum GESVideoStandardTransitionType"><span class="returnvalue">GESVideoStandardTransitionType</span></a> ges_video_transition_get_transition_type
+                                                        (<em class="parameter"><code><a class="link" href="GESVideoTransition.html" title="GESVideoTransition"><span class="type">GESVideoTransition</span></a> *trans</code></em>);</pre>
+<p>
+Get the transition type used by <em class="parameter"><code>trans</code></em>.
+</p>
+<div class="variablelist"><table border="0" class="variablelist">
+<colgroup>
+<col align="left" valign="top">
+<col>
+</colgroup>
+<tbody>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>trans</code></em> :</span></p></td>
+<td>a <a class="link" href="GESVideoTransition.html" title="GESVideoTransition"><span class="type">GESVideoTransition</span></a>
+</td>
+</tr>
+<tr>
+<td><p><span class="term"><span class="emphasis"><em>Returns</em></span> :</span></p></td>
+<td>The transition type used by <em class="parameter"><code>trans</code></em>.</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<hr>
+<div class="refsect2">
+<a name="ges-video-transition-set-border"></a><h3>ges_video_transition_set_border ()</h3>
+<pre class="programlisting"><span class="returnvalue">void</span>                ges_video_transition_set_border     (<em class="parameter"><code><a class="link" href="GESVideoTransition.html" title="GESVideoTransition"><span class="type">GESVideoTransition</span></a> *self</code></em>,
+                                                         <em class="parameter"><code><a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#guint"><span class="type">guint</span></a> value</code></em>);</pre>
+<p>
+Set the border property of <em class="parameter"><code>self</code></em>, this value represents
+the border width of the transition. In case this value does
+not make sense for the current transition type, it is cached
+for later use.
+</p>
+<div class="variablelist"><table border="0" class="variablelist">
+<colgroup>
+<col align="left" valign="top">
+<col>
+</colgroup>
+<tbody>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>self</code></em> :</span></p></td>
+<td>The <a class="link" href="GESVideoTransition.html" title="GESVideoTransition"><span class="type">GESVideoTransition</span></a> to set the border to</td>
+</tr>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>value</code></em> :</span></p></td>
+<td>The value of the border to set on <em class="parameter"><code>object</code></em>
+</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<hr>
+<div class="refsect2">
+<a name="ges-video-transition-get-border"></a><h3>ges_video_transition_get_border ()</h3>
+<pre class="programlisting"><a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gint"><span class="returnvalue">gint</span></a>                ges_video_transition_get_border     (<em class="parameter"><code><a class="link" href="GESVideoTransition.html" title="GESVideoTransition"><span class="type">GESVideoTransition</span></a> *self</code></em>);</pre>
+<p>
+Get the border property of <em class="parameter"><code>self</code></em>, this value represents
+the border width of the transition.
+</p>
+<div class="variablelist"><table border="0" class="variablelist">
+<colgroup>
+<col align="left" valign="top">
+<col>
+</colgroup>
+<tbody>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>self</code></em> :</span></p></td>
+<td>The <a class="link" href="GESVideoTransition.html" title="GESVideoTransition"><span class="type">GESVideoTransition</span></a> to get the border from</td>
+</tr>
+<tr>
+<td><p><span class="term"><span class="emphasis"><em>Returns</em></span> :</span></p></td>
+<td>The border values of <em class="parameter"><code>self</code></em> or -1 if not meaningful
+(this will happen when not using a smpte transition).</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<hr>
+<div class="refsect2">
+<a name="ges-video-transition-set-inverted"></a><h3>ges_video_transition_set_inverted ()</h3>
+<pre class="programlisting"><span class="returnvalue">void</span>                ges_video_transition_set_inverted   (<em class="parameter"><code><a class="link" href="GESVideoTransition.html" title="GESVideoTransition"><span class="type">GESVideoTransition</span></a> *self</code></em>,
+                                                         <em class="parameter"><code><a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gboolean"><span class="type">gboolean</span></a> inverted</code></em>);</pre>
+<p>
+Set the invert property of <em class="parameter"><code>self</code></em>, this value represents
+the direction of the transition. In case this value does
+not make sense for the current transition type, it is cached
+for later use.
+</p>
+<div class="variablelist"><table border="0" class="variablelist">
+<colgroup>
+<col align="left" valign="top">
+<col>
+</colgroup>
+<tbody>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>self</code></em> :</span></p></td>
+<td>The <a class="link" href="GESVideoTransition.html" title="GESVideoTransition"><span class="type">GESVideoTransition</span></a> to set invert on</td>
+</tr>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>inverted</code></em> :</span></p></td>
+<td>
+<a href="http://library.gnome.org/devel/glib/unstable/glib-Standard-Macros.html#TRUE:CAPS"><code class="literal">TRUE</code></a> if the transition should be inverted <a href="http://library.gnome.org/devel/glib/unstable/glib-Standard-Macros.html#FALSE:CAPS"><code class="literal">FALSE</code></a> otherwise</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<hr>
+<div class="refsect2">
+<a name="ges-video-transition-is-inverted"></a><h3>ges_video_transition_is_inverted ()</h3>
+<pre class="programlisting"><a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gboolean"><span class="returnvalue">gboolean</span></a>            ges_video_transition_is_inverted    (<em class="parameter"><code><a class="link" href="GESVideoTransition.html" title="GESVideoTransition"><span class="type">GESVideoTransition</span></a> *self</code></em>);</pre>
+<p>
+Get the invert property of <em class="parameter"><code>self</code></em>, this value represents
+the direction of the transition.
+</p>
+<div class="variablelist"><table border="0" class="variablelist">
+<colgroup>
+<col align="left" valign="top">
+<col>
+</colgroup>
+<tbody>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>self</code></em> :</span></p></td>
+<td>The <a class="link" href="GESVideoTransition.html" title="GESVideoTransition"><span class="type">GESVideoTransition</span></a> to get the inversion from</td>
+</tr>
+<tr>
+<td><p><span class="term"><span class="emphasis"><em>Returns</em></span> :</span></p></td>
+<td>The invert value of <em class="parameter"><code>self</code></em>
+</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+</div>
+<div class="refsect1">
+<a name="GESVideoTransition.property-details"></a><h2>Property Details</h2>
+<div class="refsect2">
+<a name="GESVideoTransition--border"></a><h3>The <code class="literal">"border"</code> property</h3>
+<pre class="programlisting">  "border"                   <a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#guint"><span class="type">guint</span></a>                 : Read / Write</pre>
+<p>
+This value represents the border width of the transition.
+</p>
+<p>Default value: 0</p>
+</div>
+<hr>
+<div class="refsect2">
+<a name="GESVideoTransition--invert"></a><h3>The <code class="literal">"invert"</code> property</h3>
+<pre class="programlisting">  "invert"                   <a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gboolean"><span class="type">gboolean</span></a>              : Read / Write</pre>
+<p>
+This value represents the direction of the transition.
+</p>
+<p>Default value: FALSE</p>
+</div>
+<hr>
+<div class="refsect2">
+<a name="GESVideoTransition--transition-type"></a><h3>The <code class="literal">"transition-type"</code> property</h3>
+<pre class="programlisting">  "transition-type"          <a class="link" href="ges-GES-Enums.html#GESVideoStandardTransitionType" title="enum GESVideoStandardTransitionType"><span class="type">GESVideoStandardTransitionType</span></a>  : Read / Write</pre>
+<p>The type of the transition.</p>
+<p>Default value: Crossfade between two clips</p>
+</div>
+</div>
+</div>
+<div class="footer">
+<hr>
+          Generated by GTK-Doc V1.19</div>
+</body>
+</html>

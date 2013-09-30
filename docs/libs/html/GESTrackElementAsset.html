@@ -1,0 +1,205 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>GESTrackElementAsset</title>
+<meta name="generator" content="DocBook XSL Stylesheets V1.78.1">
+<link rel="home" href="index.html" title="GStreamer Editing Services 1.1.90 Reference Manual">
+<link rel="up" href="ch09.html" title="Assets">
+<link rel="prev" href="GESClipAsset.html" title="GESClipAsset">
+<link rel="next" href="GESUriClipAsset.html" title="GESUriClipAsset">
+<meta name="generator" content="GTK-Doc V1.19 (XML mode)">
+<link rel="stylesheet" href="style.css" type="text/css">
+</head>
+<body bgcolor="white" text="black" link="#0000FF" vlink="#840084" alink="#0000FF">
+<table class="navigation" id="top" width="100%" summary="Navigation header" cellpadding="2" cellspacing="2">
+<tr valign="middle">
+<td><a accesskey="p" href="GESClipAsset.html"><img src="left.png" width="24" height="24" border="0" alt="Prev"></a></td>
+<td><a accesskey="u" href="ch09.html"><img src="up.png" width="24" height="24" border="0" alt="Up"></a></td>
+<td><a accesskey="h" href="index.html"><img src="home.png" width="24" height="24" border="0" alt="Home"></a></td>
+<th width="100%" align="center">GStreamer Editing Services 1.1.90 Reference Manual</th>
+<td><a accesskey="n" href="GESUriClipAsset.html"><img src="right.png" width="24" height="24" border="0" alt="Next"></a></td>
+</tr>
+<tr><td colspan="5" class="shortcuts">
+<a href="#GESTrackElementAsset.synopsis" class="shortcut">Top</a>
+                   | 
+                  <a href="#GESTrackElementAsset.description" class="shortcut">Description</a>
+                   | 
+                  <a href="#GESTrackElementAsset.object-hierarchy" class="shortcut">Object Hierarchy</a>
+                   | 
+                  <a href="#GESTrackElementAsset.implemented-interfaces" class="shortcut">Implemented Interfaces</a>
+</td></tr>
+</table>
+<div class="refentry">
+<a name="GESTrackElementAsset"></a><div class="titlepage"></div>
+<div class="refnamediv"><table width="100%"><tr>
+<td valign="top">
+<h2><span class="refentrytitle"><a name="GESTrackElementAsset.top_of_page"></a>GESTrackElementAsset</span></h2>
+<p>GESTrackElementAsset — A GESAsset subclass specialized in GESTrackElement extraction</p>
+</td>
+<td valign="top" align="right"></td>
+</tr></table></div>
+<div class="refsynopsisdiv">
+<a name="GESTrackElementAsset.synopsis"></a><h2>Synopsis</h2>
+<pre class="synopsis">
+#include &lt;ges/ges.h&gt;
+
+                    <a class="link" href="GESTrackElementAsset.html#GESTrackElementAsset-struct" title="GESTrackElementAsset">GESTrackElementAsset</a>;
+<a href="http://library.gnome.org/devel/gobject/unstable/gobject-Type-Information.html#GType"><span class="returnvalue">GType</span></a>               <a class="link" href="GESTrackElementAsset.html#ges-track-element-asset-get-type" title="ges_track_element_asset_get_type ()">ges_track_element_asset_get_type</a>    (<em class="parameter"><code><span class="type">void</span></code></em>);
+const <a class="link" href="ges-GES-Enums.html#GESTrackType" title="enum GESTrackType"><span class="returnvalue">GESTrackType</span></a>  <a class="link" href="GESTrackElementAsset.html#ges-track-element-asset-get-track-type" title="ges_track_element_asset_get_track_type ()">ges_track_element_asset_get_track_type</a>
+                                                        (<em class="parameter"><code><a class="link" href="GESTrackElementAsset.html" title="GESTrackElementAsset"><span class="type">GESTrackElementAsset</span></a> *asset</code></em>);
+<span class="returnvalue">void</span>                <a class="link" href="GESTrackElementAsset.html#ges-track-element-asset-set-track-type" title="ges_track_element_asset_set_track_type ()">ges_track_element_asset_set_track_type</a>
+                                                        (<em class="parameter"><code><a class="link" href="GESTrackElementAsset.html" title="GESTrackElementAsset"><span class="type">GESTrackElementAsset</span></a> *asset</code></em>,
+                                                         <em class="parameter"><code><a class="link" href="ges-GES-Enums.html#GESTrackType" title="enum GESTrackType"><span class="type">GESTrackType</span></a> type</code></em>);
+<span class="returnvalue">void</span>                <a class="link" href="GESTrackElementAsset.html#ges-track-element-add-children-props" title="ges_track_element_add_children_props ()">ges_track_element_add_children_props</a>
+                                                        (<em class="parameter"><code><a class="link" href="GESTrackElement.html" title="GESTrackElement"><span class="type">GESTrackElement</span></a> *self</code></em>,
+                                                         <em class="parameter"><code><a href="http://gstreamer.freedesktop.org/data/doc/gstreamer/head/gstreamer/html/GstElement.html"><span class="type">GstElement</span></a> *element</code></em>,
+                                                         <em class="parameter"><code>const <a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gchar"><span class="type">gchar</span></a> **wanted_categories</code></em>,
+                                                         <em class="parameter"><code>const <a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gchar"><span class="type">gchar</span></a> **blacklist</code></em>,
+                                                         <em class="parameter"><code>const <a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gchar"><span class="type">gchar</span></a> **whitelist</code></em>);
+</pre>
+</div>
+<div class="refsect1">
+<a name="GESTrackElementAsset.object-hierarchy"></a><h2>Object Hierarchy</h2>
+<pre class="synopsis">
+  <a href="http://library.gnome.org/devel/gobject/unstable/gobject-The-Base-Object-Type.html#GObject">GObject</a>
+   +----<a class="link" href="GESAsset.html" title="GESAsset">GESAsset</a>
+         +----GESTrackElementAsset
+               +----<a class="link" href="GESUriSourceAsset.html" title="GESUriSourceAsset">GESUriSourceAsset</a>
+</pre>
+</div>
+<div class="refsect1">
+<a name="GESTrackElementAsset.implemented-interfaces"></a><h2>Implemented Interfaces</h2>
+<p>
+GESTrackElementAsset implements
+ <a href="http://library.gnome.org/devel/gio/unstable/GAsyncInitable.html">GAsyncInitable</a>,  <a href="http://library.gnome.org/devel/gio/unstable/GInitable.html">GInitable</a> and  <a class="link" href="GESMetaContainer.html" title="GESMetaContainer">GESMetaContainer</a>.</p>
+</div>
+<div class="refsect1">
+<a name="GESTrackElementAsset.description"></a><h2>Description</h2>
+</div>
+<div class="refsect1">
+<a name="GESTrackElementAsset.details"></a><h2>Details</h2>
+<div class="refsect2">
+<a name="GESTrackElementAsset-struct"></a><h3>GESTrackElementAsset</h3>
+<pre class="programlisting">typedef struct _GESTrackElementAsset GESTrackElementAsset;</pre>
+</div>
+<hr>
+<div class="refsect2">
+<a name="ges-track-element-asset-get-type"></a><h3>ges_track_element_asset_get_type ()</h3>
+<pre class="programlisting"><a href="http://library.gnome.org/devel/gobject/unstable/gobject-Type-Information.html#GType"><span class="returnvalue">GType</span></a>               ges_track_element_asset_get_type    (<em class="parameter"><code><span class="type">void</span></code></em>);</pre>
+</div>
+<hr>
+<div class="refsect2">
+<a name="ges-track-element-asset-get-track-type"></a><h3>ges_track_element_asset_get_track_type ()</h3>
+<pre class="programlisting">const <a class="link" href="ges-GES-Enums.html#GESTrackType" title="enum GESTrackType"><span class="returnvalue">GESTrackType</span></a>  ges_track_element_asset_get_track_type
+                                                        (<em class="parameter"><code><a class="link" href="GESTrackElementAsset.html" title="GESTrackElementAsset"><span class="type">GESTrackElementAsset</span></a> *asset</code></em>);</pre>
+<p>
+Get the GESAssetTrackType the <a class="link" href="GESTrackElement.html" title="GESTrackElement"><span class="type">GESTrackElement</span></a> extracted from <em class="parameter"><code>self</code></em>
+should get into
+</p>
+<div class="variablelist"><table border="0" class="variablelist">
+<colgroup>
+<col align="left" valign="top">
+<col>
+</colgroup>
+<tbody>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>asset</code></em> :</span></p></td>
+<td>A <span class="type">GESAssetObject</span>
+</td>
+</tr>
+<tr>
+<td><p><span class="term"><span class="emphasis"><em>Returns</em></span> :</span></p></td>
+<td>a <a class="link" href="ges-GES-Enums.html#GESTrackType" title="enum GESTrackType"><span class="type">GESTrackType</span></a>
+</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<hr>
+<div class="refsect2">
+<a name="ges-track-element-asset-set-track-type"></a><h3>ges_track_element_asset_set_track_type ()</h3>
+<pre class="programlisting"><span class="returnvalue">void</span>                ges_track_element_asset_set_track_type
+                                                        (<em class="parameter"><code><a class="link" href="GESTrackElementAsset.html" title="GESTrackElementAsset"><span class="type">GESTrackElementAsset</span></a> *asset</code></em>,
+                                                         <em class="parameter"><code><a class="link" href="ges-GES-Enums.html#GESTrackType" title="enum GESTrackType"><span class="type">GESTrackType</span></a> type</code></em>);</pre>
+<p>
+Set the <span class="type">GESAssetTrackType</span> the <a class="link" href="GESTrackElement.html" title="GESTrackElement"><span class="type">GESTrackElement</span></a> extracted from <em class="parameter"><code>self</code></em>
+should get into
+</p>
+<div class="variablelist"><table border="0" class="variablelist">
+<colgroup>
+<col align="left" valign="top">
+<col>
+</colgroup>
+<tbody>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>asset</code></em> :</span></p></td>
+<td>A <span class="type">GESAssetObject</span>
+</td>
+</tr>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>type</code></em> :</span></p></td>
+<td>A <a class="link" href="ges-GES-Enums.html#GESTrackType" title="enum GESTrackType"><span class="type">GESTrackType</span></a>
+</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<hr>
+<div class="refsect2">
+<a name="ges-track-element-add-children-props"></a><h3>ges_track_element_add_children_props ()</h3>
+<pre class="programlisting"><span class="returnvalue">void</span>                ges_track_element_add_children_props
+                                                        (<em class="parameter"><code><a class="link" href="GESTrackElement.html" title="GESTrackElement"><span class="type">GESTrackElement</span></a> *self</code></em>,
+                                                         <em class="parameter"><code><a href="http://gstreamer.freedesktop.org/data/doc/gstreamer/head/gstreamer/html/GstElement.html"><span class="type">GstElement</span></a> *element</code></em>,
+                                                         <em class="parameter"><code>const <a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gchar"><span class="type">gchar</span></a> **wanted_categories</code></em>,
+                                                         <em class="parameter"><code>const <a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gchar"><span class="type">gchar</span></a> **blacklist</code></em>,
+                                                         <em class="parameter"><code>const <a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gchar"><span class="type">gchar</span></a> **whitelist</code></em>);</pre>
+<p>
+Looks for the properties defines with the various parametters and add
+them to the hashtable of children properties.
+</p>
+<p>
+To be used by subclasses only
+</p>
+<div class="variablelist"><table border="0" class="variablelist">
+<colgroup>
+<col align="left" valign="top">
+<col>
+</colgroup>
+<tbody>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>self</code></em> :</span></p></td>
+<td>The <a class="link" href="GESTrackElement.html" title="GESTrackElement"><span class="type">GESTrackElement</span></a> to set chidlren props on</td>
+</tr>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>element</code></em> :</span></p></td>
+<td>The GstElement to retrieve properties from</td>
+</tr>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>wanted_categories</code></em> :</span></p></td>
+<td>An array of categories of GstElement to
+take into account (as defined in the factory meta "klass" field). <span class="annotation">[<acronym title="Parameter points to an array of items."><span class="acronym">array</span></acronym> zero-terminated=1][<acronym title="Don't free data after the code is done."><span class="acronym">transfer none</span></acronym>][<acronym title="NULL is ok, both for passing and for returning."><span class="acronym">allow-none</span></acronym>]</span>
+</td>
+</tr>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>blacklist</code></em> :</span></p></td>
+<td>A
+blacklist of elements factory names to not take into account. <span class="annotation">[<acronym title="Parameter points to an array of items."><span class="acronym">array</span></acronym> zero-terminated=1][<acronym title="Don't free data after the code is done."><span class="acronym">transfer none</span></acronym>][<acronym title="NULL is ok, both for passing and for returning."><span class="acronym">allow-none</span></acronym>]</span>
+</td>
+</tr>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>witelist</code></em> :</span></p></td>
+<td>A list
+of propery names to add as children properties. <span class="annotation">[<acronym title="Parameter points to an array of items."><span class="acronym">array</span></acronym> zero-terminated=1][<acronym title="Don't free data after the code is done."><span class="acronym">transfer none</span></acronym>][<acronym title="NULL is ok, both for passing and for returning."><span class="acronym">allow-none</span></acronym>]</span>
+</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+</div>
+</div>
+<div class="footer">
+<hr>
+          Generated by GTK-Doc V1.19</div>
+</body>
+</html>

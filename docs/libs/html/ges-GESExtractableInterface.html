@@ -1,0 +1,232 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>GESExtractableInterface</title>
+<meta name="generator" content="DocBook XSL Stylesheets V1.78.1">
+<link rel="home" href="index.html" title="GStreamer Editing Services 1.1.90 Reference Manual">
+<link rel="up" href="ch08.html" title="Interfaces">
+<link rel="prev" href="GESMetaContainer.html" title="GESMetaContainer">
+<link rel="next" href="ch09.html" title="Assets">
+<meta name="generator" content="GTK-Doc V1.19 (XML mode)">
+<link rel="stylesheet" href="style.css" type="text/css">
+</head>
+<body bgcolor="white" text="black" link="#0000FF" vlink="#840084" alink="#0000FF">
+<table class="navigation" id="top" width="100%" summary="Navigation header" cellpadding="2" cellspacing="2">
+<tr valign="middle">
+<td><a accesskey="p" href="GESMetaContainer.html"><img src="left.png" width="24" height="24" border="0" alt="Prev"></a></td>
+<td><a accesskey="u" href="ch08.html"><img src="up.png" width="24" height="24" border="0" alt="Up"></a></td>
+<td><a accesskey="h" href="index.html"><img src="home.png" width="24" height="24" border="0" alt="Home"></a></td>
+<th width="100%" align="center">GStreamer Editing Services 1.1.90 Reference Manual</th>
+<td><a accesskey="n" href="ch09.html"><img src="right.png" width="24" height="24" border="0" alt="Next"></a></td>
+</tr>
+<tr><td colspan="5" class="shortcuts">
+<a href="#ges-GESExtractableInterface.synopsis" class="shortcut">Top</a>
+                   | 
+                  <a href="#ges-GESExtractableInterface.description" class="shortcut">Description</a>
+                   | 
+                  <a href="#ges-GESExtractableInterface.object-hierarchy" class="shortcut">Object Hierarchy</a>
+                   | 
+                  <a href="#ges-GESExtractableInterface.prerequisites" class="shortcut">Prerequisites</a>
+                   | 
+                  <a href="#ges-GESExtractableInterface.implementations" class="shortcut">Known Implementations</a>
+</td></tr>
+</table>
+<div class="refentry">
+<a name="ges-GESExtractableInterface"></a><div class="titlepage"></div>
+<div class="refnamediv"><table width="100%"><tr>
+<td valign="top">
+<h2><span class="refentrytitle"><a name="ges-GESExtractableInterface.top_of_page"></a>GESExtractableInterface</span></h2>
+<p>GESExtractableInterface — An interface letting an object be extracted from a GESAsset</p>
+</td>
+<td valign="top" align="right"></td>
+</tr></table></div>
+<div class="refsynopsisdiv">
+<a name="ges-GESExtractableInterface.synopsis"></a><h2>Synopsis</h2>
+<a name="GESExtractable"></a><pre class="synopsis">
+#include &lt;ges/ges.h&gt;
+
+                    <a class="link" href="ges-GESExtractableInterface.html#GESExtractable-struct" title="GESExtractable">GESExtractable</a>;
+                    <a class="link" href="ges-GESExtractableInterface.html#GESExtractableInterface" title="GESExtractableInterface">GESExtractableInterface</a>;
+<a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gchar"><span class="returnvalue">gchar</span></a> *             (<a class="link" href="ges-GESExtractableInterface.html#GESExtractableCheckId" title="GESExtractableCheckId ()">*GESExtractableCheckId</a>)            (<em class="parameter"><code><a href="http://library.gnome.org/devel/gobject/unstable/gobject-Type-Information.html#GType"><span class="type">GType</span></a> type</code></em>,
+                                                         <em class="parameter"><code>const <a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gchar"><span class="type">gchar</span></a> *id</code></em>,
+                                                         <em class="parameter"><code><a href="http://library.gnome.org/devel/glib/unstable/glib-Error-Reporting.html#GError"><span class="type">GError</span></a> **error</code></em>);
+<a class="link" href="GESAsset.html" title="GESAsset"><span class="returnvalue">GESAsset</span></a> *          <a class="link" href="ges-GESExtractableInterface.html#ges-extractable-get-asset" title="ges_extractable_get_asset ()">ges_extractable_get_asset</a>           (<em class="parameter"><code><a class="link" href="ges-GESExtractableInterface.html#GESExtractable"><span class="type">GESExtractable</span></a> *self</code></em>);
+<span class="returnvalue">void</span>                <a class="link" href="ges-GESExtractableInterface.html#ges-extractable-set-asset" title="ges_extractable_set_asset ()">ges_extractable_set_asset</a>           (<em class="parameter"><code><a class="link" href="ges-GESExtractableInterface.html#GESExtractable"><span class="type">GESExtractable</span></a> *self</code></em>,
+                                                         <em class="parameter"><code><a class="link" href="GESAsset.html" title="GESAsset"><span class="type">GESAsset</span></a> *asset</code></em>);
+<a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gchar"><span class="returnvalue">gchar</span></a> *             <a class="link" href="ges-GESExtractableInterface.html#ges-extractable-get-id" title="ges_extractable_get_id ()">ges_extractable_get_id</a>              (<em class="parameter"><code><a class="link" href="ges-GESExtractableInterface.html#GESExtractable"><span class="type">GESExtractable</span></a> *self</code></em>);
+</pre>
+</div>
+<div class="refsect1">
+<a name="ges-GESExtractableInterface.object-hierarchy"></a><h2>Object Hierarchy</h2>
+<pre class="synopsis">
+  GInterface
+   +----GESExtractable
+</pre>
+</div>
+<div class="refsect1">
+<a name="ges-GESExtractableInterface.prerequisites"></a><h2>Prerequisites</h2>
+<p>
+GESExtractable requires
+ <a href="http://library.gnome.org/devel/gobject/unstable/gobject-The-Base-Object-Type.html#GInitiallyUnowned">GInitiallyUnowned</a>.</p>
+</div>
+<div class="refsect1">
+<a name="ges-GESExtractableInterface.implementations"></a><h2>Known Implementations</h2>
+<p>
+GESExtractable is implemented by
+ <a class="link" href="GESAudioSource.html" title="GESAudioSource">GESAudioSource</a>,  <a class="link" href="GESAudioTestSource.html" title="GESAudioTestSource">GESAudioTestSource</a>,  <a class="link" href="GESAudioTransition.html" title="GESAudioTransition">GESAudioTransition</a>,  <a class="link" href="GESAudioUriSource.html" title="GESAudioUriSource">GESAudioUriSource</a>,  <a class="link" href="GESBaseEffect.html" title="GESBaseEffect">GESBaseEffect</a>,  <a class="link" href="GESBaseEffectClip.html" title="GESBaseEffectClip">GESBaseEffectClip</a>,  <a class="link" href="GESBaseTransitionClip.html" title="GESBaseTransitionClip">GESBaseTransitionClip</a>,  <a class="link" href="GESClip.html" title="GESClip">GESClip</a>,  <a class="link" href="GESContainer.html" title="GESContainer">GESContainer</a>,  <a class="link" href="GESEffect.html" title="GESEffect">GESEffect</a>,  <a class="link" href="GESEffectClip.html" title="GESEffectClip">GESEffectClip</a>,  <a class="link" href="GESFormatter.html" title="GESFormatter">GESFormatter</a>,  <a class="link" href="GESImageSource.html" title="GESImageSource">GESImageSource</a>,  <a class="link" href="GESLayer.html" title="GESLayer">GESLayer</a>,  <a class="link" href="GESOperation.html" title="GESOperation">GESOperation</a>,  <a class="link" href="GESOperationClip.html" title="GESOperationClip">GESOperationClip</a>,  <a class="link" href="GESOverlayClip.html" title="GESOverlayClip">GESOverlayClip</a>,  <a class="link" href="GESSimpleLayer.html" title="GESSimpleLayer">GESSimpleLayer</a>,  <a class="link" href="GESSource.html" title="GESSource">GESSource</a>,  <a class="link" href="GESSourceClip.html" title="GESSourceClip">GESSourceClip</a>,  <a class="link" href="GESTestClip.html" title="GESTestClip">GESTestClip</a>,  <a class="link" href="GESTextOverlay.html" title="GESTextOverlay">GESTextOverlay</a>,  <a class="link" href="GESTextOverlayClip.html" title="GESTextOverlayClip">GESTextOverlayClip</a>,  <a class="link" href="GESTimeline.html" title="GESTimeline">GESTimeline</a>,  <a class="link" href="GESTimelineElement.html" title="GESTimelineElement">GESTimelineElement</a>,  <a class="link" href="GESTitleClip.html" title="GESTitleClip">GESTitleClip</a>,  <a class="link" href="GESTitleSource.html" title="GESTitleSource">GESTitleSource</a>,  <a class="link" href="GESTrackElement.html" title="GESTrackElement">GESTrackElement</a>,  <a class="link" href="GESTransition.html" title="GESTransition">GESTransition</a>,  <a class="link" href="GESTransitionClip.html" title="GESTransitionClip">GESTransitionClip</a>,  <a class="link" href="GESUriClip.html" title="GESUriClip">GESUriClip</a>,  <a class="link" href="GESVideoSource.html" title="GESVideoSource">GESVideoSource</a>,  <a class="link" href="GESVideoTestSource.html" title="GESVideoTestSource">GESVideoTestSource</a>,  <a class="link" href="GESVideoTransition.html" title="GESVideoTransition">GESVideoTransition</a> and  <a class="link" href="GESVideoUriSource.html" title="GESVideoUriSource">GESVideoUriSource</a>.</p>
+</div>
+<div class="refsect1">
+<a name="ges-GESExtractableInterface.description"></a><h2>Description</h2>
+<p>
+FIXME: Long description needed
+</p>
+</div>
+<div class="refsect1">
+<a name="ges-GESExtractableInterface.details"></a><h2>Details</h2>
+<div class="refsect2">
+<a name="GESExtractable-struct"></a><h3>GESExtractable</h3>
+<pre class="programlisting">typedef struct _GESExtractable GESExtractable;</pre>
+</div>
+<hr>
+<div class="refsect2">
+<a name="GESExtractableInterface"></a><h3>GESExtractableInterface</h3>
+<pre class="programlisting">typedef struct {
+  GTypeInterface parent;
+
+  GType asset_type;
+
+  GESExtractableCheckId check_id;
+  gboolean can_update_asset;
+
+  void (*set_asset)                  (GESExtractable *self,
+                                         GESAsset *asset);
+
+  GParameter *(*get_parameters_from_id) (const gchar *id,
+                                         guint *n_params);
+
+  gchar * (*get_id)                     (GESExtractable *self);
+
+  GType (*get_real_extractable_type)    (GType wanted_type,
+                                         const gchar *id);
+
+  gboolean (*register_metas)            (GESExtractableInterface *self,
+                                         GObjectClass *class,
+                                         GESAsset *asset);
+
+  gpointer _ges_reserved[GES_PADDING];
+} GESExtractableInterface;
+</pre>
+</div>
+<hr>
+<div class="refsect2">
+<a name="GESExtractableCheckId"></a><h3>GESExtractableCheckId ()</h3>
+<pre class="programlisting"><a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gchar"><span class="returnvalue">gchar</span></a> *             (*GESExtractableCheckId)            (<em class="parameter"><code><a href="http://library.gnome.org/devel/gobject/unstable/gobject-Type-Information.html#GType"><span class="type">GType</span></a> type</code></em>,
+                                                         <em class="parameter"><code>const <a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gchar"><span class="type">gchar</span></a> *id</code></em>,
+                                                         <em class="parameter"><code><a href="http://library.gnome.org/devel/glib/unstable/glib-Error-Reporting.html#GError"><span class="type">GError</span></a> **error</code></em>);</pre>
+<div class="variablelist"><table border="0" class="variablelist">
+<colgroup>
+<col align="left" valign="top">
+<col>
+</colgroup>
+<tbody>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>type</code></em> :</span></p></td>
+<td>The <a href="http://library.gnome.org/devel/gobject/unstable/gobject-Type-Information.html#GType"><span class="type">GType</span></a> to check <em class="parameter"><code>id</code></em> for:</td>
+</tr>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>id</code></em> :</span></p></td>
+<td>The id to check</td>
+</tr>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>error</code></em> :</span></p></td>
+<td>An error that can be set if needed</td>
+</tr>
+<tr>
+<td><p><span class="term"><span class="emphasis"><em>Returns</em></span> :</span></p></td>
+<td>The ID to use for the asset or <a href="http://library.gnome.org/devel/glib/unstable/glib-Standard-Macros.html#NULL:CAPS"><code class="literal">NULL</code></a> if <em class="parameter"><code>id</code></em> is not valid</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<hr>
+<div class="refsect2">
+<a name="ges-extractable-get-asset"></a><h3>ges_extractable_get_asset ()</h3>
+<pre class="programlisting"><a class="link" href="GESAsset.html" title="GESAsset"><span class="returnvalue">GESAsset</span></a> *          ges_extractable_get_asset           (<em class="parameter"><code><a class="link" href="ges-GESExtractableInterface.html#GESExtractable"><span class="type">GESExtractable</span></a> *self</code></em>);</pre>
+<p>
+Method to get a asset from a <a class="link" href="ges-GESExtractableInterface.html#GESExtractable"><span class="type">GESExtractable</span></a>
+</p>
+<div class="variablelist"><table border="0" class="variablelist">
+<colgroup>
+<col align="left" valign="top">
+<col>
+</colgroup>
+<tbody>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>self</code></em> :</span></p></td>
+<td>The <a class="link" href="ges-GESExtractableInterface.html#GESExtractable"><span class="type">GESExtractable</span></a> from which to retrieve a <a class="link" href="GESAsset.html" title="GESAsset"><span class="type">GESAsset</span></a> from</td>
+</tr>
+<tr>
+<td><p><span class="term"><span class="emphasis"><em>Returns</em></span> :</span></p></td>
+<td>the <a class="link" href="GESAsset.html" title="GESAsset"><span class="type">GESAsset</span></a> or <a href="http://library.gnome.org/devel/glib/unstable/glib-Standard-Macros.html#NULL:CAPS"><code class="literal">NULL</code></a> if none have been set. <span class="annotation">[<acronym title="Don't free data after the code is done."><span class="acronym">transfer none</span></acronym>]</span>
+</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<hr>
+<div class="refsect2">
+<a name="ges-extractable-set-asset"></a><h3>ges_extractable_set_asset ()</h3>
+<pre class="programlisting"><span class="returnvalue">void</span>                ges_extractable_set_asset           (<em class="parameter"><code><a class="link" href="ges-GESExtractableInterface.html#GESExtractable"><span class="type">GESExtractable</span></a> *self</code></em>,
+                                                         <em class="parameter"><code><a class="link" href="GESAsset.html" title="GESAsset"><span class="type">GESAsset</span></a> *asset</code></em>);</pre>
+<p>
+Method to set asset which was used to instaniate specified object
+</p>
+<div class="variablelist"><table border="0" class="variablelist">
+<colgroup>
+<col align="left" valign="top">
+<col>
+</colgroup>
+<tbody>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>self</code></em> :</span></p></td>
+<td>Target object</td>
+</tr>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>asset</code></em> :</span></p></td>
+<td>The <a class="link" href="GESAsset.html" title="GESAsset"><span class="type">GESAsset</span></a> to set. <span class="annotation">[<acronym title="Don't free data after the code is done."><span class="acronym">transfer none</span></acronym>]</span>
+</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<hr>
+<div class="refsect2">
+<a name="ges-extractable-get-id"></a><h3>ges_extractable_get_id ()</h3>
+<pre class="programlisting"><a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gchar"><span class="returnvalue">gchar</span></a> *             ges_extractable_get_id              (<em class="parameter"><code><a class="link" href="ges-GESExtractableInterface.html#GESExtractable"><span class="type">GESExtractable</span></a> *self</code></em>);</pre>
+<div class="variablelist"><table border="0" class="variablelist">
+<colgroup>
+<col align="left" valign="top">
+<col>
+</colgroup>
+<tbody>
+<tr>
+<td><p><span class="term"><em class="parameter"><code>self</code></em> :</span></p></td>
+<td>The <a class="link" href="ges-GESExtractableInterface.html#GESExtractable"><span class="type">GESExtractable</span></a>
+</td>
+</tr>
+<tr>
+<td><p><span class="term"><span class="emphasis"><em>Returns</em></span> :</span></p></td>
+<td>The <span class="type">id</span> of the associated <a class="link" href="GESAsset.html" title="GESAsset"><span class="type">GESAsset</span></a>, free with <a href="http://library.gnome.org/devel/glib/unstable/glib-Memory-Allocation.html#g-free"><span class="type">g_free</span></a>
+</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+</div>
+</div>
+<div class="footer">
+<hr>
+          Generated by GTK-Doc V1.19</div>
+</body>
+</html>
