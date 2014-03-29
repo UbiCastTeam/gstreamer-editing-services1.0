@@ -479,8 +479,6 @@ ges_timeline_class_init (GESTimelineClass * klass)
    * @position: the position where the two objects finally snapping.
    *
    * Will be emitted when the 2 #GESTrackElement first snapped
-   *
-   * Since: 0.10.XX
    */
   ges_timeline_signals[SNAPING_STARTED] =
       g_signal_new ("snapping-started", G_TYPE_FROM_CLASS (klass),
@@ -496,8 +494,6 @@ ges_timeline_class_init (GESTimelineClass * klass)
    * @position: the position where the two objects finally snapping.
    *
    * Will be emitted when the 2 #GESTrackElement ended to snap
-   *
-   * Since: 0.10.XX
    */
   ges_timeline_signals[SNAPING_ENDED] =
       g_signal_new ("snapping-ended", G_TYPE_FROM_CLASS (klass),
@@ -512,8 +508,6 @@ ges_timeline_class_init (GESTimelineClass * klass)
    * @track-element: The #GESTrackElement for which to choose the tracks it should land into
    *
    * Returns: (transfer full) (element-type GESTrack): a #GPtrArray of #GESTrack-s where that object should be added
-   *
-   * Since: 0.10.XX
    */
   ges_timeline_signals[SELECT_TRACKS_FOR_OBJECT] =
       g_signal_new ("select-tracks-for-object", G_TYPE_FROM_CLASS (klass),
@@ -521,7 +515,7 @@ ges_timeline_class_init (GESTimelineClass * klass)
       G_TYPE_PTR_ARRAY, 2, GES_TYPE_CLIP, GES_TYPE_TRACK_ELEMENT);
 
   /**
-   * GESTimeline::commited
+   * GESTimeline::commited:
    * @timeline: the #GESTimeline
    */
   ges_timeline_signals[COMMITED] =
@@ -1950,7 +1944,9 @@ clip_track_element_added_cb (GESClip * clip,
 {
   guint i;
   GESTrack *track;
+  gboolean is_source;
   GPtrArray *tracks = NULL;
+  GESTrackElement *existing_src = NULL;
 
   if (timeline->priv->ignore_track_element_added == clip) {
     GST_DEBUG_OBJECT (timeline, "Ignoring element added (%" GST_PTR_FORMAT
@@ -1986,14 +1982,27 @@ clip_track_element_added_cb (GESClip * clip,
 
   /* We add the current element to the first track */
   track = g_ptr_array_index (tracks, 0);
-  if (!ges_track_add_element (track, track_element)) {
-    GST_WARNING_OBJECT (clip, "Failed to add track element to track");
+
+  is_source = g_type_is_a (G_OBJECT_TYPE (track_element), GES_TYPE_SOURCE);
+  if (is_source)
+    existing_src = ges_clip_find_track_element (clip, track, GES_TYPE_SOURCE);
+
+  if (existing_src == NULL) {
+    if (!ges_track_add_element (track, track_element)) {
+      GST_WARNING_OBJECT (clip, "Failed to add track element to track");
+      ges_container_remove (GES_CONTAINER (clip),
+          GES_TIMELINE_ELEMENT (track_element));
+      return;
+    }
+  } else {
+    GST_INFO_OBJECT (clip, "Already had a Source Element in %" GST_PTR_FORMAT
+        " of type %s, removing new one.", track,
+        G_OBJECT_TYPE_NAME (track_element));
     ges_container_remove (GES_CONTAINER (clip),
         GES_TIMELINE_ELEMENT (track_element));
-    gst_object_unref (track_element);
-    return;
   }
   gst_object_unref (track);
+  g_clear_object (&existing_src);
 
   /* And create copies to add to other tracks */
   timeline->priv->ignore_track_element_added = clip;
@@ -2002,6 +2011,22 @@ clip_track_element_added_cb (GESClip * clip,
     GESTrackElement *track_element_copy;
 
     track = g_ptr_array_index (tracks, i);
+    if (is_source)
+      existing_src = ges_clip_find_track_element (clip, track, GES_TYPE_SOURCE);
+    if (existing_src == NULL) {
+      ges_container_remove (GES_CONTAINER (clip),
+          GES_TIMELINE_ELEMENT (track_element));
+      gst_object_unref (track);
+      continue;
+    } else {
+      GST_INFO_OBJECT (clip, "Already had a Source Element in %" GST_PTR_FORMAT
+          " of type %s, removing new one.", track,
+          G_OBJECT_TYPE_NAME (track_element));
+      ges_container_remove (GES_CONTAINER (clip),
+          GES_TIMELINE_ELEMENT (track_element));
+    }
+    g_clear_object (&existing_src);
+
     track_element_copy =
         GES_TRACK_ELEMENT (ges_timeline_element_copy (GES_TIMELINE_ELEMENT
             (track_element), TRUE));
@@ -2042,6 +2067,8 @@ clip_track_element_removed_cb (GESClip * clip,
 static void
 layer_object_added_cb (GESLayer * layer, GESClip * clip, GESTimeline * timeline)
 {
+  GESProject *project;
+
   /* We make sure not to be connected twice */
   g_signal_handlers_disconnect_by_func (clip, clip_track_element_added_cb,
       timeline);
@@ -2063,7 +2090,15 @@ layer_object_added_cb (GESLayer * layer, GESClip * clip, GESTimeline * timeline)
     return;
   }
 
+
   add_object_to_tracks (timeline, clip, NULL);
+
+  GST_DEBUG ("Making sure that the asset is in our project");
+  project =
+      GES_PROJECT (ges_extractable_get_asset (GES_EXTRACTABLE (timeline)));
+  ges_project_add_asset (project,
+      ges_extractable_get_asset (GES_EXTRACTABLE (clip)));
+
   GST_DEBUG ("Done");
 }
 
@@ -2248,11 +2283,11 @@ track_element_removed_cb (GESTrack * track,
 
   /* Disconnect all signal handlers */
   g_signal_handlers_disconnect_by_func (track_element,
-      trackelement_start_changed_cb, NULL);
+      trackelement_start_changed_cb, timeline);
   g_signal_handlers_disconnect_by_func (track_element,
-      trackelement_duration_changed_cb, NULL);
+      trackelement_duration_changed_cb, timeline);
   g_signal_handlers_disconnect_by_func (track_element,
-      trackelement_priority_changed_cb, NULL);
+      trackelement_priority_changed_cb, timeline);
 
   stop_tracking_track_element (timeline, track_element);
 }
@@ -2364,7 +2399,13 @@ pad_removed_cb (GESTrack * track, GstPad * pad, TrackPrivate * tr_priv)
 GESTimeline *
 ges_timeline_new (void)
 {
-  return g_object_new (GES_TYPE_TIMELINE, NULL);
+  GESProject *project = ges_project_new (NULL);
+  GESExtractable *timeline = g_object_new (GES_TYPE_TIMELINE, NULL);
+
+  ges_extractable_set_asset (timeline, GES_ASSET (project));
+  gst_object_unref (project);
+
+  return GES_TIMELINE (timeline);
 }
 
 /**

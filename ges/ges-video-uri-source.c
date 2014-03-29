@@ -23,6 +23,8 @@
  * @short_description: outputs a single video stream from a given file
  */
 
+#include <gst/pbutils/missing-plugins.h>
+
 #include "ges-utils.h"
 #include "ges-internal.h"
 #include "ges-track-element.h"

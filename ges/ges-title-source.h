@@ -90,7 +90,7 @@ void ges_title_source_set_valignment (GESTitleSource *self,
 
 void ges_title_source_set_text_color (GESTitleSource *self,
 					   guint32 color);
-void ges_title_clip_set_background_color_color (GESTitleSource *self,
+void ges_title_source_set_background_color (GESTitleSource *self,
 					   guint32 color);
 void ges_title_source_set_xpos (GESTitleSource *self,
 					   gdouble position);
@@ -105,8 +105,6 @@ const guint32 ges_title_source_get_text_color (GESTitleSource *source);
 const guint32 ges_title_source_get_background_color (GESTitleSource *source);
 const gdouble ges_title_source_get_xpos (GESTitleSource *source);
 const gdouble ges_title_source_get_ypos (GESTitleSource *source);
-
-GESTitleSource* ges_title_source_new (void);
 
 G_END_DECLS
 

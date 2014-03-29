@@ -56,7 +56,7 @@ asset_loaded_cb (GObject * source_object, GAsyncResult * res,
     GstEncodingProfile *profile = make_profile_from_info (info);
     ges_pipeline_set_render_settings (pipeline, output_uri, profile);
     /* We want the pipeline to render (without any preview) */
-    if (!ges_pipeline_set_mode (pipeline, TIMELINE_MODE_SMART_RENDER)) {
+    if (!ges_pipeline_set_mode (pipeline, GES_PIPELINE_MODE_SMART_RENDER)) {
       g_main_loop_quit (mainloop);
       return;
     }
@@ -86,7 +86,7 @@ main (int argc, char **argv)
 
   timeline = ges_timeline_new_audio_video ();
 
-  layer = (GESLayer *) ges_simple_layer_new ();
+  layer = (GESLayer *) ges_layer_new ();
   if (!ges_timeline_add_layer (timeline, layer))
     return -1;
 
@@ -103,7 +103,7 @@ main (int argc, char **argv)
   pipeline = ges_pipeline_new ();
 
   /* Add the timeline to that pipeline */
-  if (!ges_pipeline_add_timeline (pipeline, timeline))
+  if (!ges_pipeline_set_timeline (pipeline, timeline))
     return -1;
 
   mainloop = g_main_loop_new (NULL, FALSE);

@@ -196,6 +196,8 @@ _dispose (GObject * object)
   GESContainer *self = GES_CONTAINER (object);
 
   g_hash_table_unref (self->priv->mappings);
+
+  G_OBJECT_CLASS (ges_container_parent_class)->dispose (object);
 }
 
 static void
@@ -548,7 +550,10 @@ ges_container_add (GESContainer * container, GESTimelineElement * child)
 
   if (ges_timeline_element_set_parent (child, GES_TIMELINE_ELEMENT (container))
       == FALSE) {
-    GST_FIXME_OBJECT (container, "Revert everything that was done before!");
+
+    g_hash_table_remove (priv->mappings, child);
+    container->children = g_list_remove (container->children, child);
+    _ges_container_sort_children (container);
 
     return FALSE;
   }

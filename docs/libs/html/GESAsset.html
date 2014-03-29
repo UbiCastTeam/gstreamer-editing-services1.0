@@ -4,7 +4,7 @@
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 <title>GESAsset</title>
 <meta name="generator" content="DocBook XSL Stylesheets V1.78.1">
-<link rel="home" href="index.html" title="GStreamer Editing Services 1.1.90 Reference Manual">
+<link rel="home" href="index.html" title="GStreamer Editing Services 1.2.0 Reference Manual">
 <link rel="up" href="ch02.html" title="Base Classes">
 <link rel="prev" href="GESBaseTransitionClip.html" title="GESBaseTransitionClip">
 <link rel="next" href="ch03.html" title="Timeline objects">
@@ -17,7 +17,7 @@
 <td><a accesskey="p" href="GESBaseTransitionClip.html"><img src="left.png" width="24" height="24" border="0" alt="Prev"></a></td>
 <td><a accesskey="u" href="ch02.html"><img src="up.png" width="24" height="24" border="0" alt="Up"></a></td>
 <td><a accesskey="h" href="index.html"><img src="home.png" width="24" height="24" border="0" alt="Home"></a></td>
-<th width="100%" align="center">GStreamer Editing Services 1.1.90 Reference Manual</th>
+<th width="100%" align="center">GStreamer Editing Services 1.2.0 Reference Manual</th>
 <td><a accesskey="n" href="ch03.html"><img src="right.png" width="24" height="24" border="0" alt="Next"></a></td>
 </tr>
 <tr><td colspan="5" class="shortcuts">
@@ -35,7 +35,7 @@
 <div class="refnamediv"><table width="100%"><tr>
 <td valign="top">
 <h2><span class="refentrytitle"><a name="GESAsset.top_of_page"></a>GESAsset</span></h2>
-<p>GESAsset — Represents usable ressources inside the GStreamer Editing Services</p>
+<p>GESAsset — Represents usable resources inside the GStreamer Editing Services</p>
 </td>
 <td valign="top" align="right"></td>
 </tr></table></div>
@@ -81,10 +81,10 @@ GESAsset implements
 <div class="refsect1">
 <a name="GESAsset.description"></a><h2>Description</h2>
 <p>
-The Assets in the GStreamer Editing Services represent the ressources
+The Assets in the GStreamer Editing Services represent the resources
 that can be used. You can create assets for any type that implements the <a class="link" href="ges-GESExtractableInterface.html#GESExtractable"><span class="type">GESExtractable</span></a>
 interface, for example <a href="../ges-1.0/GESClip.html"><span class="type">GESClips</span></a>, <a class="link" href="GESFormatter.html" title="GESFormatter"><span class="type">GESFormatter</span></a>, and <a class="link" href="GESTrackElement.html" title="GESTrackElement"><span class="type">GESTrackElement</span></a> do implement it.
-This means that asssets will represent for example a <a href="../ges-1.0/GESUriClip.html"><span class="type">GESUriClips</span></a>, <a class="link" href="GESBaseEffect.html" title="GESBaseEffect"><span class="type">GESBaseEffect</span></a> etc,
+This means that assets will represent for example a <a href="../ges-1.0/GESUriClip.html"><span class="type">GESUriClips</span></a>, <a class="link" href="GESBaseEffect.html" title="GESBaseEffect"><span class="type">GESBaseEffect</span></a> etc,
 and then you can extract objects of those types with the appropriate parameters from the asset
 using the <a class="link" href="GESAsset.html#ges-asset-extract" title="ges_asset_extract ()"><span class="type">ges_asset_extract</span></a> method:
 </p>
@@ -124,19 +124,19 @@ to the <a class="link" href="GESAsset.html" title="GESAsset"><span class="type">
 custom effects. Note that <a class="link" href="GESAsset.html" title="GESAsset"><span class="type">GESAsset</span></a> management is making easier thanks to the <a class="link" href="GESProject.html" title="GESProject"><span class="type">GESProject</span></a> class.
 </p>
 <p>
-Each asset are represented by a pair of <em class="parameter"><code>extractable_type</code></em> and <em class="parameter"><code>id</code></em> (string). Actually the <em class="parameter"><code>extractable_type</code></em>
+Each asset is represented by a pair of <em class="parameter"><code>extractable_type</code></em> and <em class="parameter"><code>id</code></em> (string). Actually the <em class="parameter"><code>extractable_type</code></em>
 is the type that implements the <a class="link" href="ges-GESExtractableInterface.html#GESExtractable"><span class="type">GESExtractable</span></a> interface, that means that for example for a <a class="link" href="GESUriClip.html" title="GESUriClip"><span class="type">GESUriClip</span></a>,
 the type that implements the <a class="link" href="ges-GESExtractableInterface.html#GESExtractable"><span class="type">GESExtractable</span></a> interface is <a class="link" href="GESClip.html" title="GESClip"><span class="type">GESClip</span></a>.
 The identifier represents different things depending on the <em class="parameter"><code>extractable_type</code></em> and you should check
 the documentation of each type to know what the ID of <a class="link" href="GESAsset.html" title="GESAsset"><span class="type">GESAsset</span></a> actually represents for that type. By default,
 we only have one <a class="link" href="GESAsset.html" title="GESAsset"><span class="type">GESAsset</span></a> per type, and the <em class="parameter"><code>id</code></em> is the name of the type, but this behaviour is overriden
-to be more usefull. For example, for GESTransitionClips, the ID is the vtype of the transition
-you will extract from it (ie crossfade, box-wipe-rc etc..) For <a class="link" href="GESEffect.html" title="GESEffect"><span class="type">GESEffect</span></a> the id is the
+to be more useful. For example, for GESTransitionClips, the ID is the vtype of the transition
+you will extract from it (ie crossfade, box-wipe-rc etc..) For <a class="link" href="GESEffect.html" title="GESEffect"><span class="type">GESEffect</span></a> the ID is the
 <em class="parameter"><code>bin</code></em>-description property of the extracted objects (ie the gst-launch style description of the bin that
 will be used).
 </p>
 <p>
-Each and every <a class="link" href="GESAsset.html" title="GESAsset"><span class="type">GESAsset</span></a> are cached into GES, and you can query those with the <a class="link" href="GESAsset.html#ges-list-assets" title="ges_list_assets ()"><span class="type">ges_list_assets</span></a> function.
+Each and every <a class="link" href="GESAsset.html" title="GESAsset"><span class="type">GESAsset</span></a> is cached into GES, and you can query those with the <a class="link" href="GESAsset.html#ges-list-assets" title="ges_list_assets ()"><span class="type">ges_list_assets</span></a> function.
 Also the system will automatically register <a href="../ges-1.0/GESAsset.html"><span class="type">GESAssets</span></a> for <a href="../ges-1.0/GESFormatter.html"><span class="type">GESFormatters</span></a> and <a href="../ges-1.0/GESTransitionClip.html"><span class="type">GESTransitionClips</span></a>
 and standard effects (actually not implemented yet) and you can simply query those calling:
 </p>

@@ -49,7 +49,7 @@ GST_START_TEST (test_add_effect_to_clip)
   ges_init ();
 
   timeline = ges_timeline_new ();
-  layer = (GESLayer *) ges_simple_layer_new ();
+  layer = ges_layer_new ();
   track_audio = GES_TRACK (ges_audio_track_new ());
   track_video = GES_TRACK (ges_video_track_new ());
 
@@ -61,8 +61,7 @@ GST_START_TEST (test_add_effect_to_clip)
 
   g_object_set (source, "duration", 10 * GST_SECOND, NULL);
 
-  ges_simple_layer_add_object ((GESSimpleLayer *) (layer),
-      (GESClip *) source, 0);
+  ges_layer_add_clip (layer, (GESClip *) source);
 
 
   GST_DEBUG ("Create effect");
@@ -97,7 +96,7 @@ GST_START_TEST (test_get_effects_from_tl)
   ges_init ();
 
   timeline = ges_timeline_new ();
-  layer = (GESLayer *) ges_layer_new ();
+  layer = ges_layer_new ();
   track_video = GES_TRACK (ges_video_track_new ());
 
   ges_timeline_add_track (timeline, track_video);
@@ -186,7 +185,7 @@ GST_START_TEST (test_effect_clip)
   ges_init ();
 
   timeline = ges_timeline_new ();
-  layer = (GESLayer *) ges_simple_layer_new ();
+  layer = ges_layer_new ();
   track_audio = GES_TRACK (ges_audio_track_new ());
   track_video = GES_TRACK (ges_video_track_new ());
 
@@ -199,8 +198,7 @@ GST_START_TEST (test_effect_clip)
 
   g_object_set (effect_clip, "duration", 25 * GST_SECOND, NULL);
 
-  ges_simple_layer_add_object ((GESSimpleLayer *) (layer),
-      (GESClip *) effect_clip, 0);
+  ges_layer_add_clip (layer, (GESClip *) effect_clip);
 
   effect = ges_effect_new ("agingtv");
   fail_unless (ges_container_add (GES_CONTAINER (effect_clip),
@@ -226,8 +224,8 @@ GST_START_TEST (test_effect_clip)
         GES_BASE_EFFECT (tmp->data));
     fail_unless (priority > effect_prio);
     fail_unless (GES_IS_EFFECT (tmp->data));
-    fail_unless (ges_track_element_get_track (GES_TRACK_ELEMENT (tmp->
-                data))->type == track_type[i]);
+    fail_unless (ges_track_element_get_track (GES_TRACK_ELEMENT (tmp->data))->
+        type == track_type[i]);
     effect_prio = priority;
 
     gst_object_unref (tmp->data);
@@ -366,7 +364,7 @@ GST_START_TEST (test_effect_set_properties)
   ges_init ();
 
   timeline = ges_timeline_new ();
-  layer = (GESLayer *) ges_simple_layer_new ();
+  layer = ges_layer_new ();
   track_video = GES_TRACK (ges_video_track_new ());
 
   ges_timeline_add_track (timeline, track_video);
@@ -377,8 +375,7 @@ GST_START_TEST (test_effect_set_properties)
 
   g_object_set (effect_clip, "duration", 25 * GST_SECOND, NULL);
 
-  ges_simple_layer_add_object ((GESSimpleLayer *) (layer),
-      (GESClip *) effect_clip, 0);
+  ges_layer_add_clip (layer, (GESClip *) effect_clip);
 
   effect = GES_TRACK_ELEMENT (ges_effect_new ("agingtv"));
   fail_unless (ges_container_add (GES_CONTAINER (effect_clip),
@@ -454,7 +451,7 @@ GST_START_TEST (test_clip_signals)
   ges_init ();
 
   timeline = ges_timeline_new ();
-  layer = (GESLayer *) ges_simple_layer_new ();
+  layer = ges_layer_new ();
   track_video = GES_TRACK (ges_video_track_new ());
 
   ges_timeline_add_track (timeline, track_video);
@@ -467,8 +464,7 @@ GST_START_TEST (test_clip_signals)
 
   g_object_set (effect_clip, "duration", 25 * GST_SECOND, NULL);
 
-  ges_simple_layer_add_object ((GESSimpleLayer *) (layer),
-      (GESClip *) effect_clip, 0);
+  ges_layer_add_clip (layer, (GESClip *) effect_clip);
 
   effect = ges_effect_new ("agingtv");
   fail_unless (ges_container_add (GES_CONTAINER (effect_clip),

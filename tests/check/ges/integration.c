@@ -243,8 +243,10 @@ get_position (void)
     if ((position >= (seek->seeking_position - seek_tol))
         && (position <= (seek->seeking_position + seek_tol))) {
 
-      if (!got_async_done)
-        fail_if (GST_CLOCK_TIME_IS_VALID (seeked_position));
+      if (!got_async_done) {
+        GST_INFO ("Still not received ASYNC_DONE, keep going");
+        return TRUE;
+      }
       got_async_done = FALSE;
 
       GST_INFO ("seeking to: %" GST_TIME_FORMAT,
@@ -331,7 +333,7 @@ check_timeline (GESTimeline * timeline)
 
     profile = create_audio_video_profile (current_profile);
     ges_pipeline_set_render_settings (pipeline, render_uri, profile);
-    ges_pipeline_set_mode (pipeline, TIMELINE_MODE_RENDER);
+    ges_pipeline_set_mode (pipeline, GES_PIPELINE_MODE_RENDER);
 
 
     gst_object_unref (profile);
@@ -350,7 +352,7 @@ check_timeline (GESTimeline * timeline)
   gst_bus_add_watch (bus, my_bus_callback, &ret);
   gst_object_unref (bus);
 
-  ges_pipeline_add_timeline (pipeline, timeline);
+  ges_pipeline_set_timeline (pipeline, timeline);
   gst_element_set_state (GST_ELEMENT (pipeline), GST_STATE_PLAYING);
   gst_element_get_state (GST_ELEMENT (pipeline), NULL, NULL, -1);
   GST_DEBUG_BIN_TO_DOT_FILE_WITH_TS (GST_BIN (pipeline),

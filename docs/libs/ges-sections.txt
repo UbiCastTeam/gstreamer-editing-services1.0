@@ -144,7 +144,6 @@ ges_track_element_get_child_properties
 ges_track_element_get_child_property_valist
 ges_track_element_get_child_property_by_pspec
 ges_track_element_edit
-ges_track_element_copy
 ges_track_element_set_control_source
 ges_track_element_get_control_binding
 <SUBSECTION Standard>
@@ -227,7 +226,6 @@ ges_audio_source_get_type
 <FILE>ges-video-uri-source</FILE>
 <TITLE>GESVideoUriSource</TITLE>
 GESVideoUriSource
-ges_video_uri_source_new
 <SUBSECTION Standard>
 GESVideoUriSourceClass
 GESVideoUriSourcePrivate
@@ -244,7 +242,6 @@ ges_video_uri_source_get_type
 <FILE>ges-audio-uri-source</FILE>
 <TITLE>GESAudioUriSource</TITLE>
 GESAudioUriSource
-ges_audio_uri_source_new
 <SUBSECTION Standard>
 GESAudioUriSourceClass
 GESAudioUriSourcePrivate
@@ -261,7 +258,6 @@ ges_audio_uri_source_get_type
 <FILE>ges-image-source</FILE>
 <TITLE>GESImageSource</TITLE>
 GESImageSource
-ges_image_source_new
 <SUBSECTION Standard>
 GESImageSourcePrivate
 GES_IS_IMAGE_SOURCE
@@ -385,6 +381,7 @@ ges_layer_get_timeline
 ges_layer_get_auto_transition
 ges_layer_set_auto_transition
 ges_layer_is_empty
+ges_layer_get_duration
 
 GES_TIMELINE_GET_LAYERS
 GES_TIMELINE_GET_TRACKS
@@ -426,6 +423,7 @@ ges_timeline_element_roll_start
 ges_timeline_element_roll_end
 ges_timeline_element_trim
 ges_timeline_element_get_toplevel_parent
+ges_timeline_element_copy
 GES_TIMELINE_ELEMENT_PARENT
 GES_TIMELINE_ELEMENT_TIMELINE
 GES_TIMELINE_ELEMENT_START
@@ -505,7 +503,7 @@ ges_clip_get_type
 <TITLE>GESPipeline</TITLE>
 GESPipeline
 ges_pipeline_new
-ges_pipeline_add_timeline
+ges_pipeline_set_timeline
 ges_pipeline_set_mode
 ges_pipeline_set_render_settings
 ges_pipeline_preview_get_audio_sink
@@ -670,28 +668,6 @@ ges_transition_clip_get_type
 
 
 <SECTION>
-<FILE>ges-simple-layer</FILE>
-<TITLE>GESSimpleLayer</TITLE>
-GESSimpleLayer
-ges_simple_layer_new
-ges_simple_layer_add_object
-ges_simple_layer_move_object
-ges_simple_layer_nth
-ges_simple_layer_index
-ges_simple_layer_is_valid
-<SUBSECTION Standard>
-GESSimpleLayerClass
-ges_simple_layer_get_type
-GESSimpleLayerPrivate
-GES_IS_SIMPLE_LAYER
-GES_IS_SIMPLE_LAYER_CLASS
-GES_SIMPLE_LAYER
-GES_SIMPLE_LAYER_CLASS
-GES_SIMPLE_LAYER_GET_CLASS
-GES_TYPE_SIMPLE_LAYER
-</SECTION>
-
-<SECTION>
 <FILE>ges-test-clip</FILE>
 <TITLE>GESTestClip</TITLE>
 GESTestClip
@@ -784,7 +760,6 @@ GES_TYPE_OVERLAY_TEXT_CLIP
 <FILE>ges-video-test-source</FILE>
 <TITLE>GESVideoTestSource</TITLE>
 GESVideoTestSource
-ges_video_test_source_new
 ges_video_test_source_set_pattern
 ges_video_test_source_get_pattern
 <SUBSECTION Standard>
@@ -803,7 +778,6 @@ GES_TYPE_VIDEO_TEST_SOURCE
 <FILE>ges-audio-test-source</FILE>
 <TITLE>GESAudioTestSource</TITLE>
 GESAudioTestSource
-ges_audio_test_source_new
 ges_audio_test_source_set_freq
 ges_audio_test_source_set_volume
 ges_audio_test_source_get_freq
@@ -824,13 +798,12 @@ GES_IS_AUDIO_TEST_SOURCE_CLASS
 <FILE>ges-title-source</FILE>
 <TITLE>GESTitleSource</TITLE>
 GESTitleSource
-ges_title_source_new
 ges_title_source_set_text
 ges_title_source_set_font_desc
 ges_title_source_set_halignment
 ges_title_source_set_valignment
 ges_title_source_set_text_color
-ges_title_clip_set_background_color_color
+ges_title_source_set_background_color
 ges_title_source_set_xpos
 ges_title_source_set_ypos
 ges_title_source_get_text

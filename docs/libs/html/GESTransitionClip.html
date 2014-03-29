@@ -4,7 +4,7 @@
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 <title>GESTransitionClip</title>
 <meta name="generator" content="DocBook XSL Stylesheets V1.78.1">
-<link rel="home" href="index.html" title="GStreamer Editing Services 1.1.90 Reference Manual">
+<link rel="home" href="index.html" title="GStreamer Editing Services 1.2.0 Reference Manual">
 <link rel="up" href="ch03.html" title="Timeline objects">
 <link rel="prev" href="GESTextOverlayClip.html" title="GESTextOverlayClip">
 <link rel="next" href="GESEffectClip.html" title="GESEffectClip">
@@ -17,7 +17,7 @@
 <td><a accesskey="p" href="GESTextOverlayClip.html"><img src="left.png" width="24" height="24" border="0" alt="Prev"></a></td>
 <td><a accesskey="u" href="ch03.html"><img src="up.png" width="24" height="24" border="0" alt="Up"></a></td>
 <td><a accesskey="h" href="index.html"><img src="home.png" width="24" height="24" border="0" alt="Home"></a></td>
-<th width="100%" align="center">GStreamer Editing Services 1.1.90 Reference Manual</th>
+<th width="100%" align="center">GStreamer Editing Services 1.2.0 Reference Manual</th>
 <td><a accesskey="n" href="GESEffectClip.html"><img src="right.png" width="24" height="24" border="0" alt="Next"></a></td>
 </tr>
 <tr><td colspan="5" class="shortcuts">
@@ -37,8 +37,7 @@
 <div class="refnamediv"><table width="100%"><tr>
 <td valign="top">
 <h2><span class="refentrytitle"><a name="GESTransitionClip.top_of_page"></a>GESTransitionClip</span></h2>
-<p>GESTransitionClip — Transition from one clip to another in a
-<a class="link" href="GESLayer.html" title="GESLayer"><span class="type">GESLayer</span></a></p>
+<p>GESTransitionClip — Transition from one clip to another in a GESLayer</p>
 </td>
 <td valign="top" align="right"></td>
 </tr></table></div>
@@ -89,11 +88,6 @@ end only B will be visible.
 The shape of the video transition depends on the value of the "vtype"
 property. The default value is "crossfade". For audio, only "crossfade" is
 supported.
-</p>
-<p>
-<a class="link" href="GESSimpleLayer.html" title="GESSimpleLayer"><span class="type">GESSimpleLayer</span></a> will automatically manage the priorities of sources
-and transitions. If you use <a href="../ges-1.0/GESTransitionClip.html"><span class="type">GESTransitionClips</span></a> in another type of
-<a class="link" href="GESLayer.html" title="GESLayer"><span class="type">GESLayer</span></a>, you will need to manage priorities yourself.
 </p>
 <p>
 The ID of the ExtractableType is the nickname of the vtype property value. Note

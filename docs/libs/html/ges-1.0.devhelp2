@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8" standalone="no"?>
 <!DOCTYPE book PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "">
-<book xmlns="http://www.devhelp.net/book" title="GStreamer Editing Services 1.1.90 Reference Manual" link="index.html" author="" name="ges-1.0" version="2" language="c">
+<book xmlns="http://www.devhelp.net/book" title="GStreamer Editing Services 1.2.0 Reference Manual" link="index.html" author="" name="ges-1.0" version="2" language="c">
   <chapters>
     <sub name="GStreamer Editing Services Overview" link="ch01.html">
       <sub name="Overview and architecture" link="ges-architecture.html"/>
@@ -50,30 +50,27 @@
       <sub name="GESImageSource" link="GESImageSource.html"/>
       <sub name="GESEffect" link="GESEffect.html"/>
     </sub>
-    <sub name="Simple Timeline interface" link="ch05.html">
-      <sub name="GESSimpleLayer" link="GESSimpleLayer.html"/>
-    </sub>
-    <sub name="Convenience classes" link="ch06.html">
+    <sub name="Convenience classes" link="ch05.html">
       <sub name="GESPipeline" link="GESPipeline.html"/>
     </sub>
-    <sub name="Serialization Classes" link="ch07.html">
+    <sub name="Serialization Classes" link="ch06.html">
       <sub name="GESFormatter" link="GESFormatter.html"/>
       <sub name="GESPitiviFormatter" link="ges-GESPitiviFormatter.html"/>
       <sub name="GESBaseXmlFormatter" link="ges-GESBaseXmlFormatter.html"/>
       <sub name="GESXmlFormatter" link="ges-GESXmlFormatter.html"/>
     </sub>
-    <sub name="Interfaces" link="ch08.html">
+    <sub name="Interfaces" link="ch07.html">
       <sub name="GESMetaContainer" link="GESMetaContainer.html"/>
       <sub name="GESExtractableInterface" link="ges-GESExtractableInterface.html"/>
     </sub>
-    <sub name="Assets" link="ch09.html">
+    <sub name="Assets" link="ch08.html">
       <sub name="GESClipAsset" link="GESClipAsset.html"/>
       <sub name="GESTrackElementAsset" link="GESTrackElementAsset.html"/>
       <sub name="GESUriClipAsset" link="GESUriClipAsset.html"/>
       <sub name="GESUriSourceAsset" link="GESUriSourceAsset.html"/>
       <sub name="GESProject" link="GESProject.html"/>
     </sub>
-    <sub name="Tracks" link="ch10.html">
+    <sub name="Tracks" link="ch09.html">
       <sub name="GESVideoTrack" link="ges-GESVideoTrack.html"/>
       <sub name="GESAudioTrack" link="ges-GESAudioTrack.html"/>
     </sub>
@@ -147,6 +144,7 @@
     <keyword type="function" name="ges_layer_get_auto_transition ()" link="GESLayer.html#ges-layer-get-auto-transition"/>
     <keyword type="function" name="ges_layer_set_auto_transition ()" link="GESLayer.html#ges-layer-set-auto-transition"/>
     <keyword type="function" name="ges_layer_is_empty ()" link="GESLayer.html#ges-layer-is-empty"/>
+    <keyword type="function" name="ges_layer_get_duration ()" link="GESLayer.html#ges-layer-get-duration"/>
     <keyword type="macro" name="GES_TIMELINE_GET_LAYERS()" link="GESLayer.html#GES-TIMELINE-GET-LAYERS:CAPS"/>
     <keyword type="macro" name="GES_TIMELINE_GET_TRACKS()" link="GESLayer.html#GES-TIMELINE-GET-TRACKS:CAPS"/>
     <keyword type="property" name="The &quot;auto-transition&quot; property" link="GESLayer.html#GESLayer--auto-transition"/>
@@ -175,6 +173,7 @@
     <keyword type="function" name="ges_timeline_element_roll_end ()" link="GESTimelineElement.html#ges-timeline-element-roll-end"/>
     <keyword type="function" name="ges_timeline_element_trim ()" link="GESTimelineElement.html#ges-timeline-element-trim"/>
     <keyword type="function" name="ges_timeline_element_get_toplevel_parent ()" link="GESTimelineElement.html#ges-timeline-element-get-toplevel-parent"/>
+    <keyword type="function" name="ges_timeline_element_copy ()" link="GESTimelineElement.html#ges-timeline-element-copy"/>
     <keyword type="macro" name="GES_TIMELINE_ELEMENT_PARENT()" link="GESTimelineElement.html#GES-TIMELINE-ELEMENT-PARENT:CAPS"/>
     <keyword type="macro" name="GES_TIMELINE_ELEMENT_TIMELINE()" link="GESTimelineElement.html#GES-TIMELINE-ELEMENT-TIMELINE:CAPS"/>
     <keyword type="macro" name="GES_TIMELINE_ELEMENT_START()" link="GESTimelineElement.html#GES-TIMELINE-ELEMENT-START:CAPS"/>
@@ -200,12 +199,12 @@
     <keyword type="function" name="ges_clip_get_layer ()" link="GESClip.html#ges-clip-get-layer"/>
     <keyword type="function" name="ges_clip_find_track_element ()" link="GESClip.html#ges-clip-find-track-element"/>
     <keyword type="function" name="ges_clip_add_asset ()" link="GESClip.html#ges-clip-add-asset"/>
-    <keyword type="function" name="ges_clip_get_top_effects ()" link="GESClip.html#ges-clip-get-top-effects" since="0.10.2"/>
-    <keyword type="function" name="ges_clip_get_top_effect_position ()" link="GESClip.html#ges-clip-get-top-effect-position" since="0.10.2"/>
+    <keyword type="function" name="ges_clip_get_top_effects ()" link="GESClip.html#ges-clip-get-top-effects"/>
+    <keyword type="function" name="ges_clip_get_top_effect_position ()" link="GESClip.html#ges-clip-get-top-effect-position"/>
     <keyword type="function" name="ges_clip_move_to_layer ()" link="GESClip.html#ges-clip-move-to-layer"/>
-    <keyword type="function" name="ges_clip_set_top_effect_priority ()" link="GESClip.html#ges-clip-set-top-effect-priority" since="0.10.2"/>
-    <keyword type="function" name="ges_clip_set_supported_formats ()" link="GESClip.html#ges-clip-set-supported-formats" since="0.10.XX"/>
-    <keyword type="function" name="ges_clip_get_supported_formats ()" link="GESClip.html#ges-clip-get-supported-formats" since="0.10.XX"/>
+    <keyword type="function" name="ges_clip_set_top_effect_priority ()" link="GESClip.html#ges-clip-set-top-effect-priority"/>
+    <keyword type="function" name="ges_clip_set_supported_formats ()" link="GESClip.html#ges-clip-set-supported-formats"/>
+    <keyword type="function" name="ges_clip_get_supported_formats ()" link="GESClip.html#ges-clip-get-supported-formats"/>
     <keyword type="function" name="ges_clip_split ()" link="GESClip.html#ges-clip-split"/>
     <keyword type="property" name="The &quot;layer&quot; property" link="GESClip.html#GESClip--layer"/>
     <keyword type="property" name="The &quot;supported-formats&quot; property" link="GESClip.html#GESClip--supported-formats"/>
@@ -234,20 +233,20 @@
     <keyword type="function" name="ges_track_element_get_track ()" link="GESTrackElement.html#ges-track-element-get-track"/>
     <keyword type="function" name="ges_track_element_get_gnlobject ()" link="GESTrackElement.html#ges-track-element-get-gnlobject"/>
     <keyword type="function" name="ges_track_element_get_element ()" link="GESTrackElement.html#ges-track-element-get-element"/>
-    <keyword type="function" name="ges_track_element_is_active ()" link="GESTrackElement.html#ges-track-element-is-active" since="0.10.2"/>
-    <keyword type="function" name="ges_track_element_lookup_child ()" link="GESTrackElement.html#ges-track-element-lookup-child" since="0.10.2"/>
-    <keyword type="function" name="ges_track_element_list_children_properties ()" link="GESTrackElement.html#ges-track-element-list-children-properties" since="0.10.2"/>
+    <keyword type="function" name="ges_track_element_is_active ()" link="GESTrackElement.html#ges-track-element-is-active"/>
+    <keyword type="function" name="ges_track_element_lookup_child ()" link="GESTrackElement.html#ges-track-element-lookup-child"/>
+    <keyword type="function" name="ges_track_element_list_children_properties ()" link="GESTrackElement.html#ges-track-element-list-children-properties"/>
     <keyword type="function" name="ges_track_element_set_child_property ()" link="GESTrackElement.html#ges-track-element-set-child-property"/>
-    <keyword type="function" name="ges_track_element_set_child_properties ()" link="GESTrackElement.html#ges-track-element-set-child-properties" since="0.10.2"/>
-    <keyword type="function" name="ges_track_element_set_child_property_valist ()" link="GESTrackElement.html#ges-track-element-set-child-property-valist" since="0.10.2"/>
-    <keyword type="function" name="ges_track_element_set_child_property_by_pspec ()" link="GESTrackElement.html#ges-track-element-set-child-property-by-pspec" since="0.10.2"/>
+    <keyword type="function" name="ges_track_element_set_child_properties ()" link="GESTrackElement.html#ges-track-element-set-child-properties"/>
+    <keyword type="function" name="ges_track_element_set_child_property_valist ()" link="GESTrackElement.html#ges-track-element-set-child-property-valist"/>
+    <keyword type="function" name="ges_track_element_set_child_property_by_pspec ()" link="GESTrackElement.html#ges-track-element-set-child-property-by-pspec"/>
     <keyword type="function" name="ges_track_element_get_child_property ()" link="GESTrackElement.html#ges-track-element-get-child-property"/>
-    <keyword type="function" name="ges_track_element_get_child_properties ()" link="GESTrackElement.html#ges-track-element-get-child-properties" since="0.10.2"/>
-    <keyword type="function" name="ges_track_element_get_child_property_valist ()" link="GESTrackElement.html#ges-track-element-get-child-property-valist" since="0.10.2"/>
-    <keyword type="function" name="ges_track_element_get_child_property_by_pspec ()" link="GESTrackElement.html#ges-track-element-get-child-property-by-pspec" since="0.10.2"/>
-    <keyword type="function" name="ges_track_element_edit ()" link="GESTrackElement.html#ges-track-element-edit" since="0.10.XX"/>
-    <keyword type="function" name="ges_track_element_set_control_source ()" link="GESTrackElement.html#ges-track-element-set-control-source" since="1.0.XX"/>
-    <keyword type="function" name="ges_track_element_get_control_binding ()" link="GESTrackElement.html#ges-track-element-get-control-binding" since="1.0.XX"/>
+    <keyword type="function" name="ges_track_element_get_child_properties ()" link="GESTrackElement.html#ges-track-element-get-child-properties"/>
+    <keyword type="function" name="ges_track_element_get_child_property_valist ()" link="GESTrackElement.html#ges-track-element-get-child-property-valist"/>
+    <keyword type="function" name="ges_track_element_get_child_property_by_pspec ()" link="GESTrackElement.html#ges-track-element-get-child-property-by-pspec"/>
+    <keyword type="function" name="ges_track_element_edit ()" link="GESTrackElement.html#ges-track-element-edit"/>
+    <keyword type="function" name="ges_track_element_set_control_source ()" link="GESTrackElement.html#ges-track-element-set-control-source"/>
+    <keyword type="function" name="ges_track_element_get_control_binding ()" link="GESTrackElement.html#ges-track-element-get-control-binding"/>
     <keyword type="property" name="The &quot;active&quot; property" link="GESTrackElement.html#GESTrackElement--active"/>
     <keyword type="property" name="The &quot;track&quot; property" link="GESTrackElement.html#GESTrackElement--track"/>
     <keyword type="property" name="The &quot;track-type&quot; property" link="GESTrackElement.html#GESTrackElement--track-type"/>
@@ -285,18 +284,18 @@
     <keyword type="function" name="ges_title_clip_set_font_desc ()" link="GESTitleClip.html#ges-title-clip-set-font-desc"/>
     <keyword type="function" name="ges_title_clip_set_halignment ()" link="GESTitleClip.html#ges-title-clip-set-halignment"/>
     <keyword type="function" name="ges_title_clip_set_valignment ()" link="GESTitleClip.html#ges-title-clip-set-valignment"/>
-    <keyword type="function" name="ges_title_clip_set_color ()" link="GESTitleClip.html#ges-title-clip-set-color" since="0.10.2"/>
+    <keyword type="function" name="ges_title_clip_set_color ()" link="GESTitleClip.html#ges-title-clip-set-color"/>
     <keyword type="function" name="ges_title_clip_set_background ()" link="GESTitleClip.html#ges-title-clip-set-background"/>
-    <keyword type="function" name="ges_title_clip_set_xpos ()" link="GESTitleClip.html#ges-title-clip-set-xpos" since="0.10.2"/>
-    <keyword type="function" name="ges_title_clip_set_ypos ()" link="GESTitleClip.html#ges-title-clip-set-ypos" since="0.10.2"/>
+    <keyword type="function" name="ges_title_clip_set_xpos ()" link="GESTitleClip.html#ges-title-clip-set-xpos"/>
+    <keyword type="function" name="ges_title_clip_set_ypos ()" link="GESTitleClip.html#ges-title-clip-set-ypos"/>
     <keyword type="function" name="ges_title_clip_get_text ()" link="GESTitleClip.html#ges-title-clip-get-text"/>
     <keyword type="function" name="ges_title_clip_get_font_desc ()" link="GESTitleClip.html#ges-title-clip-get-font-desc"/>
     <keyword type="function" name="ges_title_clip_get_valignment ()" link="GESTitleClip.html#ges-title-clip-get-valignment"/>
     <keyword type="function" name="ges_title_clip_get_halignment ()" link="GESTitleClip.html#ges-title-clip-get-halignment"/>
-    <keyword type="function" name="ges_title_clip_get_text_color ()" link="GESTitleClip.html#ges-title-clip-get-text-color" since="0.10.2"/>
+    <keyword type="function" name="ges_title_clip_get_text_color ()" link="GESTitleClip.html#ges-title-clip-get-text-color"/>
     <keyword type="function" name="ges_title_clip_get_background_color ()" link="GESTitleClip.html#ges-title-clip-get-background-color"/>
-    <keyword type="function" name="ges_title_clip_get_xpos ()" link="GESTitleClip.html#ges-title-clip-get-xpos" since="0.10.2"/>
-    <keyword type="function" name="ges_title_clip_get_ypos ()" link="GESTitleClip.html#ges-title-clip-get-ypos" since="0.10.2"/>
+    <keyword type="function" name="ges_title_clip_get_xpos ()" link="GESTitleClip.html#ges-title-clip-get-xpos"/>
+    <keyword type="function" name="ges_title_clip_get_ypos ()" link="GESTitleClip.html#ges-title-clip-get-ypos"/>
     <keyword type="property" name="The &quot;background&quot; property" link="GESTitleClip.html#GESTitleClip--background"/>
     <keyword type="property" name="The &quot;color&quot; property" link="GESTitleClip.html#GESTitleClip--color"/>
     <keyword type="property" name="The &quot;font-desc&quot; property" link="GESTitleClip.html#GESTitleClip--font-desc"/>
@@ -327,16 +326,16 @@
     <keyword type="function" name="ges_text_overlay_clip_set_font_desc ()" link="GESTextOverlayClip.html#ges-text-overlay-clip-set-font-desc"/>
     <keyword type="function" name="ges_text_overlay_clip_set_valign ()" link="GESTextOverlayClip.html#ges-text-overlay-clip-set-valign"/>
     <keyword type="function" name="ges_text_overlay_clip_set_halign ()" link="GESTextOverlayClip.html#ges-text-overlay-clip-set-halign"/>
-    <keyword type="function" name="ges_text_overlay_clip_set_color ()" link="GESTextOverlayClip.html#ges-text-overlay-clip-set-color" since="0.10.2"/>
-    <keyword type="function" name="ges_text_overlay_clip_set_xpos ()" link="GESTextOverlayClip.html#ges-text-overlay-clip-set-xpos" since="0.10.2"/>
-    <keyword type="function" name="ges_text_overlay_clip_set_ypos ()" link="GESTextOverlayClip.html#ges-text-overlay-clip-set-ypos" since="0.10.2"/>
+    <keyword type="function" name="ges_text_overlay_clip_set_color ()" link="GESTextOverlayClip.html#ges-text-overlay-clip-set-color"/>
+    <keyword type="function" name="ges_text_overlay_clip_set_xpos ()" link="GESTextOverlayClip.html#ges-text-overlay-clip-set-xpos"/>
+    <keyword type="function" name="ges_text_overlay_clip_set_ypos ()" link="GESTextOverlayClip.html#ges-text-overlay-clip-set-ypos"/>
     <keyword type="function" name="ges_text_overlay_clip_get_text ()" link="GESTextOverlayClip.html#ges-text-overlay-clip-get-text"/>
     <keyword type="function" name="ges_text_overlay_clip_get_font_desc ()" link="GESTextOverlayClip.html#ges-text-overlay-clip-get-font-desc"/>
     <keyword type="function" name="ges_text_overlay_clip_get_valignment ()" link="GESTextOverlayClip.html#ges-text-overlay-clip-get-valignment"/>
     <keyword type="function" name="ges_text_overlay_clip_get_halignment ()" link="GESTextOverlayClip.html#ges-text-overlay-clip-get-halignment"/>
-    <keyword type="function" name="ges_text_overlay_clip_get_color ()" link="GESTextOverlayClip.html#ges-text-overlay-clip-get-color" since="0.10.2"/>
-    <keyword type="function" name="ges_text_overlay_clip_get_xpos ()" link="GESTextOverlayClip.html#ges-text-overlay-clip-get-xpos" since="0.10.2"/>
-    <keyword type="function" name="ges_text_overlay_clip_get_ypos ()" link="GESTextOverlayClip.html#ges-text-overlay-clip-get-ypos" since="0.10.2"/>
+    <keyword type="function" name="ges_text_overlay_clip_get_color ()" link="GESTextOverlayClip.html#ges-text-overlay-clip-get-color"/>
+    <keyword type="function" name="ges_text_overlay_clip_get_xpos ()" link="GESTextOverlayClip.html#ges-text-overlay-clip-get-xpos"/>
+    <keyword type="function" name="ges_text_overlay_clip_get_ypos ()" link="GESTextOverlayClip.html#ges-text-overlay-clip-get-ypos"/>
     <keyword type="property" name="The &quot;color&quot; property" link="GESTextOverlayClip.html#GESTextOverlayClip--color"/>
     <keyword type="property" name="The &quot;font-desc&quot; property" link="GESTextOverlayClip.html#GESTextOverlayClip--font-desc"/>
     <keyword type="property" name="The &quot;halignment&quot; property" link="GESTextOverlayClip.html#GESTextOverlayClip--halignment"/>
@@ -349,43 +348,38 @@
     <keyword type="function" name="ges_transition_clip_new_for_nick ()" link="GESTransitionClip.html#ges-transition-clip-new-for-nick"/>
     <keyword type="property" name="The &quot;vtype&quot; property" link="GESTransitionClip.html#GESTransitionClip--vtype"/>
     <keyword type="struct" name="GESEffectClip" link="GESEffectClip.html#GESEffectClip-struct"/>
-    <keyword type="function" name="ges_effect_clip_new ()" link="GESEffectClip.html#ges-effect-clip-new" since="0.10.2"/>
+    <keyword type="function" name="ges_effect_clip_new ()" link="GESEffectClip.html#ges-effect-clip-new"/>
     <keyword type="property" name="The &quot;audio-bin-description&quot; property" link="GESEffectClip.html#GESEffectClip--audio-bin-description"/>
     <keyword type="property" name="The &quot;video-bin-description&quot; property" link="GESEffectClip.html#GESEffectClip--video-bin-description"/>
     <keyword type="struct" name="GESGroup" link="ges-GESGroup.html#GESGroup"/>
     <keyword type="function" name="ges_group_new ()" link="ges-GESGroup.html#ges-group-new"/>
     <keyword type="struct" name="GESAudioUriSource" link="GESAudioUriSource.html#GESAudioUriSource-struct"/>
-    <keyword type="function" name="ges_audio_uri_source_new ()" link="GESAudioUriSource.html#ges-audio-uri-source-new"/>
     <keyword type="property" name="The &quot;uri&quot; property" link="GESAudioUriSource.html#GESAudioUriSource--uri"/>
     <keyword type="struct" name="GESVideoUriSource" link="GESVideoUriSource.html#GESVideoUriSource-struct"/>
-    <keyword type="function" name="ges_video_uri_source_new ()" link="GESVideoUriSource.html#ges-video-uri-source-new"/>
     <keyword type="property" name="The &quot;uri&quot; property" link="GESVideoUriSource.html#GESVideoUriSource--uri"/>
     <keyword type="struct" name="GESTitleSource" link="GESTitleSource.html#GESTitleSource-struct"/>
-    <keyword type="function" name="ges_title_source_new ()" link="GESTitleSource.html#ges-title-source-new"/>
     <keyword type="function" name="ges_title_source_set_text ()" link="GESTitleSource.html#ges-title-source-set-text"/>
     <keyword type="function" name="ges_title_source_set_font_desc ()" link="GESTitleSource.html#ges-title-source-set-font-desc"/>
     <keyword type="function" name="ges_title_source_set_halignment ()" link="GESTitleSource.html#ges-title-source-set-halignment"/>
     <keyword type="function" name="ges_title_source_set_valignment ()" link="GESTitleSource.html#ges-title-source-set-valignment"/>
-    <keyword type="function" name="ges_title_source_set_text_color ()" link="GESTitleSource.html#ges-title-source-set-text-color" since="0.10.2"/>
-    <keyword type="function" name="ges_title_clip_set_background_color_color ()" link="GESTitleSource.html#ges-title-clip-set-background-color-color"/>
-    <keyword type="function" name="ges_title_source_set_xpos ()" link="GESTitleSource.html#ges-title-source-set-xpos" since="0.10.2"/>
-    <keyword type="function" name="ges_title_source_set_ypos ()" link="GESTitleSource.html#ges-title-source-set-ypos" since="0.10.2"/>
+    <keyword type="function" name="ges_title_source_set_text_color ()" link="GESTitleSource.html#ges-title-source-set-text-color"/>
+    <keyword type="function" name="ges_title_source_set_background_color ()" link="GESTitleSource.html#ges-title-source-set-background-color"/>
+    <keyword type="function" name="ges_title_source_set_xpos ()" link="GESTitleSource.html#ges-title-source-set-xpos"/>
+    <keyword type="function" name="ges_title_source_set_ypos ()" link="GESTitleSource.html#ges-title-source-set-ypos"/>
     <keyword type="function" name="ges_title_source_get_text ()" link="GESTitleSource.html#ges-title-source-get-text"/>
     <keyword type="function" name="ges_title_source_get_font_desc ()" link="GESTitleSource.html#ges-title-source-get-font-desc"/>
     <keyword type="function" name="ges_title_source_get_halignment ()" link="GESTitleSource.html#ges-title-source-get-halignment"/>
     <keyword type="function" name="ges_title_source_get_valignment ()" link="GESTitleSource.html#ges-title-source-get-valignment"/>
-    <keyword type="function" name="ges_title_source_get_text_color ()" link="GESTitleSource.html#ges-title-source-get-text-color" since="0.10.2"/>
+    <keyword type="function" name="ges_title_source_get_text_color ()" link="GESTitleSource.html#ges-title-source-get-text-color"/>
     <keyword type="function" name="ges_title_source_get_background_color ()" link="GESTitleSource.html#ges-title-source-get-background-color"/>
-    <keyword type="function" name="ges_title_source_get_xpos ()" link="GESTitleSource.html#ges-title-source-get-xpos" since="0.10.2"/>
-    <keyword type="function" name="ges_title_source_get_ypos ()" link="GESTitleSource.html#ges-title-source-get-ypos" since="0.10.2"/>
+    <keyword type="function" name="ges_title_source_get_xpos ()" link="GESTitleSource.html#ges-title-source-get-xpos"/>
+    <keyword type="function" name="ges_title_source_get_ypos ()" link="GESTitleSource.html#ges-title-source-get-ypos"/>
     <keyword type="struct" name="GESAudioTestSource" link="GESAudioTestSource.html#GESAudioTestSource-struct"/>
-    <keyword type="function" name="ges_audio_test_source_new ()" link="GESAudioTestSource.html#ges-audio-test-source-new"/>
     <keyword type="function" name="ges_audio_test_source_set_freq ()" link="GESAudioTestSource.html#ges-audio-test-source-set-freq"/>
     <keyword type="function" name="ges_audio_test_source_set_volume ()" link="GESAudioTestSource.html#ges-audio-test-source-set-volume"/>
     <keyword type="function" name="ges_audio_test_source_get_freq ()" link="GESAudioTestSource.html#ges-audio-test-source-get-freq"/>
     <keyword type="function" name="ges_audio_test_source_get_volume ()" link="GESAudioTestSource.html#ges-audio-test-source-get-volume"/>
     <keyword type="struct" name="GESVideoTestSource" link="GESVideoTestSource.html#GESVideoTestSource-struct"/>
-    <keyword type="function" name="ges_video_test_source_new ()" link="GESVideoTestSource.html#ges-video-test-source-new"/>
     <keyword type="function" name="ges_video_test_source_set_pattern ()" link="GESVideoTestSource.html#ges-video-test-source-set-pattern"/>
     <keyword type="function" name="ges_video_test_source_get_pattern ()" link="GESVideoTestSource.html#ges-video-test-source-get-pattern"/>
     <keyword type="struct" name="GESTextOverlay" link="GESTextOverlay.html#GESTextOverlay-struct"/>
@@ -394,16 +388,16 @@
     <keyword type="function" name="ges_text_overlay_set_font_desc ()" link="GESTextOverlay.html#ges-text-overlay-set-font-desc"/>
     <keyword type="function" name="ges_text_overlay_set_halignment ()" link="GESTextOverlay.html#ges-text-overlay-set-halignment"/>
     <keyword type="function" name="ges_text_overlay_set_valignment ()" link="GESTextOverlay.html#ges-text-overlay-set-valignment"/>
-    <keyword type="function" name="ges_text_overlay_set_color ()" link="GESTextOverlay.html#ges-text-overlay-set-color" since="0.10.2"/>
-    <keyword type="function" name="ges_text_overlay_set_xpos ()" link="GESTextOverlay.html#ges-text-overlay-set-xpos" since="0.10.2"/>
-    <keyword type="function" name="ges_text_overlay_set_ypos ()" link="GESTextOverlay.html#ges-text-overlay-set-ypos" since="0.10.2"/>
+    <keyword type="function" name="ges_text_overlay_set_color ()" link="GESTextOverlay.html#ges-text-overlay-set-color"/>
+    <keyword type="function" name="ges_text_overlay_set_xpos ()" link="GESTextOverlay.html#ges-text-overlay-set-xpos"/>
+    <keyword type="function" name="ges_text_overlay_set_ypos ()" link="GESTextOverlay.html#ges-text-overlay-set-ypos"/>
     <keyword type="function" name="ges_text_overlay_get_text ()" link="GESTextOverlay.html#ges-text-overlay-get-text"/>
     <keyword type="function" name="ges_text_overlay_get_font_desc ()" link="GESTextOverlay.html#ges-text-overlay-get-font-desc"/>
     <keyword type="function" name="ges_text_overlay_get_halignment ()" link="GESTextOverlay.html#ges-text-overlay-get-halignment"/>
     <keyword type="function" name="ges_text_overlay_get_valignment ()" link="GESTextOverlay.html#ges-text-overlay-get-valignment"/>
-    <keyword type="function" name="ges_text_overlay_get_color ()" link="GESTextOverlay.html#ges-text-overlay-get-color" since="0.10.2"/>
-    <keyword type="function" name="ges_text_overlay_get_xpos ()" link="GESTextOverlay.html#ges-text-overlay-get-xpos" since="0.10.2"/>
-    <keyword type="function" name="ges_text_overlay_get_ypos ()" link="GESTextOverlay.html#ges-text-overlay-get-ypos" since="0.10.2"/>
+    <keyword type="function" name="ges_text_overlay_get_color ()" link="GESTextOverlay.html#ges-text-overlay-get-color"/>
+    <keyword type="function" name="ges_text_overlay_get_xpos ()" link="GESTextOverlay.html#ges-text-overlay-get-xpos"/>
+    <keyword type="function" name="ges_text_overlay_get_ypos ()" link="GESTextOverlay.html#ges-text-overlay-get-ypos"/>
     <keyword type="struct" name="GESTransition" link="GESTransition.html#GESTransition-struct"/>
     <keyword type="struct" name="GESTransitionClass" link="GESTransition.html#GESTransitionClass"/>
     <keyword type="struct" name="GESVideoTransition" link="GESVideoTransition.html#GESVideoTransition-struct"/>
@@ -420,23 +414,13 @@
     <keyword type="struct" name="GESAudioTransition" link="GESAudioTransition.html#GESAudioTransition-struct"/>
     <keyword type="function" name="ges_audio_transition_new ()" link="GESAudioTransition.html#ges-audio-transition-new"/>
     <keyword type="struct" name="GESImageSource" link="GESImageSource.html#GESImageSource-struct"/>
-    <keyword type="function" name="ges_image_source_new ()" link="GESImageSource.html#ges-image-source-new"/>
     <keyword type="property" name="The &quot;uri&quot; property" link="GESImageSource.html#GESImageSource--uri"/>
     <keyword type="struct" name="GESEffect" link="GESEffect.html#GESEffect-struct"/>
-    <keyword type="function" name="ges_effect_new ()" link="GESEffect.html#ges-effect-new" since="0.10.2"/>
+    <keyword type="function" name="ges_effect_new ()" link="GESEffect.html#ges-effect-new"/>
     <keyword type="property" name="The &quot;bin-description&quot; property" link="GESEffect.html#GESEffect--bin-description"/>
-    <keyword type="struct" name="GESSimpleLayer" link="GESSimpleLayer.html#GESSimpleLayer-struct"/>
-    <keyword type="function" name="ges_simple_layer_new ()" link="GESSimpleLayer.html#ges-simple-layer-new"/>
-    <keyword type="function" name="ges_simple_layer_add_object ()" link="GESSimpleLayer.html#ges-simple-layer-add-object"/>
-    <keyword type="function" name="ges_simple_layer_move_object ()" link="GESSimpleLayer.html#ges-simple-layer-move-object"/>
-    <keyword type="function" name="ges_simple_layer_nth ()" link="GESSimpleLayer.html#ges-simple-layer-nth"/>
-    <keyword type="function" name="ges_simple_layer_index ()" link="GESSimpleLayer.html#ges-simple-layer-index"/>
-    <keyword type="function" name="ges_simple_layer_is_valid ()" link="GESSimpleLayer.html#ges-simple-layer-is-valid"/>
-    <keyword type="property" name="The &quot;valid&quot; property" link="GESSimpleLayer.html#GESSimpleLayer--valid"/>
-    <keyword type="signal" name="The &quot;object-moved&quot; signal" link="GESSimpleLayer.html#GESSimpleLayer-object-moved"/>
     <keyword type="struct" name="GESPipeline" link="GESPipeline.html#GESPipeline-struct"/>
     <keyword type="function" name="ges_pipeline_new ()" link="GESPipeline.html#ges-pipeline-new"/>
-    <keyword type="function" name="ges_pipeline_add_timeline ()" link="GESPipeline.html#ges-pipeline-add-timeline"/>
+    <keyword type="function" name="ges_pipeline_set_timeline ()" link="GESPipeline.html#ges-pipeline-set-timeline"/>
     <keyword type="function" name="ges_pipeline_set_mode ()" link="GESPipeline.html#ges-pipeline-set-mode"/>
     <keyword type="function" name="ges_pipeline_set_render_settings ()" link="GESPipeline.html#ges-pipeline-set-render-settings"/>
     <keyword type="function" name="ges_pipeline_preview_get_audio_sink ()" link="GESPipeline.html#ges-pipeline-preview-get-audio-sink"/>
@@ -671,11 +655,11 @@
     <keyword type="constant" name="GES_VIDEO_TEST_GAMUT" link="ges-GES-Enums.html#GES-VIDEO-TEST-GAMUT:CAPS"/>
     <keyword type="constant" name="GES_VIDEO_TEST_CHROMA_ZONE_PLATE" link="ges-GES-Enums.html#GES-VIDEO-TEST-CHROMA-ZONE-PLATE:CAPS"/>
     <keyword type="constant" name="GES_VIDEO_TEST_PATTERN_SOLID" link="ges-GES-Enums.html#GES-VIDEO-TEST-PATTERN-SOLID:CAPS"/>
-    <keyword type="constant" name="TIMELINE_MODE_PREVIEW_AUDIO" link="ges-GES-Enums.html#TIMELINE-MODE-PREVIEW-AUDIO:CAPS"/>
-    <keyword type="constant" name="TIMELINE_MODE_PREVIEW_VIDEO" link="ges-GES-Enums.html#TIMELINE-MODE-PREVIEW-VIDEO:CAPS"/>
-    <keyword type="constant" name="TIMELINE_MODE_PREVIEW" link="ges-GES-Enums.html#TIMELINE-MODE-PREVIEW:CAPS"/>
-    <keyword type="constant" name="TIMELINE_MODE_RENDER" link="ges-GES-Enums.html#TIMELINE-MODE-RENDER:CAPS"/>
-    <keyword type="constant" name="TIMELINE_MODE_SMART_RENDER" link="ges-GES-Enums.html#TIMELINE-MODE-SMART-RENDER:CAPS"/>
+    <keyword type="constant" name="GES_PIPELINE_MODE_PREVIEW_AUDIO" link="ges-GES-Enums.html#GES-PIPELINE-MODE-PREVIEW-AUDIO:CAPS"/>
+    <keyword type="constant" name="GES_PIPELINE_MODE_PREVIEW_VIDEO" link="ges-GES-Enums.html#GES-PIPELINE-MODE-PREVIEW-VIDEO:CAPS"/>
+    <keyword type="constant" name="GES_PIPELINE_MODE_PREVIEW" link="ges-GES-Enums.html#GES-PIPELINE-MODE-PREVIEW:CAPS"/>
+    <keyword type="constant" name="GES_PIPELINE_MODE_RENDER" link="ges-GES-Enums.html#GES-PIPELINE-MODE-RENDER:CAPS"/>
+    <keyword type="constant" name="GES_PIPELINE_MODE_SMART_RENDER" link="ges-GES-Enums.html#GES-PIPELINE-MODE-SMART-RENDER:CAPS"/>
     <keyword type="constant" name="GES_EDGE_START" link="ges-GES-Enums.html#GES-EDGE-START:CAPS"/>
     <keyword type="constant" name="GES_EDGE_END" link="ges-GES-Enums.html#GES-EDGE-END:CAPS"/>
     <keyword type="constant" name="GES_EDGE_NONE" link="ges-GES-Enums.html#GES-EDGE-NONE:CAPS"/>

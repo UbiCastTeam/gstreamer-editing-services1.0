@@ -49,7 +49,7 @@ main (int argc, gchar ** argv)
   tracka = GES_TRACK (ges_audio_track_new ());
 
   /* We are only going to be doing one layer of clips */
-  layer = (GESLayer *) ges_simple_layer_new ();
+  layer = ges_layer_new ();
 
   /* Add the tracks and the layer to the timeline */
   if (!ges_timeline_add_layer (timeline, layer))
@@ -67,9 +67,8 @@ main (int argc, gchar ** argv)
     g_assert (src);
     g_free (uri);
 
-    g_object_set (src, "duration", GST_SECOND, NULL);
-    /* Since we're using a GESSimpleLayer, objects will be automatically
-     * appended to the end of the layer */
+    g_object_set (src, "start", ges_layer_get_duration (layer),
+        "duration", GST_SECOND, NULL);
     ges_layer_add_clip (layer, (GESClip *) src);
   }
 
@@ -78,7 +77,7 @@ main (int argc, gchar ** argv)
   pipeline = ges_pipeline_new ();
 
   /* Add the timeline to that pipeline */
-  if (!ges_pipeline_add_timeline (pipeline, timeline))
+  if (!ges_pipeline_set_timeline (pipeline, timeline))
     return -1;
 
   /* The following is standard usage of a GStreamer pipeline (note how you haven't

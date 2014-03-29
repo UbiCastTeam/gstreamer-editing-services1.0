@@ -128,7 +128,8 @@ static gboolean
 _request_id_update (GESAsset * self, gchar ** proposed_new_id, GError * error)
 {
   if (error->domain == GST_RESOURCE_ERROR &&
-      error->code == GST_RESOURCE_ERROR_NOT_FOUND) {
+      (error->code == GST_RESOURCE_ERROR_NOT_FOUND ||
+          error->code == GST_RESOURCE_ERROR_OPEN_READ)) {
     const gchar *uri = ges_asset_get_id (self);
     GFile *parent, *file = g_file_new_for_uri (uri);
 
@@ -141,7 +142,12 @@ _request_id_update (GESAsset * self, gchar ** proposed_new_id, GError * error)
         gchar *basename = g_file_get_basename (file);
         GFile *new_file = g_file_get_child (new_parent, basename);
 
-        *proposed_new_id = g_file_get_uri (new_file);
+        /* FIXME Handle the GCancellable */
+        if (g_file_query_exists (file, NULL)) {
+          *proposed_new_id = g_file_get_uri (new_file);
+          GST_DEBUG_OBJECT (self, "Proposing path: %s as proxy",
+              *proposed_new_id);
+        }
 
         gst_object_unref (new_file);
         g_free (basename);
@@ -482,19 +488,19 @@ ges_uri_clip_asset_request_sync (const gchar * uri, GError ** error)
 
 /**
  * ges_uri_clip_asset_class_set_timeout:
- * @class: The #GESUriClipAssetClass on which to set the discoverer timeout
+ * @klass: The #GESUriClipAssetClass on which to set the discoverer timeout
  * @timeout: The timeout to set
  *
  * Sets the timeout of #GESUriClipAsset loading
  */
 void
-ges_uri_clip_asset_class_set_timeout (GESUriClipAssetClass * class,
+ges_uri_clip_asset_class_set_timeout (GESUriClipAssetClass * klass,
     GstClockTime timeout)
 {
-  g_return_if_fail (GES_IS_URI_CLIP_ASSET_CLASS (class));
+  g_return_if_fail (GES_IS_URI_CLIP_ASSET_CLASS (klass));
 
-  g_object_set (class->discoverer, "timeout", timeout, NULL);
-  g_object_set (class->sync_discoverer, "timeout", timeout, NULL);
+  g_object_set (klass->discoverer, "timeout", timeout, NULL);
+  g_object_set (klass->sync_discoverer, "timeout", timeout, NULL);
 }
 
 /**

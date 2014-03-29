@@ -91,7 +91,7 @@ host_triplet = @host@
 target_triplet = @target@
 DIST_COMMON = $(top_srcdir)/common/gst-glib-gen.mak \
 	$(srcdir)/Makefile.in $(srcdir)/Makefile.am \
-	$(top_srcdir)/depcomp \
+	$(srcdir)/ges-version.h.in $(top_srcdir)/depcomp \
 	$(libges_@GST_API_VERSION@include_HEADERS) $(noinst_HEADERS)
 @HAVE_INTROSPECTION_TRUE@am__append_1 = $(BUILT_GIRSOURCES) $(typelibs_DATA)
 subdir = ges
@@ -102,7 +102,6 @@ am__aclocal_m4_deps = $(top_srcdir)/common/m4/as-ac-expand.m4 \
 	$(top_srcdir)/common/m4/as-docbook.m4 \
 	$(top_srcdir)/common/m4/as-libtool.m4 \
 	$(top_srcdir)/common/m4/as-python.m4 \
-	$(top_srcdir)/common/m4/as-scrub-include.m4 \
 	$(top_srcdir)/common/m4/as-version.m4 \
 	$(top_srcdir)/common/m4/gst-arch.m4 \
 	$(top_srcdir)/common/m4/gst-args.m4 \
@@ -124,7 +123,7 @@ am__configure_deps = $(am__aclocal_m4_deps) $(CONFIGURE_DEPENDENCIES) \
 	$(ACLOCAL_M4)
 mkinstalldirs = $(install_sh) -d
 CONFIG_HEADER = $(top_builddir)/config.h
-CONFIG_CLEAN_FILES =
+CONFIG_CLEAN_FILES = ges-version.h
 CONFIG_CLEAN_VPATH_FILES =
 am__vpath_adj_setup = srcdirstrip=`echo "$(srcdir)" | sed 's|.|.|g'`;
 am__vpath_adj = case $$p in \
@@ -168,7 +167,6 @@ am_libges_@GST_API_VERSION@_la_OBJECTS = $(am__objects_1) \
 	libges_@GST_API_VERSION@_la-ges.lo \
 	libges_@GST_API_VERSION@_la-ges-enums.lo \
 	libges_@GST_API_VERSION@_la-ges-meta-container.lo \
-	libges_@GST_API_VERSION@_la-ges-simple-layer.lo \
 	libges_@GST_API_VERSION@_la-ges-timeline.lo \
 	libges_@GST_API_VERSION@_la-ges-layer.lo \
 	libges_@GST_API_VERSION@_la-ges-clip.lo \
@@ -341,6 +339,10 @@ FGREP = @FGREP@
 GCOV = @GCOV@
 GCOV_CFLAGS = @GCOV_CFLAGS@
 GCOV_LIBS = @GCOV_LIBS@
+GES_VERSION_MAJOR = @GES_VERSION_MAJOR@
+GES_VERSION_MICRO = @GES_VERSION_MICRO@
+GES_VERSION_MINOR = @GES_VERSION_MINOR@
+GES_VERSION_NANO = @GES_VERSION_NANO@
 GIO_CFLAGS = @GIO_CFLAGS@
 GIO_LDFLAGS = @GIO_LDFLAGS@
 GIO_LIBS = @GIO_LIBS@
@@ -554,7 +556,6 @@ libges_@GST_API_VERSION@_la_SOURCES = \
 	ges.c					\
 	ges-enums.c				\
 	ges-meta-container.c        \
-	ges-simple-layer.c		\
 	ges-timeline.c				\
 	ges-layer.c			\
 	ges-clip.c			\
@@ -619,7 +620,6 @@ libges_@GST_API_VERSION@include_HEADERS = \
 	ges-enums.h				\
 	ges-gerror.h				\
 	ges-meta-container.h        \
-	ges-simple-layer.h		\
 	ges-timeline.h				\
 	ges-layer.h			\
 	ges-clip.h			\
@@ -672,12 +672,12 @@ libges_@GST_API_VERSION@include_HEADERS = \
 	ges-smart-adder.h \
 	ges-smart-video-mixer.h \
 	ges-utils.h \
-	ges-group.h \
-	gstframepositionner.h
+	ges-group.h
 
 noinst_HEADERS = \
 	ges-internal.h \
-	ges-auto-transition.h
+	ges-auto-transition.h \
+	gstframepositionner.h
 
 libges_@GST_API_VERSION@_la_CFLAGS = -I$(top_srcdir) $(GST_PBUTILS_CFLAGS) \
 		$(GST_VIDEO_CFLAGS) $(GST_CONTROLLER_CFLAGS) $(GST_PLUGINS_BASE_CFLAGS) \
@@ -754,6 +754,8 @@ $(top_srcdir)/configure: @MAINTAINER_MODE_TRUE@ $(am__configure_deps)
 $(ACLOCAL_M4): @MAINTAINER_MODE_TRUE@ $(am__aclocal_m4_deps)
 	cd $(top_builddir) && $(MAKE) $(AM_MAKEFLAGS) am--refresh
 $(am__aclocal_m4_deps):
+ges-version.h: $(top_builddir)/config.status $(srcdir)/ges-version.h.in
+	cd $(top_builddir) && $(SHELL) ./config.status $(subdir)/$@
 
 install-libLTLIBRARIES: $(lib_LTLIBRARIES)
 	@$(NORMAL_INSTALL)
@@ -830,7 +832,6 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/libges_@GST_API_VERSION@_la-ges-pitivi-formatter.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/libges_@GST_API_VERSION@_la-ges-project.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/libges_@GST_API_VERSION@_la-ges-screenshot.Plo@am__quote@
-@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/libges_@GST_API_VERSION@_la-ges-simple-layer.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/libges_@GST_API_VERSION@_la-ges-smart-adder.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/libges_@GST_API_VERSION@_la-ges-smart-video-mixer.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/libges_@GST_API_VERSION@_la-ges-source-clip.Plo@am__quote@
@@ -903,13 +904,6 @@ libges_@GST_API_VERSION@_la-ges-meta-container.lo: ges-meta-container.c
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='ges-meta-container.c' object='libges_@GST_API_VERSION@_la-ges-meta-container.lo' libtool=yes @AMDEPBACKSLASH@
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
 @am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(LIBTOOL) $(AM_V_lt) --tag=CC $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(libges_@GST_API_VERSION@_la_CFLAGS) $(CFLAGS) -c -o libges_@GST_API_VERSION@_la-ges-meta-container.lo `test -f 'ges-meta-container.c' || echo '$(srcdir)/'`ges-meta-container.c
-
-libges_@GST_API_VERSION@_la-ges-simple-layer.lo: ges-simple-layer.c
-@am__fastdepCC_TRUE@	$(AM_V_CC)$(LIBTOOL) $(AM_V_lt) --tag=CC $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(libges_@GST_API_VERSION@_la_CFLAGS) $(CFLAGS) -MT libges_@GST_API_VERSION@_la-ges-simple-layer.lo -MD -MP -MF $(DEPDIR)/libges_@GST_API_VERSION@_la-ges-simple-layer.Tpo -c -o libges_@GST_API_VERSION@_la-ges-simple-layer.lo `test -f 'ges-simple-layer.c' || echo '$(srcdir)/'`ges-simple-layer.c
-@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) $(DEPDIR)/libges_@GST_API_VERSION@_la-ges-simple-layer.Tpo $(DEPDIR)/libges_@GST_API_VERSION@_la-ges-simple-layer.Plo
-@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='ges-simple-layer.c' object='libges_@GST_API_VERSION@_la-ges-simple-layer.lo' libtool=yes @AMDEPBACKSLASH@
-@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
-@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(LIBTOOL) $(AM_V_lt) --tag=CC $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(libges_@GST_API_VERSION@_la_CFLAGS) $(CFLAGS) -c -o libges_@GST_API_VERSION@_la-ges-simple-layer.lo `test -f 'ges-simple-layer.c' || echo '$(srcdir)/'`ges-simple-layer.c
 
 libges_@GST_API_VERSION@_la-ges-timeline.lo: ges-timeline.c
 @am__fastdepCC_TRUE@	$(AM_V_CC)$(LIBTOOL) $(AM_V_lt) --tag=CC $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(libges_@GST_API_VERSION@_la_CFLAGS) $(CFLAGS) -MT libges_@GST_API_VERSION@_la-ges-timeline.lo -MD -MP -MF $(DEPDIR)/libges_@GST_API_VERSION@_la-ges-timeline.Tpo -c -o libges_@GST_API_VERSION@_la-ges-timeline.lo `test -f 'ges-timeline.c' || echo '$(srcdir)/'`ges-timeline.c
@@ -1645,6 +1639,7 @@ $(glib_gen_basename)-enumtypes.c: $(glib_enum_headers)
 @HAVE_INTROSPECTION_TRUE@		--libtool="$(top_builddir)/libtool" \
 @HAVE_INTROSPECTION_TRUE@		--pkg gstreamer-@GST_API_VERSION@ \
 @HAVE_INTROSPECTION_TRUE@		--pkg gstreamer-pbutils-@GST_API_VERSION@ \
+@HAVE_INTROSPECTION_TRUE@		--pkg gstreamer-controller-@GST_API_VERSION@ \
 @HAVE_INTROSPECTION_TRUE@		--pkg gio-2.0 \
 @HAVE_INTROSPECTION_TRUE@		--pkg-export ges-@GST_API_VERSION@ \
 @HAVE_INTROSPECTION_TRUE@		--add-init-section="gst_init(NULL, NULL);" \
@@ -1665,6 +1660,7 @@ $(glib_gen_basename)-enumtypes.c: $(glib_enum_headers)
 @HAVE_INTROSPECTION_TRUE@		--includedir=`$(PKG_CONFIG) --variable=girdir gstreamer-video-@GST_API_VERSION@` \
 @HAVE_INTROSPECTION_TRUE@		--includedir=`$(PKG_CONFIG) --variable=girdir gstreamer-tag-@GST_API_VERSION@` \
 @HAVE_INTROSPECTION_TRUE@		--includedir=`$(PKG_CONFIG) --variable=girdir gstreamer-base-@GST_API_VERSION@` \
+@HAVE_INTROSPECTION_TRUE@		--includedir=`$(PKG_CONFIG) --variable=girdir gstreamer-controller-@GST_API_VERSION@` \
 @HAVE_INTROSPECTION_TRUE@		--includedir=`$(PKG_CONFIG) --variable=girdir gio-2.0` \
 @HAVE_INTROSPECTION_TRUE@		$(INTROSPECTION_COMPILER_OPTS) $< -o $(@F)
 

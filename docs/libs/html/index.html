@@ -2,9 +2,9 @@
 <html>
 <head>
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-<title>GStreamer Editing Services 1.1.90 Reference Manual</title>
+<title>GStreamer Editing Services 1.2.0 Reference Manual</title>
 <meta name="generator" content="DocBook XSL Stylesheets V1.78.1">
-<link rel="home" href="index.html" title="GStreamer Editing Services 1.1.90 Reference Manual">
+<link rel="home" href="index.html" title="GStreamer Editing Services 1.2.0 Reference Manual">
 <link rel="next" href="ch01.html" title="GStreamer Editing Services Overview">
 <meta name="generator" content="GTK-Doc V1.19 (XML mode)">
 <link rel="stylesheet" href="style.css" type="text/css">
@@ -13,9 +13,9 @@
 <div class="book">
 <div class="titlepage">
 <div>
-<div><table class="navigation" id="top" width="100%" cellpadding="2" cellspacing="0"><tr><th valign="middle"><p class="title">GStreamer Editing Services 1.1.90 Reference Manual</p></th></tr></table></div>
+<div><table class="navigation" id="top" width="100%" cellpadding="2" cellspacing="0"><tr><th valign="middle"><p class="title">GStreamer Editing Services 1.2.0 Reference Manual</p></th></tr></table></div>
 <div><p class="releaseinfo">
-      for GStreamer Editing Services 1.0 (1.1.90)
+      for GStreamer Editing Services 1.0 (1.2.0)
     </p></div>
 </div>
 <hr>
@@ -83,8 +83,8 @@ GESTimelineElement-s</span>
 <span class="refentrytitle"><a href="GESAudioSource.html">GESAudioSource</a></span><span class="refpurpose"> — Base Class for audio sources</span>
 </dt>
 <dt>
-<span class="refentrytitle"><a href="GESBaseEffect.html">GESBaseEffect</a></span><span class="refpurpose">adds an effect to a stream in a GESSourceClip or a
-<span class="type">GESLayer</span></span>
+<span class="refentrytitle"><a href="GESBaseEffect.html">GESBaseEffect</a></span><span class="refpurpose"> — adds an effect to a stream in a GESSourceClip or a
+GESLayer</span>
 </dt>
 <dt>
 <span class="refentrytitle"><a href="GESOperation.html">GESOperation</a></span><span class="refpurpose"> — Base Class for effects and overlays</span>
@@ -93,7 +93,7 @@ GESTimelineElement-s</span>
 <span class="refentrytitle"><a href="GESBaseTransitionClip.html">GESBaseTransitionClip</a></span><span class="refpurpose"> — Base classes for transitions</span>
 </dt>
 <dt>
-<span class="refentrytitle"><a href="GESAsset.html">GESAsset</a></span><span class="refpurpose"> — Represents usable ressources inside the GStreamer Editing Services</span>
+<span class="refentrytitle"><a href="GESAsset.html">GESAsset</a></span><span class="refpurpose"> — Represents usable resources inside the GStreamer Editing Services</span>
 </dt>
 </dl></dd>
 <dt><span class="chapter"><a href="ch03.html">Timeline objects</a></span></dt>
@@ -105,19 +105,17 @@ GESTimelineElement-s</span>
 <span class="refentrytitle"><a href="GESTitleClip.html">GESTitleClip</a></span><span class="refpurpose"> — Render stand-alone titles in  GESLayer.</span>
 </dt>
 <dt>
-<span class="refentrytitle"><a href="GESTestClip.html">GESTestClip</a></span><span class="refpurpose">Render video and audio test patterns in a
-<span class="type">GESLayer</span></span>
+<span class="refentrytitle"><a href="GESTestClip.html">GESTestClip</a></span><span class="refpurpose"> — Render video and audio test patterns in a GESLayer</span>
 </dt>
 <dt>
 <span class="refentrytitle"><a href="GESTextOverlayClip.html">GESTextOverlayClip</a></span><span class="refpurpose"> — Render text onto another stream in a GESLayer</span>
 </dt>
 <dt>
-<span class="refentrytitle"><a href="GESTransitionClip.html">GESTransitionClip</a></span><span class="refpurpose">Transition from one clip to another in a
-<span class="type">GESLayer</span></span>
+<span class="refentrytitle"><a href="GESTransitionClip.html">GESTransitionClip</a></span><span class="refpurpose"> — Transition from one clip to another in a GESLayer</span>
 </dt>
 <dt>
-<span class="refentrytitle"><a href="GESEffectClip.html">GESEffectClip</a></span><span class="refpurpose">An effect created by parse-launch style bin descriptions
-in a <span class="type">GESLayer</span></span>
+<span class="refentrytitle"><a href="GESEffectClip.html">GESEffectClip</a></span><span class="refpurpose"> — An effect created by parse-launch style bin descriptions
+in a GESLayer</span>
 </dt>
 <dt>
 <span class="refentrytitle"><a href="ges-GESGroup.html">GESGroup</a></span><span class="refpurpose"> — Class that permits to group GESClip-s in a timeline,
@@ -142,8 +140,7 @@ letting the user manage it a single GESTimelineElement</span>
 <span class="refentrytitle"><a href="GESVideoTestSource.html">GESVideoTestSource</a></span><span class="refpurpose"> — produce solid colors and patterns</span>
 </dt>
 <dt>
-<span class="refentrytitle"><a href="GESTextOverlay.html">GESTextOverlay</a></span><span class="refpurpose">render text onto another video stream in a
-<span class="type">GESLayer</span></span>
+<span class="refentrytitle"><a href="GESTextOverlay.html">GESTextOverlay</a></span><span class="refpurpose"> — render text onto another video stream in a GESLayer</span>
 </dt>
 <dt>
 <span class="refentrytitle"><a href="GESTransition.html">GESTransition</a></span><span class="refpurpose"> — base class for audio and video transitions</span>
@@ -159,25 +156,21 @@ letting the user manage it a single GESTimelineElement</span>
 image.</span>
 </dt>
 <dt>
-<span class="refentrytitle"><a href="GESEffect.html">GESEffect</a></span><span class="refpurpose">adds an effect build from a parse-launch style 
-bin description to a stream in a <span class="type">GESSourceClip</span> or a <span class="type">GESLayer</span></span>
+<span class="refentrytitle"><a href="GESEffect.html">GESEffect</a></span><span class="refpurpose"> — adds an effect build from a parse-launch style 
+bin description to a stream in a GESSourceClip or a GESLayer</span>
 </dt>
 </dl></dd>
-<dt><span class="chapter"><a href="ch05.html">Simple Timeline interface</a></span></dt>
-<dd><dl><dt>
-<span class="refentrytitle"><a href="GESSimpleLayer.html">GESSimpleLayer</a></span><span class="refpurpose"> — High-level GESLayer</span>
-</dt></dl></dd>
-<dt><span class="chapter"><a href="ch06.html">Convenience classes</a></span></dt>
+<dt><span class="chapter"><a href="ch05.html">Convenience classes</a></span></dt>
 <dd><dl><dt>
 <span class="refentrytitle"><a href="GESPipeline.html">GESPipeline</a></span><span class="refpurpose"> — Convenience GstPipeline for editing.</span>
 </dt></dl></dd>
-<dt><span class="chapter"><a href="ch07.html">Serialization Classes</a></span></dt>
+<dt><span class="chapter"><a href="ch06.html">Serialization Classes</a></span></dt>
 <dd><dl>
 <dt>
 <span class="refentrytitle"><a href="GESFormatter.html">GESFormatter</a></span><span class="refpurpose"> — Timeline saving and loading.</span>
 </dt>
 <dt>
-<span class="refentrytitle"><a href="ges-GESPitiviFormatter.html">GESPitiviFormatter</a></span><span class="refpurpose"> — A formatter for the PiTiVi project file format</span>
+<span class="refentrytitle"><a href="ges-GESPitiviFormatter.html">GESPitiviFormatter</a></span><span class="refpurpose"> — A formatter for the obsolete Pitivi xptv project file format</span>
 </dt>
 <dt>
 <span class="refentrytitle"><a href="ges-GESBaseXmlFormatter.html">GESBaseXmlFormatter</a></span><span class="refpurpose"></span>
@@ -186,16 +179,16 @@ bin description to a stream in a <span class="type">GESSourceClip</span> or a <s
 <span class="refentrytitle"><a href="ges-GESXmlFormatter.html">GESXmlFormatter</a></span><span class="refpurpose"></span>
 </dt>
 </dl></dd>
-<dt><span class="chapter"><a href="ch08.html">Interfaces</a></span></dt>
+<dt><span class="chapter"><a href="ch07.html">Interfaces</a></span></dt>
 <dd><dl>
 <dt>
 <span class="refentrytitle"><a href="GESMetaContainer.html">GESMetaContainer</a></span><span class="refpurpose"> — An interface for storing meta</span>
 </dt>
 <dt>
-<span class="refentrytitle"><a href="ges-GESExtractableInterface.html">GESExtractableInterface</a></span><span class="refpurpose"> — An interface letting an object be extracted from a GESAsset</span>
+<span class="refentrytitle"><a href="ges-GESExtractableInterface.html">GESExtractableInterface</a></span><span class="refpurpose"> — An interface for objects which can be extracted from a GESAsset</span>
 </dt>
 </dl></dd>
-<dt><span class="chapter"><a href="ch09.html">Assets</a></span></dt>
+<dt><span class="chapter"><a href="ch08.html">Assets</a></span></dt>
 <dd><dl>
 <dt>
 <span class="refentrytitle"><a href="GESClipAsset.html">GESClipAsset</a></span><span class="refpurpose"> — A GESAsset subclass specialized in GESClip extraction</span>
@@ -213,7 +206,7 @@ bin description to a stream in a <span class="type">GESSourceClip</span> or a <s
 <span class="refentrytitle"><a href="GESProject.html">GESProject</a></span><span class="refpurpose"> — A GESAsset that is used to manage projects</span>
 </dt>
 </dl></dd>
-<dt><span class="chapter"><a href="ch10.html">Tracks</a></span></dt>
+<dt><span class="chapter"><a href="ch09.html">Tracks</a></span></dt>
 <dd><dl>
 <dt>
 <span class="refentrytitle"><a href="ges-GESVideoTrack.html">GESVideoTrack</a></span><span class="refpurpose"></span>
