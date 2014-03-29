@@ -1,3 +1,12 @@
+gstreamer-editing-services1.0 (1.2.0-1) unstable; urgency=medium
+
+  * New upstream stable release.
+  * debian/patches/99_ltmain_as-needed.patch,
+    debian/rules:
+    + Drop ltmain.sh patch and use dh-autoreconf for all this.
+
+ -- Sebastian Dröge <slomo@debian.org>  Sat, 29 Mar 2014 11:26:01 +0100
+
 gstreamer-editing-services1.0 (1.1.90-2) experimental; urgency=low
 
   * debian/gir1.2-ges-1.0.install:
