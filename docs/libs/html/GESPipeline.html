@@ -4,21 +4,21 @@
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 <title>GESPipeline</title>
 <meta name="generator" content="DocBook XSL Stylesheets V1.78.1">
-<link rel="home" href="index.html" title="GStreamer Editing Services 1.1.90 Reference Manual">
-<link rel="up" href="ch06.html" title="Convenience classes">
-<link rel="prev" href="ch06.html" title="Convenience classes">
-<link rel="next" href="ch07.html" title="Serialization Classes">
+<link rel="home" href="index.html" title="GStreamer Editing Services 1.2.0 Reference Manual">
+<link rel="up" href="ch05.html" title="Convenience classes">
+<link rel="prev" href="ch05.html" title="Convenience classes">
+<link rel="next" href="ch06.html" title="Serialization Classes">
 <meta name="generator" content="GTK-Doc V1.19 (XML mode)">
 <link rel="stylesheet" href="style.css" type="text/css">
 </head>
 <body bgcolor="white" text="black" link="#0000FF" vlink="#840084" alink="#0000FF">
 <table class="navigation" id="top" width="100%" summary="Navigation header" cellpadding="2" cellspacing="2">
 <tr valign="middle">
-<td><a accesskey="p" href="ch06.html"><img src="left.png" width="24" height="24" border="0" alt="Prev"></a></td>
-<td><a accesskey="u" href="ch06.html"><img src="up.png" width="24" height="24" border="0" alt="Up"></a></td>
+<td><a accesskey="p" href="ch05.html"><img src="left.png" width="24" height="24" border="0" alt="Prev"></a></td>
+<td><a accesskey="u" href="ch05.html"><img src="up.png" width="24" height="24" border="0" alt="Up"></a></td>
 <td><a accesskey="h" href="index.html"><img src="home.png" width="24" height="24" border="0" alt="Home"></a></td>
-<th width="100%" align="center">GStreamer Editing Services 1.1.90 Reference Manual</th>
-<td><a accesskey="n" href="ch07.html"><img src="right.png" width="24" height="24" border="0" alt="Next"></a></td>
+<th width="100%" align="center">GStreamer Editing Services 1.2.0 Reference Manual</th>
+<td><a accesskey="n" href="ch06.html"><img src="right.png" width="24" height="24" border="0" alt="Next"></a></td>
 </tr>
 <tr><td colspan="5" class="shortcuts">
 <a href="#GESPipeline.synopsis" class="shortcut">Top</a>
@@ -48,7 +48,7 @@
 
                     <a class="link" href="GESPipeline.html#GESPipeline-struct" title="GESPipeline">GESPipeline</a>;
 <a class="link" href="GESPipeline.html" title="GESPipeline"><span class="returnvalue">GESPipeline</span></a> *       <a class="link" href="GESPipeline.html#ges-pipeline-new" title="ges_pipeline_new ()">ges_pipeline_new</a>                    (<em class="parameter"><code><span class="type">void</span></code></em>);
-<a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gboolean"><span class="returnvalue">gboolean</span></a>            <a class="link" href="GESPipeline.html#ges-pipeline-add-timeline" title="ges_pipeline_add_timeline ()">ges_pipeline_add_timeline</a>           (<em class="parameter"><code><a class="link" href="GESPipeline.html" title="GESPipeline"><span class="type">GESPipeline</span></a> *pipeline</code></em>,
+<a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gboolean"><span class="returnvalue">gboolean</span></a>            <a class="link" href="GESPipeline.html#ges-pipeline-set-timeline" title="ges_pipeline_set_timeline ()">ges_pipeline_set_timeline</a>           (<em class="parameter"><code><a class="link" href="GESPipeline.html" title="GESPipeline"><span class="type">GESPipeline</span></a> *pipeline</code></em>,
                                                          <em class="parameter"><code><a class="link" href="GESTimeline.html" title="GESTimeline"><span class="type">GESTimeline</span></a> *timeline</code></em>);
 <a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gboolean"><span class="returnvalue">gboolean</span></a>            <a class="link" href="GESPipeline.html#ges-pipeline-set-mode" title="ges_pipeline_set_mode ()">ges_pipeline_set_mode</a>               (<em class="parameter"><code><a class="link" href="GESPipeline.html" title="GESPipeline"><span class="type">GESPipeline</span></a> *pipeline</code></em>,
                                                          <em class="parameter"><code><a class="link" href="ges-GES-Enums.html#GESPipelineFlags" title="enum GESPipelineFlags"><span class="type">GESPipelineFlags</span></a> mode</code></em>);
@@ -136,8 +136,8 @@ Creates a new conveninence <a class="link" href="GESPipeline.html" title="GESPip
 </div>
 <hr>
 <div class="refsect2">
-<a name="ges-pipeline-add-timeline"></a><h3>ges_pipeline_add_timeline ()</h3>
-<pre class="programlisting"><a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gboolean"><span class="returnvalue">gboolean</span></a>            ges_pipeline_add_timeline           (<em class="parameter"><code><a class="link" href="GESPipeline.html" title="GESPipeline"><span class="type">GESPipeline</span></a> *pipeline</code></em>,
+<a name="ges-pipeline-set-timeline"></a><h3>ges_pipeline_set_timeline ()</h3>
+<pre class="programlisting"><a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gboolean"><span class="returnvalue">gboolean</span></a>            ges_pipeline_set_timeline           (<em class="parameter"><code><a class="link" href="GESPipeline.html" title="GESPipeline"><span class="type">GESPipeline</span></a> *pipeline</code></em>,
                                                          <em class="parameter"><code><a class="link" href="GESTimeline.html" title="GESTimeline"><span class="type">GESTimeline</span></a> *timeline</code></em>);</pre>
 <p>
 Sets the timeline to use in this pipeline.
@@ -175,7 +175,7 @@ else FALSE.</td>
                                                          <em class="parameter"><code><a class="link" href="ges-GES-Enums.html#GESPipelineFlags" title="enum GESPipelineFlags"><span class="type">GESPipelineFlags</span></a> mode</code></em>);</pre>
 <p>
 switches the <em class="parameter"><code>pipeline</code></em> to the specified <em class="parameter"><code>mode</code></em>. The default mode when
-creating a <a class="link" href="GESPipeline.html" title="GESPipeline"><span class="type">GESPipeline</span></a> is <a class="link" href="ges-GES-Enums.html#TIMELINE-MODE-PREVIEW:CAPS"><span class="type">TIMELINE_MODE_PREVIEW</span></a>.
+creating a <a class="link" href="GESPipeline.html" title="GESPipeline"><span class="type">GESPipeline</span></a> is <a class="link" href="ges-GES-Enums.html#GES-PIPELINE-MODE-PREVIEW:CAPS"><span class="type">GES_PIPELINE_MODE_PREVIEW</span></a>.
 </p>
 <p>
 Note: The <em class="parameter"><code>pipeline</code></em> will be set to <a href="http://gstreamer.freedesktop.org/data/doc/gstreamer/head/gstreamer/html/GstElement.html#GST-STATE-NULL:CAPS"><span class="type">GST_STATE_NULL</span></a> during this call due to
@@ -220,7 +220,7 @@ safely free those values afterwards.
 </p>
 <p>
 This method must be called before setting the pipeline mode to
-<a class="link" href="ges-GES-Enums.html#TIMELINE-MODE-RENDER:CAPS"><span class="type">TIMELINE_MODE_RENDER</span></a>
+<a class="link" href="ges-GES-Enums.html#GES-PIPELINE-MODE-RENDER:CAPS"><span class="type">GES_PIPELINE_MODE_RENDER</span></a>
 </p>
 <div class="variablelist"><table border="0" class="variablelist">
 <colgroup>
@@ -256,7 +256,7 @@ This method must be called before setting the pipeline mode to
 <pre class="programlisting"><a href="http://gstreamer.freedesktop.org/data/doc/gstreamer/head/gstreamer/html/GstElement.html"><span class="returnvalue">GstElement</span></a> *        ges_pipeline_preview_get_audio_sink (<em class="parameter"><code><a class="link" href="GESPipeline.html" title="GESPipeline"><span class="type">GESPipeline</span></a> *self</code></em>);</pre>
 <p>
 Obtains a pointer to playsink's audio sink element that is used for
-displaying audio when the <a class="link" href="GESPipeline.html" title="GESPipeline"><span class="type">GESPipeline</span></a> is in <a class="link" href="ges-GES-Enums.html#TIMELINE-MODE-PREVIEW:CAPS"><code class="literal">TIMELINE_MODE_PREVIEW</code></a>
+displaying audio when the <a class="link" href="GESPipeline.html" title="GESPipeline"><span class="type">GESPipeline</span></a> is in <a class="link" href="ges-GES-Enums.html#GES-PIPELINE-MODE-PREVIEW:CAPS"><code class="literal">GES_PIPELINE_MODE_PREVIEW</code></a>
 </p>
 <p>
 The caller is responsible for unreffing the returned element with
@@ -287,7 +287,7 @@ The caller is responsible for unreffing the returned element with
 <pre class="programlisting"><a href="http://gstreamer.freedesktop.org/data/doc/gstreamer/head/gstreamer/html/GstElement.html"><span class="returnvalue">GstElement</span></a> *        ges_pipeline_preview_get_video_sink (<em class="parameter"><code><a class="link" href="GESPipeline.html" title="GESPipeline"><span class="type">GESPipeline</span></a> *self</code></em>);</pre>
 <p>
 Obtains a pointer to playsink's video sink element that is used for
-displaying video when the <a class="link" href="GESPipeline.html" title="GESPipeline"><span class="type">GESPipeline</span></a> is in <a class="link" href="ges-GES-Enums.html#TIMELINE-MODE-PREVIEW:CAPS"><code class="literal">TIMELINE_MODE_PREVIEW</code></a>
+displaying video when the <a class="link" href="GESPipeline.html" title="GESPipeline"><span class="type">GESPipeline</span></a> is in <a class="link" href="ges-GES-Enums.html#GES-PIPELINE-MODE-PREVIEW:CAPS"><code class="literal">GES_PIPELINE_MODE_PREVIEW</code></a>
 </p>
 <p>
 The caller is responsible for unreffing the returned element with
@@ -319,7 +319,7 @@ The caller is responsible for unreffing the returned element with
                                                          <em class="parameter"><code><a href="http://gstreamer.freedesktop.org/data/doc/gstreamer/head/gstreamer/html/GstElement.html"><span class="type">GstElement</span></a> *sink</code></em>);</pre>
 <p>
 Sets playsink's audio sink element that is used for displaying audio when
-the <a class="link" href="GESPipeline.html" title="GESPipeline"><span class="type">GESPipeline</span></a> is in <a class="link" href="ges-GES-Enums.html#TIMELINE-MODE-PREVIEW:CAPS"><code class="literal">TIMELINE_MODE_PREVIEW</code></a>
+the <a class="link" href="GESPipeline.html" title="GESPipeline"><span class="type">GESPipeline</span></a> is in <a class="link" href="ges-GES-Enums.html#GES-PIPELINE-MODE-PREVIEW:CAPS"><code class="literal">GES_PIPELINE_MODE_PREVIEW</code></a>
 </p>
 <div class="variablelist"><table border="0" class="variablelist">
 <colgroup>
@@ -347,7 +347,7 @@ the <a class="link" href="GESPipeline.html" title="GESPipeline"><span class="typ
                                                          <em class="parameter"><code><a href="http://gstreamer.freedesktop.org/data/doc/gstreamer/head/gstreamer/html/GstElement.html"><span class="type">GstElement</span></a> *sink</code></em>);</pre>
 <p>
 Sets playsink's video sink element that is used for displaying video when
-the <a class="link" href="GESPipeline.html" title="GESPipeline"><span class="type">GESPipeline</span></a> is in <a class="link" href="ges-GES-Enums.html#TIMELINE-MODE-PREVIEW:CAPS"><code class="literal">TIMELINE_MODE_PREVIEW</code></a>
+the <a class="link" href="GESPipeline.html" title="GESPipeline"><span class="type">GESPipeline</span></a> is in <a class="link" href="ges-GES-Enums.html#GES-PIPELINE-MODE-PREVIEW:CAPS"><code class="literal">GES_PIPELINE_MODE_PREVIEW</code></a>
 </p>
 <div class="variablelist"><table border="0" class="variablelist">
 <colgroup>
@@ -543,7 +543,7 @@ Audio sink for the preview.
 Pipeline mode. See <a class="link" href="GESPipeline.html#ges-pipeline-set-mode" title="ges_pipeline_set_mode ()"><code class="function">ges_pipeline_set_mode()</code></a> for more
 info.
 </p>
-<p>Default value: TIMELINE_MODE_PREVIEW_AUDIO|TIMELINE_MODE_PREVIEW_VIDEO</p>
+<p>Default value: GES_PIPELINE_MODE_PREVIEW_AUDIO|GES_PIPELINE_MODE_PREVIEW_VIDEO</p>
 </div>
 <hr>
 <div class="refsect2">
@@ -551,7 +551,7 @@ info.
 <pre class="programlisting">  "timeline"                 <a class="link" href="GESTimeline.html" title="GESTimeline"><span class="type">GESTimeline</span></a>*          : Read / Write</pre>
 <p>
 Timeline to use in this pipeline. See also
-<a class="link" href="GESPipeline.html#ges-pipeline-add-timeline" title="ges_pipeline_add_timeline ()"><code class="function">ges_pipeline_add_timeline()</code></a> for more info.
+<a class="link" href="GESPipeline.html#ges-pipeline-set-timeline" title="ges_pipeline_set_timeline ()"><code class="function">ges_pipeline_set_timeline()</code></a> for more info.
 </p>
 </div>
 <hr>

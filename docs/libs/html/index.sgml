@@ -125,11 +125,11 @@
 <ANCHOR id="GES-VIDEO-TEST-CHROMA-ZONE-PLATE:CAPS" href="ges-1.0/ges-GES-Enums.html#GES-VIDEO-TEST-CHROMA-ZONE-PLATE:CAPS">
 <ANCHOR id="GES-VIDEO-TEST-PATTERN-SOLID:CAPS" href="ges-1.0/ges-GES-Enums.html#GES-VIDEO-TEST-PATTERN-SOLID:CAPS">
 <ANCHOR id="GESPipelineFlags" href="ges-1.0/ges-GES-Enums.html#GESPipelineFlags">
-<ANCHOR id="TIMELINE-MODE-PREVIEW-AUDIO:CAPS" href="ges-1.0/ges-GES-Enums.html#TIMELINE-MODE-PREVIEW-AUDIO:CAPS">
-<ANCHOR id="TIMELINE-MODE-PREVIEW-VIDEO:CAPS" href="ges-1.0/ges-GES-Enums.html#TIMELINE-MODE-PREVIEW-VIDEO:CAPS">
-<ANCHOR id="TIMELINE-MODE-PREVIEW:CAPS" href="ges-1.0/ges-GES-Enums.html#TIMELINE-MODE-PREVIEW:CAPS">
-<ANCHOR id="TIMELINE-MODE-RENDER:CAPS" href="ges-1.0/ges-GES-Enums.html#TIMELINE-MODE-RENDER:CAPS">
-<ANCHOR id="TIMELINE-MODE-SMART-RENDER:CAPS" href="ges-1.0/ges-GES-Enums.html#TIMELINE-MODE-SMART-RENDER:CAPS">
+<ANCHOR id="GES-PIPELINE-MODE-PREVIEW-AUDIO:CAPS" href="ges-1.0/ges-GES-Enums.html#GES-PIPELINE-MODE-PREVIEW-AUDIO:CAPS">
+<ANCHOR id="GES-PIPELINE-MODE-PREVIEW-VIDEO:CAPS" href="ges-1.0/ges-GES-Enums.html#GES-PIPELINE-MODE-PREVIEW-VIDEO:CAPS">
+<ANCHOR id="GES-PIPELINE-MODE-PREVIEW:CAPS" href="ges-1.0/ges-GES-Enums.html#GES-PIPELINE-MODE-PREVIEW:CAPS">
+<ANCHOR id="GES-PIPELINE-MODE-RENDER:CAPS" href="ges-1.0/ges-GES-Enums.html#GES-PIPELINE-MODE-RENDER:CAPS">
+<ANCHOR id="GES-PIPELINE-MODE-SMART-RENDER:CAPS" href="ges-1.0/ges-GES-Enums.html#GES-PIPELINE-MODE-SMART-RENDER:CAPS">
 <ANCHOR id="GESEdge" href="ges-1.0/ges-GES-Enums.html#GESEdge">
 <ANCHOR id="GES-EDGE-START:CAPS" href="ges-1.0/ges-GES-Enums.html#GES-EDGE-START:CAPS">
 <ANCHOR id="GES-EDGE-END:CAPS" href="ges-1.0/ges-GES-Enums.html#GES-EDGE-END:CAPS">
@@ -215,6 +215,7 @@
 <ANCHOR id="ges-layer-get-auto-transition" href="ges-1.0/GESLayer.html#ges-layer-get-auto-transition">
 <ANCHOR id="ges-layer-set-auto-transition" href="ges-1.0/GESLayer.html#ges-layer-set-auto-transition">
 <ANCHOR id="ges-layer-is-empty" href="ges-1.0/GESLayer.html#ges-layer-is-empty">
+<ANCHOR id="ges-layer-get-duration" href="ges-1.0/GESLayer.html#ges-layer-get-duration">
 <ANCHOR id="GES-TIMELINE-GET-LAYERS:CAPS" href="ges-1.0/GESLayer.html#GES-TIMELINE-GET-LAYERS:CAPS">
 <ANCHOR id="GES-TIMELINE-GET-TRACKS:CAPS" href="ges-1.0/GESLayer.html#GES-TIMELINE-GET-TRACKS:CAPS">
 <ANCHOR id="GESLayer.property-details" href="ges-1.0/GESLayer.html#GESLayer.property-details">
@@ -251,6 +252,7 @@
 <ANCHOR id="ges-timeline-element-roll-end" href="ges-1.0/GESTimelineElement.html#ges-timeline-element-roll-end">
 <ANCHOR id="ges-timeline-element-trim" href="ges-1.0/GESTimelineElement.html#ges-timeline-element-trim">
 <ANCHOR id="ges-timeline-element-get-toplevel-parent" href="ges-1.0/GESTimelineElement.html#ges-timeline-element-get-toplevel-parent">
+<ANCHOR id="ges-timeline-element-copy" href="ges-1.0/GESTimelineElement.html#ges-timeline-element-copy">
 <ANCHOR id="GES-TIMELINE-ELEMENT-PARENT:CAPS" href="ges-1.0/GESTimelineElement.html#GES-TIMELINE-ELEMENT-PARENT:CAPS">
 <ANCHOR id="GES-TIMELINE-ELEMENT-TIMELINE:CAPS" href="ges-1.0/GESTimelineElement.html#GES-TIMELINE-ELEMENT-TIMELINE:CAPS">
 <ANCHOR id="GES-TIMELINE-ELEMENT-START:CAPS" href="ges-1.0/GESTimelineElement.html#GES-TIMELINE-ELEMENT-START:CAPS">
@@ -590,7 +592,6 @@
 <ANCHOR id="GESAudioUriSource.description" href="ges-1.0/GESAudioUriSource.html#GESAudioUriSource.description">
 <ANCHOR id="GESAudioUriSource.details" href="ges-1.0/GESAudioUriSource.html#GESAudioUriSource.details">
 <ANCHOR id="GESAudioUriSource-struct" href="ges-1.0/GESAudioUriSource.html#GESAudioUriSource-struct">
-<ANCHOR id="ges-audio-uri-source-new" href="ges-1.0/GESAudioUriSource.html#ges-audio-uri-source-new">
 <ANCHOR id="GESAudioUriSource.property-details" href="ges-1.0/GESAudioUriSource.html#GESAudioUriSource.property-details">
 <ANCHOR id="GESAudioUriSource--uri" href="ges-1.0/GESAudioUriSource.html#GESAudioUriSource--uri">
 <ANCHOR id="GESVideoUriSource" href="ges-1.0/GESVideoUriSource.html">
@@ -601,7 +602,6 @@
 <ANCHOR id="GESVideoUriSource.description" href="ges-1.0/GESVideoUriSource.html#GESVideoUriSource.description">
 <ANCHOR id="GESVideoUriSource.details" href="ges-1.0/GESVideoUriSource.html#GESVideoUriSource.details">
 <ANCHOR id="GESVideoUriSource-struct" href="ges-1.0/GESVideoUriSource.html#GESVideoUriSource-struct">
-<ANCHOR id="ges-video-uri-source-new" href="ges-1.0/GESVideoUriSource.html#ges-video-uri-source-new">
 <ANCHOR id="GESVideoUriSource.property-details" href="ges-1.0/GESVideoUriSource.html#GESVideoUriSource.property-details">
 <ANCHOR id="GESVideoUriSource--uri" href="ges-1.0/GESVideoUriSource.html#GESVideoUriSource--uri">
 <ANCHOR id="GESTitleSource" href="ges-1.0/GESTitleSource.html">
@@ -611,13 +611,12 @@
 <ANCHOR id="GESTitleSource.description" href="ges-1.0/GESTitleSource.html#GESTitleSource.description">
 <ANCHOR id="GESTitleSource.details" href="ges-1.0/GESTitleSource.html#GESTitleSource.details">
 <ANCHOR id="GESTitleSource-struct" href="ges-1.0/GESTitleSource.html#GESTitleSource-struct">
-<ANCHOR id="ges-title-source-new" href="ges-1.0/GESTitleSource.html#ges-title-source-new">
 <ANCHOR id="ges-title-source-set-text" href="ges-1.0/GESTitleSource.html#ges-title-source-set-text">
 <ANCHOR id="ges-title-source-set-font-desc" href="ges-1.0/GESTitleSource.html#ges-title-source-set-font-desc">
 <ANCHOR id="ges-title-source-set-halignment" href="ges-1.0/GESTitleSource.html#ges-title-source-set-halignment">
 <ANCHOR id="ges-title-source-set-valignment" href="ges-1.0/GESTitleSource.html#ges-title-source-set-valignment">
 <ANCHOR id="ges-title-source-set-text-color" href="ges-1.0/GESTitleSource.html#ges-title-source-set-text-color">
-<ANCHOR id="ges-title-clip-set-background-color-color" href="ges-1.0/GESTitleSource.html#ges-title-clip-set-background-color-color">
+<ANCHOR id="ges-title-source-set-background-color" href="ges-1.0/GESTitleSource.html#ges-title-source-set-background-color">
 <ANCHOR id="ges-title-source-set-xpos" href="ges-1.0/GESTitleSource.html#ges-title-source-set-xpos">
 <ANCHOR id="ges-title-source-set-ypos" href="ges-1.0/GESTitleSource.html#ges-title-source-set-ypos">
 <ANCHOR id="ges-title-source-get-text" href="ges-1.0/GESTitleSource.html#ges-title-source-get-text">
@@ -635,7 +634,6 @@
 <ANCHOR id="GESAudioTestSource.description" href="ges-1.0/GESAudioTestSource.html#GESAudioTestSource.description">
 <ANCHOR id="GESAudioTestSource.details" href="ges-1.0/GESAudioTestSource.html#GESAudioTestSource.details">
 <ANCHOR id="GESAudioTestSource-struct" href="ges-1.0/GESAudioTestSource.html#GESAudioTestSource-struct">
-<ANCHOR id="ges-audio-test-source-new" href="ges-1.0/GESAudioTestSource.html#ges-audio-test-source-new">
 <ANCHOR id="ges-audio-test-source-set-freq" href="ges-1.0/GESAudioTestSource.html#ges-audio-test-source-set-freq">
 <ANCHOR id="ges-audio-test-source-set-volume" href="ges-1.0/GESAudioTestSource.html#ges-audio-test-source-set-volume">
 <ANCHOR id="ges-audio-test-source-get-freq" href="ges-1.0/GESAudioTestSource.html#ges-audio-test-source-get-freq">
@@ -647,7 +645,6 @@
 <ANCHOR id="GESVideoTestSource.description" href="ges-1.0/GESVideoTestSource.html#GESVideoTestSource.description">
 <ANCHOR id="GESVideoTestSource.details" href="ges-1.0/GESVideoTestSource.html#GESVideoTestSource.details">
 <ANCHOR id="GESVideoTestSource-struct" href="ges-1.0/GESVideoTestSource.html#GESVideoTestSource-struct">
-<ANCHOR id="ges-video-test-source-new" href="ges-1.0/GESVideoTestSource.html#ges-video-test-source-new">
 <ANCHOR id="ges-video-test-source-set-pattern" href="ges-1.0/GESVideoTestSource.html#ges-video-test-source-set-pattern">
 <ANCHOR id="ges-video-test-source-get-pattern" href="ges-1.0/GESVideoTestSource.html#ges-video-test-source-get-pattern">
 <ANCHOR id="GESTextOverlay" href="ges-1.0/GESTextOverlay.html">
@@ -715,7 +712,6 @@
 <ANCHOR id="GESImageSource.description" href="ges-1.0/GESImageSource.html#GESImageSource.description">
 <ANCHOR id="GESImageSource.details" href="ges-1.0/GESImageSource.html#GESImageSource.details">
 <ANCHOR id="GESImageSource-struct" href="ges-1.0/GESImageSource.html#GESImageSource-struct">
-<ANCHOR id="ges-image-source-new" href="ges-1.0/GESImageSource.html#ges-image-source-new">
 <ANCHOR id="GESImageSource.property-details" href="ges-1.0/GESImageSource.html#GESImageSource.property-details">
 <ANCHOR id="GESImageSource--uri" href="ges-1.0/GESImageSource.html#GESImageSource--uri">
 <ANCHOR id="GESEffect" href="ges-1.0/GESEffect.html">
@@ -729,25 +725,6 @@
 <ANCHOR id="ges-effect-new" href="ges-1.0/GESEffect.html#ges-effect-new">
 <ANCHOR id="GESEffect.property-details" href="ges-1.0/GESEffect.html#GESEffect.property-details">
 <ANCHOR id="GESEffect--bin-description" href="ges-1.0/GESEffect.html#GESEffect--bin-description">
-<ANCHOR id="GESSimpleLayer" href="ges-1.0/GESSimpleLayer.html">
-<ANCHOR id="GESSimpleLayer.synopsis" href="ges-1.0/GESSimpleLayer.html#GESSimpleLayer.synopsis">
-<ANCHOR id="GESSimpleLayer.object-hierarchy" href="ges-1.0/GESSimpleLayer.html#GESSimpleLayer.object-hierarchy">
-<ANCHOR id="GESSimpleLayer.implemented-interfaces" href="ges-1.0/GESSimpleLayer.html#GESSimpleLayer.implemented-interfaces">
-<ANCHOR id="GESSimpleLayer.properties" href="ges-1.0/GESSimpleLayer.html#GESSimpleLayer.properties">
-<ANCHOR id="GESSimpleLayer.signals" href="ges-1.0/GESSimpleLayer.html#GESSimpleLayer.signals">
-<ANCHOR id="GESSimpleLayer.description" href="ges-1.0/GESSimpleLayer.html#GESSimpleLayer.description">
-<ANCHOR id="GESSimpleLayer.details" href="ges-1.0/GESSimpleLayer.html#GESSimpleLayer.details">
-<ANCHOR id="GESSimpleLayer-struct" href="ges-1.0/GESSimpleLayer.html#GESSimpleLayer-struct">
-<ANCHOR id="ges-simple-layer-new" href="ges-1.0/GESSimpleLayer.html#ges-simple-layer-new">
-<ANCHOR id="ges-simple-layer-add-object" href="ges-1.0/GESSimpleLayer.html#ges-simple-layer-add-object">
-<ANCHOR id="ges-simple-layer-move-object" href="ges-1.0/GESSimpleLayer.html#ges-simple-layer-move-object">
-<ANCHOR id="ges-simple-layer-nth" href="ges-1.0/GESSimpleLayer.html#ges-simple-layer-nth">
-<ANCHOR id="ges-simple-layer-index" href="ges-1.0/GESSimpleLayer.html#ges-simple-layer-index">
-<ANCHOR id="ges-simple-layer-is-valid" href="ges-1.0/GESSimpleLayer.html#ges-simple-layer-is-valid">
-<ANCHOR id="GESSimpleLayer.property-details" href="ges-1.0/GESSimpleLayer.html#GESSimpleLayer.property-details">
-<ANCHOR id="GESSimpleLayer--valid" href="ges-1.0/GESSimpleLayer.html#GESSimpleLayer--valid">
-<ANCHOR id="GESSimpleLayer.signal-details" href="ges-1.0/GESSimpleLayer.html#GESSimpleLayer.signal-details">
-<ANCHOR id="GESSimpleLayer-object-moved" href="ges-1.0/GESSimpleLayer.html#GESSimpleLayer-object-moved">
 <ANCHOR id="GESPipeline" href="ges-1.0/GESPipeline.html">
 <ANCHOR id="GESPipeline.synopsis" href="ges-1.0/GESPipeline.html#GESPipeline.synopsis">
 <ANCHOR id="GESPipeline.object-hierarchy" href="ges-1.0/GESPipeline.html#GESPipeline.object-hierarchy">
@@ -757,7 +734,7 @@
 <ANCHOR id="GESPipeline.details" href="ges-1.0/GESPipeline.html#GESPipeline.details">
 <ANCHOR id="GESPipeline-struct" href="ges-1.0/GESPipeline.html#GESPipeline-struct">
 <ANCHOR id="ges-pipeline-new" href="ges-1.0/GESPipeline.html#ges-pipeline-new">
-<ANCHOR id="ges-pipeline-add-timeline" href="ges-1.0/GESPipeline.html#ges-pipeline-add-timeline">
+<ANCHOR id="ges-pipeline-set-timeline" href="ges-1.0/GESPipeline.html#ges-pipeline-set-timeline">
 <ANCHOR id="ges-pipeline-set-mode" href="ges-1.0/GESPipeline.html#ges-pipeline-set-mode">
 <ANCHOR id="ges-pipeline-set-render-settings" href="ges-1.0/GESPipeline.html#ges-pipeline-set-render-settings">
 <ANCHOR id="ges-pipeline-preview-get-audio-sink" href="ges-1.0/GESPipeline.html#ges-pipeline-preview-get-audio-sink">
@@ -966,14 +943,14 @@
 <ANCHOR id="ges-GESAudioTrack.details" href="ges-1.0/ges-GESAudioTrack.html#ges-GESAudioTrack.details">
 <ANCHOR id="GESAudioTrack" href="ges-1.0/ges-GESAudioTrack.html#GESAudioTrack">
 <ANCHOR id="ges-audio-track-new" href="ges-1.0/ges-GESAudioTrack.html#ges-audio-track-new">
+<ANCHOR id="annotation-glossterm-allow-none" href="ges-1.0/annotation-glossary.html#annotation-glossterm-allow-none">
 <ANCHOR id="annotation-glossterm-array" href="ges-1.0/annotation-glossary.html#annotation-glossterm-array">
+<ANCHOR id="annotation-glossterm-closure" href="ges-1.0/annotation-glossary.html#annotation-glossterm-closure">
 <ANCHOR id="annotation-glossterm-element-type" href="ges-1.0/annotation-glossary.html#annotation-glossterm-element-type">
 <ANCHOR id="annotation-glossterm-out" href="ges-1.0/annotation-glossary.html#annotation-glossterm-out">
-<ANCHOR id="annotation-glossterm-transfer full" href="ges-1.0/annotation-glossary.html#annotation-glossterm-transfer full">
-<ANCHOR id="annotation-glossterm-transfer floating" href="ges-1.0/annotation-glossary.html#annotation-glossterm-transfer floating">
-<ANCHOR id="annotation-glossterm-transfer none" href="ges-1.0/annotation-glossary.html#annotation-glossterm-transfer none">
-<ANCHOR id="annotation-glossterm-closure" href="ges-1.0/annotation-glossary.html#annotation-glossterm-closure">
 <ANCHOR id="annotation-glossterm-scope async" href="ges-1.0/annotation-glossary.html#annotation-glossterm-scope async">
-<ANCHOR id="annotation-glossterm-transfer container" href="ges-1.0/annotation-glossary.html#annotation-glossterm-transfer container">
 <ANCHOR id="annotation-glossterm-scope call" href="ges-1.0/annotation-glossary.html#annotation-glossterm-scope call">
-<ANCHOR id="annotation-glossterm-allow-none" href="ges-1.0/annotation-glossary.html#annotation-glossterm-allow-none">
+<ANCHOR id="annotation-glossterm-transfer container" href="ges-1.0/annotation-glossary.html#annotation-glossterm-transfer container">
+<ANCHOR id="annotation-glossterm-transfer floating" href="ges-1.0/annotation-glossary.html#annotation-glossterm-transfer floating">
+<ANCHOR id="annotation-glossterm-transfer full" href="ges-1.0/annotation-glossary.html#annotation-glossterm-transfer full">
+<ANCHOR id="annotation-glossterm-transfer none" href="ges-1.0/annotation-glossary.html#annotation-glossterm-transfer none">

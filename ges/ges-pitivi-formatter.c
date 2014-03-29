@@ -19,7 +19,7 @@
 
 /**
  * SECTION: ges-pitivi-formatter
- * @short_description: A formatter for the PiTiVi project file format
+ * @short_description: A formatter for the obsolete Pitivi xptv project file format
  *
  * This is a legacy format and you should avoid to use it. The formatter
  * is really not in good shape and is deprecated.
@@ -38,7 +38,7 @@
 #include "ges-internal.h"
 #include <ges/ges.h>
 
-/* The PiTiVi etree formatter is 0.1 we set GES one to 0.2 */
+/* The Pitivi etree formatter is 0.1 we set GES one to 0.2 */
 #define VERSION "0.2"
 #define DOUBLE_VERSION 0.2
 
@@ -125,17 +125,6 @@ pitivi_can_load_uri (GESFormatter * dummy_instance, const gchar * uri,
   xmlXPathFreeContext (xpathCtx);
 
   return ret;
-}
-
-/* Project saving functions */
-
-static void inline
-write_int_attribute (xmlTextWriterPtr writer, guint64 nb, const gchar * attr,
-    const gchar * type)
-{
-  gchar *str = g_strdup_printf ("%s%" G_GUINT64_FORMAT, type, nb);
-  xmlTextWriterWriteAttribute (writer, BAD_CAST attr, BAD_CAST str);
-  g_free (str);
 }
 
 /* Project loading functions */

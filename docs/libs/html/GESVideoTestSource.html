@@ -4,7 +4,7 @@
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 <title>GESVideoTestSource</title>
 <meta name="generator" content="DocBook XSL Stylesheets V1.78.1">
-<link rel="home" href="index.html" title="GStreamer Editing Services 1.1.90 Reference Manual">
+<link rel="home" href="index.html" title="GStreamer Editing Services 1.2.0 Reference Manual">
 <link rel="up" href="ch04.html" title="Track objects">
 <link rel="prev" href="GESAudioTestSource.html" title="GESAudioTestSource">
 <link rel="next" href="GESTextOverlay.html" title="GESTextOverlay">
@@ -17,7 +17,7 @@
 <td><a accesskey="p" href="GESAudioTestSource.html"><img src="left.png" width="24" height="24" border="0" alt="Prev"></a></td>
 <td><a accesskey="u" href="ch04.html"><img src="up.png" width="24" height="24" border="0" alt="Up"></a></td>
 <td><a accesskey="h" href="index.html"><img src="home.png" width="24" height="24" border="0" alt="Home"></a></td>
-<th width="100%" align="center">GStreamer Editing Services 1.1.90 Reference Manual</th>
+<th width="100%" align="center">GStreamer Editing Services 1.2.0 Reference Manual</th>
 <td><a accesskey="n" href="GESTextOverlay.html"><img src="right.png" width="24" height="24" border="0" alt="Next"></a></td>
 </tr>
 <tr><td colspan="5" class="shortcuts">
@@ -45,7 +45,6 @@
 #include &lt;ges/ges.h&gt;
 
                     <a class="link" href="GESVideoTestSource.html#GESVideoTestSource-struct" title="GESVideoTestSource">GESVideoTestSource</a>;
-<a class="link" href="GESVideoTestSource.html" title="GESVideoTestSource"><span class="returnvalue">GESVideoTestSource</span></a> * <a class="link" href="GESVideoTestSource.html#ges-video-test-source-new" title="ges_video_test_source_new ()">ges_video_test_source_new</a>          (<em class="parameter"><code><span class="type">void</span></code></em>);
 <span class="returnvalue">void</span>                <a class="link" href="GESVideoTestSource.html#ges-video-test-source-set-pattern" title="ges_video_test_source_set_pattern ()">ges_video_test_source_set_pattern</a>   (<em class="parameter"><code><a class="link" href="GESVideoTestSource.html" title="GESVideoTestSource"><span class="type">GESVideoTestSource</span></a> *self</code></em>,
                                                          <em class="parameter"><code><a class="link" href="ges-GES-Enums.html#GESVideoTestPattern" title="enum GESVideoTestPattern"><span class="type">GESVideoTestPattern</span></a> pattern</code></em>);
 <a class="link" href="ges-GES-Enums.html#GESVideoTestPattern" title="enum GESVideoTestPattern"><span class="returnvalue">GESVideoTestPattern</span></a> <a class="link" href="GESVideoTestSource.html#ges-video-test-source-get-pattern" title="ges_video_test_source_get_pattern ()">ges_video_test_source_get_pattern</a>   (<em class="parameter"><code><a class="link" href="GESVideoTestSource.html" title="GESVideoTestSource"><span class="type">GESVideoTestSource</span></a> *source</code></em>);
@@ -77,25 +76,6 @@ GESVideoTestSource implements
 <div class="refsect2">
 <a name="GESVideoTestSource-struct"></a><h3>GESVideoTestSource</h3>
 <pre class="programlisting">typedef struct _GESVideoTestSource GESVideoTestSource;</pre>
-</div>
-<hr>
-<div class="refsect2">
-<a name="ges-video-test-source-new"></a><h3>ges_video_test_source_new ()</h3>
-<pre class="programlisting"><a class="link" href="GESVideoTestSource.html" title="GESVideoTestSource"><span class="returnvalue">GESVideoTestSource</span></a> * ges_video_test_source_new          (<em class="parameter"><code><span class="type">void</span></code></em>);</pre>
-<p>
-Creates a new <a class="link" href="GESVideoTestSource.html" title="GESVideoTestSource"><span class="type">GESVideoTestSource</span></a>.
-</p>
-<div class="variablelist"><table border="0" class="variablelist">
-<colgroup>
-<col align="left" valign="top">
-<col>
-</colgroup>
-<tbody><tr>
-<td><p><span class="term"><span class="emphasis"><em>Returns</em></span> :</span></p></td>
-<td>The newly created <a class="link" href="GESVideoTestSource.html" title="GESVideoTestSource"><span class="type">GESVideoTestSource</span></a>, or <a href="http://library.gnome.org/devel/glib/unstable/glib-Standard-Macros.html#NULL:CAPS"><code class="literal">NULL</code></a> if there was an
-error.</td>
-</tr></tbody>
-</table></div>
 </div>
 <hr>
 <div class="refsect2">

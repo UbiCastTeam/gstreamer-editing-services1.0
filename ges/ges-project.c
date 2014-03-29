@@ -234,8 +234,9 @@ _uri_missing_accumulator (GSignalInvocationHint * ihint, GValue * return_accu,
 static GESExtractable *
 ges_project_extract (GESAsset * project, GError ** error)
 {
-  GESTimeline *timeline = ges_timeline_new ();
+  GESTimeline *timeline = g_object_new (GES_TYPE_TIMELINE, NULL);
 
+  ges_extractable_set_asset (GES_EXTRACTABLE (timeline), GES_ASSET (project));
   if (_load_project (GES_PROJECT (project), timeline, error))
     return GES_EXTRACTABLE (timeline);
 
@@ -272,6 +273,8 @@ _finalize (GObject * object)
 
   if (priv->uri)
     g_free (priv->uri);
+
+  G_OBJECT_CLASS (ges_project_parent_class)->finalize (object);
 }
 
 static void
@@ -409,7 +412,7 @@ ges_project_class_init (GESProjectClass * klass)
       G_TYPE_NONE, 3, G_TYPE_ERROR, G_TYPE_STRING, G_TYPE_GTYPE);
 
   object_class->dispose = _dispose;
-  object_class->dispose = _finalize;
+  object_class->finalize = _finalize;
 
   GES_ASSET_CLASS (klass)->extract = ges_project_extract;
 }
@@ -460,8 +463,9 @@ ges_project_try_updating_id (GESProject * project, GESAsset * asset,
   id = ges_asset_get_id (asset);
   GST_DEBUG_OBJECT (project, "Try to proxy %s", id);
   if (ges_asset_request_id_update (asset, &new_id, error) == FALSE) {
-    GST_DEBUG_OBJECT (project, "Type: %s can not be proxied for id: %s",
-        g_type_name (G_OBJECT_TYPE (asset)), id);
+    GST_DEBUG_OBJECT (project, "Type: %s can not be proxied for id: %s "
+        "and error: %s", g_type_name (G_OBJECT_TYPE (asset)), id,
+        error->message);
     _send_error_loading_asset (project, asset, error);
 
     return NULL;

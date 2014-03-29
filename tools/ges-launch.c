@@ -37,6 +37,8 @@ static GESPipeline *pipeline = NULL;
 static gboolean seenerrors = FALSE;
 static gchar **new_paths = NULL;
 static GMainLoop *mainloop;
+static GHashTable *tried_uris;
+static GESTrackType track_types = GES_TRACK_TYPE_AUDIO | GES_TRACK_TYPE_VIDEO;
 
 static gchar *
 ensure_uri (gchar * location)
@@ -45,6 +47,35 @@ ensure_uri (gchar * location)
     return g_strdup (location);
   else
     return gst_filename_to_uri (location, NULL);
+}
+
+static guint
+get_flags_from_string (GType type, const gchar * str_flags)
+{
+  guint i;
+  gint flags = 0;
+  GFlagsClass *class = g_type_class_ref (type);
+
+  for (i = 0; i < class->n_values; i++) {
+    if (g_strrstr (str_flags, class->values[i].value_nick)) {
+      flags |= class->values[i].value;
+    }
+  }
+  g_type_class_unref (class);
+
+  return flags;
+}
+
+static gboolean
+parse_track_type (const gchar * option_name, const gchar * value,
+    gpointer udata, GError ** error)
+{
+  track_types = get_flags_from_string (GES_TYPE_TRACK_TYPE, value);
+
+  if (track_types == 0)
+    return FALSE;
+
+  return TRUE;
 }
 
 static gboolean
@@ -73,14 +104,18 @@ source_moved_cb (GESProject * project, GError * error, GESAsset * asset)
 
   for (i = 0; new_paths[i] != NULL; i++) {
     gchar *basename, *res;
-    if (g_str_has_prefix (old_uri, new_paths[i]))
-      continue;
 
     basename = g_path_get_basename (old_uri);
     res = g_build_filename (new_paths[i], basename, NULL);
     g_free (basename);
 
-    return res;
+    if (g_hash_table_lookup (tried_uris, res)) {
+      GST_DEBUG ("File already tried: %s\n", res);
+      g_free (res);
+    } else {
+      g_hash_table_add (tried_uris, g_strdup (res));
+      return res;
+    }
   }
 
   return NULL;
@@ -90,7 +125,7 @@ static void
 error_loading_asset_cb (GESProject * project, GError * error,
     const gchar * failed_id, GType extractable_type)
 {
-  g_printerr ("Error loading asset %s: %s", failed_id, error->message);
+  g_printerr ("Error loading asset %s: %s\n", failed_id, error->message);
 
   g_main_loop_quit (mainloop);
 }
@@ -142,17 +177,25 @@ create_timeline (int nbargs, gchar ** argv, const gchar * proj_uri)
   if (proj_uri)
     return timeline;
 
-  tracka = GES_TRACK (ges_audio_track_new ());
-  trackv = GES_TRACK (ges_video_track_new ());
-
   /* We are only going to be doing one layer of clips */
-  layer = (GESLayer *) ges_simple_layer_new ();
+  layer = (GESLayer *) ges_layer_new ();
 
   /* Add the tracks and the layer to the timeline */
-  if (!ges_timeline_add_layer (timeline, layer) ||
-      !(ges_timeline_add_track (timeline, tracka)) ||
-      !(ges_timeline_add_track (timeline, trackv)))
+  if (!ges_timeline_add_layer (timeline, layer))
     goto build_failure;
+
+  if (track_types & GES_TRACK_TYPE_AUDIO) {
+    tracka = GES_TRACK (ges_audio_track_new ());
+    if (!(ges_timeline_add_track (timeline, tracka)))
+      goto build_failure;
+  }
+
+  if (track_types & GES_TRACK_TYPE_VIDEO) {
+    trackv = GES_TRACK (ges_video_track_new ());
+
+    if (!(ges_timeline_add_track (timeline, trackv)))
+      goto build_failure;
+  }
 
   /* Here we've finished initializing our timeline, we're
    * ready to start using it... by solely working with the layer !*/
@@ -244,8 +287,8 @@ create_timeline (int nbargs, gchar ** argv, const gchar * proj_uri)
       g_free (uri);
     }
 
-    /* Since we're using a GESSimpleLayer, objects will be automatically
-     * appended to the end of the layer */
+    g_object_set (G_OBJECT (clip), "start", ges_layer_get_duration (layer),
+        NULL);
     ges_layer_add_clip (layer, clip);
   }
 
@@ -300,7 +343,7 @@ create_pipeline (GESTimeline ** ret_timeline, gchar * load_path,
   pipeline = ges_pipeline_new ();
 
   /* Add the timeline to that pipeline */
-  if (!ges_pipeline_add_timeline (pipeline, timeline))
+  if (!ges_pipeline_set_timeline (pipeline, timeline))
     goto failure;
 
   *ret_timeline = timeline;
@@ -322,6 +365,11 @@ static void
 bus_message_cb (GstBus * bus, GstMessage * message, GMainLoop * mainloop)
 {
   switch (GST_MESSAGE_TYPE (message)) {
+    case GST_MESSAGE_WARNING:{
+      GST_DEBUG_BIN_TO_DOT_FILE_WITH_TS (GST_BIN (pipeline),
+          GST_DEBUG_GRAPH_SHOW_ALL, "ges-launch.warning");
+      break;
+    }
     case GST_MESSAGE_ERROR:{
       GError *err = NULL;
       gchar *dbg_info = NULL;
@@ -352,6 +400,25 @@ bus_message_cb (GstBus * bus, GstMessage * message, GMainLoop * mainloop)
       } else {
         g_printerr ("Done\n");
         g_main_loop_quit (mainloop);
+      }
+      break;
+    case GST_MESSAGE_STATE_CHANGED:
+      if (GST_MESSAGE_SRC (message) == GST_OBJECT_CAST (pipeline)) {
+        gchar *dump_name;
+        GstState old, new, pending;
+        gchar *state_transition_name;
+
+        gst_message_parse_state_changed (message, &old, &new, &pending);
+        state_transition_name = g_strdup_printf ("%s_%s",
+            gst_element_state_get_name (old), gst_element_state_get_name (new));
+        dump_name = g_strconcat ("ges-launch.", state_transition_name, NULL);
+
+
+        GST_DEBUG_BIN_TO_DOT_FILE_WITH_TS (GST_BIN (pipeline),
+            GST_DEBUG_GRAPH_SHOW_ALL, dump_name);
+
+        g_free (dump_name);
+        g_free (state_transition_name);
       }
       break;
     default:
@@ -574,6 +641,8 @@ main (int argc, gchar ** argv)
         "Do not output status information of TYPE", "TYPE1,TYPE2,..."},
     {"sample-paths", 'P', 0, G_OPTION_ARG_STRING_ARRAY, &new_paths,
         "List of pathes to look assets in if they were moved"},
+    {"track-types", 'P', 0, G_OPTION_ARG_CALLBACK, &parse_track_type,
+        "Defines the track types to be created"},
     {NULL}
   };
   GOptionContext *ctx;
@@ -624,6 +693,7 @@ main (int argc, gchar ** argv)
     exit (0);
   }
 
+  tried_uris = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, NULL);
   if (((!load_path && (argc < 4)))) {
     g_printf ("%s", g_option_context_get_help (ctx, TRUE, NULL));
     g_option_context_free (ctx);
@@ -662,7 +732,8 @@ main (int argc, gchar ** argv)
 
     if (!prof || !ges_pipeline_set_render_settings (pipeline, outputuri, prof)
         || !ges_pipeline_set_mode (pipeline,
-            smartrender ? TIMELINE_MODE_SMART_RENDER : TIMELINE_MODE_RENDER)) {
+            smartrender ? GES_PIPELINE_MODE_SMART_RENDER :
+            GES_PIPELINE_MODE_RENDER)) {
       g_free (outputuri);
       exit (1);
     }
@@ -670,7 +741,7 @@ main (int argc, gchar ** argv)
 
     gst_encoding_profile_unref (prof);
   } else {
-    ges_pipeline_set_mode (pipeline, TIMELINE_MODE_PREVIEW);
+    ges_pipeline_set_mode (pipeline, GES_PIPELINE_MODE_PREVIEW);
   }
 
   if (verbose) {
@@ -704,5 +775,6 @@ main (int argc, gchar ** argv)
 
   gst_object_unref (pipeline);
 
+  g_hash_table_unref (tried_uris);
   return (int) seenerrors;
 }

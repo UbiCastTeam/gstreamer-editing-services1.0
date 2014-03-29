@@ -20,14 +20,10 @@
 /**
  * SECTION: ges-effect-clip
  * @short_description: An effect created by parse-launch style bin descriptions
- * in a #GESLayer
+ * in a GESLayer
  *
  * The effect will be applied on the sources that have lower priorities
  * (higher number) between the inpoint and the end of it.
- *
- * In a #GESSimpleLayer, the priorities will be set for you but if
- * you use another type of #GESLayer, you will have to handle it
- * yourself.
  */
 
 #include <ges/ges.h>
@@ -182,8 +178,6 @@ _create_track_element (GESClip * self, GESTrackType type)
  *
  * Returns: a newly created #GESEffectClip, or
  * %NULL if something went wrong.
- *
- * Since: 0.10.2
  */
 GESEffectClip *
 ges_effect_clip_new (const gchar * video_bin_description,

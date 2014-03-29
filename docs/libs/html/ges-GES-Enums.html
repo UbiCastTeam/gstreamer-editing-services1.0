@@ -4,7 +4,7 @@
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 <title>GES Enums</title>
 <meta name="generator" content="DocBook XSL Stylesheets V1.78.1">
-<link rel="home" href="index.html" title="GStreamer Editing Services 1.1.90 Reference Manual">
+<link rel="home" href="index.html" title="GStreamer Editing Services 1.2.0 Reference Manual">
 <link rel="up" href="ch01.html" title="GStreamer Editing Services Overview">
 <link rel="prev" href="ges-Initialization.html" title="Initialization">
 <link rel="next" href="ges-GES-GErrors.html" title="GES GErrors">
@@ -17,7 +17,7 @@
 <td><a accesskey="p" href="ges-Initialization.html"><img src="left.png" width="24" height="24" border="0" alt="Prev"></a></td>
 <td><a accesskey="u" href="ch01.html"><img src="up.png" width="24" height="24" border="0" alt="Up"></a></td>
 <td><a accesskey="h" href="index.html"><img src="home.png" width="24" height="24" border="0" alt="Home"></a></td>
-<th width="100%" align="center">GStreamer Editing Services 1.1.90 Reference Manual</th>
+<th width="100%" align="center">GStreamer Editing Services 1.2.0 Reference Manual</th>
 <td><a accesskey="n" href="ges-GES-GErrors.html"><img src="right.png" width="24" height="24" border="0" alt="Next"></a></td>
 </tr>
 <tr><td colspan="5" class="shortcuts">
@@ -790,11 +790,11 @@ The test pattern to produce
 <div class="refsect2">
 <a name="GESPipelineFlags"></a><h3>enum GESPipelineFlags</h3>
 <pre class="programlisting">typedef enum {
-  TIMELINE_MODE_PREVIEW_AUDIO = 1 &lt;&lt; 0,
-  TIMELINE_MODE_PREVIEW_VIDEO = 1 &lt;&lt; 1,
-  TIMELINE_MODE_PREVIEW		= TIMELINE_MODE_PREVIEW_AUDIO | TIMELINE_MODE_PREVIEW_VIDEO,
-  TIMELINE_MODE_RENDER		= 1 &lt;&lt; 2,
-  TIMELINE_MODE_SMART_RENDER = 1 &lt;&lt; 3
+  GES_PIPELINE_MODE_PREVIEW_AUDIO = 1 &lt;&lt; 0,
+  GES_PIPELINE_MODE_PREVIEW_VIDEO = 1 &lt;&lt; 1,
+  GES_PIPELINE_MODE_PREVIEW		= GES_PIPELINE_MODE_PREVIEW_AUDIO | GES_PIPELINE_MODE_PREVIEW_VIDEO,
+  GES_PIPELINE_MODE_RENDER		= 1 &lt;&lt; 2,
+  GES_PIPELINE_MODE_SMART_RENDER = 1 &lt;&lt; 3
 } GESPipelineFlags;
 </pre>
 <p>
@@ -807,27 +807,27 @@ The various modes the <a class="link" href="GESPipeline.html" title="GESPipeline
 </colgroup>
 <tbody>
 <tr>
-<td><p><a name="TIMELINE-MODE-PREVIEW-AUDIO:CAPS"></a><span class="term"><code class="literal">TIMELINE_MODE_PREVIEW_AUDIO</code></span></p></td>
+<td><p><a name="GES-PIPELINE-MODE-PREVIEW-AUDIO:CAPS"></a><span class="term"><code class="literal">GES_PIPELINE_MODE_PREVIEW_AUDIO</code></span></p></td>
 <td>output audio to the soundcard
 </td>
 </tr>
 <tr>
-<td><p><a name="TIMELINE-MODE-PREVIEW-VIDEO:CAPS"></a><span class="term"><code class="literal">TIMELINE_MODE_PREVIEW_VIDEO</code></span></p></td>
+<td><p><a name="GES-PIPELINE-MODE-PREVIEW-VIDEO:CAPS"></a><span class="term"><code class="literal">GES_PIPELINE_MODE_PREVIEW_VIDEO</code></span></p></td>
 <td>output video to the screen
 </td>
 </tr>
 <tr>
-<td><p><a name="TIMELINE-MODE-PREVIEW:CAPS"></a><span class="term"><code class="literal">TIMELINE_MODE_PREVIEW</code></span></p></td>
+<td><p><a name="GES-PIPELINE-MODE-PREVIEW:CAPS"></a><span class="term"><code class="literal">GES_PIPELINE_MODE_PREVIEW</code></span></p></td>
 <td>output audio/video to soundcard/screen (default)
 </td>
 </tr>
 <tr>
-<td><p><a name="TIMELINE-MODE-RENDER:CAPS"></a><span class="term"><code class="literal">TIMELINE_MODE_RENDER</code></span></p></td>
+<td><p><a name="GES-PIPELINE-MODE-RENDER:CAPS"></a><span class="term"><code class="literal">GES_PIPELINE_MODE_RENDER</code></span></p></td>
 <td>render timeline (forces decoding)
 </td>
 </tr>
 <tr>
-<td><p><a name="TIMELINE-MODE-SMART-RENDER:CAPS"></a><span class="term"><code class="literal">TIMELINE_MODE_SMART_RENDER</code></span></p></td>
+<td><p><a name="GES-PIPELINE-MODE-SMART-RENDER:CAPS"></a><span class="term"><code class="literal">GES_PIPELINE_MODE_SMART_RENDER</code></span></p></td>
 <td>render timeline (tries to avoid decoding/reencoding)
 </td>
 </tr>
@@ -883,9 +883,6 @@ The edges of an object contain in a <a class="link" href="GESTimeline.html" titl
 } GESEditMode;
 </pre>
 <p>
-The various edition modes a clip can be edited with.
-</p>
-<p>
 You can also find more explanation about the behaviour of those modes at:
 <a class="ulink" href="http://pitivi.org/manual/trimming.html" target="_top"> trim, ripple and roll</a>
 and <a class="ulink" href="http://pitivi.org/manual/usingclips.html" target="_top">clip management</a>.
@@ -907,8 +904,8 @@ and <a class="ulink" href="http://pitivi.org/manual/usingclips.html" target="_to
  The Ripple mode allows you to modify the beginning/end of a clip
  and move the neighbours accordingly. This will change the overall
  timeline duration. In the case of ripple end, the duration of the
- clip being rippled can't be supperior to it max-duration - inpoint
- and if it would be the case, nothing wil happen.
+ clip being rippled can't be superior to its max_duration - inpoint
+ otherwise the action won't be executed.
 </td>
 </tr>
 <tr>
@@ -917,25 +914,23 @@ and <a class="ulink" href="http://pitivi.org/manual/usingclips.html" target="_to
  The Roll mode allows you to modify the position of an editing point
  between two clips without modifying the inpoint of the first clip
  nor the out-point of the second clip. This will not change the
- overall timeline duration. In the case of ripple end, the duration of the
- clip being rolled can't be supperior to it max-duration - inpoint and if
- it would be the case, nothing wil happen.
+ overall timeline duration.
 </td>
 </tr>
 <tr>
 <td><p><a name="GES-EDIT-MODE-TRIM:CAPS"></a><span class="term"><code class="literal">GES_EDIT_MODE_TRIM</code></span></p></td>
 <td>The object is edited in trim mode.
- The Trim mode allows you to modify the in-point/out-point of a clip without
- modifying it's duration or position in the timeline. A clip being trim
+ The Trim mode allows you to modify the in-point/duration of a clip
+ without modifying its position in the timeline.
 </td>
 </tr>
 <tr>
 <td><p><a name="GES-EDIT-MODE-SLIDE:CAPS"></a><span class="term"><code class="literal">GES_EDIT_MODE_SLIDE</code></span></p></td>
 <td>The object is edited in slide mode.
  The Slide mode allows you to modify the position of a clip in a
- timeline without modifying it's duration or it's in-point, but will
- modify the out-point of the previous clip and in-point of the
- following clip so as not to modify the overall timeline duration.
+ timeline without modifying its duration or its in-point, but will
+ modify the duration of the previous clip and in-point of the
+ following clip so does not modify the overall timeline duration.
  (not implemented yet)
 </td>
 </tr>

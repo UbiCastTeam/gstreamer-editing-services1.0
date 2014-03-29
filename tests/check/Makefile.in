@@ -86,11 +86,10 @@ DIST_COMMON = $(top_srcdir)/common/check.mak $(srcdir)/Makefile.in \
 	$(top_srcdir)/test-driver
 check_PROGRAMS = ges/backgroundsource$(EXEEXT) ges/basic$(EXEEXT) \
 	ges/layer$(EXEEXT) ges/effects$(EXEEXT) ges/uriclip$(EXEEXT) \
-	ges/simplelayer$(EXEEXT) ges/clip$(EXEEXT) \
-	ges/timelineedition$(EXEEXT) ges/titles$(EXEEXT) \
-	ges/transition$(EXEEXT) ges/overlays$(EXEEXT) \
-	ges/text_properties$(EXEEXT) ges/mixers$(EXEEXT) \
-	ges/group$(EXEEXT) ges/project$(EXEEXT)
+	ges/clip$(EXEEXT) ges/timelineedition$(EXEEXT) \
+	ges/titles$(EXEEXT) ges/transition$(EXEEXT) \
+	ges/overlays$(EXEEXT) ges/text_properties$(EXEEXT) \
+	ges/mixers$(EXEEXT) ges/group$(EXEEXT) ges/project$(EXEEXT)
 noinst_PROGRAMS = integration$(EXEEXT)
 subdir = tests/check
 ACLOCAL_M4 = $(top_srcdir)/aclocal.m4
@@ -100,7 +99,6 @@ am__aclocal_m4_deps = $(top_srcdir)/common/m4/as-ac-expand.m4 \
 	$(top_srcdir)/common/m4/as-docbook.m4 \
 	$(top_srcdir)/common/m4/as-libtool.m4 \
 	$(top_srcdir)/common/m4/as-python.m4 \
-	$(top_srcdir)/common/m4/as-scrub-include.m4 \
 	$(top_srcdir)/common/m4/as-version.m4 \
 	$(top_srcdir)/common/m4/gst-arch.m4 \
 	$(top_srcdir)/common/m4/gst-args.m4 \
@@ -178,10 +176,6 @@ ges_project_SOURCES = ges/project.c
 ges_project_OBJECTS = ges/project.$(OBJEXT)
 ges_project_LDADD = $(LDADD)
 ges_project_DEPENDENCIES = $(am__DEPENDENCIES_2) libtestutils.la
-ges_simplelayer_SOURCES = ges/simplelayer.c
-ges_simplelayer_OBJECTS = ges/simplelayer.$(OBJEXT)
-ges_simplelayer_LDADD = $(LDADD)
-ges_simplelayer_DEPENDENCIES = $(am__DEPENDENCIES_2) libtestutils.la
 ges_text_properties_SOURCES = ges/text_properties.c
 ges_text_properties_OBJECTS = ges/text_properties.$(OBJEXT)
 ges_text_properties_LDADD = $(LDADD)
@@ -247,12 +241,12 @@ am__v_CCLD_0 = @echo "  CCLD    " $@;
 am__v_CCLD_1 = 
 SOURCES = $(libtestutils_la_SOURCES) ges/backgroundsource.c \
 	ges/basic.c ges/clip.c ges/effects.c ges/group.c ges/layer.c \
-	ges/mixers.c ges/overlays.c ges/project.c ges/simplelayer.c \
+	ges/mixers.c ges/overlays.c ges/project.c \
 	ges/text_properties.c ges/timelineedition.c ges/titles.c \
 	ges/transition.c ges/uriclip.c $(integration_SOURCES)
 DIST_SOURCES = $(libtestutils_la_SOURCES) ges/backgroundsource.c \
 	ges/basic.c ges/clip.c ges/effects.c ges/group.c ges/layer.c \
-	ges/mixers.c ges/overlays.c ges/project.c ges/simplelayer.c \
+	ges/mixers.c ges/overlays.c ges/project.c \
 	ges/text_properties.c ges/timelineedition.c ges/titles.c \
 	ges/transition.c ges/uriclip.c $(integration_SOURCES)
 am__can_run_installinfo = \
@@ -527,6 +521,10 @@ FGREP = @FGREP@
 GCOV = @GCOV@
 GCOV_CFLAGS = @GCOV_CFLAGS@
 GCOV_LIBS = @GCOV_LIBS@
+GES_VERSION_MAJOR = @GES_VERSION_MAJOR@
+GES_VERSION_MICRO = @GES_VERSION_MICRO@
+GES_VERSION_MINOR = @GES_VERSION_MINOR@
+GES_VERSION_NANO = @GES_VERSION_NANO@
 GIO_CFLAGS = @GIO_CFLAGS@
 GIO_LDFLAGS = @GIO_LDFLAGS@
 GIO_LIBS = @GIO_LIBS@
@@ -896,12 +894,6 @@ ges/project.$(OBJEXT): ges/$(am__dirstamp) \
 ges/project$(EXEEXT): $(ges_project_OBJECTS) $(ges_project_DEPENDENCIES) $(EXTRA_ges_project_DEPENDENCIES) ges/$(am__dirstamp)
 	@rm -f ges/project$(EXEEXT)
 	$(AM_V_CCLD)$(LINK) $(ges_project_OBJECTS) $(ges_project_LDADD) $(LIBS)
-ges/simplelayer.$(OBJEXT): ges/$(am__dirstamp) \
-	ges/$(DEPDIR)/$(am__dirstamp)
-
-ges/simplelayer$(EXEEXT): $(ges_simplelayer_OBJECTS) $(ges_simplelayer_DEPENDENCIES) $(EXTRA_ges_simplelayer_DEPENDENCIES) ges/$(am__dirstamp)
-	@rm -f ges/simplelayer$(EXEEXT)
-	$(AM_V_CCLD)$(LINK) $(ges_simplelayer_OBJECTS) $(ges_simplelayer_LDADD) $(LIBS)
 ges/text_properties.$(OBJEXT): ges/$(am__dirstamp) \
 	ges/$(DEPDIR)/$(am__dirstamp)
 
@@ -958,7 +950,6 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@ges/$(DEPDIR)/mixers.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@ges/$(DEPDIR)/overlays.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@ges/$(DEPDIR)/project.Po@am__quote@
-@AMDEP_TRUE@@am__include@ @am__quote@ges/$(DEPDIR)/simplelayer.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@ges/$(DEPDIR)/text_properties.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@ges/$(DEPDIR)/timelineedition.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@ges/$(DEPDIR)/titles.Po@am__quote@
@@ -1241,13 +1232,6 @@ ges/effects.log: ges/effects$(EXEEXT)
 ges/uriclip.log: ges/uriclip$(EXEEXT)
 	@p='ges/uriclip$(EXEEXT)'; \
 	b='ges/uriclip'; \
-	$(am__check_pre) $(LOG_DRIVER) --test-name "$$f" \
-	--log-file $$b.log --trs-file $$b.trs \
-	$(am__common_driver_flags) $(AM_LOG_DRIVER_FLAGS) $(LOG_DRIVER_FLAGS) -- $(LOG_COMPILE) \
-	"$$tst" $(AM_TESTS_FD_REDIRECT)
-ges/simplelayer.log: ges/simplelayer$(EXEEXT)
-	@p='ges/simplelayer$(EXEEXT)'; \
-	b='ges/simplelayer'; \
 	$(am__check_pre) $(LOG_DRIVER) --test-name "$$f" \
 	--log-file $$b.log --trs-file $$b.trs \
 	$(am__common_driver_flags) $(AM_LOG_DRIVER_FLAGS) $(LOG_DRIVER_FLAGS) -- $(LOG_COMPILE) \

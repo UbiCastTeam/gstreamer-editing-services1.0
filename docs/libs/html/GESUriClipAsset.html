@@ -4,8 +4,8 @@
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 <title>GESUriClipAsset</title>
 <meta name="generator" content="DocBook XSL Stylesheets V1.78.1">
-<link rel="home" href="index.html" title="GStreamer Editing Services 1.1.90 Reference Manual">
-<link rel="up" href="ch09.html" title="Assets">
+<link rel="home" href="index.html" title="GStreamer Editing Services 1.2.0 Reference Manual">
+<link rel="up" href="ch08.html" title="Assets">
 <link rel="prev" href="GESTrackElementAsset.html" title="GESTrackElementAsset">
 <link rel="next" href="GESUriSourceAsset.html" title="GESUriSourceAsset">
 <meta name="generator" content="GTK-Doc V1.19 (XML mode)">
@@ -15,9 +15,9 @@
 <table class="navigation" id="top" width="100%" summary="Navigation header" cellpadding="2" cellspacing="2">
 <tr valign="middle">
 <td><a accesskey="p" href="GESTrackElementAsset.html"><img src="left.png" width="24" height="24" border="0" alt="Prev"></a></td>
-<td><a accesskey="u" href="ch09.html"><img src="up.png" width="24" height="24" border="0" alt="Up"></a></td>
+<td><a accesskey="u" href="ch08.html"><img src="up.png" width="24" height="24" border="0" alt="Up"></a></td>
 <td><a accesskey="h" href="index.html"><img src="home.png" width="24" height="24" border="0" alt="Home"></a></td>
-<th width="100%" align="center">GStreamer Editing Services 1.1.90 Reference Manual</th>
+<th width="100%" align="center">GStreamer Editing Services 1.2.0 Reference Manual</th>
 <td><a accesskey="n" href="GESUriSourceAsset.html"><img src="right.png" width="24" height="24" border="0" alt="Next"></a></td>
 </tr>
 <tr><td colspan="5" class="shortcuts">
@@ -58,7 +58,7 @@
 const <a href="http://library.gnome.org/devel/glib/unstable/glib-Doubly-Linked-Lists.html#GList"><span class="returnvalue">GList</span></a> *       <a class="link" href="GESUriClipAsset.html#ges-uri-clip-asset-get-stream-assets" title="ges_uri_clip_asset_get_stream_assets ()">ges_uri_clip_asset_get_stream_assets</a>
                                                         (<em class="parameter"><code><a class="link" href="GESUriClipAsset.html" title="GESUriClipAsset"><span class="type">GESUriClipAsset</span></a> *self</code></em>);
 <span class="returnvalue">void</span>                <a class="link" href="GESUriClipAsset.html#ges-uri-clip-asset-class-set-timeout" title="ges_uri_clip_asset_class_set_timeout ()">ges_uri_clip_asset_class_set_timeout</a>
-                                                        (<em class="parameter"><code><span class="type">GESUriClipAssetClass</span> *class</code></em>,
+                                                        (<em class="parameter"><code><span class="type">GESUriClipAssetClass</span> *klass</code></em>,
                                                          <em class="parameter"><code><a href="http://gstreamer.freedesktop.org/data/doc/gstreamer/head/gstreamer/html/GstClock.html#GstClockTime"><span class="type">GstClockTime</span></a> timeout</code></em>);
 </pre>
 </div>
@@ -336,7 +336,7 @@ Get the GESUriSourceAsset <em class="parameter"><code>self</code></em> containes
 <div class="refsect2">
 <a name="ges-uri-clip-asset-class-set-timeout"></a><h3>ges_uri_clip_asset_class_set_timeout ()</h3>
 <pre class="programlisting"><span class="returnvalue">void</span>                ges_uri_clip_asset_class_set_timeout
-                                                        (<em class="parameter"><code><span class="type">GESUriClipAssetClass</span> *class</code></em>,
+                                                        (<em class="parameter"><code><span class="type">GESUriClipAssetClass</span> *klass</code></em>,
                                                          <em class="parameter"><code><a href="http://gstreamer.freedesktop.org/data/doc/gstreamer/head/gstreamer/html/GstClock.html#GstClockTime"><span class="type">GstClockTime</span></a> timeout</code></em>);</pre>
 <p>
 Sets the timeout of <a class="link" href="GESUriClipAsset.html" title="GESUriClipAsset"><span class="type">GESUriClipAsset</span></a> loading
@@ -348,7 +348,7 @@ Sets the timeout of <a class="link" href="GESUriClipAsset.html" title="GESUriCli
 </colgroup>
 <tbody>
 <tr>
-<td><p><span class="term"><em class="parameter"><code>class</code></em> :</span></p></td>
+<td><p><span class="term"><em class="parameter"><code>klass</code></em> :</span></p></td>
 <td>The <span class="type">GESUriClipAssetClass</span> on which to set the discoverer timeout</td>
 </tr>
 <tr>

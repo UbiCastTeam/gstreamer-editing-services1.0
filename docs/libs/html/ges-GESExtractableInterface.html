@@ -4,10 +4,10 @@
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 <title>GESExtractableInterface</title>
 <meta name="generator" content="DocBook XSL Stylesheets V1.78.1">
-<link rel="home" href="index.html" title="GStreamer Editing Services 1.1.90 Reference Manual">
-<link rel="up" href="ch08.html" title="Interfaces">
+<link rel="home" href="index.html" title="GStreamer Editing Services 1.2.0 Reference Manual">
+<link rel="up" href="ch07.html" title="Interfaces">
 <link rel="prev" href="GESMetaContainer.html" title="GESMetaContainer">
-<link rel="next" href="ch09.html" title="Assets">
+<link rel="next" href="ch08.html" title="Assets">
 <meta name="generator" content="GTK-Doc V1.19 (XML mode)">
 <link rel="stylesheet" href="style.css" type="text/css">
 </head>
@@ -15,10 +15,10 @@
 <table class="navigation" id="top" width="100%" summary="Navigation header" cellpadding="2" cellspacing="2">
 <tr valign="middle">
 <td><a accesskey="p" href="GESMetaContainer.html"><img src="left.png" width="24" height="24" border="0" alt="Prev"></a></td>
-<td><a accesskey="u" href="ch08.html"><img src="up.png" width="24" height="24" border="0" alt="Up"></a></td>
+<td><a accesskey="u" href="ch07.html"><img src="up.png" width="24" height="24" border="0" alt="Up"></a></td>
 <td><a accesskey="h" href="index.html"><img src="home.png" width="24" height="24" border="0" alt="Home"></a></td>
-<th width="100%" align="center">GStreamer Editing Services 1.1.90 Reference Manual</th>
-<td><a accesskey="n" href="ch09.html"><img src="right.png" width="24" height="24" border="0" alt="Next"></a></td>
+<th width="100%" align="center">GStreamer Editing Services 1.2.0 Reference Manual</th>
+<td><a accesskey="n" href="ch08.html"><img src="right.png" width="24" height="24" border="0" alt="Next"></a></td>
 </tr>
 <tr><td colspan="5" class="shortcuts">
 <a href="#ges-GESExtractableInterface.synopsis" class="shortcut">Top</a>
@@ -37,7 +37,7 @@
 <div class="refnamediv"><table width="100%"><tr>
 <td valign="top">
 <h2><span class="refentrytitle"><a name="ges-GESExtractableInterface.top_of_page"></a>GESExtractableInterface</span></h2>
-<p>GESExtractableInterface — An interface letting an object be extracted from a GESAsset</p>
+<p>GESExtractableInterface — An interface for objects which can be extracted from a GESAsset</p>
 </td>
 <td valign="top" align="right"></td>
 </tr></table></div>
@@ -74,7 +74,7 @@ GESExtractable requires
 <a name="ges-GESExtractableInterface.implementations"></a><h2>Known Implementations</h2>
 <p>
 GESExtractable is implemented by
- <a class="link" href="GESAudioSource.html" title="GESAudioSource">GESAudioSource</a>,  <a class="link" href="GESAudioTestSource.html" title="GESAudioTestSource">GESAudioTestSource</a>,  <a class="link" href="GESAudioTransition.html" title="GESAudioTransition">GESAudioTransition</a>,  <a class="link" href="GESAudioUriSource.html" title="GESAudioUriSource">GESAudioUriSource</a>,  <a class="link" href="GESBaseEffect.html" title="GESBaseEffect">GESBaseEffect</a>,  <a class="link" href="GESBaseEffectClip.html" title="GESBaseEffectClip">GESBaseEffectClip</a>,  <a class="link" href="GESBaseTransitionClip.html" title="GESBaseTransitionClip">GESBaseTransitionClip</a>,  <a class="link" href="GESClip.html" title="GESClip">GESClip</a>,  <a class="link" href="GESContainer.html" title="GESContainer">GESContainer</a>,  <a class="link" href="GESEffect.html" title="GESEffect">GESEffect</a>,  <a class="link" href="GESEffectClip.html" title="GESEffectClip">GESEffectClip</a>,  <a class="link" href="GESFormatter.html" title="GESFormatter">GESFormatter</a>,  <a class="link" href="GESImageSource.html" title="GESImageSource">GESImageSource</a>,  <a class="link" href="GESLayer.html" title="GESLayer">GESLayer</a>,  <a class="link" href="GESOperation.html" title="GESOperation">GESOperation</a>,  <a class="link" href="GESOperationClip.html" title="GESOperationClip">GESOperationClip</a>,  <a class="link" href="GESOverlayClip.html" title="GESOverlayClip">GESOverlayClip</a>,  <a class="link" href="GESSimpleLayer.html" title="GESSimpleLayer">GESSimpleLayer</a>,  <a class="link" href="GESSource.html" title="GESSource">GESSource</a>,  <a class="link" href="GESSourceClip.html" title="GESSourceClip">GESSourceClip</a>,  <a class="link" href="GESTestClip.html" title="GESTestClip">GESTestClip</a>,  <a class="link" href="GESTextOverlay.html" title="GESTextOverlay">GESTextOverlay</a>,  <a class="link" href="GESTextOverlayClip.html" title="GESTextOverlayClip">GESTextOverlayClip</a>,  <a class="link" href="GESTimeline.html" title="GESTimeline">GESTimeline</a>,  <a class="link" href="GESTimelineElement.html" title="GESTimelineElement">GESTimelineElement</a>,  <a class="link" href="GESTitleClip.html" title="GESTitleClip">GESTitleClip</a>,  <a class="link" href="GESTitleSource.html" title="GESTitleSource">GESTitleSource</a>,  <a class="link" href="GESTrackElement.html" title="GESTrackElement">GESTrackElement</a>,  <a class="link" href="GESTransition.html" title="GESTransition">GESTransition</a>,  <a class="link" href="GESTransitionClip.html" title="GESTransitionClip">GESTransitionClip</a>,  <a class="link" href="GESUriClip.html" title="GESUriClip">GESUriClip</a>,  <a class="link" href="GESVideoSource.html" title="GESVideoSource">GESVideoSource</a>,  <a class="link" href="GESVideoTestSource.html" title="GESVideoTestSource">GESVideoTestSource</a>,  <a class="link" href="GESVideoTransition.html" title="GESVideoTransition">GESVideoTransition</a> and  <a class="link" href="GESVideoUriSource.html" title="GESVideoUriSource">GESVideoUriSource</a>.</p>
+ <a class="link" href="GESAudioSource.html" title="GESAudioSource">GESAudioSource</a>,  <a class="link" href="GESAudioTestSource.html" title="GESAudioTestSource">GESAudioTestSource</a>,  <a class="link" href="GESAudioTransition.html" title="GESAudioTransition">GESAudioTransition</a>,  <a class="link" href="GESAudioUriSource.html" title="GESAudioUriSource">GESAudioUriSource</a>,  <a class="link" href="GESBaseEffect.html" title="GESBaseEffect">GESBaseEffect</a>,  <a class="link" href="GESBaseEffectClip.html" title="GESBaseEffectClip">GESBaseEffectClip</a>,  <a class="link" href="GESBaseTransitionClip.html" title="GESBaseTransitionClip">GESBaseTransitionClip</a>,  <a class="link" href="GESClip.html" title="GESClip">GESClip</a>,  <a class="link" href="GESContainer.html" title="GESContainer">GESContainer</a>,  <a class="link" href="GESEffect.html" title="GESEffect">GESEffect</a>,  <a class="link" href="GESEffectClip.html" title="GESEffectClip">GESEffectClip</a>,  <a class="link" href="GESFormatter.html" title="GESFormatter">GESFormatter</a>,  <a class="link" href="GESImageSource.html" title="GESImageSource">GESImageSource</a>,  <a class="link" href="GESLayer.html" title="GESLayer">GESLayer</a>,  <a class="link" href="GESOperation.html" title="GESOperation">GESOperation</a>,  <a class="link" href="GESOperationClip.html" title="GESOperationClip">GESOperationClip</a>,  <a class="link" href="GESOverlayClip.html" title="GESOverlayClip">GESOverlayClip</a>,  <a class="link" href="GESSource.html" title="GESSource">GESSource</a>,  <a class="link" href="GESSourceClip.html" title="GESSourceClip">GESSourceClip</a>,  <a class="link" href="GESTestClip.html" title="GESTestClip">GESTestClip</a>,  <a class="link" href="GESTextOverlay.html" title="GESTextOverlay">GESTextOverlay</a>,  <a class="link" href="GESTextOverlayClip.html" title="GESTextOverlayClip">GESTextOverlayClip</a>,  <a class="link" href="GESTimeline.html" title="GESTimeline">GESTimeline</a>,  <a class="link" href="GESTimelineElement.html" title="GESTimelineElement">GESTimelineElement</a>,  <a class="link" href="GESTitleClip.html" title="GESTitleClip">GESTitleClip</a>,  <a class="link" href="GESTitleSource.html" title="GESTitleSource">GESTitleSource</a>,  <a class="link" href="GESTrackElement.html" title="GESTrackElement">GESTrackElement</a>,  <a class="link" href="GESTransition.html" title="GESTransition">GESTransition</a>,  <a class="link" href="GESTransitionClip.html" title="GESTransitionClip">GESTransitionClip</a>,  <a class="link" href="GESUriClip.html" title="GESUriClip">GESUriClip</a>,  <a class="link" href="GESVideoSource.html" title="GESVideoSource">GESVideoSource</a>,  <a class="link" href="GESVideoTestSource.html" title="GESVideoTestSource">GESVideoTestSource</a>,  <a class="link" href="GESVideoTransition.html" title="GESVideoTransition">GESVideoTransition</a> and  <a class="link" href="GESVideoUriSource.html" title="GESVideoUriSource">GESVideoUriSource</a>.</p>
 </div>
 <div class="refsect1">
 <a name="ges-GESExtractableInterface.description"></a><h2>Description</h2>
@@ -111,7 +111,7 @@ FIXME: Long description needed
                                          const gchar *id);
 
   gboolean (*register_metas)            (GESExtractableInterface *self,
-                                         GObjectClass *class,
+                                         GObjectClass *klass,
                                          GESAsset *asset);
 
   gpointer _ges_reserved[GES_PADDING];
@@ -154,7 +154,7 @@ FIXME: Long description needed
 <a name="ges-extractable-get-asset"></a><h3>ges_extractable_get_asset ()</h3>
 <pre class="programlisting"><a class="link" href="GESAsset.html" title="GESAsset"><span class="returnvalue">GESAsset</span></a> *          ges_extractable_get_asset           (<em class="parameter"><code><a class="link" href="ges-GESExtractableInterface.html#GESExtractable"><span class="type">GESExtractable</span></a> *self</code></em>);</pre>
 <p>
-Method to get a asset from a <a class="link" href="ges-GESExtractableInterface.html#GESExtractable"><span class="type">GESExtractable</span></a>
+Method for getting an asset from a <a class="link" href="ges-GESExtractableInterface.html#GESExtractable"><span class="type">GESExtractable</span></a>
 </p>
 <div class="variablelist"><table border="0" class="variablelist">
 <colgroup>
@@ -164,11 +164,12 @@ Method to get a asset from a <a class="link" href="ges-GESExtractableInterface.h
 <tbody>
 <tr>
 <td><p><span class="term"><em class="parameter"><code>self</code></em> :</span></p></td>
-<td>The <a class="link" href="ges-GESExtractableInterface.html#GESExtractable"><span class="type">GESExtractable</span></a> from which to retrieve a <a class="link" href="GESAsset.html" title="GESAsset"><span class="type">GESAsset</span></a> from</td>
+<td>The <a class="link" href="ges-GESExtractableInterface.html#GESExtractable"><span class="type">GESExtractable</span></a> from which to retrieve a <a class="link" href="GESAsset.html" title="GESAsset"><span class="type">GESAsset</span></a>
+</td>
 </tr>
 <tr>
 <td><p><span class="term"><span class="emphasis"><em>Returns</em></span> :</span></p></td>
-<td>the <a class="link" href="GESAsset.html" title="GESAsset"><span class="type">GESAsset</span></a> or <a href="http://library.gnome.org/devel/glib/unstable/glib-Standard-Macros.html#NULL:CAPS"><code class="literal">NULL</code></a> if none have been set. <span class="annotation">[<acronym title="Don't free data after the code is done."><span class="acronym">transfer none</span></acronym>]</span>
+<td>The <a class="link" href="GESAsset.html" title="GESAsset"><span class="type">GESAsset</span></a> or <a href="http://library.gnome.org/devel/glib/unstable/glib-Standard-Macros.html#NULL:CAPS"><code class="literal">NULL</code></a> if none has been set. <span class="annotation">[<acronym title="Don't free data after the code is done."><span class="acronym">transfer none</span></acronym>]</span>
 </td>
 </tr>
 </tbody>
@@ -180,7 +181,7 @@ Method to get a asset from a <a class="link" href="ges-GESExtractableInterface.h
 <pre class="programlisting"><span class="returnvalue">void</span>                ges_extractable_set_asset           (<em class="parameter"><code><a class="link" href="ges-GESExtractableInterface.html#GESExtractable"><span class="type">GESExtractable</span></a> *self</code></em>,
                                                          <em class="parameter"><code><a class="link" href="GESAsset.html" title="GESAsset"><span class="type">GESAsset</span></a> *asset</code></em>);</pre>
 <p>
-Method to set asset which was used to instaniate specified object
+Method to set the asset which instantiated the specified object
 </p>
 <div class="variablelist"><table border="0" class="variablelist">
 <colgroup>
