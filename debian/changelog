@@ -1,3 +1,10 @@
+gstreamer-editing-services1.0 (1.2.0-2) unstable; urgency=medium
+
+  * debian/patches/0001-build-install-ges-version.h.patch:
+    + Ship ges-version.h header file.
+
+ -- Sebastian Dröge <slomo@debian.org>  Sat, 29 Mar 2014 15:26:35 +0100
+
 gstreamer-editing-services1.0 (1.2.0-1) unstable; urgency=medium
 
   * New upstream stable release.
