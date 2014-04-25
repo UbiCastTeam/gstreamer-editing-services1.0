@@ -672,7 +672,8 @@ libges_@GST_API_VERSION@include_HEADERS = \
 	ges-smart-adder.h \
 	ges-smart-video-mixer.h \
 	ges-utils.h \
-	ges-group.h
+	ges-group.h \
+	ges-version.h
 
 noinst_HEADERS = \
 	ges-internal.h \
@@ -1634,6 +1635,7 @@ $(glib_gen_basename)-enumtypes.c: $(glib_enum_headers)
 @HAVE_INTROSPECTION_TRUE@		--add-include-path=`$(PKG_CONFIG) --variable=girdir gio-2.0` \
 @HAVE_INTROSPECTION_TRUE@		--library=libges-@GST_API_VERSION@.la \
 @HAVE_INTROSPECTION_TRUE@		--include=Gst-@GST_API_VERSION@ \
+@HAVE_INTROSPECTION_TRUE@		--include=GstVideo-@GST_API_VERSION@ \
 @HAVE_INTROSPECTION_TRUE@		--include=GstPbutils-@GST_API_VERSION@ \
 @HAVE_INTROSPECTION_TRUE@		--include=Gio-2.0 \
 @HAVE_INTROSPECTION_TRUE@		--libtool="$(top_builddir)/libtool" \
