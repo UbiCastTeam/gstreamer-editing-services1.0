@@ -39,9 +39,11 @@ libges-1.0.so.0 libges-1.0-0 #MINVER#
  ges_clip_create_track_elements@Base 1.2.0
  ges_clip_create_track_elements_func@Base 1.2.0
  ges_clip_find_track_element@Base 1.2.0
+ ges_clip_find_track_elements@Base 1.4.0
  ges_clip_get_layer@Base 1.2.0
  ges_clip_get_layer_priority@Base 1.2.0
  ges_clip_get_supported_formats@Base 1.2.0
+ ges_clip_get_top_effect_index@Base 1.4.0
  ges_clip_get_top_effect_position@Base 1.2.0
  ges_clip_get_top_effects@Base 1.2.0
  ges_clip_get_type@Base 1.2.0
@@ -50,6 +52,7 @@ libges-1.0.so.0 libges-1.0-0 #MINVER#
  ges_clip_set_layer@Base 1.2.0
  ges_clip_set_moving_from_layer@Base 1.2.0
  ges_clip_set_supported_formats@Base 1.2.0
+ ges_clip_set_top_effect_index@Base 1.4.0
  ges_clip_set_top_effect_priority@Base 1.2.0
  ges_clip_split@Base 1.2.0
  ges_container_add@Base 1.2.0
@@ -136,6 +139,8 @@ libges-1.0.so.0 libges-1.0-0 #MINVER#
  ges_meta_container_set_uint64@Base 1.2.0
  ges_meta_container_set_uint@Base 1.2.0
  ges_meta_flag_get_type@Base 1.2.0
+ ges_multi_file_source_get_type@Base 1.4.0
+ ges_multi_file_source_new@Base 1.4.0
  ges_operation_clip_get_type@Base 1.2.0
  ges_operation_get_type@Base 1.2.0
  ges_overlay_clip_get_type@Base 1.2.0
@@ -230,6 +235,7 @@ libges-1.0.so.0 libges-1.0-0 #MINVER#
  ges_timeline_element_get_duration@Base 1.2.0
  ges_timeline_element_get_inpoint@Base 1.2.0
  ges_timeline_element_get_max_duration@Base 1.2.0
+ ges_timeline_element_get_name@Base 1.4.0
  ges_timeline_element_get_parent@Base 1.2.0
  ges_timeline_element_get_priority@Base 1.2.0
  ges_timeline_element_get_start@Base 1.2.0
@@ -243,6 +249,7 @@ libges-1.0.so.0 libges-1.0-0 #MINVER#
  ges_timeline_element_set_duration@Base 1.2.0
  ges_timeline_element_set_inpoint@Base 1.2.0
  ges_timeline_element_set_max_duration@Base 1.2.0
+ ges_timeline_element_set_name@Base 1.4.0
  ges_timeline_element_set_parent@Base 1.2.0
  ges_timeline_element_set_priority@Base 1.2.0
  ges_timeline_element_set_start@Base 1.2.0
@@ -250,6 +257,7 @@ libges-1.0.so.0 libges-1.0-0 #MINVER#
  ges_timeline_element_trim@Base 1.2.0
  ges_timeline_get_auto_transition@Base 1.2.0
  ges_timeline_get_duration@Base 1.2.0
+ ges_timeline_get_element@Base 1.4.0
  ges_timeline_get_layers@Base 1.2.0
  ges_timeline_get_snapping_distance@Base 1.2.0
  ges_timeline_get_track_for_pad@Base 1.2.0

@@ -40,5 +40,5 @@ override_dh_strip:
 	dh_strip --remaining-packages
 
 override_dh_makeshlibs:
-	dh_makeshlibs -plibges-1.0-0 -V 'libges-1.0-0 (>= 1.1.90)' -- -c4
+	dh_makeshlibs -plibges-1.0-0 -V 'libges-1.0-0 (>= 1.4.0)' -- -c4
 
