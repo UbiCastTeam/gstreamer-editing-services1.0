@@ -1,18 +1,22 @@
 
-Release notes for GStreamer Editing Services 1.2.1
+Release notes for GStreamer Editing Services 1.4.0
 
 
-The GStreamer team is proud to announce a new bug-fix release
-in the 1.x stable series of the GStreamer Editing Services.
-
+The GStreamer team is proud to announce a new feature release
+in the 1.0.x stable series of the GStreamer Editing Services.
 
   
 
 Features of this release
     
+      * Add support to gst-validate, allowing us to easily write integration testsuites
+      * Add multifilesrc support
+      * Give a name/unique identifier to all GESTimelineElement in the timeline
+      * ges-launch: Cleanup and allow using encoding profiles from project files
 
-There were no bugs fixed in this release
-    
+Bugs fixed in this release
+     
+      * 738624 : gst-editing-services fails to build with current git gstreamer-validate via Cerbero
 
 ==== Download ====
 
@@ -51,7 +55,5 @@ Applications
   
 Contributors to this release
     
-      * Edward Hervey
-      * Lubosz Sarnecki
       * Thibault Saunier
  

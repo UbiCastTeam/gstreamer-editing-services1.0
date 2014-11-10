@@ -2,36 +2,29 @@
 <html>
 <head>
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-<title>GESTitleClip</title>
+<title>GStreamer Editing Services 1.3.90 Reference Manual: GESTitleClip</title>
 <meta name="generator" content="DocBook XSL Stylesheets V1.78.1">
-<link rel="home" href="index.html" title="GStreamer Editing Services 1.2.1 Reference Manual">
+<link rel="home" href="index.html" title="GStreamer Editing Services 1.3.90 Reference Manual">
 <link rel="up" href="ch03.html" title="Timeline objects">
 <link rel="prev" href="GESUriClip.html" title="GESUriClip">
 <link rel="next" href="GESTestClip.html" title="GESTestClip">
-<meta name="generator" content="GTK-Doc V1.19 (XML mode)">
+<meta name="generator" content="GTK-Doc V1.21 (XML mode)">
 <link rel="stylesheet" href="style.css" type="text/css">
 </head>
 <body bgcolor="white" text="black" link="#0000FF" vlink="#840084" alink="#0000FF">
-<table class="navigation" id="top" width="100%" summary="Navigation header" cellpadding="2" cellspacing="2">
-<tr valign="middle">
-<td><a accesskey="p" href="GESUriClip.html"><img src="left.png" width="24" height="24" border="0" alt="Prev"></a></td>
-<td><a accesskey="u" href="ch03.html"><img src="up.png" width="24" height="24" border="0" alt="Up"></a></td>
-<td><a accesskey="h" href="index.html"><img src="home.png" width="24" height="24" border="0" alt="Home"></a></td>
-<th width="100%" align="center">GStreamer Editing Services 1.2.1 Reference Manual</th>
-<td><a accesskey="n" href="GESTestClip.html"><img src="right.png" width="24" height="24" border="0" alt="Next"></a></td>
-</tr>
-<tr><td colspan="5" class="shortcuts">
-<a href="#GESTitleClip.synopsis" class="shortcut">Top</a>
-                   | 
-                  <a href="#GESTitleClip.description" class="shortcut">Description</a>
-                   | 
-                  <a href="#GESTitleClip.object-hierarchy" class="shortcut">Object Hierarchy</a>
-                   | 
-                  <a href="#GESTitleClip.implemented-interfaces" class="shortcut">Implemented Interfaces</a>
-                   | 
-                  <a href="#GESTitleClip.properties" class="shortcut">Properties</a>
-</td></tr>
-</table>
+<table class="navigation" id="top" width="100%" summary="Navigation header" cellpadding="2" cellspacing="5"><tr valign="middle">
+<td width="100%" align="left" class="shortcuts">
+<a href="#" class="shortcut">Top</a><span id="nav_description">  <span class="dim">|</span> 
+                  <a href="#GESTitleClip.description" class="shortcut">Description</a></span><span id="nav_hierarchy">  <span class="dim">|</span> 
+                  <a href="#GESTitleClip.object-hierarchy" class="shortcut">Object Hierarchy</a></span><span id="nav_interfaces">  <span class="dim">|</span> 
+                  <a href="#GESTitleClip.implemented-interfaces" class="shortcut">Implemented Interfaces</a></span><span id="nav_properties">  <span class="dim">|</span> 
+                  <a href="#GESTitleClip.properties" class="shortcut">Properties</a></span>
+</td>
+<td><a accesskey="h" href="index.html"><img src="home.png" width="16" height="16" border="0" alt="Home"></a></td>
+<td><a accesskey="u" href="ch03.html"><img src="up.png" width="16" height="16" border="0" alt="Up"></a></td>
+<td><a accesskey="p" href="GESUriClip.html"><img src="left.png" width="16" height="16" border="0" alt="Prev"></a></td>
+<td><a accesskey="n" href="GESTestClip.html"><img src="right.png" width="16" height="16" border="0" alt="Next"></a></td>
+</tr></table>
 <div class="refentry">
 <a name="GESTitleClip"></a><div class="titlepage"></div>
 <div class="refnamediv"><table width="100%"><tr>
@@ -39,51 +32,225 @@
 <h2><span class="refentrytitle"><a name="GESTitleClip.top_of_page"></a>GESTitleClip</span></h2>
 <p>GESTitleClip — Render stand-alone titles in  GESLayer.</p>
 </td>
-<td valign="top" align="right"></td>
+<td class="gallery_image" valign="top" align="right"></td>
 </tr></table></div>
-<div class="refsynopsisdiv">
-<a name="GESTitleClip.synopsis"></a><h2>Synopsis</h2>
-<pre class="synopsis">
-#include &lt;ges/ges.h&gt;
-
-                    <a class="link" href="GESTitleClip.html#GESTitleClip-struct" title="GESTitleClip">GESTitleClip</a>;
-<a class="link" href="GESTitleClip.html" title="GESTitleClip"><span class="returnvalue">GESTitleClip</span></a> *      <a class="link" href="GESTitleClip.html#ges-title-clip-new" title="ges_title_clip_new ()">ges_title_clip_new</a>                  (<em class="parameter"><code><span class="type">void</span></code></em>);
-<span class="returnvalue">void</span>                <a class="link" href="GESTitleClip.html#ges-title-clip-set-text" title="ges_title_clip_set_text ()">ges_title_clip_set_text</a>             (<em class="parameter"><code><a class="link" href="GESTitleClip.html" title="GESTitleClip"><span class="type">GESTitleClip</span></a> *self</code></em>,
-                                                         <em class="parameter"><code>const <a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gchar"><span class="type">gchar</span></a> *text</code></em>);
-<span class="returnvalue">void</span>                <a class="link" href="GESTitleClip.html#ges-title-clip-set-font-desc" title="ges_title_clip_set_font_desc ()">ges_title_clip_set_font_desc</a>        (<em class="parameter"><code><a class="link" href="GESTitleClip.html" title="GESTitleClip"><span class="type">GESTitleClip</span></a> *self</code></em>,
-                                                         <em class="parameter"><code>const <a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gchar"><span class="type">gchar</span></a> *font_desc</code></em>);
-<span class="returnvalue">void</span>                <a class="link" href="GESTitleClip.html#ges-title-clip-set-halignment" title="ges_title_clip_set_halignment ()">ges_title_clip_set_halignment</a>       (<em class="parameter"><code><a class="link" href="GESTitleClip.html" title="GESTitleClip"><span class="type">GESTitleClip</span></a> *self</code></em>,
-                                                         <em class="parameter"><code><a class="link" href="ges-GES-Enums.html#GESTextHAlign" title="enum GESTextHAlign"><span class="type">GESTextHAlign</span></a> halign</code></em>);
-<span class="returnvalue">void</span>                <a class="link" href="GESTitleClip.html#ges-title-clip-set-valignment" title="ges_title_clip_set_valignment ()">ges_title_clip_set_valignment</a>       (<em class="parameter"><code><a class="link" href="GESTitleClip.html" title="GESTitleClip"><span class="type">GESTitleClip</span></a> *self</code></em>,
-                                                         <em class="parameter"><code><a class="link" href="ges-GES-Enums.html#GESTextVAlign" title="enum GESTextVAlign"><span class="type">GESTextVAlign</span></a> valign</code></em>);
-<span class="returnvalue">void</span>                <a class="link" href="GESTitleClip.html#ges-title-clip-set-color" title="ges_title_clip_set_color ()">ges_title_clip_set_color</a>            (<em class="parameter"><code><a class="link" href="GESTitleClip.html" title="GESTitleClip"><span class="type">GESTitleClip</span></a> *self</code></em>,
-                                                         <em class="parameter"><code><a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#guint32"><span class="type">guint32</span></a> color</code></em>);
-<span class="returnvalue">void</span>                <a class="link" href="GESTitleClip.html#ges-title-clip-set-background" title="ges_title_clip_set_background ()">ges_title_clip_set_background</a>       (<em class="parameter"><code><a class="link" href="GESTitleClip.html" title="GESTitleClip"><span class="type">GESTitleClip</span></a> *self</code></em>,
-                                                         <em class="parameter"><code><a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#guint32"><span class="type">guint32</span></a> background</code></em>);
-<span class="returnvalue">void</span>                <a class="link" href="GESTitleClip.html#ges-title-clip-set-xpos" title="ges_title_clip_set_xpos ()">ges_title_clip_set_xpos</a>             (<em class="parameter"><code><a class="link" href="GESTitleClip.html" title="GESTitleClip"><span class="type">GESTitleClip</span></a> *self</code></em>,
-                                                         <em class="parameter"><code><a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gdouble"><span class="type">gdouble</span></a> position</code></em>);
-<span class="returnvalue">void</span>                <a class="link" href="GESTitleClip.html#ges-title-clip-set-ypos" title="ges_title_clip_set_ypos ()">ges_title_clip_set_ypos</a>             (<em class="parameter"><code><a class="link" href="GESTitleClip.html" title="GESTitleClip"><span class="type">GESTitleClip</span></a> *self</code></em>,
-                                                         <em class="parameter"><code><a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gdouble"><span class="type">gdouble</span></a> position</code></em>);
-const <a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gchar"><span class="returnvalue">gchar</span></a> *       <a class="link" href="GESTitleClip.html#ges-title-clip-get-text" title="ges_title_clip_get_text ()">ges_title_clip_get_text</a>             (<em class="parameter"><code><a class="link" href="GESTitleClip.html" title="GESTitleClip"><span class="type">GESTitleClip</span></a> *self</code></em>);
-const <a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gchar"><span class="returnvalue">gchar</span></a> *       <a class="link" href="GESTitleClip.html#ges-title-clip-get-font-desc" title="ges_title_clip_get_font_desc ()">ges_title_clip_get_font_desc</a>        (<em class="parameter"><code><a class="link" href="GESTitleClip.html" title="GESTitleClip"><span class="type">GESTitleClip</span></a> *self</code></em>);
-<a class="link" href="ges-GES-Enums.html#GESTextVAlign" title="enum GESTextVAlign"><span class="returnvalue">GESTextVAlign</span></a>       <a class="link" href="GESTitleClip.html#ges-title-clip-get-valignment" title="ges_title_clip_get_valignment ()">ges_title_clip_get_valignment</a>       (<em class="parameter"><code><a class="link" href="GESTitleClip.html" title="GESTitleClip"><span class="type">GESTitleClip</span></a> *self</code></em>);
-<a class="link" href="ges-GES-Enums.html#GESTextHAlign" title="enum GESTextHAlign"><span class="returnvalue">GESTextHAlign</span></a>       <a class="link" href="GESTitleClip.html#ges-title-clip-get-halignment" title="ges_title_clip_get_halignment ()">ges_title_clip_get_halignment</a>       (<em class="parameter"><code><a class="link" href="GESTitleClip.html" title="GESTitleClip"><span class="type">GESTitleClip</span></a> *self</code></em>);
-const <a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#guint32"><span class="returnvalue">guint32</span></a>       <a class="link" href="GESTitleClip.html#ges-title-clip-get-text-color" title="ges_title_clip_get_text_color ()">ges_title_clip_get_text_color</a>       (<em class="parameter"><code><a class="link" href="GESTitleClip.html" title="GESTitleClip"><span class="type">GESTitleClip</span></a> *self</code></em>);
-const <a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#guint32"><span class="returnvalue">guint32</span></a>       <a class="link" href="GESTitleClip.html#ges-title-clip-get-background-color" title="ges_title_clip_get_background_color ()">ges_title_clip_get_background_color</a> (<em class="parameter"><code><a class="link" href="GESTitleClip.html" title="GESTitleClip"><span class="type">GESTitleClip</span></a> *self</code></em>);
-const <a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gdouble"><span class="returnvalue">gdouble</span></a>       <a class="link" href="GESTitleClip.html#ges-title-clip-get-xpos" title="ges_title_clip_get_xpos ()">ges_title_clip_get_xpos</a>             (<em class="parameter"><code><a class="link" href="GESTitleClip.html" title="GESTitleClip"><span class="type">GESTitleClip</span></a> *self</code></em>);
-const <a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gdouble"><span class="returnvalue">gdouble</span></a>       <a class="link" href="GESTitleClip.html#ges-title-clip-get-ypos" title="ges_title_clip_get_ypos ()">ges_title_clip_get_ypos</a>             (<em class="parameter"><code><a class="link" href="GESTitleClip.html" title="GESTitleClip"><span class="type">GESTitleClip</span></a> *self</code></em>);
-</pre>
+<div class="refsect1">
+<a name="GESTitleClip.functions"></a><h2>Functions</h2>
+<div class="informaltable"><table width="100%" border="0">
+<colgroup>
+<col width="150px" class="functions_return">
+<col class="functions_name">
+</colgroup>
+<tbody>
+<tr>
+<td class="function_type">
+<a class="link" href="GESTitleClip.html" title="GESTitleClip"><span class="returnvalue">GESTitleClip</span></a> *
+</td>
+<td class="function_name">
+<a class="link" href="GESTitleClip.html#ges-title-clip-new" title="ges_title_clip_new ()">ges_title_clip_new</a> <span class="c_punctuation">()</span>
+</td>
+</tr>
+<tr>
+<td class="function_type">
+<span class="returnvalue">void</span>
+</td>
+<td class="function_name">
+<a class="link" href="GESTitleClip.html#ges-title-clip-set-text" title="ges_title_clip_set_text ()">ges_title_clip_set_text</a> <span class="c_punctuation">()</span>
+</td>
+</tr>
+<tr>
+<td class="function_type">
+<span class="returnvalue">void</span>
+</td>
+<td class="function_name">
+<a class="link" href="GESTitleClip.html#ges-title-clip-set-font-desc" title="ges_title_clip_set_font_desc ()">ges_title_clip_set_font_desc</a> <span class="c_punctuation">()</span>
+</td>
+</tr>
+<tr>
+<td class="function_type">
+<span class="returnvalue">void</span>
+</td>
+<td class="function_name">
+<a class="link" href="GESTitleClip.html#ges-title-clip-set-halignment" title="ges_title_clip_set_halignment ()">ges_title_clip_set_halignment</a> <span class="c_punctuation">()</span>
+</td>
+</tr>
+<tr>
+<td class="function_type">
+<span class="returnvalue">void</span>
+</td>
+<td class="function_name">
+<a class="link" href="GESTitleClip.html#ges-title-clip-set-valignment" title="ges_title_clip_set_valignment ()">ges_title_clip_set_valignment</a> <span class="c_punctuation">()</span>
+</td>
+</tr>
+<tr>
+<td class="function_type">
+<span class="returnvalue">void</span>
+</td>
+<td class="function_name">
+<a class="link" href="GESTitleClip.html#ges-title-clip-set-color" title="ges_title_clip_set_color ()">ges_title_clip_set_color</a> <span class="c_punctuation">()</span>
+</td>
+</tr>
+<tr>
+<td class="function_type">
+<span class="returnvalue">void</span>
+</td>
+<td class="function_name">
+<a class="link" href="GESTitleClip.html#ges-title-clip-set-background" title="ges_title_clip_set_background ()">ges_title_clip_set_background</a> <span class="c_punctuation">()</span>
+</td>
+</tr>
+<tr>
+<td class="function_type">
+<span class="returnvalue">void</span>
+</td>
+<td class="function_name">
+<a class="link" href="GESTitleClip.html#ges-title-clip-set-xpos" title="ges_title_clip_set_xpos ()">ges_title_clip_set_xpos</a> <span class="c_punctuation">()</span>
+</td>
+</tr>
+<tr>
+<td class="function_type">
+<span class="returnvalue">void</span>
+</td>
+<td class="function_name">
+<a class="link" href="GESTitleClip.html#ges-title-clip-set-ypos" title="ges_title_clip_set_ypos ()">ges_title_clip_set_ypos</a> <span class="c_punctuation">()</span>
+</td>
+</tr>
+<tr>
+<td class="function_type">const <a href="https://developer.gnome.org/glib/unstable/glib-Basic-Types.html#gchar"><span class="returnvalue">gchar</span></a> *
+</td>
+<td class="function_name">
+<a class="link" href="GESTitleClip.html#ges-title-clip-get-text" title="ges_title_clip_get_text ()">ges_title_clip_get_text</a> <span class="c_punctuation">()</span>
+</td>
+</tr>
+<tr>
+<td class="function_type">const <a href="https://developer.gnome.org/glib/unstable/glib-Basic-Types.html#gchar"><span class="returnvalue">gchar</span></a> *
+</td>
+<td class="function_name">
+<a class="link" href="GESTitleClip.html#ges-title-clip-get-font-desc" title="ges_title_clip_get_font_desc ()">ges_title_clip_get_font_desc</a> <span class="c_punctuation">()</span>
+</td>
+</tr>
+<tr>
+<td class="function_type">
+<a class="link" href="ges-GES-Enums.html#GESTextVAlign" title="enum GESTextVAlign"><span class="returnvalue">GESTextVAlign</span></a>
+</td>
+<td class="function_name">
+<a class="link" href="GESTitleClip.html#ges-title-clip-get-valignment" title="ges_title_clip_get_valignment ()">ges_title_clip_get_valignment</a> <span class="c_punctuation">()</span>
+</td>
+</tr>
+<tr>
+<td class="function_type">
+<a class="link" href="ges-GES-Enums.html#GESTextHAlign" title="enum GESTextHAlign"><span class="returnvalue">GESTextHAlign</span></a>
+</td>
+<td class="function_name">
+<a class="link" href="GESTitleClip.html#ges-title-clip-get-halignment" title="ges_title_clip_get_halignment ()">ges_title_clip_get_halignment</a> <span class="c_punctuation">()</span>
+</td>
+</tr>
+<tr>
+<td class="function_type">const <a href="https://developer.gnome.org/glib/unstable/glib-Basic-Types.html#guint32"><span class="returnvalue">guint32</span></a>
+</td>
+<td class="function_name">
+<a class="link" href="GESTitleClip.html#ges-title-clip-get-text-color" title="ges_title_clip_get_text_color ()">ges_title_clip_get_text_color</a> <span class="c_punctuation">()</span>
+</td>
+</tr>
+<tr>
+<td class="function_type">const <a href="https://developer.gnome.org/glib/unstable/glib-Basic-Types.html#guint32"><span class="returnvalue">guint32</span></a>
+</td>
+<td class="function_name">
+<a class="link" href="GESTitleClip.html#ges-title-clip-get-background-color" title="ges_title_clip_get_background_color ()">ges_title_clip_get_background_color</a> <span class="c_punctuation">()</span>
+</td>
+</tr>
+<tr>
+<td class="function_type">const <a href="https://developer.gnome.org/glib/unstable/glib-Basic-Types.html#gdouble"><span class="returnvalue">gdouble</span></a>
+</td>
+<td class="function_name">
+<a class="link" href="GESTitleClip.html#ges-title-clip-get-xpos" title="ges_title_clip_get_xpos ()">ges_title_clip_get_xpos</a> <span class="c_punctuation">()</span>
+</td>
+</tr>
+<tr>
+<td class="function_type">const <a href="https://developer.gnome.org/glib/unstable/glib-Basic-Types.html#gdouble"><span class="returnvalue">gdouble</span></a>
+</td>
+<td class="function_name">
+<a class="link" href="GESTitleClip.html#ges-title-clip-get-ypos" title="ges_title_clip_get_ypos ()">ges_title_clip_get_ypos</a> <span class="c_punctuation">()</span>
+</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<div class="refsect1">
+<a name="GESTitleClip.properties"></a><h2>Properties</h2>
+<div class="informaltable"><table border="0">
+<colgroup>
+<col width="150px" class="properties_type">
+<col width="300px" class="properties_name">
+<col width="200px" class="properties_flags">
+</colgroup>
+<tbody>
+<tr>
+<td class="property_type"><a href="https://developer.gnome.org/glib/unstable/glib-Basic-Types.html#guint"><span class="type">guint</span></a></td>
+<td class="property_name"><a class="link" href="GESTitleClip.html#GESTitleClip--background" title="The “background” property">background</a></td>
+<td class="property_flags">Read / Write / Construct</td>
+</tr>
+<tr>
+<td class="property_type"><a href="https://developer.gnome.org/glib/unstable/glib-Basic-Types.html#guint"><span class="type">guint</span></a></td>
+<td class="property_name"><a class="link" href="GESTitleClip.html#GESTitleClip--color" title="The “color” property">color</a></td>
+<td class="property_flags">Read / Write / Construct</td>
+</tr>
+<tr>
+<td class="property_type">
+<a href="https://developer.gnome.org/glib/unstable/glib-Basic-Types.html#gchar"><span class="type">gchar</span></a> *</td>
+<td class="property_name"><a class="link" href="GESTitleClip.html#GESTitleClip--font-desc" title="The “font-desc” property">font-desc</a></td>
+<td class="property_flags">Read / Write / Construct</td>
+</tr>
+<tr>
+<td class="property_type"><a class="link" href="ges-GES-Enums.html#GESTextHAlign" title="enum GESTextHAlign"><span class="type">GESTextHAlign</span></a></td>
+<td class="property_name"><a class="link" href="GESTitleClip.html#GESTitleClip--halignment" title="The “halignment” property">halignment</a></td>
+<td class="property_flags">Read / Write / Construct</td>
+</tr>
+<tr>
+<td class="property_type">
+<a href="https://developer.gnome.org/glib/unstable/glib-Basic-Types.html#gchar"><span class="type">gchar</span></a> *</td>
+<td class="property_name"><a class="link" href="GESTitleClip.html#GESTitleClip--text" title="The “text” property">text</a></td>
+<td class="property_flags">Read / Write / Construct</td>
+</tr>
+<tr>
+<td class="property_type"><a class="link" href="ges-GES-Enums.html#GESTextVAlign" title="enum GESTextVAlign"><span class="type">GESTextVAlign</span></a></td>
+<td class="property_name"><a class="link" href="GESTitleClip.html#GESTitleClip--valignment" title="The “valignment” property">valignment</a></td>
+<td class="property_flags">Read / Write / Construct</td>
+</tr>
+<tr>
+<td class="property_type"><a href="https://developer.gnome.org/glib/unstable/glib-Basic-Types.html#gdouble"><span class="type">gdouble</span></a></td>
+<td class="property_name"><a class="link" href="GESTitleClip.html#GESTitleClip--xpos" title="The “xpos” property">xpos</a></td>
+<td class="property_flags">Read / Write / Construct</td>
+</tr>
+<tr>
+<td class="property_type"><a href="https://developer.gnome.org/glib/unstable/glib-Basic-Types.html#gdouble"><span class="type">gdouble</span></a></td>
+<td class="property_name"><a class="link" href="GESTitleClip.html#GESTitleClip--ypos" title="The “ypos” property">ypos</a></td>
+<td class="property_flags">Read / Write / Construct</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<div class="refsect1">
+<a name="GESTitleClip.other"></a><h2>Types and Values</h2>
+<div class="informaltable"><table width="100%" border="0">
+<colgroup>
+<col width="150px" class="name">
+<col class="description">
+</colgroup>
+<tbody><tr>
+<td class="datatype_keyword"> </td>
+<td class="function_name"><a class="link" href="GESTitleClip.html#GESTitleClip-struct" title="GESTitleClip">GESTitleClip</a></td>
+</tr></tbody>
+</table></div>
 </div>
 <div class="refsect1">
 <a name="GESTitleClip.object-hierarchy"></a><h2>Object Hierarchy</h2>
-<pre class="synopsis">
-  <a href="http://library.gnome.org/devel/gobject/unstable/gobject-The-Base-Object-Type.html#GObject">GObject</a>
-   +----<a href="http://library.gnome.org/devel/gobject/unstable/gobject-The-Base-Object-Type.html#GInitiallyUnowned">GInitiallyUnowned</a>
-         +----<a class="link" href="GESTimelineElement.html" title="GESTimelineElement">GESTimelineElement</a>
-               +----<a class="link" href="GESContainer.html" title="GESContainer">GESContainer</a>
-                     +----<a class="link" href="GESClip.html" title="GESClip">GESClip</a>
-                           +----<a class="link" href="GESSourceClip.html" title="GESSourceClip">GESSourceClip</a>
-                                 +----GESTitleClip
+<pre class="screen">    <a href="https://developer.gnome.org/gobject/unstable/gobject-The-Base-Object-Type.html#GObject">GObject</a>
+    <span class="lineart">╰──</span> <a href="https://developer.gnome.org/gobject/unstable/gobject-The-Base-Object-Type.html#GInitiallyUnowned">GInitiallyUnowned</a>
+        <span class="lineart">╰──</span> <a class="link" href="GESTimelineElement.html" title="GESTimelineElement">GESTimelineElement</a>
+            <span class="lineart">╰──</span> <a class="link" href="GESContainer.html" title="GESContainer">GESContainer</a>
+                <span class="lineart">╰──</span> <a class="link" href="GESClip.html" title="GESClip">GESClip</a>
+                    <span class="lineart">╰──</span> <a class="link" href="GESSourceClip.html" title="GESSourceClip">GESSourceClip</a>
+                        <span class="lineart">╰──</span> GESTitleClip
 </pre>
 </div>
 <div class="refsect1">
@@ -93,527 +260,579 @@ GESTitleClip implements
  <a class="link" href="ges-GESExtractableInterface.html#GESExtractable">GESExtractable</a> and  <a class="link" href="GESMetaContainer.html" title="GESMetaContainer">GESMetaContainer</a>.</p>
 </div>
 <div class="refsect1">
-<a name="GESTitleClip.properties"></a><h2>Properties</h2>
-<pre class="synopsis">
-  "<a class="link" href="GESTitleClip.html#GESTitleClip--background" title='The "background" property'>background</a>"               <a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#guint"><span class="type">guint</span></a>                 : Read / Write / Construct
-  "<a class="link" href="GESTitleClip.html#GESTitleClip--color" title='The "color" property'>color</a>"                    <a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#guint"><span class="type">guint</span></a>                 : Read / Write / Construct
-  "<a class="link" href="GESTitleClip.html#GESTitleClip--font-desc" title='The "font-desc" property'>font-desc</a>"                <a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gchar"><span class="type">gchar</span></a>*                : Read / Write / Construct
-  "<a class="link" href="GESTitleClip.html#GESTitleClip--halignment" title='The "halignment" property'>halignment</a>"               <a class="link" href="ges-GES-Enums.html#GESTextHAlign" title="enum GESTextHAlign"><span class="type">GESTextHAlign</span></a>         : Read / Write / Construct
-  "<a class="link" href="GESTitleClip.html#GESTitleClip--text" title='The "text" property'>text</a>"                     <a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gchar"><span class="type">gchar</span></a>*                : Read / Write / Construct
-  "<a class="link" href="GESTitleClip.html#GESTitleClip--valignment" title='The "valignment" property'>valignment</a>"               <a class="link" href="ges-GES-Enums.html#GESTextVAlign" title="enum GESTextVAlign"><span class="type">GESTextVAlign</span></a>         : Read / Write / Construct
-  "<a class="link" href="GESTitleClip.html#GESTitleClip--xpos" title='The "xpos" property'>xpos</a>"                     <a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gdouble"><span class="type">gdouble</span></a>               : Read / Write / Construct
-  "<a class="link" href="GESTitleClip.html#GESTitleClip--ypos" title='The "ypos" property'>ypos</a>"                     <a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gdouble"><span class="type">gdouble</span></a>               : Read / Write / Construct
+<a name="GESTitleClip.includes"></a><h2>Includes</h2>
+<pre class="synopsis">#include &lt;ges/ges.h&gt;
 </pre>
 </div>
 <div class="refsect1">
 <a name="GESTitleClip.description"></a><h2>Description</h2>
-<p>
-Renders the given text in the specified font, at specified position, and
-with the specified background pattern.
-</p>
+<p>Renders the given text in the specified font, at specified position, and
+with the specified background pattern.</p>
 </div>
 <div class="refsect1">
-<a name="GESTitleClip.details"></a><h2>Details</h2>
+<a name="GESTitleClip.functions_details"></a><h2>Functions</h2>
 <div class="refsect2">
-<a name="GESTitleClip-struct"></a><h3>GESTitleClip</h3>
-<pre class="programlisting">typedef struct _GESTitleClip GESTitleClip;</pre>
-<p>
-Render stand-alone titles in GESLayer.
-</p>
+<a name="ges-title-clip-new"></a><h3>ges_title_clip_new ()</h3>
+<pre class="programlisting"><a class="link" href="GESTitleClip.html" title="GESTitleClip"><span class="returnvalue">GESTitleClip</span></a> *
+ges_title_clip_new (<em class="parameter"><code><span class="type">void</span></code></em>);</pre>
+<p>Creates a new <a class="link" href="GESTitleClip.html" title="GESTitleClip"><span class="type">GESTitleClip</span></a></p>
+<div class="refsect3">
+<a name="id-1.4.3.10.2.5"></a><h4>Returns</h4>
+<p> The newly created <a class="link" href="GESTitleClip.html" title="GESTitleClip"><span class="type">GESTitleClip</span></a>, or NULL if there was an
+error.</p>
+<p></p>
+</div>
 </div>
 <hr>
 <div class="refsect2">
-<a name="ges-title-clip-new"></a><h3>ges_title_clip_new ()</h3>
-<pre class="programlisting"><a class="link" href="GESTitleClip.html" title="GESTitleClip"><span class="returnvalue">GESTitleClip</span></a> *      ges_title_clip_new                  (<em class="parameter"><code><span class="type">void</span></code></em>);</pre>
-<p>
-Creates a new <a class="link" href="GESTitleClip.html" title="GESTitleClip"><span class="type">GESTitleClip</span></a>
-</p>
-<div class="variablelist"><table border="0" class="variablelist">
+<a name="ges-title-clip-set-text"></a><h3>ges_title_clip_set_text ()</h3>
+<pre class="programlisting"><span class="returnvalue">void</span>
+ges_title_clip_set_text (<em class="parameter"><code><a class="link" href="GESTitleClip.html" title="GESTitleClip"><span class="type">GESTitleClip</span></a> *self</code></em>,
+                         <em class="parameter"><code>const <a href="https://developer.gnome.org/glib/unstable/glib-Basic-Types.html#gchar"><span class="type">gchar</span></a> *text</code></em>);</pre>
+<p>Sets the text this clip will render.</p>
+<div class="refsect3">
+<a name="id-1.4.3.10.3.5"></a><h4>Parameters</h4>
+<div class="informaltable"><table width="100%" border="0">
 <colgroup>
-<col align="left" valign="top">
-<col>
+<col width="150px" class="parameters_name">
+<col class="parameters_description">
+<col width="200px" class="parameters_annotations">
+</colgroup>
+<tbody>
+<tr>
+<td class="parameter_name"><p>self</p></td>
+<td class="parameter_description"><p>the <a class="link" href="GESTitleClip.html" title="GESTitleClip"><span class="type">GESTitleClip</span></a>* to set text on</p></td>
+<td class="parameter_annotations"> </td>
+</tr>
+<tr>
+<td class="parameter_name"><p>text</p></td>
+<td class="parameter_description"><p>the text to render. an internal copy of this text will be
+made.</p></td>
+<td class="parameter_annotations"> </td>
+</tr>
+</tbody>
+</table></div>
+</div>
+</div>
+<hr>
+<div class="refsect2">
+<a name="ges-title-clip-set-font-desc"></a><h3>ges_title_clip_set_font_desc ()</h3>
+<pre class="programlisting"><span class="returnvalue">void</span>
+ges_title_clip_set_font_desc (<em class="parameter"><code><a class="link" href="GESTitleClip.html" title="GESTitleClip"><span class="type">GESTitleClip</span></a> *self</code></em>,
+                              <em class="parameter"><code>const <a href="https://developer.gnome.org/glib/unstable/glib-Basic-Types.html#gchar"><span class="type">gchar</span></a> *font_desc</code></em>);</pre>
+<p>Sets the pango font description of the text.</p>
+<div class="refsect3">
+<a name="id-1.4.3.10.4.5"></a><h4>Parameters</h4>
+<div class="informaltable"><table width="100%" border="0">
+<colgroup>
+<col width="150px" class="parameters_name">
+<col class="parameters_description">
+<col width="200px" class="parameters_annotations">
+</colgroup>
+<tbody>
+<tr>
+<td class="parameter_name"><p>self</p></td>
+<td class="parameter_description"><p>the <a class="link" href="GESTitleClip.html" title="GESTitleClip"><span class="type">GESTitleClip</span></a>*</p></td>
+<td class="parameter_annotations"> </td>
+</tr>
+<tr>
+<td class="parameter_name"><p>font_desc</p></td>
+<td class="parameter_description"><p>the pango font description</p></td>
+<td class="parameter_annotations"> </td>
+</tr>
+</tbody>
+</table></div>
+</div>
+</div>
+<hr>
+<div class="refsect2">
+<a name="ges-title-clip-set-halignment"></a><h3>ges_title_clip_set_halignment ()</h3>
+<pre class="programlisting"><span class="returnvalue">void</span>
+ges_title_clip_set_halignment (<em class="parameter"><code><a class="link" href="GESTitleClip.html" title="GESTitleClip"><span class="type">GESTitleClip</span></a> *self</code></em>,
+                               <em class="parameter"><code><a class="link" href="ges-GES-Enums.html#GESTextHAlign" title="enum GESTextHAlign"><span class="type">GESTextHAlign</span></a> halign</code></em>);</pre>
+<p>Sets the horizontal aligment of the text.</p>
+<div class="refsect3">
+<a name="id-1.4.3.10.5.5"></a><h4>Parameters</h4>
+<div class="informaltable"><table width="100%" border="0">
+<colgroup>
+<col width="150px" class="parameters_name">
+<col class="parameters_description">
+<col width="200px" class="parameters_annotations">
+</colgroup>
+<tbody>
+<tr>
+<td class="parameter_name"><p>self</p></td>
+<td class="parameter_description"><p>the <a class="link" href="GESTitleClip.html" title="GESTitleClip"><span class="type">GESTitleClip</span></a>* to set horizontal alignement of text on</p></td>
+<td class="parameter_annotations"> </td>
+</tr>
+<tr>
+<td class="parameter_name"><p>halign</p></td>
+<td class="parameter_description"><p><a class="link" href="ges-GES-Enums.html#GESTextHAlign" title="enum GESTextHAlign"><span class="type">GESTextHAlign</span></a></p></td>
+<td class="parameter_annotations"> </td>
+</tr>
+</tbody>
+</table></div>
+</div>
+</div>
+<hr>
+<div class="refsect2">
+<a name="ges-title-clip-set-valignment"></a><h3>ges_title_clip_set_valignment ()</h3>
+<pre class="programlisting"><span class="returnvalue">void</span>
+ges_title_clip_set_valignment (<em class="parameter"><code><a class="link" href="GESTitleClip.html" title="GESTitleClip"><span class="type">GESTitleClip</span></a> *self</code></em>,
+                               <em class="parameter"><code><a class="link" href="ges-GES-Enums.html#GESTextVAlign" title="enum GESTextVAlign"><span class="type">GESTextVAlign</span></a> valign</code></em>);</pre>
+<p>Sets the vertical aligment of the text.</p>
+<div class="refsect3">
+<a name="id-1.4.3.10.6.5"></a><h4>Parameters</h4>
+<div class="informaltable"><table width="100%" border="0">
+<colgroup>
+<col width="150px" class="parameters_name">
+<col class="parameters_description">
+<col width="200px" class="parameters_annotations">
+</colgroup>
+<tbody>
+<tr>
+<td class="parameter_name"><p>self</p></td>
+<td class="parameter_description"><p>the <a class="link" href="GESTitleClip.html" title="GESTitleClip"><span class="type">GESTitleClip</span></a>* to set vertical alignement of text on</p></td>
+<td class="parameter_annotations"> </td>
+</tr>
+<tr>
+<td class="parameter_name"><p>valign</p></td>
+<td class="parameter_description"><p><a class="link" href="ges-GES-Enums.html#GESTextVAlign" title="enum GESTextVAlign"><span class="type">GESTextVAlign</span></a></p></td>
+<td class="parameter_annotations"> </td>
+</tr>
+</tbody>
+</table></div>
+</div>
+</div>
+<hr>
+<div class="refsect2">
+<a name="ges-title-clip-set-color"></a><h3>ges_title_clip_set_color ()</h3>
+<pre class="programlisting"><span class="returnvalue">void</span>
+ges_title_clip_set_color (<em class="parameter"><code><a class="link" href="GESTitleClip.html" title="GESTitleClip"><span class="type">GESTitleClip</span></a> *self</code></em>,
+                          <em class="parameter"><code><a href="https://developer.gnome.org/glib/unstable/glib-Basic-Types.html#guint32"><span class="type">guint32</span></a> color</code></em>);</pre>
+<p>Sets the color of the text.</p>
+<div class="refsect3">
+<a name="id-1.4.3.10.7.5"></a><h4>Parameters</h4>
+<div class="informaltable"><table width="100%" border="0">
+<colgroup>
+<col width="150px" class="parameters_name">
+<col class="parameters_description">
+<col width="200px" class="parameters_annotations">
+</colgroup>
+<tbody>
+<tr>
+<td class="parameter_name"><p>self</p></td>
+<td class="parameter_description"><p>the <a class="link" href="GESTitleClip.html" title="GESTitleClip"><span class="type">GESTitleClip</span></a>* to set</p></td>
+<td class="parameter_annotations"> </td>
+</tr>
+<tr>
+<td class="parameter_name"><p>color</p></td>
+<td class="parameter_description"><p>The color <em class="parameter"><code>self</code></em>
+is being set to</p></td>
+<td class="parameter_annotations"> </td>
+</tr>
+</tbody>
+</table></div>
+</div>
+</div>
+<hr>
+<div class="refsect2">
+<a name="ges-title-clip-set-background"></a><h3>ges_title_clip_set_background ()</h3>
+<pre class="programlisting"><span class="returnvalue">void</span>
+ges_title_clip_set_background (<em class="parameter"><code><a class="link" href="GESTitleClip.html" title="GESTitleClip"><span class="type">GESTitleClip</span></a> *self</code></em>,
+                               <em class="parameter"><code><a href="https://developer.gnome.org/glib/unstable/glib-Basic-Types.html#guint32"><span class="type">guint32</span></a> background</code></em>);</pre>
+<p>Sets the background of the text.</p>
+<div class="refsect3">
+<a name="id-1.4.3.10.8.5"></a><h4>Parameters</h4>
+<div class="informaltable"><table width="100%" border="0">
+<colgroup>
+<col width="150px" class="parameters_name">
+<col class="parameters_description">
+<col width="200px" class="parameters_annotations">
+</colgroup>
+<tbody>
+<tr>
+<td class="parameter_name"><p>self</p></td>
+<td class="parameter_description"><p>the <a class="link" href="GESTitleClip.html" title="GESTitleClip"><span class="type">GESTitleClip</span></a>* to set</p></td>
+<td class="parameter_annotations"> </td>
+</tr>
+<tr>
+<td class="parameter_name"><p>background</p></td>
+<td class="parameter_description"><p>The color <em class="parameter"><code>self</code></em>
+is being set to</p></td>
+<td class="parameter_annotations"> </td>
+</tr>
+</tbody>
+</table></div>
+</div>
+</div>
+<hr>
+<div class="refsect2">
+<a name="ges-title-clip-set-xpos"></a><h3>ges_title_clip_set_xpos ()</h3>
+<pre class="programlisting"><span class="returnvalue">void</span>
+ges_title_clip_set_xpos (<em class="parameter"><code><a class="link" href="GESTitleClip.html" title="GESTitleClip"><span class="type">GESTitleClip</span></a> *self</code></em>,
+                         <em class="parameter"><code><a href="https://developer.gnome.org/glib/unstable/glib-Basic-Types.html#gdouble"><span class="type">gdouble</span></a> position</code></em>);</pre>
+<p>Sets the horizontal position of the text.</p>
+<div class="refsect3">
+<a name="id-1.4.3.10.9.5"></a><h4>Parameters</h4>
+<div class="informaltable"><table width="100%" border="0">
+<colgroup>
+<col width="150px" class="parameters_name">
+<col class="parameters_description">
+<col width="200px" class="parameters_annotations">
+</colgroup>
+<tbody>
+<tr>
+<td class="parameter_name"><p>self</p></td>
+<td class="parameter_description"><p>the <a class="link" href="GESTitleClip.html" title="GESTitleClip"><span class="type">GESTitleClip</span></a>* to set</p></td>
+<td class="parameter_annotations"> </td>
+</tr>
+<tr>
+<td class="parameter_name"><p>position</p></td>
+<td class="parameter_description"><p>The horizontal position <em class="parameter"><code>self</code></em>
+is being set to</p></td>
+<td class="parameter_annotations"> </td>
+</tr>
+</tbody>
+</table></div>
+</div>
+</div>
+<hr>
+<div class="refsect2">
+<a name="ges-title-clip-set-ypos"></a><h3>ges_title_clip_set_ypos ()</h3>
+<pre class="programlisting"><span class="returnvalue">void</span>
+ges_title_clip_set_ypos (<em class="parameter"><code><a class="link" href="GESTitleClip.html" title="GESTitleClip"><span class="type">GESTitleClip</span></a> *self</code></em>,
+                         <em class="parameter"><code><a href="https://developer.gnome.org/glib/unstable/glib-Basic-Types.html#gdouble"><span class="type">gdouble</span></a> position</code></em>);</pre>
+<p>Sets the vertical position of the text.</p>
+<div class="refsect3">
+<a name="id-1.4.3.10.10.5"></a><h4>Parameters</h4>
+<div class="informaltable"><table width="100%" border="0">
+<colgroup>
+<col width="150px" class="parameters_name">
+<col class="parameters_description">
+<col width="200px" class="parameters_annotations">
+</colgroup>
+<tbody>
+<tr>
+<td class="parameter_name"><p>self</p></td>
+<td class="parameter_description"><p>the <a class="link" href="GESTitleClip.html" title="GESTitleClip"><span class="type">GESTitleClip</span></a>* to set</p></td>
+<td class="parameter_annotations"> </td>
+</tr>
+<tr>
+<td class="parameter_name"><p>position</p></td>
+<td class="parameter_description"><p>The vertical position <em class="parameter"><code>self</code></em>
+is being set to</p></td>
+<td class="parameter_annotations"> </td>
+</tr>
+</tbody>
+</table></div>
+</div>
+</div>
+<hr>
+<div class="refsect2">
+<a name="ges-title-clip-get-text"></a><h3>ges_title_clip_get_text ()</h3>
+<pre class="programlisting">const <a href="https://developer.gnome.org/glib/unstable/glib-Basic-Types.html#gchar"><span class="returnvalue">gchar</span></a> *
+ges_title_clip_get_text (<em class="parameter"><code><a class="link" href="GESTitleClip.html" title="GESTitleClip"><span class="type">GESTitleClip</span></a> *self</code></em>);</pre>
+<p>Get the text currently set on <em class="parameter"><code>self</code></em>
+.</p>
+<div class="refsect3">
+<a name="id-1.4.3.10.11.5"></a><h4>Parameters</h4>
+<div class="informaltable"><table width="100%" border="0">
+<colgroup>
+<col width="150px" class="parameters_name">
+<col class="parameters_description">
+<col width="200px" class="parameters_annotations">
 </colgroup>
 <tbody><tr>
-<td><p><span class="term"><span class="emphasis"><em>Returns</em></span> :</span></p></td>
-<td>The newly created <a class="link" href="GESTitleClip.html" title="GESTitleClip"><span class="type">GESTitleClip</span></a>, or NULL if there was an
-error.</td>
+<td class="parameter_name"><p>self</p></td>
+<td class="parameter_description"><p>a <a class="link" href="GESTitleClip.html" title="GESTitleClip"><span class="type">GESTitleClip</span></a></p></td>
+<td class="parameter_annotations"> </td>
 </tr></tbody>
 </table></div>
 </div>
-<hr>
-<div class="refsect2">
-<a name="ges-title-clip-set-text"></a><h3>ges_title_clip_set_text ()</h3>
-<pre class="programlisting"><span class="returnvalue">void</span>                ges_title_clip_set_text             (<em class="parameter"><code><a class="link" href="GESTitleClip.html" title="GESTitleClip"><span class="type">GESTitleClip</span></a> *self</code></em>,
-                                                         <em class="parameter"><code>const <a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gchar"><span class="type">gchar</span></a> *text</code></em>);</pre>
-<p>
-Sets the text this clip will render.
-</p>
-<div class="variablelist"><table border="0" class="variablelist">
-<colgroup>
-<col align="left" valign="top">
-<col>
-</colgroup>
-<tbody>
-<tr>
-<td><p><span class="term"><em class="parameter"><code>self</code></em> :</span></p></td>
-<td>the <a class="link" href="GESTitleClip.html" title="GESTitleClip"><span class="type">GESTitleClip</span></a>* to set text on</td>
-</tr>
-<tr>
-<td><p><span class="term"><em class="parameter"><code>text</code></em> :</span></p></td>
-<td>the text to render. an internal copy of this text will be
-made.</td>
-</tr>
-</tbody>
-</table></div>
+<div class="refsect3">
+<a name="id-1.4.3.10.11.6"></a><h4>Returns</h4>
+<p> The text currently set on <em class="parameter"><code>self</code></em>
+.</p>
+<p></p>
+</div>
 </div>
 <hr>
 <div class="refsect2">
-<a name="ges-title-clip-set-font-desc"></a><h3>ges_title_clip_set_font_desc ()</h3>
-<pre class="programlisting"><span class="returnvalue">void</span>                ges_title_clip_set_font_desc        (<em class="parameter"><code><a class="link" href="GESTitleClip.html" title="GESTitleClip"><span class="type">GESTitleClip</span></a> *self</code></em>,
-                                                         <em class="parameter"><code>const <a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gchar"><span class="type">gchar</span></a> *font_desc</code></em>);</pre>
-<p>
-Sets the pango font description of the text.
-</p>
-<div class="variablelist"><table border="0" class="variablelist">
+<a name="ges-title-clip-get-font-desc"></a><h3>ges_title_clip_get_font_desc ()</h3>
+<pre class="programlisting">const <a href="https://developer.gnome.org/glib/unstable/glib-Basic-Types.html#gchar"><span class="returnvalue">gchar</span></a> *
+ges_title_clip_get_font_desc (<em class="parameter"><code><a class="link" href="GESTitleClip.html" title="GESTitleClip"><span class="type">GESTitleClip</span></a> *self</code></em>);</pre>
+<p>Get the pango font description used by <em class="parameter"><code>self</code></em>
+.</p>
+<div class="refsect3">
+<a name="id-1.4.3.10.12.5"></a><h4>Parameters</h4>
+<div class="informaltable"><table width="100%" border="0">
 <colgroup>
-<col align="left" valign="top">
-<col>
+<col width="150px" class="parameters_name">
+<col class="parameters_description">
+<col width="200px" class="parameters_annotations">
 </colgroup>
-<tbody>
-<tr>
-<td><p><span class="term"><em class="parameter"><code>self</code></em> :</span></p></td>
-<td>the <a class="link" href="GESTitleClip.html" title="GESTitleClip"><span class="type">GESTitleClip</span></a>*</td>
-</tr>
-<tr>
-<td><p><span class="term"><em class="parameter"><code>font_desc</code></em> :</span></p></td>
-<td>the pango font description</td>
-</tr>
-</tbody>
+<tbody><tr>
+<td class="parameter_name"><p>self</p></td>
+<td class="parameter_description"><p>a <a class="link" href="GESTitleClip.html" title="GESTitleClip"><span class="type">GESTitleClip</span></a></p></td>
+<td class="parameter_annotations"> </td>
+</tr></tbody>
 </table></div>
+</div>
+<div class="refsect3">
+<a name="id-1.4.3.10.12.6"></a><h4>Returns</h4>
+<p> The pango font description used by <em class="parameter"><code>self</code></em>
+.</p>
+<p></p>
+</div>
 </div>
 <hr>
 <div class="refsect2">
-<a name="ges-title-clip-set-halignment"></a><h3>ges_title_clip_set_halignment ()</h3>
-<pre class="programlisting"><span class="returnvalue">void</span>                ges_title_clip_set_halignment       (<em class="parameter"><code><a class="link" href="GESTitleClip.html" title="GESTitleClip"><span class="type">GESTitleClip</span></a> *self</code></em>,
-                                                         <em class="parameter"><code><a class="link" href="ges-GES-Enums.html#GESTextHAlign" title="enum GESTextHAlign"><span class="type">GESTextHAlign</span></a> halign</code></em>);</pre>
-<p>
-Sets the horizontal aligment of the text.
-</p>
-<div class="variablelist"><table border="0" class="variablelist">
+<a name="ges-title-clip-get-valignment"></a><h3>ges_title_clip_get_valignment ()</h3>
+<pre class="programlisting"><a class="link" href="ges-GES-Enums.html#GESTextVAlign" title="enum GESTextVAlign"><span class="returnvalue">GESTextVAlign</span></a>
+ges_title_clip_get_valignment (<em class="parameter"><code><a class="link" href="GESTitleClip.html" title="GESTitleClip"><span class="type">GESTitleClip</span></a> *self</code></em>);</pre>
+<p>Get the vertical aligment used by <em class="parameter"><code>self</code></em>
+.</p>
+<div class="refsect3">
+<a name="id-1.4.3.10.13.5"></a><h4>Parameters</h4>
+<div class="informaltable"><table width="100%" border="0">
 <colgroup>
-<col align="left" valign="top">
-<col>
+<col width="150px" class="parameters_name">
+<col class="parameters_description">
+<col width="200px" class="parameters_annotations">
 </colgroup>
-<tbody>
-<tr>
-<td><p><span class="term"><em class="parameter"><code>self</code></em> :</span></p></td>
-<td>the <a class="link" href="GESTitleClip.html" title="GESTitleClip"><span class="type">GESTitleClip</span></a>* to set horizontal alignement of text on</td>
-</tr>
-<tr>
-<td><p><span class="term"><em class="parameter"><code>halign</code></em> :</span></p></td>
-<td><a class="link" href="ges-GES-Enums.html#GESTextHAlign" title="enum GESTextHAlign"><span class="type">GESTextHAlign</span></a></td>
-</tr>
-</tbody>
+<tbody><tr>
+<td class="parameter_name"><p>self</p></td>
+<td class="parameter_description"><p>a <a class="link" href="GESTitleClip.html" title="GESTitleClip"><span class="type">GESTitleClip</span></a></p></td>
+<td class="parameter_annotations"> </td>
+</tr></tbody>
 </table></div>
+</div>
+<div class="refsect3">
+<a name="id-1.4.3.10.13.6"></a><h4>Returns</h4>
+<p> The vertical aligment used by <em class="parameter"><code>self</code></em>
+.</p>
+<p></p>
+</div>
 </div>
 <hr>
 <div class="refsect2">
-<a name="ges-title-clip-set-valignment"></a><h3>ges_title_clip_set_valignment ()</h3>
-<pre class="programlisting"><span class="returnvalue">void</span>                ges_title_clip_set_valignment       (<em class="parameter"><code><a class="link" href="GESTitleClip.html" title="GESTitleClip"><span class="type">GESTitleClip</span></a> *self</code></em>,
-                                                         <em class="parameter"><code><a class="link" href="ges-GES-Enums.html#GESTextVAlign" title="enum GESTextVAlign"><span class="type">GESTextVAlign</span></a> valign</code></em>);</pre>
-<p>
-Sets the vertical aligment of the text.
-</p>
-<div class="variablelist"><table border="0" class="variablelist">
+<a name="ges-title-clip-get-halignment"></a><h3>ges_title_clip_get_halignment ()</h3>
+<pre class="programlisting"><a class="link" href="ges-GES-Enums.html#GESTextHAlign" title="enum GESTextHAlign"><span class="returnvalue">GESTextHAlign</span></a>
+ges_title_clip_get_halignment (<em class="parameter"><code><a class="link" href="GESTitleClip.html" title="GESTitleClip"><span class="type">GESTitleClip</span></a> *self</code></em>);</pre>
+<p>Get the horizontal aligment used by <em class="parameter"><code>self</code></em>
+.</p>
+<div class="refsect3">
+<a name="id-1.4.3.10.14.5"></a><h4>Parameters</h4>
+<div class="informaltable"><table width="100%" border="0">
 <colgroup>
-<col align="left" valign="top">
-<col>
+<col width="150px" class="parameters_name">
+<col class="parameters_description">
+<col width="200px" class="parameters_annotations">
 </colgroup>
-<tbody>
-<tr>
-<td><p><span class="term"><em class="parameter"><code>self</code></em> :</span></p></td>
-<td>the <a class="link" href="GESTitleClip.html" title="GESTitleClip"><span class="type">GESTitleClip</span></a>* to set vertical alignement of text on</td>
-</tr>
-<tr>
-<td><p><span class="term"><em class="parameter"><code>valign</code></em> :</span></p></td>
-<td><a class="link" href="ges-GES-Enums.html#GESTextVAlign" title="enum GESTextVAlign"><span class="type">GESTextVAlign</span></a></td>
-</tr>
-</tbody>
+<tbody><tr>
+<td class="parameter_name"><p>self</p></td>
+<td class="parameter_description"><p>a <a class="link" href="GESTitleClip.html" title="GESTitleClip"><span class="type">GESTitleClip</span></a></p></td>
+<td class="parameter_annotations"> </td>
+</tr></tbody>
 </table></div>
+</div>
+<div class="refsect3">
+<a name="id-1.4.3.10.14.6"></a><h4>Returns</h4>
+<p> The horizontal aligment used by <em class="parameter"><code>self</code></em>
+.</p>
+<p></p>
+</div>
 </div>
 <hr>
 <div class="refsect2">
-<a name="ges-title-clip-set-color"></a><h3>ges_title_clip_set_color ()</h3>
-<pre class="programlisting"><span class="returnvalue">void</span>                ges_title_clip_set_color            (<em class="parameter"><code><a class="link" href="GESTitleClip.html" title="GESTitleClip"><span class="type">GESTitleClip</span></a> *self</code></em>,
-                                                         <em class="parameter"><code><a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#guint32"><span class="type">guint32</span></a> color</code></em>);</pre>
-<p>
-Sets the color of the text.
-</p>
-<div class="variablelist"><table border="0" class="variablelist">
+<a name="ges-title-clip-get-text-color"></a><h3>ges_title_clip_get_text_color ()</h3>
+<pre class="programlisting">const <a href="https://developer.gnome.org/glib/unstable/glib-Basic-Types.html#guint32"><span class="returnvalue">guint32</span></a>
+ges_title_clip_get_text_color (<em class="parameter"><code><a class="link" href="GESTitleClip.html" title="GESTitleClip"><span class="type">GESTitleClip</span></a> *self</code></em>);</pre>
+<p>Get the color used by <em class="parameter"><code>self</code></em>
+.</p>
+<div class="refsect3">
+<a name="id-1.4.3.10.15.5"></a><h4>Parameters</h4>
+<div class="informaltable"><table width="100%" border="0">
 <colgroup>
-<col align="left" valign="top">
-<col>
+<col width="150px" class="parameters_name">
+<col class="parameters_description">
+<col width="200px" class="parameters_annotations">
 </colgroup>
-<tbody>
-<tr>
-<td><p><span class="term"><em class="parameter"><code>self</code></em> :</span></p></td>
-<td>the <a class="link" href="GESTitleClip.html" title="GESTitleClip"><span class="type">GESTitleClip</span></a>* to set</td>
-</tr>
-<tr>
-<td><p><span class="term"><em class="parameter"><code>color</code></em> :</span></p></td>
-<td>The color <em class="parameter"><code>self</code></em> is being set to</td>
-</tr>
-</tbody>
+<tbody><tr>
+<td class="parameter_name"><p>self</p></td>
+<td class="parameter_description"><p>a <a class="link" href="GESTitleClip.html" title="GESTitleClip"><span class="type">GESTitleClip</span></a></p></td>
+<td class="parameter_annotations"> </td>
+</tr></tbody>
 </table></div>
+</div>
+<div class="refsect3">
+<a name="id-1.4.3.10.15.6"></a><h4>Returns</h4>
+<p> The color used by <em class="parameter"><code>self</code></em>
+.</p>
+<p></p>
+</div>
 </div>
 <hr>
 <div class="refsect2">
-<a name="ges-title-clip-set-background"></a><h3>ges_title_clip_set_background ()</h3>
-<pre class="programlisting"><span class="returnvalue">void</span>                ges_title_clip_set_background       (<em class="parameter"><code><a class="link" href="GESTitleClip.html" title="GESTitleClip"><span class="type">GESTitleClip</span></a> *self</code></em>,
-                                                         <em class="parameter"><code><a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#guint32"><span class="type">guint32</span></a> background</code></em>);</pre>
-<p>
-Sets the background of the text.
-</p>
-<div class="variablelist"><table border="0" class="variablelist">
+<a name="ges-title-clip-get-background-color"></a><h3>ges_title_clip_get_background_color ()</h3>
+<pre class="programlisting">const <a href="https://developer.gnome.org/glib/unstable/glib-Basic-Types.html#guint32"><span class="returnvalue">guint32</span></a>
+ges_title_clip_get_background_color (<em class="parameter"><code><a class="link" href="GESTitleClip.html" title="GESTitleClip"><span class="type">GESTitleClip</span></a> *self</code></em>);</pre>
+<p>Get the background used by <em class="parameter"><code>self</code></em>
+.</p>
+<div class="refsect3">
+<a name="id-1.4.3.10.16.5"></a><h4>Parameters</h4>
+<div class="informaltable"><table width="100%" border="0">
 <colgroup>
-<col align="left" valign="top">
-<col>
+<col width="150px" class="parameters_name">
+<col class="parameters_description">
+<col width="200px" class="parameters_annotations">
 </colgroup>
-<tbody>
-<tr>
-<td><p><span class="term"><em class="parameter"><code>self</code></em> :</span></p></td>
-<td>the <a class="link" href="GESTitleClip.html" title="GESTitleClip"><span class="type">GESTitleClip</span></a>* to set</td>
-</tr>
-<tr>
-<td><p><span class="term"><em class="parameter"><code>background</code></em> :</span></p></td>
-<td>The color <em class="parameter"><code>self</code></em> is being set to</td>
-</tr>
-</tbody>
+<tbody><tr>
+<td class="parameter_name"><p>self</p></td>
+<td class="parameter_description"><p>a <a class="link" href="GESTitleClip.html" title="GESTitleClip"><span class="type">GESTitleClip</span></a></p></td>
+<td class="parameter_annotations"> </td>
+</tr></tbody>
 </table></div>
+</div>
+<div class="refsect3">
+<a name="id-1.4.3.10.16.6"></a><h4>Returns</h4>
+<p> The color used by <em class="parameter"><code>self</code></em>
+.</p>
+<p></p>
+</div>
 </div>
 <hr>
 <div class="refsect2">
-<a name="ges-title-clip-set-xpos"></a><h3>ges_title_clip_set_xpos ()</h3>
-<pre class="programlisting"><span class="returnvalue">void</span>                ges_title_clip_set_xpos             (<em class="parameter"><code><a class="link" href="GESTitleClip.html" title="GESTitleClip"><span class="type">GESTitleClip</span></a> *self</code></em>,
-                                                         <em class="parameter"><code><a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gdouble"><span class="type">gdouble</span></a> position</code></em>);</pre>
-<p>
-Sets the horizontal position of the text.
-</p>
-<div class="variablelist"><table border="0" class="variablelist">
+<a name="ges-title-clip-get-xpos"></a><h3>ges_title_clip_get_xpos ()</h3>
+<pre class="programlisting">const <a href="https://developer.gnome.org/glib/unstable/glib-Basic-Types.html#gdouble"><span class="returnvalue">gdouble</span></a>
+ges_title_clip_get_xpos (<em class="parameter"><code><a class="link" href="GESTitleClip.html" title="GESTitleClip"><span class="type">GESTitleClip</span></a> *self</code></em>);</pre>
+<p>Get the horizontal position used by <em class="parameter"><code>self</code></em>
+.</p>
+<div class="refsect3">
+<a name="id-1.4.3.10.17.5"></a><h4>Parameters</h4>
+<div class="informaltable"><table width="100%" border="0">
 <colgroup>
-<col align="left" valign="top">
-<col>
+<col width="150px" class="parameters_name">
+<col class="parameters_description">
+<col width="200px" class="parameters_annotations">
 </colgroup>
-<tbody>
-<tr>
-<td><p><span class="term"><em class="parameter"><code>self</code></em> :</span></p></td>
-<td>the <a class="link" href="GESTitleClip.html" title="GESTitleClip"><span class="type">GESTitleClip</span></a>* to set</td>
-</tr>
-<tr>
-<td><p><span class="term"><em class="parameter"><code>position</code></em> :</span></p></td>
-<td>The horizontal position <em class="parameter"><code>self</code></em> is being set to</td>
-</tr>
-</tbody>
+<tbody><tr>
+<td class="parameter_name"><p>self</p></td>
+<td class="parameter_description"><p>a <a class="link" href="GESTitleClip.html" title="GESTitleClip"><span class="type">GESTitleClip</span></a></p></td>
+<td class="parameter_annotations"> </td>
+</tr></tbody>
 </table></div>
+</div>
+<div class="refsect3">
+<a name="id-1.4.3.10.17.6"></a><h4>Returns</h4>
+<p> The horizontal position used by <em class="parameter"><code>self</code></em>
+.</p>
+<p></p>
+</div>
 </div>
 <hr>
 <div class="refsect2">
-<a name="ges-title-clip-set-ypos"></a><h3>ges_title_clip_set_ypos ()</h3>
-<pre class="programlisting"><span class="returnvalue">void</span>                ges_title_clip_set_ypos             (<em class="parameter"><code><a class="link" href="GESTitleClip.html" title="GESTitleClip"><span class="type">GESTitleClip</span></a> *self</code></em>,
-                                                         <em class="parameter"><code><a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gdouble"><span class="type">gdouble</span></a> position</code></em>);</pre>
-<p>
-Sets the vertical position of the text.
-</p>
-<div class="variablelist"><table border="0" class="variablelist">
+<a name="ges-title-clip-get-ypos"></a><h3>ges_title_clip_get_ypos ()</h3>
+<pre class="programlisting">const <a href="https://developer.gnome.org/glib/unstable/glib-Basic-Types.html#gdouble"><span class="returnvalue">gdouble</span></a>
+ges_title_clip_get_ypos (<em class="parameter"><code><a class="link" href="GESTitleClip.html" title="GESTitleClip"><span class="type">GESTitleClip</span></a> *self</code></em>);</pre>
+<p>Get the vertical position used by <em class="parameter"><code>self</code></em>
+.</p>
+<div class="refsect3">
+<a name="id-1.4.3.10.18.5"></a><h4>Parameters</h4>
+<div class="informaltable"><table width="100%" border="0">
 <colgroup>
-<col align="left" valign="top">
-<col>
+<col width="150px" class="parameters_name">
+<col class="parameters_description">
+<col width="200px" class="parameters_annotations">
 </colgroup>
-<tbody>
-<tr>
-<td><p><span class="term"><em class="parameter"><code>self</code></em> :</span></p></td>
-<td>the <a class="link" href="GESTitleClip.html" title="GESTitleClip"><span class="type">GESTitleClip</span></a>* to set</td>
-</tr>
-<tr>
-<td><p><span class="term"><em class="parameter"><code>position</code></em> :</span></p></td>
-<td>The vertical position <em class="parameter"><code>self</code></em> is being set to</td>
-</tr>
-</tbody>
+<tbody><tr>
+<td class="parameter_name"><p>self</p></td>
+<td class="parameter_description"><p>a <a class="link" href="GESTitleClip.html" title="GESTitleClip"><span class="type">GESTitleClip</span></a></p></td>
+<td class="parameter_annotations"> </td>
+</tr></tbody>
 </table></div>
 </div>
-<hr>
-<div class="refsect2">
-<a name="ges-title-clip-get-text"></a><h3>ges_title_clip_get_text ()</h3>
-<pre class="programlisting">const <a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gchar"><span class="returnvalue">gchar</span></a> *       ges_title_clip_get_text             (<em class="parameter"><code><a class="link" href="GESTitleClip.html" title="GESTitleClip"><span class="type">GESTitleClip</span></a> *self</code></em>);</pre>
-<p>
-Get the text currently set on <em class="parameter"><code>self</code></em>.
-</p>
-<div class="variablelist"><table border="0" class="variablelist">
-<colgroup>
-<col align="left" valign="top">
-<col>
-</colgroup>
-<tbody>
-<tr>
-<td><p><span class="term"><em class="parameter"><code>self</code></em> :</span></p></td>
-<td>a <a class="link" href="GESTitleClip.html" title="GESTitleClip"><span class="type">GESTitleClip</span></a>
-</td>
-</tr>
-<tr>
-<td><p><span class="term"><span class="emphasis"><em>Returns</em></span> :</span></p></td>
-<td>The text currently set on <em class="parameter"><code>self</code></em>.</td>
-</tr>
-</tbody>
-</table></div>
+<div class="refsect3">
+<a name="id-1.4.3.10.18.6"></a><h4>Returns</h4>
+<p> The vertical position used by <em class="parameter"><code>self</code></em>
+.</p>
+<p></p>
 </div>
-<hr>
-<div class="refsect2">
-<a name="ges-title-clip-get-font-desc"></a><h3>ges_title_clip_get_font_desc ()</h3>
-<pre class="programlisting">const <a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gchar"><span class="returnvalue">gchar</span></a> *       ges_title_clip_get_font_desc        (<em class="parameter"><code><a class="link" href="GESTitleClip.html" title="GESTitleClip"><span class="type">GESTitleClip</span></a> *self</code></em>);</pre>
-<p>
-Get the pango font description used by <em class="parameter"><code>self</code></em>.
-</p>
-<div class="variablelist"><table border="0" class="variablelist">
-<colgroup>
-<col align="left" valign="top">
-<col>
-</colgroup>
-<tbody>
-<tr>
-<td><p><span class="term"><em class="parameter"><code>self</code></em> :</span></p></td>
-<td>a <a class="link" href="GESTitleClip.html" title="GESTitleClip"><span class="type">GESTitleClip</span></a>
-</td>
-</tr>
-<tr>
-<td><p><span class="term"><span class="emphasis"><em>Returns</em></span> :</span></p></td>
-<td>The pango font description used by <em class="parameter"><code>self</code></em>.</td>
-</tr>
-</tbody>
-</table></div>
 </div>
-<hr>
-<div class="refsect2">
-<a name="ges-title-clip-get-valignment"></a><h3>ges_title_clip_get_valignment ()</h3>
-<pre class="programlisting"><a class="link" href="ges-GES-Enums.html#GESTextVAlign" title="enum GESTextVAlign"><span class="returnvalue">GESTextVAlign</span></a>       ges_title_clip_get_valignment       (<em class="parameter"><code><a class="link" href="GESTitleClip.html" title="GESTitleClip"><span class="type">GESTitleClip</span></a> *self</code></em>);</pre>
-<p>
-Get the vertical aligment used by <em class="parameter"><code>self</code></em>.
-</p>
-<div class="variablelist"><table border="0" class="variablelist">
-<colgroup>
-<col align="left" valign="top">
-<col>
-</colgroup>
-<tbody>
-<tr>
-<td><p><span class="term"><em class="parameter"><code>self</code></em> :</span></p></td>
-<td>a <a class="link" href="GESTitleClip.html" title="GESTitleClip"><span class="type">GESTitleClip</span></a>
-</td>
-</tr>
-<tr>
-<td><p><span class="term"><span class="emphasis"><em>Returns</em></span> :</span></p></td>
-<td>The vertical aligment used by <em class="parameter"><code>self</code></em>.</td>
-</tr>
-</tbody>
-</table></div>
 </div>
-<hr>
+<div class="refsect1">
+<a name="GESTitleClip.other_details"></a><h2>Types and Values</h2>
 <div class="refsect2">
-<a name="ges-title-clip-get-halignment"></a><h3>ges_title_clip_get_halignment ()</h3>
-<pre class="programlisting"><a class="link" href="ges-GES-Enums.html#GESTextHAlign" title="enum GESTextHAlign"><span class="returnvalue">GESTextHAlign</span></a>       ges_title_clip_get_halignment       (<em class="parameter"><code><a class="link" href="GESTitleClip.html" title="GESTitleClip"><span class="type">GESTitleClip</span></a> *self</code></em>);</pre>
-<p>
-Get the horizontal aligment used by <em class="parameter"><code>self</code></em>.
-</p>
-<div class="variablelist"><table border="0" class="variablelist">
-<colgroup>
-<col align="left" valign="top">
-<col>
-</colgroup>
-<tbody>
-<tr>
-<td><p><span class="term"><em class="parameter"><code>self</code></em> :</span></p></td>
-<td>a <a class="link" href="GESTitleClip.html" title="GESTitleClip"><span class="type">GESTitleClip</span></a>
-</td>
-</tr>
-<tr>
-<td><p><span class="term"><span class="emphasis"><em>Returns</em></span> :</span></p></td>
-<td>The horizontal aligment used by <em class="parameter"><code>self</code></em>.</td>
-</tr>
-</tbody>
-</table></div>
-</div>
-<hr>
-<div class="refsect2">
-<a name="ges-title-clip-get-text-color"></a><h3>ges_title_clip_get_text_color ()</h3>
-<pre class="programlisting">const <a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#guint32"><span class="returnvalue">guint32</span></a>       ges_title_clip_get_text_color       (<em class="parameter"><code><a class="link" href="GESTitleClip.html" title="GESTitleClip"><span class="type">GESTitleClip</span></a> *self</code></em>);</pre>
-<p>
-Get the color used by <em class="parameter"><code>self</code></em>.
-</p>
-<div class="variablelist"><table border="0" class="variablelist">
-<colgroup>
-<col align="left" valign="top">
-<col>
-</colgroup>
-<tbody>
-<tr>
-<td><p><span class="term"><em class="parameter"><code>self</code></em> :</span></p></td>
-<td>a <a class="link" href="GESTitleClip.html" title="GESTitleClip"><span class="type">GESTitleClip</span></a>
-</td>
-</tr>
-<tr>
-<td><p><span class="term"><span class="emphasis"><em>Returns</em></span> :</span></p></td>
-<td>The color used by <em class="parameter"><code>self</code></em>.</td>
-</tr>
-</tbody>
-</table></div>
-</div>
-<hr>
-<div class="refsect2">
-<a name="ges-title-clip-get-background-color"></a><h3>ges_title_clip_get_background_color ()</h3>
-<pre class="programlisting">const <a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#guint32"><span class="returnvalue">guint32</span></a>       ges_title_clip_get_background_color (<em class="parameter"><code><a class="link" href="GESTitleClip.html" title="GESTitleClip"><span class="type">GESTitleClip</span></a> *self</code></em>);</pre>
-<p>
-Get the background used by <em class="parameter"><code>self</code></em>.
-</p>
-<div class="variablelist"><table border="0" class="variablelist">
-<colgroup>
-<col align="left" valign="top">
-<col>
-</colgroup>
-<tbody>
-<tr>
-<td><p><span class="term"><em class="parameter"><code>self</code></em> :</span></p></td>
-<td>a <a class="link" href="GESTitleClip.html" title="GESTitleClip"><span class="type">GESTitleClip</span></a>
-</td>
-</tr>
-<tr>
-<td><p><span class="term"><span class="emphasis"><em>Returns</em></span> :</span></p></td>
-<td>The color used by <em class="parameter"><code>self</code></em>.</td>
-</tr>
-</tbody>
-</table></div>
-</div>
-<hr>
-<div class="refsect2">
-<a name="ges-title-clip-get-xpos"></a><h3>ges_title_clip_get_xpos ()</h3>
-<pre class="programlisting">const <a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gdouble"><span class="returnvalue">gdouble</span></a>       ges_title_clip_get_xpos             (<em class="parameter"><code><a class="link" href="GESTitleClip.html" title="GESTitleClip"><span class="type">GESTitleClip</span></a> *self</code></em>);</pre>
-<p>
-Get the horizontal position used by <em class="parameter"><code>self</code></em>.
-</p>
-<div class="variablelist"><table border="0" class="variablelist">
-<colgroup>
-<col align="left" valign="top">
-<col>
-</colgroup>
-<tbody>
-<tr>
-<td><p><span class="term"><em class="parameter"><code>self</code></em> :</span></p></td>
-<td>a <a class="link" href="GESTitleClip.html" title="GESTitleClip"><span class="type">GESTitleClip</span></a>
-</td>
-</tr>
-<tr>
-<td><p><span class="term"><span class="emphasis"><em>Returns</em></span> :</span></p></td>
-<td>The horizontal position used by <em class="parameter"><code>self</code></em>.</td>
-</tr>
-</tbody>
-</table></div>
-</div>
-<hr>
-<div class="refsect2">
-<a name="ges-title-clip-get-ypos"></a><h3>ges_title_clip_get_ypos ()</h3>
-<pre class="programlisting">const <a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gdouble"><span class="returnvalue">gdouble</span></a>       ges_title_clip_get_ypos             (<em class="parameter"><code><a class="link" href="GESTitleClip.html" title="GESTitleClip"><span class="type">GESTitleClip</span></a> *self</code></em>);</pre>
-<p>
-Get the vertical position used by <em class="parameter"><code>self</code></em>.
-</p>
-<div class="variablelist"><table border="0" class="variablelist">
-<colgroup>
-<col align="left" valign="top">
-<col>
-</colgroup>
-<tbody>
-<tr>
-<td><p><span class="term"><em class="parameter"><code>self</code></em> :</span></p></td>
-<td>a <a class="link" href="GESTitleClip.html" title="GESTitleClip"><span class="type">GESTitleClip</span></a>
-</td>
-</tr>
-<tr>
-<td><p><span class="term"><span class="emphasis"><em>Returns</em></span> :</span></p></td>
-<td>The vertical position used by <em class="parameter"><code>self</code></em>.</td>
-</tr>
-</tbody>
-</table></div>
+<a name="GESTitleClip-struct"></a><h3>GESTitleClip</h3>
+<pre class="programlisting">typedef struct _GESTitleClip GESTitleClip;</pre>
+<p>Render stand-alone titles in GESLayer.</p>
 </div>
 </div>
 <div class="refsect1">
 <a name="GESTitleClip.property-details"></a><h2>Property Details</h2>
 <div class="refsect2">
-<a name="GESTitleClip--background"></a><h3>The <code class="literal">"background"</code> property</h3>
-<pre class="programlisting">  "background"               <a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#guint"><span class="type">guint</span></a>                 : Read / Write / Construct</pre>
-<p>
-The background of the text
-</p>
+<a name="GESTitleClip--background"></a><h3>The <code class="literal">“background”</code> property</h3>
+<pre class="programlisting">  “background”               <a href="https://developer.gnome.org/glib/unstable/glib-Basic-Types.html#guint"><span class="type">guint</span></a></pre>
+<p>The background of the text</p>
+<p>Flags: Read / Write / Construct</p>
 <p>Default value: 4294967295</p>
 </div>
 <hr>
 <div class="refsect2">
-<a name="GESTitleClip--color"></a><h3>The <code class="literal">"color"</code> property</h3>
-<pre class="programlisting">  "color"                    <a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#guint"><span class="type">guint</span></a>                 : Read / Write / Construct</pre>
-<p>
-The color of the text
-</p>
+<a name="GESTitleClip--color"></a><h3>The <code class="literal">“color”</code> property</h3>
+<pre class="programlisting">  “color”                    <a href="https://developer.gnome.org/glib/unstable/glib-Basic-Types.html#guint"><span class="type">guint</span></a></pre>
+<p>The color of the text</p>
+<p>Flags: Read / Write / Construct</p>
 <p>Default value: 4294967295</p>
 </div>
 <hr>
 <div class="refsect2">
-<a name="GESTitleClip--font-desc"></a><h3>The <code class="literal">"font-desc"</code> property</h3>
-<pre class="programlisting">  "font-desc"                <a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gchar"><span class="type">gchar</span></a>*                : Read / Write / Construct</pre>
-<p>
-Pango font description string
-</p>
+<a name="GESTitleClip--font-desc"></a><h3>The <code class="literal">“font-desc”</code> property</h3>
+<pre class="programlisting">  “font-desc”                <a href="https://developer.gnome.org/glib/unstable/glib-Basic-Types.html#gchar"><span class="type">gchar</span></a> *</pre>
+<p>Pango font description string</p>
+<p>Flags: Read / Write / Construct</p>
 <p>Default value: "Serif 36"</p>
 </div>
 <hr>
 <div class="refsect2">
-<a name="GESTitleClip--halignment"></a><h3>The <code class="literal">"halignment"</code> property</h3>
-<pre class="programlisting">  "halignment"               <a class="link" href="ges-GES-Enums.html#GESTextHAlign" title="enum GESTextHAlign"><span class="type">GESTextHAlign</span></a>         : Read / Write / Construct</pre>
-<p>
-Horizontal alignment of the text
-</p>
-<p>Default value: center</p>
+<a name="GESTitleClip--halignment"></a><h3>The <code class="literal">“halignment”</code> property</h3>
+<pre class="programlisting">  “halignment”               <a class="link" href="ges-GES-Enums.html#GESTextHAlign" title="enum GESTextHAlign"><span class="type">GESTextHAlign</span></a></pre>
+<p>Horizontal alignment of the text</p>
+<p>Flags: Read / Write / Construct</p>
+<p>Default value: GES_TEXT_HALIGN_CENTER</p>
 </div>
 <hr>
 <div class="refsect2">
-<a name="GESTitleClip--text"></a><h3>The <code class="literal">"text"</code> property</h3>
-<pre class="programlisting">  "text"                     <a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gchar"><span class="type">gchar</span></a>*                : Read / Write / Construct</pre>
-<p>
-The text to diplay
-</p>
+<a name="GESTitleClip--text"></a><h3>The <code class="literal">“text”</code> property</h3>
+<pre class="programlisting">  “text”                     <a href="https://developer.gnome.org/glib/unstable/glib-Basic-Types.html#gchar"><span class="type">gchar</span></a> *</pre>
+<p>The text to diplay</p>
+<p>Flags: Read / Write / Construct</p>
 <p>Default value: ""</p>
 </div>
 <hr>
 <div class="refsect2">
-<a name="GESTitleClip--valignment"></a><h3>The <code class="literal">"valignment"</code> property</h3>
-<pre class="programlisting">  "valignment"               <a class="link" href="ges-GES-Enums.html#GESTextVAlign" title="enum GESTextVAlign"><span class="type">GESTextVAlign</span></a>         : Read / Write / Construct</pre>
-<p>
-Vertical alignent of the text
-</p>
-<p>Default value: baseline</p>
+<a name="GESTitleClip--valignment"></a><h3>The <code class="literal">“valignment”</code> property</h3>
+<pre class="programlisting">  “valignment”               <a class="link" href="ges-GES-Enums.html#GESTextVAlign" title="enum GESTextVAlign"><span class="type">GESTextVAlign</span></a></pre>
+<p>Vertical alignent of the text</p>
+<p>Flags: Read / Write / Construct</p>
+<p>Default value: GES_TEXT_VALIGN_BASELINE</p>
 </div>
 <hr>
 <div class="refsect2">
-<a name="GESTitleClip--xpos"></a><h3>The <code class="literal">"xpos"</code> property</h3>
-<pre class="programlisting">  "xpos"                     <a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gdouble"><span class="type">gdouble</span></a>               : Read / Write / Construct</pre>
-<p>
-The horizontal position of the text
-</p>
+<a name="GESTitleClip--xpos"></a><h3>The <code class="literal">“xpos”</code> property</h3>
+<pre class="programlisting">  “xpos”                     <a href="https://developer.gnome.org/glib/unstable/glib-Basic-Types.html#gdouble"><span class="type">gdouble</span></a></pre>
+<p>The horizontal position of the text</p>
+<p>Flags: Read / Write / Construct</p>
 <p>Allowed values: [0,1]</p>
 <p>Default value: 0.5</p>
 </div>
 <hr>
 <div class="refsect2">
-<a name="GESTitleClip--ypos"></a><h3>The <code class="literal">"ypos"</code> property</h3>
-<pre class="programlisting">  "ypos"                     <a href="http://library.gnome.org/devel/glib/unstable/glib-Basic-Types.html#gdouble"><span class="type">gdouble</span></a>               : Read / Write / Construct</pre>
-<p>
-The vertical position of the text
-</p>
+<a name="GESTitleClip--ypos"></a><h3>The <code class="literal">“ypos”</code> property</h3>
+<pre class="programlisting">  “ypos”                     <a href="https://developer.gnome.org/glib/unstable/glib-Basic-Types.html#gdouble"><span class="type">gdouble</span></a></pre>
+<p>The vertical position of the text</p>
+<p>Flags: Read / Write / Construct</p>
 <p>Allowed values: [0,1]</p>
 <p>Default value: 0.5</p>
 </div>
@@ -621,6 +840,6 @@ The vertical position of the text
 </div>
 <div class="footer">
 <hr>
-          Generated by GTK-Doc V1.19</div>
+          Generated by GTK-Doc V1.21</div>
 </body>
 </html>

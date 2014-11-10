@@ -3,7 +3,7 @@ AC_PREREQ(2.62)
 dnl initialize autoconf
 dnl when going to/from release please set the nano (fourth number) right !
 dnl releases only do Wall, cvs and prerelease does Werror too
-AC_INIT(GStreamer Editing Services, 1.2.1,
+AC_INIT(GStreamer Editing Services, 1.4.0,
     http://bugzilla.gnome.org/enter_bug.cgi?product=GStreamer,
     gstreamer-editing-services)
 
@@ -54,8 +54,8 @@ AC_SUBST(GST_API_VERSION)
 AS_LIBTOOL(GST, 0, 0, 0)
 
 dnl *** required versions of GStreamer stuff ***
-GST_REQ=1.2.0
-GSTPB_REQ=1.2.0
+GST_REQ=1.4.0
+GSTPB_REQ=1.4.0
 
 dnl *** autotools stuff ****
 
@@ -147,6 +147,24 @@ PKG_CHECK_MODULES(PYGOBJECT, pygobject-3.0 >= $PYGOBJECT_REQ,
   ], HAVE_PYGOBJECT=no)
 
 AM_CONDITIONAL(WITH_PYTHON, [test "x$HAVE_PYGOBJECT" = "xyes"])
+
+dnl check for pygobject
+PKG_CHECK_MODULES(GST_VALIDATE, gst-validate-1.0 >= 1.0.0.0,
+  [
+    HAVE_GST_VALIDATE=yes
+    AC_DEFINE(HAVE_GST_VALIDATE, 1, [Define if build with gst-validate support])
+  ], HAVE_GST_VALIDATE=no)
+
+AC_SUBST(GST_VALIDATE_CFLAGS)
+AC_SUBST(GST_VALIDATE_LIBS)
+AM_CONDITIONAL(HAVE_GST_VALIDATE, [test "x$HAVE_GST_VALIDATE" = "xyes"])
+
+dnl needed for scenarios definition files
+GST_PREFIX="`$PKG_CONFIG --variable=prefix gstreamer-$GST_API_VERSION`"
+AC_SUBST(GST_PREFIX)
+GST_DATADIR="$GST_PREFIX/share"
+AC_DEFINE_UNQUOTED(GST_DATADIR, "$GST_DATADIR", [system wide data directory])
+
 
 dnl *** checks for libraries ***
 
@@ -290,7 +308,7 @@ AG_GST_SET_PLUGINDIR
 
 dnl define an ERROR_CFLAGS Makefile variable
 AG_GST_SET_ERROR_CFLAGS($GST_GIT, [-Wmissing-declarations -Wmissing-prototypes -Wredundant-decls -Wundef \
-				   -Wwrite-strings -Wformat-nonliteral -Wformat-security -Wold-style-definition \
+				   -Wwrite-strings -Wformat-security -Wold-style-definition \
 				   -Winit-self -Wmissing-include-dirs -Waddress -Waggregate-return -Wno-multichar \
 				   -Wnested-externs])
 
@@ -368,6 +386,7 @@ tests/Makefile
 tests/check/Makefile
 tests/benchmarks/Makefile
 tests/examples/Makefile
+tests/scenarios/Makefile
 tools/Makefile
 docs/Makefile
 docs/version.entities

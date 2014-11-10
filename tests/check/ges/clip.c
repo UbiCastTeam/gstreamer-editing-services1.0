@@ -181,9 +181,11 @@ GST_START_TEST (test_split_object)
   fail_unless (splitclip != clip);
 
   /* We own the only ref */
-  ASSERT_OBJECT_REFCOUNT (splitclip, "splitclip", 1);
-  /* 1 ref for the Clip, 1 ref for the Track and 1 ref for the timeline */
-  ASSERT_OBJECT_REFCOUNT (splittrackelement, "splittrackelement", 3);
+  ASSERT_OBJECT_REFCOUNT (splitclip, "1 ref for us + 1 for the timeline", 2);
+  /* 1 ref for the Clip, 1 ref for the Track and 2 ref for the timeline
+   * (1 for the "all_element" hashtable, another for the sequence of TrackElement*/
+  ASSERT_OBJECT_REFCOUNT (splittrackelement,
+      "1 ref for the Clip, 1 ref for the Track and 2 ref for the timeline", 4);
 
   check_destroyed (G_OBJECT (timeline), G_OBJECT (splitclip), clip,
       splittrackelement, NULL);
@@ -216,7 +218,7 @@ GST_START_TEST (test_clip_group_ungroup)
   assert_is_type (asset, GES_TYPE_ASSET);
 
   clip = ges_layer_add_asset (layer, asset, 0, 0, 10, GES_TRACK_TYPE_UNKNOWN);
-  ASSERT_OBJECT_REFCOUNT (clip, "1 layer", 1);
+  ASSERT_OBJECT_REFCOUNT (clip, "1 layer + 1 timeline.all_elements", 2);
   assert_equals_uint64 (_START (clip), 0);
   assert_equals_uint64 (_INPOINT (clip), 0);
   assert_equals_uint64 (_DURATION (clip), 10);
@@ -229,20 +231,23 @@ GST_START_TEST (test_clip_group_ungroup)
   assert_equals_uint64 (_START (clip), 0);
   assert_equals_uint64 (_INPOINT (clip), 0);
   assert_equals_uint64 (_DURATION (clip), 10);
-  ASSERT_OBJECT_REFCOUNT (clip, "1 for the layer + 1 in containers list", 2);
+  ASSERT_OBJECT_REFCOUNT (clip, "1 for the layer + 1 for the timeline + "
+      "1 in containers list", 3);
 
   clip2 = containers->next->data;
   fail_if (clip2 == clip);
+  fail_unless (GES_TIMELINE_ELEMENT_TIMELINE (clip2) != NULL);
   assert_equals_int (g_list_length (GES_CONTAINER_CHILDREN (clip2)), 1);
   assert_equals_uint64 (_START (clip2), 0);
   assert_equals_uint64 (_INPOINT (clip2), 0);
   assert_equals_uint64 (_DURATION (clip2), 10);
-  ASSERT_OBJECT_REFCOUNT (clip2, "1 for the layer + 1 in containers list", 2);
+  ASSERT_OBJECT_REFCOUNT (clip2, "1 for the layer + 1 for the timeline +"
+      " 1 in containers list", 3);
 
   tmp = ges_track_get_elements (audio_track);
   assert_equals_int (g_list_length (tmp), 1);
   ASSERT_OBJECT_REFCOUNT (tmp->data, "1 for the track + 1 for the container "
-      "+ 1 for the timeline + 1 in tmp list", 4);
+      "+ 2 for the timeline + 1 in tmp list", 5);
   assert_equals_int (ges_track_element_get_track_type (tmp->data),
       GES_TRACK_TYPE_AUDIO);
   assert_equals_int (ges_clip_get_supported_formats (GES_CLIP
@@ -251,7 +256,7 @@ GST_START_TEST (test_clip_group_ungroup)
   tmp = ges_track_get_elements (video_track);
   assert_equals_int (g_list_length (tmp), 1);
   ASSERT_OBJECT_REFCOUNT (tmp->data, "1 for the track + 1 for the container "
-      "+ 1 for the timeline + 1 in tmp list", 4);
+      "+ 2 for the timeline + 1 in tmp list", 5);
   assert_equals_int (ges_track_element_get_track_type (tmp->data),
       GES_TRACK_TYPE_VIDEO);
   assert_equals_int (ges_clip_get_supported_formats (GES_CLIP
@@ -302,7 +307,7 @@ GST_START_TEST (test_clip_group_ungroup)
   tmp = ges_track_get_elements (video_track);
   assert_equals_int (g_list_length (tmp), 1);
   ASSERT_OBJECT_REFCOUNT (tmp->data, "1 for the track + 1 for the container "
-      "+ 1 for the timeline + 1 in tmp list", 4);
+      "+ 2 for the timeline + 1 in tmp list", 5);
   assert_equals_int (ges_track_element_get_track_type (tmp->data),
       GES_TRACK_TYPE_VIDEO);
   fail_unless (GES_CONTAINER (ges_timeline_element_get_parent (tmp->data)) ==
@@ -356,6 +361,146 @@ GST_START_TEST (test_clip_refcount_remove_child)
 
 GST_END_TEST;
 
+GST_START_TEST (test_clip_find_track_element)
+{
+  GESClip *clip;
+  GList *foundelements;
+  GESTimeline *timeline;
+  GESTrack *track, *track1, *track2;
+
+  GESTrackElement *effect, *effect1, *effect2, *foundelem;
+
+  ges_init ();
+
+  clip = GES_CLIP (ges_test_clip_new ());
+  track = GES_TRACK (ges_audio_track_new ());
+  track1 = GES_TRACK (ges_audio_track_new ());
+  track2 = GES_TRACK (ges_video_track_new ());
+
+  timeline = ges_timeline_new ();
+  fail_unless (ges_timeline_add_track (timeline, track));
+  fail_unless (ges_timeline_add_track (timeline, track1));
+  fail_unless (ges_timeline_add_track (timeline, track2));
+
+  effect = GES_TRACK_ELEMENT (ges_effect_new ("identity"));
+  fail_unless (ges_track_add_element (track, effect));
+  fail_unless (ges_container_add (GES_CONTAINER (clip),
+          GES_TIMELINE_ELEMENT (effect)));
+
+  effect1 = GES_TRACK_ELEMENT (ges_effect_new ("identity"));
+  fail_unless (ges_track_add_element (track1, effect1));
+  fail_unless (ges_container_add (GES_CONTAINER (clip),
+          GES_TIMELINE_ELEMENT (effect1)));
+
+  effect2 = GES_TRACK_ELEMENT (ges_effect_new ("identity"));
+  fail_unless (ges_track_add_element (track2, effect2));
+  fail_unless (ges_container_add (GES_CONTAINER (clip),
+          GES_TIMELINE_ELEMENT (effect2)));
+
+  foundelem = ges_clip_find_track_element (clip, track, G_TYPE_NONE);
+  fail_unless (foundelem == effect);
+  gst_object_unref (foundelem);
+
+  foundelem = ges_clip_find_track_element (clip, NULL, GES_TYPE_SOURCE);
+  fail_unless (foundelem == NULL);
+
+  foundelements = ges_clip_find_track_elements (clip, NULL,
+      GES_TRACK_TYPE_AUDIO, G_TYPE_NONE);
+  fail_unless_equals_int (g_list_length (foundelements), 2);
+  g_list_free_full (foundelements, gst_object_unref);
+
+  foundelements = ges_clip_find_track_elements (clip, NULL,
+      GES_TRACK_TYPE_VIDEO, G_TYPE_NONE);
+  fail_unless_equals_int (g_list_length (foundelements), 1);
+  g_list_free_full (foundelements, gst_object_unref);
+
+  foundelements = ges_clip_find_track_elements (clip, track,
+      GES_TRACK_TYPE_VIDEO, G_TYPE_NONE);
+  fail_unless_equals_int (g_list_length (foundelements), 2);
+  fail_unless (g_list_find (foundelements, effect2) != NULL,
+      "In the video track");
+  fail_unless (g_list_find (foundelements, effect2) != NULL, "In 'track'");
+  g_list_free_full (foundelements, gst_object_unref);
+
+  gst_object_unref (timeline);
+}
+
+GST_END_TEST;
+
+GST_START_TEST (test_effects_priorities)
+{
+  GESClip *clip;
+  GESTimeline *timeline;
+  GESTrack *audio_track, *video_track;
+  GESLayer *layer, *layer1;
+
+  GESTrackElement *effect, *effect1, *effect2;
+
+  ges_init ();
+
+  clip = GES_CLIP (ges_test_clip_new ());
+  audio_track = GES_TRACK (ges_audio_track_new ());
+  video_track = GES_TRACK (ges_video_track_new ());
+
+  timeline = ges_timeline_new ();
+  fail_unless (ges_timeline_add_track (timeline, audio_track));
+  fail_unless (ges_timeline_add_track (timeline, video_track));
+
+  layer = ges_timeline_append_layer (timeline);
+  layer1 = ges_timeline_append_layer (timeline);
+
+  ges_layer_add_clip (layer, clip);
+
+  effect = GES_TRACK_ELEMENT (ges_effect_new ("agingtv"));
+  fail_unless (ges_container_add (GES_CONTAINER (clip),
+          GES_TIMELINE_ELEMENT (effect)));
+
+  effect1 = GES_TRACK_ELEMENT (ges_effect_new ("agingtv"));
+  fail_unless (ges_container_add (GES_CONTAINER (clip),
+          GES_TIMELINE_ELEMENT (effect1)));
+
+  effect2 = GES_TRACK_ELEMENT (ges_effect_new ("agingtv"));
+  fail_unless (ges_container_add (GES_CONTAINER (clip),
+          GES_TIMELINE_ELEMENT (effect2)));
+
+  fail_unless_equals_int (MIN_GNL_PRIO + 0, _PRIORITY (effect));
+  fail_unless_equals_int (MIN_GNL_PRIO + 1, _PRIORITY (effect1));
+  fail_unless_equals_int (MIN_GNL_PRIO + 2, _PRIORITY (effect2));
+
+  fail_unless (ges_clip_set_top_effect_priority (clip, GES_BASE_EFFECT (effect),
+          2));
+  fail_unless_equals_int (MIN_GNL_PRIO + 0, _PRIORITY (effect1));
+  fail_unless_equals_int (MIN_GNL_PRIO + 1, _PRIORITY (effect2));
+  fail_unless_equals_int (MIN_GNL_PRIO + 2, _PRIORITY (effect));
+
+  fail_unless (ges_clip_set_top_effect_priority (clip, GES_BASE_EFFECT (effect),
+          0));
+  fail_unless_equals_int (MIN_GNL_PRIO + 0, _PRIORITY (effect));
+  fail_unless_equals_int (MIN_GNL_PRIO + 1, _PRIORITY (effect1));
+  fail_unless_equals_int (MIN_GNL_PRIO + 2, _PRIORITY (effect2));
+
+  fail_unless (ges_clip_move_to_layer (clip, layer1));
+  fail_unless_equals_int (LAYER_HEIGHT + MIN_GNL_PRIO + 0, _PRIORITY (effect));
+  fail_unless_equals_int (LAYER_HEIGHT + MIN_GNL_PRIO + 1, _PRIORITY (effect1));
+  fail_unless_equals_int (LAYER_HEIGHT + MIN_GNL_PRIO + 2, _PRIORITY (effect2));
+
+  fail_unless (ges_clip_set_top_effect_priority (clip, GES_BASE_EFFECT (effect),
+          2));
+  fail_unless_equals_int (LAYER_HEIGHT + MIN_GNL_PRIO + 0, _PRIORITY (effect1));
+  fail_unless_equals_int (LAYER_HEIGHT + MIN_GNL_PRIO + 1, _PRIORITY (effect2));
+  fail_unless_equals_int (LAYER_HEIGHT + MIN_GNL_PRIO + 2, _PRIORITY (effect));
+
+  fail_unless (ges_clip_set_top_effect_priority (clip, GES_BASE_EFFECT (effect),
+          0));
+  fail_unless_equals_int (LAYER_HEIGHT + MIN_GNL_PRIO + 0, _PRIORITY (effect));
+  fail_unless_equals_int (LAYER_HEIGHT + MIN_GNL_PRIO + 1, _PRIORITY (effect1));
+  fail_unless_equals_int (LAYER_HEIGHT + MIN_GNL_PRIO + 2, _PRIORITY (effect2));
+
+  gst_object_unref (timeline);
+}
+
+GST_END_TEST;
+
 static Suite *
 ges_suite (void)
 {
@@ -368,6 +513,8 @@ ges_suite (void)
   tcase_add_test (tc_chain, test_split_object);
   tcase_add_test (tc_chain, test_clip_group_ungroup);
   tcase_add_test (tc_chain, test_clip_refcount_remove_child);
+  tcase_add_test (tc_chain, test_clip_find_track_element);
+  tcase_add_test (tc_chain, test_effects_priorities);
 
   return s;
 }
