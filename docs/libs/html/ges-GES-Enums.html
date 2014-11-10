@@ -2,30 +2,26 @@
 <html>
 <head>
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-<title>GES Enums</title>
+<title>GStreamer Editing Services 1.3.90 Reference Manual: GES Enums</title>
 <meta name="generator" content="DocBook XSL Stylesheets V1.78.1">
-<link rel="home" href="index.html" title="GStreamer Editing Services 1.2.1 Reference Manual">
+<link rel="home" href="index.html" title="GStreamer Editing Services 1.3.90 Reference Manual">
 <link rel="up" href="ch01.html" title="GStreamer Editing Services Overview">
 <link rel="prev" href="ges-Initialization.html" title="Initialization">
 <link rel="next" href="ges-GES-GErrors.html" title="GES GErrors">
-<meta name="generator" content="GTK-Doc V1.19 (XML mode)">
+<meta name="generator" content="GTK-Doc V1.21 (XML mode)">
 <link rel="stylesheet" href="style.css" type="text/css">
 </head>
 <body bgcolor="white" text="black" link="#0000FF" vlink="#840084" alink="#0000FF">
-<table class="navigation" id="top" width="100%" summary="Navigation header" cellpadding="2" cellspacing="2">
-<tr valign="middle">
-<td><a accesskey="p" href="ges-Initialization.html"><img src="left.png" width="24" height="24" border="0" alt="Prev"></a></td>
-<td><a accesskey="u" href="ch01.html"><img src="up.png" width="24" height="24" border="0" alt="Up"></a></td>
-<td><a accesskey="h" href="index.html"><img src="home.png" width="24" height="24" border="0" alt="Home"></a></td>
-<th width="100%" align="center">GStreamer Editing Services 1.2.1 Reference Manual</th>
-<td><a accesskey="n" href="ges-GES-GErrors.html"><img src="right.png" width="24" height="24" border="0" alt="Next"></a></td>
-</tr>
-<tr><td colspan="5" class="shortcuts">
-<a href="#ges-GES-Enums.synopsis" class="shortcut">Top</a>
-                   | 
-                  <a href="#ges-GES-Enums.description" class="shortcut">Description</a>
-</td></tr>
-</table>
+<table class="navigation" id="top" width="100%" summary="Navigation header" cellpadding="2" cellspacing="5"><tr valign="middle">
+<td width="100%" align="left" class="shortcuts">
+<a href="#" class="shortcut">Top</a><span id="nav_description">  <span class="dim">|</span> 
+                  <a href="#ges-GES-Enums.description" class="shortcut">Description</a></span>
+</td>
+<td><a accesskey="h" href="index.html"><img src="home.png" width="16" height="16" border="0" alt="Home"></a></td>
+<td><a accesskey="u" href="ch01.html"><img src="up.png" width="16" height="16" border="0" alt="Up"></a></td>
+<td><a accesskey="p" href="ges-Initialization.html"><img src="left.png" width="16" height="16" border="0" alt="Prev"></a></td>
+<td><a accesskey="n" href="ges-GES-GErrors.html"><img src="right.png" width="16" height="16" border="0" alt="Next"></a></td>
+</tr></table>
 <div class="refentry">
 <a name="ges-GES-Enums"></a><div class="titlepage"></div>
 <div class="refnamediv"><table width="100%"><tr>
@@ -33,572 +29,700 @@
 <h2><span class="refentrytitle"><a name="ges-GES-Enums.top_of_page"></a>GES Enums</span></h2>
 <p>GES Enums — Various enums for the Gstreamer Editing Services</p>
 </td>
-<td valign="top" align="right"></td>
+<td class="gallery_image" valign="top" align="right"></td>
 </tr></table></div>
-<div class="refsynopsisdiv">
-<a name="ges-GES-Enums.synopsis"></a><h2>Synopsis</h2>
-<pre class="synopsis">
-#include &lt;ges/ges.h&gt;
-
-enum                <a class="link" href="ges-GES-Enums.html#GESTrackType" title="enum GESTrackType">GESTrackType</a>;
-enum                <a class="link" href="ges-GES-Enums.html#GESVideoStandardTransitionType" title="enum GESVideoStandardTransitionType">GESVideoStandardTransitionType</a>;
-enum                <a class="link" href="ges-GES-Enums.html#GESTextHAlign" title="enum GESTextHAlign">GESTextHAlign</a>;
-#define             <a class="link" href="ges-GES-Enums.html#DEFAULT-HALIGNMENT:CAPS" title="DEFAULT_HALIGNMENT">DEFAULT_HALIGNMENT</a>
-enum                <a class="link" href="ges-GES-Enums.html#GESTextVAlign" title="enum GESTextVAlign">GESTextVAlign</a>;
-#define             <a class="link" href="ges-GES-Enums.html#DEFAULT-VALIGNMENT:CAPS" title="DEFAULT_VALIGNMENT">DEFAULT_VALIGNMENT</a>
-enum                <a class="link" href="ges-GES-Enums.html#GESVideoTestPattern" title="enum GESVideoTestPattern">GESVideoTestPattern</a>;
-enum                <a class="link" href="ges-GES-Enums.html#GESPipelineFlags" title="enum GESPipelineFlags">GESPipelineFlags</a>;
-enum                <a class="link" href="ges-GES-Enums.html#GESEdge" title="enum GESEdge">GESEdge</a>;
-enum                <a class="link" href="ges-GES-Enums.html#GESEditMode" title="enum GESEditMode">GESEditMode</a>;
-enum                <a class="link" href="ges-GES-Enums.html#GESMetaFlag" title="enum GESMetaFlag">GESMetaFlag</a>;
+<div class="refsect1">
+<a name="ges-GES-Enums.other"></a><h2>Types and Values</h2>
+<div class="informaltable"><table width="100%" border="0">
+<colgroup>
+<col width="150px" class="name">
+<col class="description">
+</colgroup>
+<tbody>
+<tr>
+<td class="datatype_keyword">enum</td>
+<td class="function_name"><a class="link" href="ges-GES-Enums.html#GESTrackType" title="enum GESTrackType">GESTrackType</a></td>
+</tr>
+<tr>
+<td class="datatype_keyword">enum</td>
+<td class="function_name"><a class="link" href="ges-GES-Enums.html#GESVideoStandardTransitionType" title="enum GESVideoStandardTransitionType">GESVideoStandardTransitionType</a></td>
+</tr>
+<tr>
+<td class="datatype_keyword">enum</td>
+<td class="function_name"><a class="link" href="ges-GES-Enums.html#GESTextHAlign" title="enum GESTextHAlign">GESTextHAlign</a></td>
+</tr>
+<tr>
+<td class="define_keyword">#define</td>
+<td class="function_name"><a class="link" href="ges-GES-Enums.html#DEFAULT-HALIGNMENT:CAPS" title="DEFAULT_HALIGNMENT">DEFAULT_HALIGNMENT</a></td>
+</tr>
+<tr>
+<td class="datatype_keyword">enum</td>
+<td class="function_name"><a class="link" href="ges-GES-Enums.html#GESTextVAlign" title="enum GESTextVAlign">GESTextVAlign</a></td>
+</tr>
+<tr>
+<td class="define_keyword">#define</td>
+<td class="function_name"><a class="link" href="ges-GES-Enums.html#DEFAULT-VALIGNMENT:CAPS" title="DEFAULT_VALIGNMENT">DEFAULT_VALIGNMENT</a></td>
+</tr>
+<tr>
+<td class="datatype_keyword">enum</td>
+<td class="function_name"><a class="link" href="ges-GES-Enums.html#GESVideoTestPattern" title="enum GESVideoTestPattern">GESVideoTestPattern</a></td>
+</tr>
+<tr>
+<td class="datatype_keyword">enum</td>
+<td class="function_name"><a class="link" href="ges-GES-Enums.html#GESPipelineFlags" title="enum GESPipelineFlags">GESPipelineFlags</a></td>
+</tr>
+<tr>
+<td class="datatype_keyword">enum</td>
+<td class="function_name"><a class="link" href="ges-GES-Enums.html#GESEdge" title="enum GESEdge">GESEdge</a></td>
+</tr>
+<tr>
+<td class="datatype_keyword">enum</td>
+<td class="function_name"><a class="link" href="ges-GES-Enums.html#GESEditMode" title="enum GESEditMode">GESEditMode</a></td>
+</tr>
+<tr>
+<td class="datatype_keyword">enum</td>
+<td class="function_name"><a class="link" href="ges-GES-Enums.html#GESMetaFlag" title="enum GESMetaFlag">GESMetaFlag</a></td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<div class="refsect1">
+<a name="ges-GES-Enums.includes"></a><h2>Includes</h2>
+<pre class="synopsis">#include &lt;ges/ges.h&gt;
 </pre>
 </div>
 <div class="refsect1">
 <a name="ges-GES-Enums.description"></a><h2>Description</h2>
 </div>
 <div class="refsect1">
-<a name="ges-GES-Enums.details"></a><h2>Details</h2>
+<a name="ges-GES-Enums.functions_details"></a><h2>Functions</h2>
+</div>
+<div class="refsect1">
+<a name="ges-GES-Enums.other_details"></a><h2>Types and Values</h2>
 <div class="refsect2">
 <a name="GESTrackType"></a><h3>enum GESTrackType</h3>
-<pre class="programlisting">typedef enum {
-  GES_TRACK_TYPE_UNKNOWN = 1 &lt;&lt; 0,
-  GES_TRACK_TYPE_AUDIO   = 1 &lt;&lt; 1,
-  GES_TRACK_TYPE_VIDEO   = 1 &lt;&lt; 2,
-  GES_TRACK_TYPE_TEXT    = 1 &lt;&lt; 3,
-  GES_TRACK_TYPE_CUSTOM  = 1 &lt;&lt; 4,
-} GESTrackType;
-</pre>
-<p>
-Types of content handled by a track. If the content is not one of
-<em class="parameter"><code>GES_TRACK_TYPE_AUDIO</code></em>, <em class="parameter"><code>GES_TRACK_TYPE_VIDEO</code></em> or <em class="parameter"><code>GES_TRACK_TYPE_TEXT</code></em>,
-the user of the <a class="link" href="GESTrack.html" title="GESTrack"><span class="type">GESTrack</span></a> must set the type to <em class="parameter"><code>GES_TRACK_TYPE_CUSTOM</code></em>.
-</p>
-<p>
-<em class="parameter"><code>GES_TRACK_TYPE_UNKNOWN</code></em> is for internal purposes and should not be used
-by users
-</p>
-<div class="variablelist"><table border="0" class="variablelist">
+<p>Types of content handled by a track. If the content is not one of
+<em class="parameter"><code>GES_TRACK_TYPE_AUDIO</code></em>
+, <em class="parameter"><code>GES_TRACK_TYPE_VIDEO</code></em>
+ or <em class="parameter"><code>GES_TRACK_TYPE_TEXT</code></em>
+,
+the user of the <a class="link" href="GESTrack.html" title="GESTrack"><span class="type">GESTrack</span></a> must set the type to <em class="parameter"><code>GES_TRACK_TYPE_CUSTOM</code></em>
+.</p>
+<p><em class="parameter"><code>GES_TRACK_TYPE_UNKNOWN</code></em>
+ is for internal purposes and should not be used
+by users</p>
+<div class="refsect3">
+<a name="id-1.2.6.7.2.5"></a><h4>Members</h4>
+<div class="informaltable"><table width="100%" border="0">
 <colgroup>
-<col align="left" valign="top">
-<col>
+<col width="300px" class="enum_members_name">
+<col class="enum_members_description">
+<col width="200px" class="enum_members_annotations">
 </colgroup>
 <tbody>
 <tr>
-<td><p><a name="GES-TRACK-TYPE-UNKNOWN:CAPS"></a><span class="term"><code class="literal">GES_TRACK_TYPE_UNKNOWN</code></span></p></td>
-<td>A track of unknown type (i.e. invalid)
+<td class="enum_member_name"><p><a name="GES-TRACK-TYPE-UNKNOWN:CAPS"></a>GES_TRACK_TYPE_UNKNOWN</p></td>
+<td class="enum_member_description">
+<p>A track of unknown type (i.e. invalid)</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 <tr>
-<td><p><a name="GES-TRACK-TYPE-AUDIO:CAPS"></a><span class="term"><code class="literal">GES_TRACK_TYPE_AUDIO</code></span></p></td>
-<td>An audio track
+<td class="enum_member_name"><p><a name="GES-TRACK-TYPE-AUDIO:CAPS"></a>GES_TRACK_TYPE_AUDIO</p></td>
+<td class="enum_member_description">
+<p>An audio track</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 <tr>
-<td><p><a name="GES-TRACK-TYPE-VIDEO:CAPS"></a><span class="term"><code class="literal">GES_TRACK_TYPE_VIDEO</code></span></p></td>
-<td>A video track
+<td class="enum_member_name"><p><a name="GES-TRACK-TYPE-VIDEO:CAPS"></a>GES_TRACK_TYPE_VIDEO</p></td>
+<td class="enum_member_description">
+<p>A video track</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 <tr>
-<td><p><a name="GES-TRACK-TYPE-TEXT:CAPS"></a><span class="term"><code class="literal">GES_TRACK_TYPE_TEXT</code></span></p></td>
-<td>A text (subtitle) track
+<td class="enum_member_name"><p><a name="GES-TRACK-TYPE-TEXT:CAPS"></a>GES_TRACK_TYPE_TEXT</p></td>
+<td class="enum_member_description">
+<p>A text (subtitle) track</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 <tr>
-<td><p><a name="GES-TRACK-TYPE-CUSTOM:CAPS"></a><span class="term"><code class="literal">GES_TRACK_TYPE_CUSTOM</code></span></p></td>
-<td>A custom-content track
+<td class="enum_member_name"><p><a name="GES-TRACK-TYPE-CUSTOM:CAPS"></a>GES_TRACK_TYPE_CUSTOM</p></td>
+<td class="enum_member_description">
+<p>A custom-content track</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 </tbody>
 </table></div>
+</div>
 </div>
 <hr>
 <div class="refsect2">
 <a name="GESVideoStandardTransitionType"></a><h3>enum GESVideoStandardTransitionType</h3>
-<pre class="programlisting">typedef enum {
-  GES_VIDEO_STANDARD_TRANSITION_TYPE_NONE = 0,
-  GES_VIDEO_STANDARD_TRANSITION_TYPE_BAR_WIPE_LR = 1,
-  GES_VIDEO_STANDARD_TRANSITION_TYPE_BAR_WIPE_TB = 2,
-  GES_VIDEO_STANDARD_TRANSITION_TYPE_BOX_WIPE_TL = 3,
-  GES_VIDEO_STANDARD_TRANSITION_TYPE_BOX_WIPE_TR = 4,
-  GES_VIDEO_STANDARD_TRANSITION_TYPE_BOX_WIPE_BR = 5,
-  GES_VIDEO_STANDARD_TRANSITION_TYPE_BOX_WIPE_BL = 6,
-  GES_VIDEO_STANDARD_TRANSITION_TYPE_FOUR_BOX_WIPE_CI = 7,
-  GES_VIDEO_STANDARD_TRANSITION_TYPE_FOUR_BOX_WIPE_CO = 8,
-  GES_VIDEO_STANDARD_TRANSITION_TYPE_BARNDOOR_V = 21,
-  GES_VIDEO_STANDARD_TRANSITION_TYPE_BARNDOOR_H = 22,
-  GES_VIDEO_STANDARD_TRANSITION_TYPE_BOX_WIPE_TC = 23,
-  GES_VIDEO_STANDARD_TRANSITION_TYPE_BOX_WIPE_RC = 24,
-  GES_VIDEO_STANDARD_TRANSITION_TYPE_BOX_WIPE_BC = 25,
-  GES_VIDEO_STANDARD_TRANSITION_TYPE_BOX_WIPE_LC = 26,
-  GES_VIDEO_STANDARD_TRANSITION_TYPE_DIAGONAL_TL = 41,
-  GES_VIDEO_STANDARD_TRANSITION_TYPE_DIAGONAL_TR = 42,
-  GES_VIDEO_STANDARD_TRANSITION_TYPE_BOWTIE_V = 43,
-  GES_VIDEO_STANDARD_TRANSITION_TYPE_BOWTIE_H = 44,
-  GES_VIDEO_STANDARD_TRANSITION_TYPE_BARNDOOR_DBL = 45,
-  GES_VIDEO_STANDARD_TRANSITION_TYPE_BARNDOOR_DTL = 46,
-  GES_VIDEO_STANDARD_TRANSITION_TYPE_MISC_DIAGONAL_DBD = 47,
-  GES_VIDEO_STANDARD_TRANSITION_TYPE_MISC_DIAGONAL_DD = 48,
-  GES_VIDEO_STANDARD_TRANSITION_TYPE_VEE_D = 61,
-  GES_VIDEO_STANDARD_TRANSITION_TYPE_VEE_L = 62,
-  GES_VIDEO_STANDARD_TRANSITION_TYPE_VEE_U = 63,
-  GES_VIDEO_STANDARD_TRANSITION_TYPE_VEE_R = 64,
-  GES_VIDEO_STANDARD_TRANSITION_TYPE_BARNVEE_D = 65,
-  GES_VIDEO_STANDARD_TRANSITION_TYPE_BARNVEE_L = 66,
-  GES_VIDEO_STANDARD_TRANSITION_TYPE_BARNVEE_U = 67,
-  GES_VIDEO_STANDARD_TRANSITION_TYPE_BARNVEE_R = 68,
-  GES_VIDEO_STANDARD_TRANSITION_TYPE_IRIS_RECT = 101,
-  GES_VIDEO_STANDARD_TRANSITION_TYPE_CLOCK_CW12 = 201,
-  GES_VIDEO_STANDARD_TRANSITION_TYPE_CLOCK_CW3 = 202,
-  GES_VIDEO_STANDARD_TRANSITION_TYPE_CLOCK_CW6 = 203,
-  GES_VIDEO_STANDARD_TRANSITION_TYPE_CLOCK_CW9 = 204,
-  GES_VIDEO_STANDARD_TRANSITION_TYPE_PINWHEEL_TBV = 205,
-  GES_VIDEO_STANDARD_TRANSITION_TYPE_PINWHEEL_TBH = 206,
-  GES_VIDEO_STANDARD_TRANSITION_TYPE_PINWHEEL_FB = 207,
-  GES_VIDEO_STANDARD_TRANSITION_TYPE_FAN_CT = 211,
-  GES_VIDEO_STANDARD_TRANSITION_TYPE_FAN_CR = 212,
-  GES_VIDEO_STANDARD_TRANSITION_TYPE_DOUBLEFAN_FOV = 213,
-  GES_VIDEO_STANDARD_TRANSITION_TYPE_DOUBLEFAN_FOH = 214,
-  GES_VIDEO_STANDARD_TRANSITION_TYPE_SINGLESWEEP_CWT = 221,
-  GES_VIDEO_STANDARD_TRANSITION_TYPE_SINGLESWEEP_CWR = 222,
-  GES_VIDEO_STANDARD_TRANSITION_TYPE_SINGLESWEEP_CWB = 223,
-  GES_VIDEO_STANDARD_TRANSITION_TYPE_SINGLESWEEP_CWL = 224,
-  GES_VIDEO_STANDARD_TRANSITION_TYPE_DOUBLESWEEP_PV = 225,
-  GES_VIDEO_STANDARD_TRANSITION_TYPE_DOUBLESWEEP_PD = 226,
-  GES_VIDEO_STANDARD_TRANSITION_TYPE_DOUBLESWEEP_OV = 227,
-  GES_VIDEO_STANDARD_TRANSITION_TYPE_DOUBLESWEEP_OH = 228,
-  GES_VIDEO_STANDARD_TRANSITION_TYPE_FAN_T = 231,
-  GES_VIDEO_STANDARD_TRANSITION_TYPE_FAN_R = 232,
-  GES_VIDEO_STANDARD_TRANSITION_TYPE_FAN_B = 233,
-  GES_VIDEO_STANDARD_TRANSITION_TYPE_FAN_L = 234,
-  GES_VIDEO_STANDARD_TRANSITION_TYPE_DOUBLEFAN_FIV = 235,
-  GES_VIDEO_STANDARD_TRANSITION_TYPE_DOUBLEFAN_FIH = 236,
-  GES_VIDEO_STANDARD_TRANSITION_TYPE_SINGLESWEEP_CWTL = 241,
-  GES_VIDEO_STANDARD_TRANSITION_TYPE_SINGLESWEEP_CWBL = 242,
-  GES_VIDEO_STANDARD_TRANSITION_TYPE_SINGLESWEEP_CWBR = 243,
-  GES_VIDEO_STANDARD_TRANSITION_TYPE_SINGLESWEEP_CWTR = 244,
-  GES_VIDEO_STANDARD_TRANSITION_TYPE_DOUBLESWEEP_PDTL = 245,
-  GES_VIDEO_STANDARD_TRANSITION_TYPE_DOUBLESWEEP_PDBL = 246,
-  GES_VIDEO_STANDARD_TRANSITION_TYPE_SALOONDOOR_T = 251,
-  GES_VIDEO_STANDARD_TRANSITION_TYPE_SALOONDOOR_L = 252,
-  GES_VIDEO_STANDARD_TRANSITION_TYPE_SALOONDOOR_B = 253,
-  GES_VIDEO_STANDARD_TRANSITION_TYPE_SALOONDOOR_R = 254,
-  GES_VIDEO_STANDARD_TRANSITION_TYPE_WINDSHIELD_R = 261,
-  GES_VIDEO_STANDARD_TRANSITION_TYPE_WINDSHIELD_U = 262,
-  GES_VIDEO_STANDARD_TRANSITION_TYPE_WINDSHIELD_V = 263,
-  GES_VIDEO_STANDARD_TRANSITION_TYPE_WINDSHIELD_H = 264,
-  GES_VIDEO_STANDARD_TRANSITION_TYPE_CROSSFADE = 512
-} GESVideoStandardTransitionType;
-</pre>
-<div class="variablelist"><table border="0" class="variablelist">
+<div class="refsect3">
+<a name="id-1.2.6.7.3.3"></a><h4>Members</h4>
+<div class="informaltable"><table width="100%" border="0">
 <colgroup>
-<col align="left" valign="top">
-<col>
+<col width="300px" class="enum_members_name">
+<col class="enum_members_description">
+<col width="200px" class="enum_members_annotations">
 </colgroup>
 <tbody>
 <tr>
-<td><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-NONE:CAPS"></a><span class="term"><code class="literal">GES_VIDEO_STANDARD_TRANSITION_TYPE_NONE</code></span></p></td>
-<td>Transition type has not been set,
+<td class="enum_member_name"><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-NONE:CAPS"></a>GES_VIDEO_STANDARD_TRANSITION_TYPE_NONE</p></td>
+<td class="enum_member_description">
+<p>Transition type has not been set,</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 <tr>
-<td><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-BAR-WIPE-LR:CAPS"></a><span class="term"><code class="literal">GES_VIDEO_STANDARD_TRANSITION_TYPE_BAR_WIPE_LR</code></span></p></td>
-<td>A bar moves from left to right,
+<td class="enum_member_name"><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-BAR-WIPE-LR:CAPS"></a>GES_VIDEO_STANDARD_TRANSITION_TYPE_BAR_WIPE_LR</p></td>
+<td class="enum_member_description">
+<p>A bar moves from left to right,</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 <tr>
-<td><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-BAR-WIPE-TB:CAPS"></a><span class="term"><code class="literal">GES_VIDEO_STANDARD_TRANSITION_TYPE_BAR_WIPE_TB</code></span></p></td>
-<td>A bar moves from top to bottom,
+<td class="enum_member_name"><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-BAR-WIPE-TB:CAPS"></a>GES_VIDEO_STANDARD_TRANSITION_TYPE_BAR_WIPE_TB</p></td>
+<td class="enum_member_description">
+<p>A bar moves from top to bottom,</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 <tr>
-<td><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-BOX-WIPE-TL:CAPS"></a><span class="term"><code class="literal">GES_VIDEO_STANDARD_TRANSITION_TYPE_BOX_WIPE_TL</code></span></p></td>
-<td>A box expands from the upper-left corner to the lower-right corner,
+<td class="enum_member_name"><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-BOX-WIPE-TL:CAPS"></a>GES_VIDEO_STANDARD_TRANSITION_TYPE_BOX_WIPE_TL</p></td>
+<td class="enum_member_description">
+<p>A box expands from the upper-left corner to the lower-right corner,</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 <tr>
-<td><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-BOX-WIPE-TR:CAPS"></a><span class="term"><code class="literal">GES_VIDEO_STANDARD_TRANSITION_TYPE_BOX_WIPE_TR</code></span></p></td>
-<td>A box expands from the upper-right corner to the lower-left corner,
+<td class="enum_member_name"><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-BOX-WIPE-TR:CAPS"></a>GES_VIDEO_STANDARD_TRANSITION_TYPE_BOX_WIPE_TR</p></td>
+<td class="enum_member_description">
+<p>A box expands from the upper-right corner to the lower-left corner,</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 <tr>
-<td><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-BOX-WIPE-BR:CAPS"></a><span class="term"><code class="literal">GES_VIDEO_STANDARD_TRANSITION_TYPE_BOX_WIPE_BR</code></span></p></td>
-<td>A box expands from the lower-right corner to the upper-left corner,
+<td class="enum_member_name"><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-BOX-WIPE-BR:CAPS"></a>GES_VIDEO_STANDARD_TRANSITION_TYPE_BOX_WIPE_BR</p></td>
+<td class="enum_member_description">
+<p>A box expands from the lower-right corner to the upper-left corner,</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 <tr>
-<td><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-BOX-WIPE-BL:CAPS"></a><span class="term"><code class="literal">GES_VIDEO_STANDARD_TRANSITION_TYPE_BOX_WIPE_BL</code></span></p></td>
-<td>A box expands from the lower-left corner to the upper-right corner,
+<td class="enum_member_name"><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-BOX-WIPE-BL:CAPS"></a>GES_VIDEO_STANDARD_TRANSITION_TYPE_BOX_WIPE_BL</p></td>
+<td class="enum_member_description">
+<p>A box expands from the lower-left corner to the upper-right corner,</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 <tr>
-<td><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-FOUR-BOX-WIPE-CI:CAPS"></a><span class="term"><code class="literal">GES_VIDEO_STANDARD_TRANSITION_TYPE_FOUR_BOX_WIPE_CI</code></span></p></td>
-<td>A box shape expands from each of the four corners toward the center,
+<td class="enum_member_name"><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-FOUR-BOX-WIPE-CI:CAPS"></a>GES_VIDEO_STANDARD_TRANSITION_TYPE_FOUR_BOX_WIPE_CI</p></td>
+<td class="enum_member_description">
+<p>A box shape expands from each of the four corners toward the center,</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 <tr>
-<td><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-FOUR-BOX-WIPE-CO:CAPS"></a><span class="term"><code class="literal">GES_VIDEO_STANDARD_TRANSITION_TYPE_FOUR_BOX_WIPE_CO</code></span></p></td>
-<td>A box shape expands from the center of each quadrant toward the corners of each quadrant,
+<td class="enum_member_name"><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-FOUR-BOX-WIPE-CO:CAPS"></a>GES_VIDEO_STANDARD_TRANSITION_TYPE_FOUR_BOX_WIPE_CO</p></td>
+<td class="enum_member_description">
+<p>A box shape expands from the center of each quadrant toward the corners of each quadrant,</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 <tr>
-<td><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-BARNDOOR-V:CAPS"></a><span class="term"><code class="literal">GES_VIDEO_STANDARD_TRANSITION_TYPE_BARNDOOR_V</code></span></p></td>
-<td>A central, vertical line splits and expands toward the left and right edges,
+<td class="enum_member_name"><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-BARNDOOR-V:CAPS"></a>GES_VIDEO_STANDARD_TRANSITION_TYPE_BARNDOOR_V</p></td>
+<td class="enum_member_description">
+<p>A central, vertical line splits and expands toward the left and right edges,</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 <tr>
-<td><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-BARNDOOR-H:CAPS"></a><span class="term"><code class="literal">GES_VIDEO_STANDARD_TRANSITION_TYPE_BARNDOOR_H</code></span></p></td>
-<td>A central, horizontal line splits and expands toward the top and bottom edges,
+<td class="enum_member_name"><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-BARNDOOR-H:CAPS"></a>GES_VIDEO_STANDARD_TRANSITION_TYPE_BARNDOOR_H</p></td>
+<td class="enum_member_description">
+<p>A central, horizontal line splits and expands toward the top and bottom edges,</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 <tr>
-<td><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-BOX-WIPE-TC:CAPS"></a><span class="term"><code class="literal">GES_VIDEO_STANDARD_TRANSITION_TYPE_BOX_WIPE_TC</code></span></p></td>
-<td>A box expands from the top edge's midpoint to the bottom corners,
+<td class="enum_member_name"><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-BOX-WIPE-TC:CAPS"></a>GES_VIDEO_STANDARD_TRANSITION_TYPE_BOX_WIPE_TC</p></td>
+<td class="enum_member_description">
+<p>A box expands from the top edge's midpoint to the bottom corners,</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 <tr>
-<td><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-BOX-WIPE-RC:CAPS"></a><span class="term"><code class="literal">GES_VIDEO_STANDARD_TRANSITION_TYPE_BOX_WIPE_RC</code></span></p></td>
-<td>A box expands from the right edge's midpoint to the left corners,
+<td class="enum_member_name"><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-BOX-WIPE-RC:CAPS"></a>GES_VIDEO_STANDARD_TRANSITION_TYPE_BOX_WIPE_RC</p></td>
+<td class="enum_member_description">
+<p>A box expands from the right edge's midpoint to the left corners,</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 <tr>
-<td><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-BOX-WIPE-BC:CAPS"></a><span class="term"><code class="literal">GES_VIDEO_STANDARD_TRANSITION_TYPE_BOX_WIPE_BC</code></span></p></td>
-<td>A box expands from the bottom edge's midpoint to the top corners,
+<td class="enum_member_name"><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-BOX-WIPE-BC:CAPS"></a>GES_VIDEO_STANDARD_TRANSITION_TYPE_BOX_WIPE_BC</p></td>
+<td class="enum_member_description">
+<p>A box expands from the bottom edge's midpoint to the top corners,</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 <tr>
-<td><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-BOX-WIPE-LC:CAPS"></a><span class="term"><code class="literal">GES_VIDEO_STANDARD_TRANSITION_TYPE_BOX_WIPE_LC</code></span></p></td>
-<td>A box expands from the left edge's midpoint to the right corners,
+<td class="enum_member_name"><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-BOX-WIPE-LC:CAPS"></a>GES_VIDEO_STANDARD_TRANSITION_TYPE_BOX_WIPE_LC</p></td>
+<td class="enum_member_description">
+<p>A box expands from the left edge's midpoint to the right corners,</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 <tr>
-<td><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-DIAGONAL-TL:CAPS"></a><span class="term"><code class="literal">GES_VIDEO_STANDARD_TRANSITION_TYPE_DIAGONAL_TL</code></span></p></td>
-<td>A diagonal line moves from the upper-left corner to the lower-right corner,
+<td class="enum_member_name"><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-DIAGONAL-TL:CAPS"></a>GES_VIDEO_STANDARD_TRANSITION_TYPE_DIAGONAL_TL</p></td>
+<td class="enum_member_description">
+<p>A diagonal line moves from the upper-left corner to the lower-right corner,</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 <tr>
-<td><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-DIAGONAL-TR:CAPS"></a><span class="term"><code class="literal">GES_VIDEO_STANDARD_TRANSITION_TYPE_DIAGONAL_TR</code></span></p></td>
-<td>A diagonal line moves from the upper right corner to the lower-left corner,
+<td class="enum_member_name"><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-DIAGONAL-TR:CAPS"></a>GES_VIDEO_STANDARD_TRANSITION_TYPE_DIAGONAL_TR</p></td>
+<td class="enum_member_description">
+<p>A diagonal line moves from the upper right corner to the lower-left corner,</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 <tr>
-<td><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-BOWTIE-V:CAPS"></a><span class="term"><code class="literal">GES_VIDEO_STANDARD_TRANSITION_TYPE_BOWTIE_V</code></span></p></td>
-<td>Two wedge shapes slide in from the top and bottom edges toward the center,
+<td class="enum_member_name"><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-BOWTIE-V:CAPS"></a>GES_VIDEO_STANDARD_TRANSITION_TYPE_BOWTIE_V</p></td>
+<td class="enum_member_description">
+<p>Two wedge shapes slide in from the top and bottom edges toward the center,</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 <tr>
-<td><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-BOWTIE-H:CAPS"></a><span class="term"><code class="literal">GES_VIDEO_STANDARD_TRANSITION_TYPE_BOWTIE_H</code></span></p></td>
-<td>Two wedge shapes slide in from the left and right edges toward the center,
+<td class="enum_member_name"><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-BOWTIE-H:CAPS"></a>GES_VIDEO_STANDARD_TRANSITION_TYPE_BOWTIE_H</p></td>
+<td class="enum_member_description">
+<p>Two wedge shapes slide in from the left and right edges toward the center,</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 <tr>
-<td><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-BARNDOOR-DBL:CAPS"></a><span class="term"><code class="literal">GES_VIDEO_STANDARD_TRANSITION_TYPE_BARNDOOR_DBL</code></span></p></td>
-<td>A diagonal line from the lower-left to upper-right corners splits and expands toward the opposite corners,
+<td class="enum_member_name"><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-BARNDOOR-DBL:CAPS"></a>GES_VIDEO_STANDARD_TRANSITION_TYPE_BARNDOOR_DBL</p></td>
+<td class="enum_member_description">
+<p>A diagonal line from the lower-left to upper-right corners splits and expands toward the opposite corners,</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 <tr>
-<td><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-BARNDOOR-DTL:CAPS"></a><span class="term"><code class="literal">GES_VIDEO_STANDARD_TRANSITION_TYPE_BARNDOOR_DTL</code></span></p></td>
-<td>A diagonal line from upper-left to lower-right corners splits and expands toward the opposite corners,
+<td class="enum_member_name"><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-BARNDOOR-DTL:CAPS"></a>GES_VIDEO_STANDARD_TRANSITION_TYPE_BARNDOOR_DTL</p></td>
+<td class="enum_member_description">
+<p>A diagonal line from upper-left to lower-right corners splits and expands toward the opposite corners,</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 <tr>
-<td><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-MISC-DIAGONAL-DBD:CAPS"></a><span class="term"><code class="literal">GES_VIDEO_STANDARD_TRANSITION_TYPE_MISC_DIAGONAL_DBD</code></span></p></td>
-<td>Four wedge shapes split from the center and retract toward the four edges,
+<td class="enum_member_name"><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-MISC-DIAGONAL-DBD:CAPS"></a>GES_VIDEO_STANDARD_TRANSITION_TYPE_MISC_DIAGONAL_DBD</p></td>
+<td class="enum_member_description">
+<p>Four wedge shapes split from the center and retract toward the four edges,</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 <tr>
-<td><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-MISC-DIAGONAL-DD:CAPS"></a><span class="term"><code class="literal">GES_VIDEO_STANDARD_TRANSITION_TYPE_MISC_DIAGONAL_DD</code></span></p></td>
-<td>A diamond connecting the four edge midpoints simultaneously contracts toward the center and expands toward the edges,
+<td class="enum_member_name"><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-MISC-DIAGONAL-DD:CAPS"></a>GES_VIDEO_STANDARD_TRANSITION_TYPE_MISC_DIAGONAL_DD</p></td>
+<td class="enum_member_description">
+<p>A diamond connecting the four edge midpoints simultaneously contracts toward the center and expands toward the edges,</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 <tr>
-<td><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-VEE-D:CAPS"></a><span class="term"><code class="literal">GES_VIDEO_STANDARD_TRANSITION_TYPE_VEE_D</code></span></p></td>
-<td>A wedge shape moves from top to bottom,
+<td class="enum_member_name"><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-VEE-D:CAPS"></a>GES_VIDEO_STANDARD_TRANSITION_TYPE_VEE_D</p></td>
+<td class="enum_member_description">
+<p>A wedge shape moves from top to bottom,</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 <tr>
-<td><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-VEE-L:CAPS"></a><span class="term"><code class="literal">GES_VIDEO_STANDARD_TRANSITION_TYPE_VEE_L</code></span></p></td>
-<td>A wedge shape moves from right to left,
+<td class="enum_member_name"><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-VEE-L:CAPS"></a>GES_VIDEO_STANDARD_TRANSITION_TYPE_VEE_L</p></td>
+<td class="enum_member_description">
+<p>A wedge shape moves from right to left,</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 <tr>
-<td><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-VEE-U:CAPS"></a><span class="term"><code class="literal">GES_VIDEO_STANDARD_TRANSITION_TYPE_VEE_U</code></span></p></td>
-<td>A wedge shape moves from bottom to top,
+<td class="enum_member_name"><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-VEE-U:CAPS"></a>GES_VIDEO_STANDARD_TRANSITION_TYPE_VEE_U</p></td>
+<td class="enum_member_description">
+<p>A wedge shape moves from bottom to top,</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 <tr>
-<td><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-VEE-R:CAPS"></a><span class="term"><code class="literal">GES_VIDEO_STANDARD_TRANSITION_TYPE_VEE_R</code></span></p></td>
-<td>A wedge shape moves from left to right,
+<td class="enum_member_name"><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-VEE-R:CAPS"></a>GES_VIDEO_STANDARD_TRANSITION_TYPE_VEE_R</p></td>
+<td class="enum_member_description">
+<p>A wedge shape moves from left to right,</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 <tr>
-<td><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-BARNVEE-D:CAPS"></a><span class="term"><code class="literal">GES_VIDEO_STANDARD_TRANSITION_TYPE_BARNVEE_D</code></span></p></td>
-<td>A 'V' shape extending from the bottom edge's midpoint to the opposite corners contracts toward the center and expands toward the edges,
+<td class="enum_member_name"><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-BARNVEE-D:CAPS"></a>GES_VIDEO_STANDARD_TRANSITION_TYPE_BARNVEE_D</p></td>
+<td class="enum_member_description">
+<p>A 'V' shape extending from the bottom edge's midpoint to the opposite corners contracts toward the center and expands toward the edges,</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 <tr>
-<td><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-BARNVEE-L:CAPS"></a><span class="term"><code class="literal">GES_VIDEO_STANDARD_TRANSITION_TYPE_BARNVEE_L</code></span></p></td>
-<td>A 'V' shape extending from the left edge's midpoint to the opposite corners contracts toward the center and expands toward the edges,
+<td class="enum_member_name"><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-BARNVEE-L:CAPS"></a>GES_VIDEO_STANDARD_TRANSITION_TYPE_BARNVEE_L</p></td>
+<td class="enum_member_description">
+<p>A 'V' shape extending from the left edge's midpoint to the opposite corners contracts toward the center and expands toward the edges,</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 <tr>
-<td><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-BARNVEE-U:CAPS"></a><span class="term"><code class="literal">GES_VIDEO_STANDARD_TRANSITION_TYPE_BARNVEE_U</code></span></p></td>
-<td>A 'V' shape extending from the top edge's midpoint to the opposite corners contracts toward the center and expands toward the edges,
+<td class="enum_member_name"><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-BARNVEE-U:CAPS"></a>GES_VIDEO_STANDARD_TRANSITION_TYPE_BARNVEE_U</p></td>
+<td class="enum_member_description">
+<p>A 'V' shape extending from the top edge's midpoint to the opposite corners contracts toward the center and expands toward the edges,</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 <tr>
-<td><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-BARNVEE-R:CAPS"></a><span class="term"><code class="literal">GES_VIDEO_STANDARD_TRANSITION_TYPE_BARNVEE_R</code></span></p></td>
-<td>A 'V' shape extending from the right edge's midpoint to the opposite corners contracts toward the center and expands toward the edges,
+<td class="enum_member_name"><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-BARNVEE-R:CAPS"></a>GES_VIDEO_STANDARD_TRANSITION_TYPE_BARNVEE_R</p></td>
+<td class="enum_member_description">
+<p>A 'V' shape extending from the right edge's midpoint to the opposite corners contracts toward the center and expands toward the edges,</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 <tr>
-<td><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-IRIS-RECT:CAPS"></a><span class="term"><code class="literal">GES_VIDEO_STANDARD_TRANSITION_TYPE_IRIS_RECT</code></span></p></td>
-<td>A rectangle expands from the center.,
+<td class="enum_member_name"><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-IRIS-RECT:CAPS"></a>GES_VIDEO_STANDARD_TRANSITION_TYPE_IRIS_RECT</p></td>
+<td class="enum_member_description">
+<p>A rectangle expands from the center.,</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 <tr>
-<td><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-CLOCK-CW12:CAPS"></a><span class="term"><code class="literal">GES_VIDEO_STANDARD_TRANSITION_TYPE_CLOCK_CW12</code></span></p></td>
-<td>A radial hand sweeps clockwise from the twelve o'clock position,
+<td class="enum_member_name"><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-CLOCK-CW12:CAPS"></a>GES_VIDEO_STANDARD_TRANSITION_TYPE_CLOCK_CW12</p></td>
+<td class="enum_member_description">
+<p>A radial hand sweeps clockwise from the twelve o'clock position,</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 <tr>
-<td><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-CLOCK-CW3:CAPS"></a><span class="term"><code class="literal">GES_VIDEO_STANDARD_TRANSITION_TYPE_CLOCK_CW3</code></span></p></td>
-<td>A radial hand sweeps clockwise from the three o'clock position,
+<td class="enum_member_name"><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-CLOCK-CW3:CAPS"></a>GES_VIDEO_STANDARD_TRANSITION_TYPE_CLOCK_CW3</p></td>
+<td class="enum_member_description">
+<p>A radial hand sweeps clockwise from the three o'clock position,</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 <tr>
-<td><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-CLOCK-CW6:CAPS"></a><span class="term"><code class="literal">GES_VIDEO_STANDARD_TRANSITION_TYPE_CLOCK_CW6</code></span></p></td>
-<td>A radial hand sweeps clockwise from the six o'clock position,
+<td class="enum_member_name"><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-CLOCK-CW6:CAPS"></a>GES_VIDEO_STANDARD_TRANSITION_TYPE_CLOCK_CW6</p></td>
+<td class="enum_member_description">
+<p>A radial hand sweeps clockwise from the six o'clock position,</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 <tr>
-<td><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-CLOCK-CW9:CAPS"></a><span class="term"><code class="literal">GES_VIDEO_STANDARD_TRANSITION_TYPE_CLOCK_CW9</code></span></p></td>
-<td>A radial hand sweeps clockwise from the nine o'clock position,
+<td class="enum_member_name"><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-CLOCK-CW9:CAPS"></a>GES_VIDEO_STANDARD_TRANSITION_TYPE_CLOCK_CW9</p></td>
+<td class="enum_member_description">
+<p>A radial hand sweeps clockwise from the nine o'clock position,</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 <tr>
-<td><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-PINWHEEL-TBV:CAPS"></a><span class="term"><code class="literal">GES_VIDEO_STANDARD_TRANSITION_TYPE_PINWHEEL_TBV</code></span></p></td>
-<td>Two radial hands sweep clockwise from the twelve and six o'clock positions,
+<td class="enum_member_name"><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-PINWHEEL-TBV:CAPS"></a>GES_VIDEO_STANDARD_TRANSITION_TYPE_PINWHEEL_TBV</p></td>
+<td class="enum_member_description">
+<p>Two radial hands sweep clockwise from the twelve and six o'clock positions,</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 <tr>
-<td><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-PINWHEEL-TBH:CAPS"></a><span class="term"><code class="literal">GES_VIDEO_STANDARD_TRANSITION_TYPE_PINWHEEL_TBH</code></span></p></td>
-<td>Two radial hands sweep clockwise from the nine and three o'clock positions,
+<td class="enum_member_name"><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-PINWHEEL-TBH:CAPS"></a>GES_VIDEO_STANDARD_TRANSITION_TYPE_PINWHEEL_TBH</p></td>
+<td class="enum_member_description">
+<p>Two radial hands sweep clockwise from the nine and three o'clock positions,</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 <tr>
-<td><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-PINWHEEL-FB:CAPS"></a><span class="term"><code class="literal">GES_VIDEO_STANDARD_TRANSITION_TYPE_PINWHEEL_FB</code></span></p></td>
-<td>Four radial hands sweep clockwise,
+<td class="enum_member_name"><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-PINWHEEL-FB:CAPS"></a>GES_VIDEO_STANDARD_TRANSITION_TYPE_PINWHEEL_FB</p></td>
+<td class="enum_member_description">
+<p>Four radial hands sweep clockwise,</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 <tr>
-<td><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-FAN-CT:CAPS"></a><span class="term"><code class="literal">GES_VIDEO_STANDARD_TRANSITION_TYPE_FAN_CT</code></span></p></td>
-<td>A fan unfolds from the top edge, the fan axis at the center,
+<td class="enum_member_name"><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-FAN-CT:CAPS"></a>GES_VIDEO_STANDARD_TRANSITION_TYPE_FAN_CT</p></td>
+<td class="enum_member_description">
+<p>A fan unfolds from the top edge, the fan axis at the center,</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 <tr>
-<td><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-FAN-CR:CAPS"></a><span class="term"><code class="literal">GES_VIDEO_STANDARD_TRANSITION_TYPE_FAN_CR</code></span></p></td>
-<td>A fan unfolds from the right edge, the fan axis at the center,
+<td class="enum_member_name"><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-FAN-CR:CAPS"></a>GES_VIDEO_STANDARD_TRANSITION_TYPE_FAN_CR</p></td>
+<td class="enum_member_description">
+<p>A fan unfolds from the right edge, the fan axis at the center,</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 <tr>
-<td><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-DOUBLEFAN-FOV:CAPS"></a><span class="term"><code class="literal">GES_VIDEO_STANDARD_TRANSITION_TYPE_DOUBLEFAN_FOV</code></span></p></td>
-<td>Two fans, their axes at the center, unfold from the top and bottom,
+<td class="enum_member_name"><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-DOUBLEFAN-FOV:CAPS"></a>GES_VIDEO_STANDARD_TRANSITION_TYPE_DOUBLEFAN_FOV</p></td>
+<td class="enum_member_description">
+<p>Two fans, their axes at the center, unfold from the top and bottom,</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 <tr>
-<td><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-DOUBLEFAN-FOH:CAPS"></a><span class="term"><code class="literal">GES_VIDEO_STANDARD_TRANSITION_TYPE_DOUBLEFAN_FOH</code></span></p></td>
-<td>Two fans, their axes at the center, unfold from the left and right,
+<td class="enum_member_name"><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-DOUBLEFAN-FOH:CAPS"></a>GES_VIDEO_STANDARD_TRANSITION_TYPE_DOUBLEFAN_FOH</p></td>
+<td class="enum_member_description">
+<p>Two fans, their axes at the center, unfold from the left and right,</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 <tr>
-<td><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-SINGLESWEEP-CWT:CAPS"></a><span class="term"><code class="literal">GES_VIDEO_STANDARD_TRANSITION_TYPE_SINGLESWEEP_CWT</code></span></p></td>
-<td>A radial hand sweeps clockwise from the top edge's midpoint,
+<td class="enum_member_name"><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-SINGLESWEEP-CWT:CAPS"></a>GES_VIDEO_STANDARD_TRANSITION_TYPE_SINGLESWEEP_CWT</p></td>
+<td class="enum_member_description">
+<p>A radial hand sweeps clockwise from the top edge's midpoint,</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 <tr>
-<td><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-SINGLESWEEP-CWR:CAPS"></a><span class="term"><code class="literal">GES_VIDEO_STANDARD_TRANSITION_TYPE_SINGLESWEEP_CWR</code></span></p></td>
-<td>A radial hand sweeps clockwise from the right edge's midpoint,
+<td class="enum_member_name"><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-SINGLESWEEP-CWR:CAPS"></a>GES_VIDEO_STANDARD_TRANSITION_TYPE_SINGLESWEEP_CWR</p></td>
+<td class="enum_member_description">
+<p>A radial hand sweeps clockwise from the right edge's midpoint,</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 <tr>
-<td><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-SINGLESWEEP-CWB:CAPS"></a><span class="term"><code class="literal">GES_VIDEO_STANDARD_TRANSITION_TYPE_SINGLESWEEP_CWB</code></span></p></td>
-<td>A radial hand sweeps clockwise from the bottom edge's midpoint,
+<td class="enum_member_name"><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-SINGLESWEEP-CWB:CAPS"></a>GES_VIDEO_STANDARD_TRANSITION_TYPE_SINGLESWEEP_CWB</p></td>
+<td class="enum_member_description">
+<p>A radial hand sweeps clockwise from the bottom edge's midpoint,</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 <tr>
-<td><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-SINGLESWEEP-CWL:CAPS"></a><span class="term"><code class="literal">GES_VIDEO_STANDARD_TRANSITION_TYPE_SINGLESWEEP_CWL</code></span></p></td>
-<td>A radial hand sweeps clockwise from the left edge's midpoint,
+<td class="enum_member_name"><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-SINGLESWEEP-CWL:CAPS"></a>GES_VIDEO_STANDARD_TRANSITION_TYPE_SINGLESWEEP_CWL</p></td>
+<td class="enum_member_description">
+<p>A radial hand sweeps clockwise from the left edge's midpoint,</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 <tr>
-<td><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-DOUBLESWEEP-PV:CAPS"></a><span class="term"><code class="literal">GES_VIDEO_STANDARD_TRANSITION_TYPE_DOUBLESWEEP_PV</code></span></p></td>
-<td>Two radial hands sweep clockwise and counter-clockwise from the top and bottom edges' midpoints,
+<td class="enum_member_name"><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-DOUBLESWEEP-PV:CAPS"></a>GES_VIDEO_STANDARD_TRANSITION_TYPE_DOUBLESWEEP_PV</p></td>
+<td class="enum_member_description">
+<p>Two radial hands sweep clockwise and counter-clockwise from the top and bottom edges' midpoints,</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 <tr>
-<td><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-DOUBLESWEEP-PD:CAPS"></a><span class="term"><code class="literal">GES_VIDEO_STANDARD_TRANSITION_TYPE_DOUBLESWEEP_PD</code></span></p></td>
-<td>Two radial hands sweep clockwise and counter-clockwise from the left and right edges' midpoints,
+<td class="enum_member_name"><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-DOUBLESWEEP-PD:CAPS"></a>GES_VIDEO_STANDARD_TRANSITION_TYPE_DOUBLESWEEP_PD</p></td>
+<td class="enum_member_description">
+<p>Two radial hands sweep clockwise and counter-clockwise from the left and right edges' midpoints,</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 <tr>
-<td><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-DOUBLESWEEP-OV:CAPS"></a><span class="term"><code class="literal">GES_VIDEO_STANDARD_TRANSITION_TYPE_DOUBLESWEEP_OV</code></span></p></td>
-<td>Two radial hands attached at the top and bottom edges' midpoints sweep from right to left,
+<td class="enum_member_name"><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-DOUBLESWEEP-OV:CAPS"></a>GES_VIDEO_STANDARD_TRANSITION_TYPE_DOUBLESWEEP_OV</p></td>
+<td class="enum_member_description">
+<p>Two radial hands attached at the top and bottom edges' midpoints sweep from right to left,</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 <tr>
-<td><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-DOUBLESWEEP-OH:CAPS"></a><span class="term"><code class="literal">GES_VIDEO_STANDARD_TRANSITION_TYPE_DOUBLESWEEP_OH</code></span></p></td>
-<td>Two radial hands attached at the left and right edges' midpoints sweep from top to bottom,
+<td class="enum_member_name"><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-DOUBLESWEEP-OH:CAPS"></a>GES_VIDEO_STANDARD_TRANSITION_TYPE_DOUBLESWEEP_OH</p></td>
+<td class="enum_member_description">
+<p>Two radial hands attached at the left and right edges' midpoints sweep from top to bottom,</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 <tr>
-<td><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-FAN-T:CAPS"></a><span class="term"><code class="literal">GES_VIDEO_STANDARD_TRANSITION_TYPE_FAN_T</code></span></p></td>
-<td>A fan unfolds from the bottom, the fan axis at the top edge's midpoint,
+<td class="enum_member_name"><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-FAN-T:CAPS"></a>GES_VIDEO_STANDARD_TRANSITION_TYPE_FAN_T</p></td>
+<td class="enum_member_description">
+<p>A fan unfolds from the bottom, the fan axis at the top edge's midpoint,</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 <tr>
-<td><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-FAN-R:CAPS"></a><span class="term"><code class="literal">GES_VIDEO_STANDARD_TRANSITION_TYPE_FAN_R</code></span></p></td>
-<td>A fan unfolds from the left, the fan axis at the right edge's midpoint,
+<td class="enum_member_name"><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-FAN-R:CAPS"></a>GES_VIDEO_STANDARD_TRANSITION_TYPE_FAN_R</p></td>
+<td class="enum_member_description">
+<p>A fan unfolds from the left, the fan axis at the right edge's midpoint,</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 <tr>
-<td><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-FAN-B:CAPS"></a><span class="term"><code class="literal">GES_VIDEO_STANDARD_TRANSITION_TYPE_FAN_B</code></span></p></td>
-<td>A fan unfolds from the top, the fan axis at the bottom edge's midpoint,
+<td class="enum_member_name"><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-FAN-B:CAPS"></a>GES_VIDEO_STANDARD_TRANSITION_TYPE_FAN_B</p></td>
+<td class="enum_member_description">
+<p>A fan unfolds from the top, the fan axis at the bottom edge's midpoint,</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 <tr>
-<td><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-FAN-L:CAPS"></a><span class="term"><code class="literal">GES_VIDEO_STANDARD_TRANSITION_TYPE_FAN_L</code></span></p></td>
-<td>A fan unfolds from the right, the fan axis at the left edge's midpoint,
+<td class="enum_member_name"><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-FAN-L:CAPS"></a>GES_VIDEO_STANDARD_TRANSITION_TYPE_FAN_L</p></td>
+<td class="enum_member_description">
+<p>A fan unfolds from the right, the fan axis at the left edge's midpoint,</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 <tr>
-<td><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-DOUBLEFAN-FIV:CAPS"></a><span class="term"><code class="literal">GES_VIDEO_STANDARD_TRANSITION_TYPE_DOUBLEFAN_FIV</code></span></p></td>
-<td>Two fans, their axes at the top and bottom, unfold from the center,
+<td class="enum_member_name"><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-DOUBLEFAN-FIV:CAPS"></a>GES_VIDEO_STANDARD_TRANSITION_TYPE_DOUBLEFAN_FIV</p></td>
+<td class="enum_member_description">
+<p>Two fans, their axes at the top and bottom, unfold from the center,</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 <tr>
-<td><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-DOUBLEFAN-FIH:CAPS"></a><span class="term"><code class="literal">GES_VIDEO_STANDARD_TRANSITION_TYPE_DOUBLEFAN_FIH</code></span></p></td>
-<td>Two fans, their axes at the left and right, unfold from the center,
+<td class="enum_member_name"><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-DOUBLEFAN-FIH:CAPS"></a>GES_VIDEO_STANDARD_TRANSITION_TYPE_DOUBLEFAN_FIH</p></td>
+<td class="enum_member_description">
+<p>Two fans, their axes at the left and right, unfold from the center,</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 <tr>
-<td><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-SINGLESWEEP-CWTL:CAPS"></a><span class="term"><code class="literal">GES_VIDEO_STANDARD_TRANSITION_TYPE_SINGLESWEEP_CWTL</code></span></p></td>
-<td>A radial hand sweeps clockwise from the upper-left corner,
+<td class="enum_member_name"><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-SINGLESWEEP-CWTL:CAPS"></a>GES_VIDEO_STANDARD_TRANSITION_TYPE_SINGLESWEEP_CWTL</p></td>
+<td class="enum_member_description">
+<p>A radial hand sweeps clockwise from the upper-left corner,</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 <tr>
-<td><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-SINGLESWEEP-CWBL:CAPS"></a><span class="term"><code class="literal">GES_VIDEO_STANDARD_TRANSITION_TYPE_SINGLESWEEP_CWBL</code></span></p></td>
-<td>A radial hand sweeps counter-clockwise from the lower-left corner.,
+<td class="enum_member_name"><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-SINGLESWEEP-CWBL:CAPS"></a>GES_VIDEO_STANDARD_TRANSITION_TYPE_SINGLESWEEP_CWBL</p></td>
+<td class="enum_member_description">
+<p>A radial hand sweeps counter-clockwise from the lower-left corner.,</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 <tr>
-<td><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-SINGLESWEEP-CWBR:CAPS"></a><span class="term"><code class="literal">GES_VIDEO_STANDARD_TRANSITION_TYPE_SINGLESWEEP_CWBR</code></span></p></td>
-<td>A radial hand sweeps clockwise from the lower-right corner,
+<td class="enum_member_name"><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-SINGLESWEEP-CWBR:CAPS"></a>GES_VIDEO_STANDARD_TRANSITION_TYPE_SINGLESWEEP_CWBR</p></td>
+<td class="enum_member_description">
+<p>A radial hand sweeps clockwise from the lower-right corner,</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 <tr>
-<td><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-SINGLESWEEP-CWTR:CAPS"></a><span class="term"><code class="literal">GES_VIDEO_STANDARD_TRANSITION_TYPE_SINGLESWEEP_CWTR</code></span></p></td>
-<td>A radial hand sweeps counter-clockwise from the upper-right corner,
+<td class="enum_member_name"><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-SINGLESWEEP-CWTR:CAPS"></a>GES_VIDEO_STANDARD_TRANSITION_TYPE_SINGLESWEEP_CWTR</p></td>
+<td class="enum_member_description">
+<p>A radial hand sweeps counter-clockwise from the upper-right corner,</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 <tr>
-<td><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-DOUBLESWEEP-PDTL:CAPS"></a><span class="term"><code class="literal">GES_VIDEO_STANDARD_TRANSITION_TYPE_DOUBLESWEEP_PDTL</code></span></p></td>
-<td>Two radial hands attached at the upper-left and lower-right corners sweep down and up,
+<td class="enum_member_name"><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-DOUBLESWEEP-PDTL:CAPS"></a>GES_VIDEO_STANDARD_TRANSITION_TYPE_DOUBLESWEEP_PDTL</p></td>
+<td class="enum_member_description">
+<p>Two radial hands attached at the upper-left and lower-right corners sweep down and up,</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 <tr>
-<td><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-DOUBLESWEEP-PDBL:CAPS"></a><span class="term"><code class="literal">GES_VIDEO_STANDARD_TRANSITION_TYPE_DOUBLESWEEP_PDBL</code></span></p></td>
-<td>Two radial hands attached at the lower-left and upper-right corners sweep down and up,
+<td class="enum_member_name"><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-DOUBLESWEEP-PDBL:CAPS"></a>GES_VIDEO_STANDARD_TRANSITION_TYPE_DOUBLESWEEP_PDBL</p></td>
+<td class="enum_member_description">
+<p>Two radial hands attached at the lower-left and upper-right corners sweep down and up,</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 <tr>
-<td><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-SALOONDOOR-T:CAPS"></a><span class="term"><code class="literal">GES_VIDEO_STANDARD_TRANSITION_TYPE_SALOONDOOR_T</code></span></p></td>
-<td>Two radial hands attached at the upper-left and upper-right corners sweep down,
+<td class="enum_member_name"><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-SALOONDOOR-T:CAPS"></a>GES_VIDEO_STANDARD_TRANSITION_TYPE_SALOONDOOR_T</p></td>
+<td class="enum_member_description">
+<p>Two radial hands attached at the upper-left and upper-right corners sweep down,</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 <tr>
-<td><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-SALOONDOOR-L:CAPS"></a><span class="term"><code class="literal">GES_VIDEO_STANDARD_TRANSITION_TYPE_SALOONDOOR_L</code></span></p></td>
-<td>Two radial hands attached at the upper-left and lower-left corners sweep to the right,
+<td class="enum_member_name"><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-SALOONDOOR-L:CAPS"></a>GES_VIDEO_STANDARD_TRANSITION_TYPE_SALOONDOOR_L</p></td>
+<td class="enum_member_description">
+<p>Two radial hands attached at the upper-left and lower-left corners sweep to the right,</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 <tr>
-<td><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-SALOONDOOR-B:CAPS"></a><span class="term"><code class="literal">GES_VIDEO_STANDARD_TRANSITION_TYPE_SALOONDOOR_B</code></span></p></td>
-<td>Two radial hands attached at the lower-left and lower-right corners sweep up,
+<td class="enum_member_name"><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-SALOONDOOR-B:CAPS"></a>GES_VIDEO_STANDARD_TRANSITION_TYPE_SALOONDOOR_B</p></td>
+<td class="enum_member_description">
+<p>Two radial hands attached at the lower-left and lower-right corners sweep up,</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 <tr>
-<td><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-SALOONDOOR-R:CAPS"></a><span class="term"><code class="literal">GES_VIDEO_STANDARD_TRANSITION_TYPE_SALOONDOOR_R</code></span></p></td>
-<td>Two radial hands attached at the upper-right and lower-right corners sweep to the left,
+<td class="enum_member_name"><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-SALOONDOOR-R:CAPS"></a>GES_VIDEO_STANDARD_TRANSITION_TYPE_SALOONDOOR_R</p></td>
+<td class="enum_member_description">
+<p>Two radial hands attached at the upper-right and lower-right corners sweep to the left,</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 <tr>
-<td><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-WINDSHIELD-R:CAPS"></a><span class="term"><code class="literal">GES_VIDEO_STANDARD_TRANSITION_TYPE_WINDSHIELD_R</code></span></p></td>
-<td>Two radial hands attached at the midpoints of the top and bottom halves sweep from right to left,
+<td class="enum_member_name"><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-WINDSHIELD-R:CAPS"></a>GES_VIDEO_STANDARD_TRANSITION_TYPE_WINDSHIELD_R</p></td>
+<td class="enum_member_description">
+<p>Two radial hands attached at the midpoints of the top and bottom halves sweep from right to left,</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 <tr>
-<td><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-WINDSHIELD-U:CAPS"></a><span class="term"><code class="literal">GES_VIDEO_STANDARD_TRANSITION_TYPE_WINDSHIELD_U</code></span></p></td>
-<td>Two radial hands attached at the midpoints of the left and right halves sweep from top to bottom,
+<td class="enum_member_name"><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-WINDSHIELD-U:CAPS"></a>GES_VIDEO_STANDARD_TRANSITION_TYPE_WINDSHIELD_U</p></td>
+<td class="enum_member_description">
+<p>Two radial hands attached at the midpoints of the left and right halves sweep from top to bottom,</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 <tr>
-<td><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-WINDSHIELD-V:CAPS"></a><span class="term"><code class="literal">GES_VIDEO_STANDARD_TRANSITION_TYPE_WINDSHIELD_V</code></span></p></td>
-<td>Two sets of radial hands attached at the midpoints of the top and bottom halves sweep from top to bottom and bottom to top,
+<td class="enum_member_name"><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-WINDSHIELD-V:CAPS"></a>GES_VIDEO_STANDARD_TRANSITION_TYPE_WINDSHIELD_V</p></td>
+<td class="enum_member_description">
+<p>Two sets of radial hands attached at the midpoints of the top and bottom halves sweep from top to bottom and bottom to top,</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 <tr>
-<td><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-WINDSHIELD-H:CAPS"></a><span class="term"><code class="literal">GES_VIDEO_STANDARD_TRANSITION_TYPE_WINDSHIELD_H</code></span></p></td>
-<td>Two sets of radial hands attached at the midpoints of the left and right halves sweep from left to right and right to left,
+<td class="enum_member_name"><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-WINDSHIELD-H:CAPS"></a>GES_VIDEO_STANDARD_TRANSITION_TYPE_WINDSHIELD_H</p></td>
+<td class="enum_member_description">
+<p>Two sets of radial hands attached at the midpoints of the left and right halves sweep from left to right and right to left,</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 <tr>
-<td><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-CROSSFADE:CAPS"></a><span class="term"><code class="literal">GES_VIDEO_STANDARD_TRANSITION_TYPE_CROSSFADE</code></span></p></td>
-<td>Crossfade
+<td class="enum_member_name"><p><a name="GES-VIDEO-STANDARD-TRANSITION-TYPE-CROSSFADE:CAPS"></a>GES_VIDEO_STANDARD_TRANSITION_TYPE_CROSSFADE</p></td>
+<td class="enum_member_description">
+<p>Crossfade</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 </tbody>
 </table></div>
 </div>
+</div>
 <hr>
 <div class="refsect2">
 <a name="GESTextHAlign"></a><h3>enum GESTextHAlign</h3>
-<pre class="programlisting">typedef enum {
-    GES_TEXT_HALIGN_LEFT = 0,
-    GES_TEXT_HALIGN_CENTER = 1,
-    GES_TEXT_HALIGN_RIGHT = 2,
-    GES_TEXT_HALIGN_POSITION = 4
-} GESTextHAlign;
-</pre>
-<p>
-Horizontal alignment of the text.
-</p>
-<div class="variablelist"><table border="0" class="variablelist">
+<p>Horizontal alignment of the text.</p>
+<div class="refsect3">
+<a name="id-1.2.6.7.4.4"></a><h4>Members</h4>
+<div class="informaltable"><table width="100%" border="0">
 <colgroup>
-<col align="left" valign="top">
-<col>
+<col width="300px" class="enum_members_name">
+<col class="enum_members_description">
+<col width="200px" class="enum_members_annotations">
 </colgroup>
 <tbody>
 <tr>
-<td><p><a name="GES-TEXT-HALIGN-LEFT:CAPS"></a><span class="term"><code class="literal">GES_TEXT_HALIGN_LEFT</code></span></p></td>
-<td>align text left
+<td class="enum_member_name"><p><a name="GES-TEXT-HALIGN-LEFT:CAPS"></a>GES_TEXT_HALIGN_LEFT</p></td>
+<td class="enum_member_description">
+<p>align text left</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 <tr>
-<td><p><a name="GES-TEXT-HALIGN-CENTER:CAPS"></a><span class="term"><code class="literal">GES_TEXT_HALIGN_CENTER</code></span></p></td>
-<td>align text center
+<td class="enum_member_name"><p><a name="GES-TEXT-HALIGN-CENTER:CAPS"></a>GES_TEXT_HALIGN_CENTER</p></td>
+<td class="enum_member_description">
+<p>align text center</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 <tr>
-<td><p><a name="GES-TEXT-HALIGN-RIGHT:CAPS"></a><span class="term"><code class="literal">GES_TEXT_HALIGN_RIGHT</code></span></p></td>
-<td>align text right
+<td class="enum_member_name"><p><a name="GES-TEXT-HALIGN-RIGHT:CAPS"></a>GES_TEXT_HALIGN_RIGHT</p></td>
+<td class="enum_member_description">
+<p>align text right</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 <tr>
-<td><p><a name="GES-TEXT-HALIGN-POSITION:CAPS"></a><span class="term"><code class="literal">GES_TEXT_HALIGN_POSITION</code></span></p></td>
-<td>align text on xpos position
+<td class="enum_member_name"><p><a name="GES-TEXT-HALIGN-POSITION:CAPS"></a>GES_TEXT_HALIGN_POSITION</p></td>
+<td class="enum_member_description">
+<p>align text on xpos position</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 </tbody>
 </table></div>
+</div>
 </div>
 <hr>
 <div class="refsect2">
@@ -609,50 +733,54 @@ Horizontal alignment of the text.
 <hr>
 <div class="refsect2">
 <a name="GESTextVAlign"></a><h3>enum GESTextVAlign</h3>
-<pre class="programlisting">typedef enum {
-    GES_TEXT_VALIGN_BASELINE,
-    GES_TEXT_VALIGN_BOTTOM,
-    GES_TEXT_VALIGN_TOP,
-    GES_TEXT_VALIGN_POSITION,
-    GES_TEXT_VALIGN_CENTER
-} GESTextVAlign;
-</pre>
-<p>
-Vertical alignment of the text.
-</p>
-<div class="variablelist"><table border="0" class="variablelist">
+<p>Vertical alignment of the text.</p>
+<div class="refsect3">
+<a name="id-1.2.6.7.6.4"></a><h4>Members</h4>
+<div class="informaltable"><table width="100%" border="0">
 <colgroup>
-<col align="left" valign="top">
-<col>
+<col width="300px" class="enum_members_name">
+<col class="enum_members_description">
+<col width="200px" class="enum_members_annotations">
 </colgroup>
 <tbody>
 <tr>
-<td><p><a name="GES-TEXT-VALIGN-BASELINE:CAPS"></a><span class="term"><code class="literal">GES_TEXT_VALIGN_BASELINE</code></span></p></td>
-<td>draw text on the baseline
+<td class="enum_member_name"><p><a name="GES-TEXT-VALIGN-BASELINE:CAPS"></a>GES_TEXT_VALIGN_BASELINE</p></td>
+<td class="enum_member_description">
+<p>draw text on the baseline</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 <tr>
-<td><p><a name="GES-TEXT-VALIGN-BOTTOM:CAPS"></a><span class="term"><code class="literal">GES_TEXT_VALIGN_BOTTOM</code></span></p></td>
-<td>draw text on the bottom
+<td class="enum_member_name"><p><a name="GES-TEXT-VALIGN-BOTTOM:CAPS"></a>GES_TEXT_VALIGN_BOTTOM</p></td>
+<td class="enum_member_description">
+<p>draw text on the bottom</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 <tr>
-<td><p><a name="GES-TEXT-VALIGN-TOP:CAPS"></a><span class="term"><code class="literal">GES_TEXT_VALIGN_TOP</code></span></p></td>
-<td>draw text on top
+<td class="enum_member_name"><p><a name="GES-TEXT-VALIGN-TOP:CAPS"></a>GES_TEXT_VALIGN_TOP</p></td>
+<td class="enum_member_description">
+<p>draw text on top</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 <tr>
-<td><p><a name="GES-TEXT-VALIGN-POSITION:CAPS"></a><span class="term"><code class="literal">GES_TEXT_VALIGN_POSITION</code></span></p></td>
-<td>draw text on ypos position
+<td class="enum_member_name"><p><a name="GES-TEXT-VALIGN-POSITION:CAPS"></a>GES_TEXT_VALIGN_POSITION</p></td>
+<td class="enum_member_description">
+<p>draw text on ypos position</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 <tr>
-<td><p><a name="GES-TEXT-VALIGN-CENTER:CAPS"></a><span class="term"><code class="literal">GES_TEXT_VALIGN_CENTER</code></span></p></td>
-<td>draw text on the center
+<td class="enum_member_name"><p><a name="GES-TEXT-VALIGN-CENTER:CAPS"></a>GES_TEXT_VALIGN_CENTER</p></td>
+<td class="enum_member_description">
+<p>draw text on the center</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 </tbody>
 </table></div>
+</div>
 </div>
 <hr>
 <div class="refsect2">
@@ -663,317 +791,347 @@ Vertical alignment of the text.
 <hr>
 <div class="refsect2">
 <a name="GESVideoTestPattern"></a><h3>enum GESVideoTestPattern</h3>
-<pre class="programlisting">typedef enum {
-  GES_VIDEO_TEST_PATTERN_SMPTE,
-  GES_VIDEO_TEST_PATTERN_SNOW,
-  GES_VIDEO_TEST_PATTERN_BLACK,
-  GES_VIDEO_TEST_PATTERN_WHITE,
-  GES_VIDEO_TEST_PATTERN_RED,
-  GES_VIDEO_TEST_PATTERN_GREEN,
-  GES_VIDEO_TEST_PATTERN_BLUE,
-  GES_VIDEO_TEST_PATTERN_CHECKERS1,
-  GES_VIDEO_TEST_PATTERN_CHECKERS2,
-  GES_VIDEO_TEST_PATTERN_CHECKERS4,
-  GES_VIDEO_TEST_PATTERN_CHECKERS8,
-  GES_VIDEO_TEST_PATTERN_CIRCULAR,
-  GES_VIDEO_TEST_PATTERN_BLINK,
-  GES_VIDEO_TEST_PATTERN_SMPTE75,
-  GES_VIDEO_TEST_ZONE_PLATE,
-  GES_VIDEO_TEST_GAMUT,
-  GES_VIDEO_TEST_CHROMA_ZONE_PLATE,
-  GES_VIDEO_TEST_PATTERN_SOLID,
-} GESVideoTestPattern;
-</pre>
-<p>
-The test pattern to produce
-</p>
-<div class="variablelist"><table border="0" class="variablelist">
+<p>The test pattern to produce</p>
+<div class="refsect3">
+<a name="id-1.2.6.7.8.4"></a><h4>Members</h4>
+<div class="informaltable"><table width="100%" border="0">
 <colgroup>
-<col align="left" valign="top">
-<col>
+<col width="300px" class="enum_members_name">
+<col class="enum_members_description">
+<col width="200px" class="enum_members_annotations">
 </colgroup>
 <tbody>
 <tr>
-<td><p><a name="GES-VIDEO-TEST-PATTERN-SMPTE:CAPS"></a><span class="term"><code class="literal">GES_VIDEO_TEST_PATTERN_SMPTE</code></span></p></td>
-<td>A standard SMPTE test pattern
+<td class="enum_member_name"><p><a name="GES-VIDEO-TEST-PATTERN-SMPTE:CAPS"></a>GES_VIDEO_TEST_PATTERN_SMPTE</p></td>
+<td class="enum_member_description">
+<p>A standard SMPTE test pattern</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 <tr>
-<td><p><a name="GES-VIDEO-TEST-PATTERN-SNOW:CAPS"></a><span class="term"><code class="literal">GES_VIDEO_TEST_PATTERN_SNOW</code></span></p></td>
-<td>Random noise
+<td class="enum_member_name"><p><a name="GES-VIDEO-TEST-PATTERN-SNOW:CAPS"></a>GES_VIDEO_TEST_PATTERN_SNOW</p></td>
+<td class="enum_member_description">
+<p>Random noise</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 <tr>
-<td><p><a name="GES-VIDEO-TEST-PATTERN-BLACK:CAPS"></a><span class="term"><code class="literal">GES_VIDEO_TEST_PATTERN_BLACK</code></span></p></td>
-<td>A black image
+<td class="enum_member_name"><p><a name="GES-VIDEO-TEST-PATTERN-BLACK:CAPS"></a>GES_VIDEO_TEST_PATTERN_BLACK</p></td>
+<td class="enum_member_description">
+<p>A black image</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 <tr>
-<td><p><a name="GES-VIDEO-TEST-PATTERN-WHITE:CAPS"></a><span class="term"><code class="literal">GES_VIDEO_TEST_PATTERN_WHITE</code></span></p></td>
-<td>A white image
+<td class="enum_member_name"><p><a name="GES-VIDEO-TEST-PATTERN-WHITE:CAPS"></a>GES_VIDEO_TEST_PATTERN_WHITE</p></td>
+<td class="enum_member_description">
+<p>A white image</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 <tr>
-<td><p><a name="GES-VIDEO-TEST-PATTERN-RED:CAPS"></a><span class="term"><code class="literal">GES_VIDEO_TEST_PATTERN_RED</code></span></p></td>
-<td>A red image
+<td class="enum_member_name"><p><a name="GES-VIDEO-TEST-PATTERN-RED:CAPS"></a>GES_VIDEO_TEST_PATTERN_RED</p></td>
+<td class="enum_member_description">
+<p>A red image</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 <tr>
-<td><p><a name="GES-VIDEO-TEST-PATTERN-GREEN:CAPS"></a><span class="term"><code class="literal">GES_VIDEO_TEST_PATTERN_GREEN</code></span></p></td>
-<td>A green image
+<td class="enum_member_name"><p><a name="GES-VIDEO-TEST-PATTERN-GREEN:CAPS"></a>GES_VIDEO_TEST_PATTERN_GREEN</p></td>
+<td class="enum_member_description">
+<p>A green image</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 <tr>
-<td><p><a name="GES-VIDEO-TEST-PATTERN-BLUE:CAPS"></a><span class="term"><code class="literal">GES_VIDEO_TEST_PATTERN_BLUE</code></span></p></td>
-<td>A blue image
+<td class="enum_member_name"><p><a name="GES-VIDEO-TEST-PATTERN-BLUE:CAPS"></a>GES_VIDEO_TEST_PATTERN_BLUE</p></td>
+<td class="enum_member_description">
+<p>A blue image</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 <tr>
-<td><p><a name="GES-VIDEO-TEST-PATTERN-CHECKERS1:CAPS"></a><span class="term"><code class="literal">GES_VIDEO_TEST_PATTERN_CHECKERS1</code></span></p></td>
-<td>Checkers pattern (1px)
+<td class="enum_member_name"><p><a name="GES-VIDEO-TEST-PATTERN-CHECKERS1:CAPS"></a>GES_VIDEO_TEST_PATTERN_CHECKERS1</p></td>
+<td class="enum_member_description">
+<p>Checkers pattern (1px)</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 <tr>
-<td><p><a name="GES-VIDEO-TEST-PATTERN-CHECKERS2:CAPS"></a><span class="term"><code class="literal">GES_VIDEO_TEST_PATTERN_CHECKERS2</code></span></p></td>
-<td>Checkers pattern (2px)
+<td class="enum_member_name"><p><a name="GES-VIDEO-TEST-PATTERN-CHECKERS2:CAPS"></a>GES_VIDEO_TEST_PATTERN_CHECKERS2</p></td>
+<td class="enum_member_description">
+<p>Checkers pattern (2px)</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 <tr>
-<td><p><a name="GES-VIDEO-TEST-PATTERN-CHECKERS4:CAPS"></a><span class="term"><code class="literal">GES_VIDEO_TEST_PATTERN_CHECKERS4</code></span></p></td>
-<td>Checkers pattern (4px)
+<td class="enum_member_name"><p><a name="GES-VIDEO-TEST-PATTERN-CHECKERS4:CAPS"></a>GES_VIDEO_TEST_PATTERN_CHECKERS4</p></td>
+<td class="enum_member_description">
+<p>Checkers pattern (4px)</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 <tr>
-<td><p><a name="GES-VIDEO-TEST-PATTERN-CHECKERS8:CAPS"></a><span class="term"><code class="literal">GES_VIDEO_TEST_PATTERN_CHECKERS8</code></span></p></td>
-<td>Checkers pattern (8px)
+<td class="enum_member_name"><p><a name="GES-VIDEO-TEST-PATTERN-CHECKERS8:CAPS"></a>GES_VIDEO_TEST_PATTERN_CHECKERS8</p></td>
+<td class="enum_member_description">
+<p>Checkers pattern (8px)</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 <tr>
-<td><p><a name="GES-VIDEO-TEST-PATTERN-CIRCULAR:CAPS"></a><span class="term"><code class="literal">GES_VIDEO_TEST_PATTERN_CIRCULAR</code></span></p></td>
-<td>Circular pattern
+<td class="enum_member_name"><p><a name="GES-VIDEO-TEST-PATTERN-CIRCULAR:CAPS"></a>GES_VIDEO_TEST_PATTERN_CIRCULAR</p></td>
+<td class="enum_member_description">
+<p>Circular pattern</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 <tr>
-<td><p><a name="GES-VIDEO-TEST-PATTERN-BLINK:CAPS"></a><span class="term"><code class="literal">GES_VIDEO_TEST_PATTERN_BLINK</code></span></p></td>
-<td>Alternate between black and white
+<td class="enum_member_name"><p><a name="GES-VIDEO-TEST-PATTERN-BLINK:CAPS"></a>GES_VIDEO_TEST_PATTERN_BLINK</p></td>
+<td class="enum_member_description">
+<p>Alternate between black and white</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 <tr>
-<td><p><a name="GES-VIDEO-TEST-PATTERN-SMPTE75:CAPS"></a><span class="term"><code class="literal">GES_VIDEO_TEST_PATTERN_SMPTE75</code></span></p></td>
-<td>SMPTE test pattern (75% color bars)
+<td class="enum_member_name"><p><a name="GES-VIDEO-TEST-PATTERN-SMPTE75:CAPS"></a>GES_VIDEO_TEST_PATTERN_SMPTE75</p></td>
+<td class="enum_member_description">
+<p>SMPTE test pattern (75% color bars)</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 <tr>
-<td><p><a name="GES-VIDEO-TEST-ZONE-PLATE:CAPS"></a><span class="term"><code class="literal">GES_VIDEO_TEST_ZONE_PLATE</code></span></p></td>
-<td>Zone plate
+<td class="enum_member_name"><p><a name="GES-VIDEO-TEST-ZONE-PLATE:CAPS"></a>GES_VIDEO_TEST_ZONE_PLATE</p></td>
+<td class="enum_member_description">
+<p>Zone plate</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 <tr>
-<td><p><a name="GES-VIDEO-TEST-GAMUT:CAPS"></a><span class="term"><code class="literal">GES_VIDEO_TEST_GAMUT</code></span></p></td>
-<td>Gamut checkers
+<td class="enum_member_name"><p><a name="GES-VIDEO-TEST-GAMUT:CAPS"></a>GES_VIDEO_TEST_GAMUT</p></td>
+<td class="enum_member_description">
+<p>Gamut checkers</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 <tr>
-<td><p><a name="GES-VIDEO-TEST-CHROMA-ZONE-PLATE:CAPS"></a><span class="term"><code class="literal">GES_VIDEO_TEST_CHROMA_ZONE_PLATE</code></span></p></td>
-<td>Chroma zone plate
+<td class="enum_member_name"><p><a name="GES-VIDEO-TEST-CHROMA-ZONE-PLATE:CAPS"></a>GES_VIDEO_TEST_CHROMA_ZONE_PLATE</p></td>
+<td class="enum_member_description">
+<p>Chroma zone plate</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 <tr>
-<td><p><a name="GES-VIDEO-TEST-PATTERN-SOLID:CAPS"></a><span class="term"><code class="literal">GES_VIDEO_TEST_PATTERN_SOLID</code></span></p></td>
-<td>Solid color
+<td class="enum_member_name"><p><a name="GES-VIDEO-TEST-PATTERN-SOLID:CAPS"></a>GES_VIDEO_TEST_PATTERN_SOLID</p></td>
+<td class="enum_member_description">
+<p>Solid color</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 </tbody>
 </table></div>
+</div>
 </div>
 <hr>
 <div class="refsect2">
 <a name="GESPipelineFlags"></a><h3>enum GESPipelineFlags</h3>
-<pre class="programlisting">typedef enum {
-  GES_PIPELINE_MODE_PREVIEW_AUDIO = 1 &lt;&lt; 0,
-  GES_PIPELINE_MODE_PREVIEW_VIDEO = 1 &lt;&lt; 1,
-  GES_PIPELINE_MODE_PREVIEW		= GES_PIPELINE_MODE_PREVIEW_AUDIO | GES_PIPELINE_MODE_PREVIEW_VIDEO,
-  GES_PIPELINE_MODE_RENDER		= 1 &lt;&lt; 2,
-  GES_PIPELINE_MODE_SMART_RENDER = 1 &lt;&lt; 3
-} GESPipelineFlags;
-</pre>
-<p>
-The various modes the <a class="link" href="GESPipeline.html" title="GESPipeline"><span class="type">GESPipeline</span></a> can be configured to.
-</p>
-<div class="variablelist"><table border="0" class="variablelist">
+<p>The various modes the <a class="link" href="GESPipeline.html" title="GESPipeline"><span class="type">GESPipeline</span></a> can be configured to.</p>
+<div class="refsect3">
+<a name="id-1.2.6.7.9.4"></a><h4>Members</h4>
+<div class="informaltable"><table width="100%" border="0">
 <colgroup>
-<col align="left" valign="top">
-<col>
+<col width="300px" class="enum_members_name">
+<col class="enum_members_description">
+<col width="200px" class="enum_members_annotations">
 </colgroup>
 <tbody>
 <tr>
-<td><p><a name="GES-PIPELINE-MODE-PREVIEW-AUDIO:CAPS"></a><span class="term"><code class="literal">GES_PIPELINE_MODE_PREVIEW_AUDIO</code></span></p></td>
-<td>output audio to the soundcard
+<td class="enum_member_name"><p><a name="GES-PIPELINE-MODE-PREVIEW-AUDIO:CAPS"></a>GES_PIPELINE_MODE_PREVIEW_AUDIO</p></td>
+<td class="enum_member_description">
+<p>output audio to the soundcard</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 <tr>
-<td><p><a name="GES-PIPELINE-MODE-PREVIEW-VIDEO:CAPS"></a><span class="term"><code class="literal">GES_PIPELINE_MODE_PREVIEW_VIDEO</code></span></p></td>
-<td>output video to the screen
+<td class="enum_member_name"><p><a name="GES-PIPELINE-MODE-PREVIEW-VIDEO:CAPS"></a>GES_PIPELINE_MODE_PREVIEW_VIDEO</p></td>
+<td class="enum_member_description">
+<p>output video to the screen</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 <tr>
-<td><p><a name="GES-PIPELINE-MODE-PREVIEW:CAPS"></a><span class="term"><code class="literal">GES_PIPELINE_MODE_PREVIEW</code></span></p></td>
-<td>output audio/video to soundcard/screen (default)
+<td class="enum_member_name"><p><a name="GES-PIPELINE-MODE-PREVIEW:CAPS"></a>GES_PIPELINE_MODE_PREVIEW</p></td>
+<td class="enum_member_description">
+<p>output audio/video to soundcard/screen (default)</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 <tr>
-<td><p><a name="GES-PIPELINE-MODE-RENDER:CAPS"></a><span class="term"><code class="literal">GES_PIPELINE_MODE_RENDER</code></span></p></td>
-<td>render timeline (forces decoding)
+<td class="enum_member_name"><p><a name="GES-PIPELINE-MODE-RENDER:CAPS"></a>GES_PIPELINE_MODE_RENDER</p></td>
+<td class="enum_member_description">
+<p>render timeline (forces decoding)</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 <tr>
-<td><p><a name="GES-PIPELINE-MODE-SMART-RENDER:CAPS"></a><span class="term"><code class="literal">GES_PIPELINE_MODE_SMART_RENDER</code></span></p></td>
-<td>render timeline (tries to avoid decoding/reencoding)
+<td class="enum_member_name"><p><a name="GES-PIPELINE-MODE-SMART-RENDER:CAPS"></a>GES_PIPELINE_MODE_SMART_RENDER</p></td>
+<td class="enum_member_description">
+<p>render timeline (tries to avoid decoding/reencoding)</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 </tbody>
 </table></div>
+</div>
 </div>
 <hr>
 <div class="refsect2">
 <a name="GESEdge"></a><h3>enum GESEdge</h3>
-<pre class="programlisting">typedef enum {
-    GES_EDGE_START,
-    GES_EDGE_END,
-    GES_EDGE_NONE
-} GESEdge;
-</pre>
-<p>
-The edges of an object contain in a <a class="link" href="GESTimeline.html" title="GESTimeline"><span class="type">GESTimeline</span></a> or <a class="link" href="GESTrack.html" title="GESTrack"><span class="type">GESTrack</span></a>
-</p>
-<div class="variablelist"><table border="0" class="variablelist">
+<p>The edges of an object contain in a <a class="link" href="GESTimeline.html" title="GESTimeline"><span class="type">GESTimeline</span></a> or <a class="link" href="GESTrack.html" title="GESTrack"><span class="type">GESTrack</span></a></p>
+<div class="refsect3">
+<a name="id-1.2.6.7.10.4"></a><h4>Members</h4>
+<div class="informaltable"><table width="100%" border="0">
 <colgroup>
-<col align="left" valign="top">
-<col>
+<col width="300px" class="enum_members_name">
+<col class="enum_members_description">
+<col width="200px" class="enum_members_annotations">
 </colgroup>
 <tbody>
 <tr>
-<td><p><a name="GES-EDGE-START:CAPS"></a><span class="term"><code class="literal">GES_EDGE_START</code></span></p></td>
-<td>Represents the start of an object.
+<td class="enum_member_name"><p><a name="GES-EDGE-START:CAPS"></a>GES_EDGE_START</p></td>
+<td class="enum_member_description">
+<p>Represents the start of an object.</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 <tr>
-<td><p><a name="GES-EDGE-END:CAPS"></a><span class="term"><code class="literal">GES_EDGE_END</code></span></p></td>
-<td>Represents the end of an object.
+<td class="enum_member_name"><p><a name="GES-EDGE-END:CAPS"></a>GES_EDGE_END</p></td>
+<td class="enum_member_description">
+<p>Represents the end of an object.</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 <tr>
-<td><p><a name="GES-EDGE-NONE:CAPS"></a><span class="term"><code class="literal">GES_EDGE_NONE</code></span></p></td>
-<td>Represent the fact we are not workin with any edge of an
-  object.
+<td class="enum_member_name"><p><a name="GES-EDGE-NONE:CAPS"></a>GES_EDGE_NONE</p></td>
+<td class="enum_member_description">
+<p>Represent the fact we are not workin with any edge of an
+  object.</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 </tbody>
 </table></div>
+</div>
 </div>
 <hr>
 <div class="refsect2">
 <a name="GESEditMode"></a><h3>enum GESEditMode</h3>
-<pre class="programlisting">typedef enum {
-    GES_EDIT_MODE_NORMAL,
-    GES_EDIT_MODE_RIPPLE,
-    GES_EDIT_MODE_ROLL,
-    GES_EDIT_MODE_TRIM,
-    GES_EDIT_MODE_SLIDE
-} GESEditMode;
-</pre>
-<p>
-You can also find more explanation about the behaviour of those modes at:
-<a class="ulink" href="http://pitivi.org/manual/trimming.html" target="_top"> trim, ripple and roll</a>
-and <a class="ulink" href="http://pitivi.org/manual/usingclips.html" target="_top">clip management</a>.
-</p>
-<div class="variablelist"><table border="0" class="variablelist">
+<p>You can also find more explanation about the behaviour of those modes at:</p>
+<a class="ulink" href="http://pitivi.org/manual/trimming.html" target="_top"> trim, ripple and roll</a><p>and <a class="ulink" href="http://pitivi.org/manual/usingclips.html" target="_top">clip management</a>.</p>
+<div class="refsect3">
+<a name="id-1.2.6.7.11.6"></a><h4>Members</h4>
+<div class="informaltable"><table width="100%" border="0">
 <colgroup>
-<col align="left" valign="top">
-<col>
+<col width="300px" class="enum_members_name">
+<col class="enum_members_description">
+<col width="200px" class="enum_members_annotations">
 </colgroup>
 <tbody>
 <tr>
-<td><p><a name="GES-EDIT-MODE-NORMAL:CAPS"></a><span class="term"><code class="literal">GES_EDIT_MODE_NORMAL</code></span></p></td>
-<td>The object is edited the normal way (default).
+<td class="enum_member_name"><p><a name="GES-EDIT-MODE-NORMAL:CAPS"></a>GES_EDIT_MODE_NORMAL</p></td>
+<td class="enum_member_description">
+<p>The object is edited the normal way (default).</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 <tr>
-<td><p><a name="GES-EDIT-MODE-RIPPLE:CAPS"></a><span class="term"><code class="literal">GES_EDIT_MODE_RIPPLE</code></span></p></td>
-<td>The objects are edited in ripple mode.
+<td class="enum_member_name"><p><a name="GES-EDIT-MODE-RIPPLE:CAPS"></a>GES_EDIT_MODE_RIPPLE</p></td>
+<td class="enum_member_description">
+<p>The objects are edited in ripple mode.
  The Ripple mode allows you to modify the beginning/end of a clip
  and move the neighbours accordingly. This will change the overall
  timeline duration. In the case of ripple end, the duration of the
  clip being rippled can't be superior to its max_duration - inpoint
- otherwise the action won't be executed.
+ otherwise the action won't be executed.</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 <tr>
-<td><p><a name="GES-EDIT-MODE-ROLL:CAPS"></a><span class="term"><code class="literal">GES_EDIT_MODE_ROLL</code></span></p></td>
-<td>The object is edited in roll mode.
+<td class="enum_member_name"><p><a name="GES-EDIT-MODE-ROLL:CAPS"></a>GES_EDIT_MODE_ROLL</p></td>
+<td class="enum_member_description">
+<p>The object is edited in roll mode.
  The Roll mode allows you to modify the position of an editing point
  between two clips without modifying the inpoint of the first clip
  nor the out-point of the second clip. This will not change the
- overall timeline duration.
+ overall timeline duration.</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 <tr>
-<td><p><a name="GES-EDIT-MODE-TRIM:CAPS"></a><span class="term"><code class="literal">GES_EDIT_MODE_TRIM</code></span></p></td>
-<td>The object is edited in trim mode.
+<td class="enum_member_name"><p><a name="GES-EDIT-MODE-TRIM:CAPS"></a>GES_EDIT_MODE_TRIM</p></td>
+<td class="enum_member_description">
+<p>The object is edited in trim mode.
  The Trim mode allows you to modify the in-point/duration of a clip
- without modifying its position in the timeline.
+ without modifying its position in the timeline.</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 <tr>
-<td><p><a name="GES-EDIT-MODE-SLIDE:CAPS"></a><span class="term"><code class="literal">GES_EDIT_MODE_SLIDE</code></span></p></td>
-<td>The object is edited in slide mode.
+<td class="enum_member_name"><p><a name="GES-EDIT-MODE-SLIDE:CAPS"></a>GES_EDIT_MODE_SLIDE</p></td>
+<td class="enum_member_description">
+<p>The object is edited in slide mode.
  The Slide mode allows you to modify the position of a clip in a
  timeline without modifying its duration or its in-point, but will
  modify the duration of the previous clip and in-point of the
  following clip so does not modify the overall timeline duration.
- (not implemented yet)
+ (not implemented yet)</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 </tbody>
 </table></div>
 </div>
+</div>
 <hr>
 <div class="refsect2">
 <a name="GESMetaFlag"></a><h3>enum GESMetaFlag</h3>
-<pre class="programlisting">typedef enum {
-  GES_META_READABLE  = 1 &lt;&lt; 0,
-  GES_META_WRITABLE = 1 &lt;&lt; 1,
-  GES_META_READ_WRITE = GES_META_READABLE | GES_META_WRITABLE
-} GESMetaFlag;
-</pre>
-<div class="variablelist"><table border="0" class="variablelist">
+<div class="refsect3">
+<a name="id-1.2.6.7.12.3"></a><h4>Members</h4>
+<div class="informaltable"><table width="100%" border="0">
 <colgroup>
-<col align="left" valign="top">
-<col>
+<col width="300px" class="enum_members_name">
+<col class="enum_members_description">
+<col width="200px" class="enum_members_annotations">
 </colgroup>
 <tbody>
 <tr>
-<td><p><a name="GES-META-READABLE:CAPS"></a><span class="term"><code class="literal">GES_META_READABLE</code></span></p></td>
-<td>The metadata is readable
+<td class="enum_member_name"><p><a name="GES-META-READABLE:CAPS"></a>GES_META_READABLE</p></td>
+<td class="enum_member_description">
+<p>The metadata is readable</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 <tr>
-<td><p><a name="GES-META-WRITABLE:CAPS"></a><span class="term"><code class="literal">GES_META_WRITABLE</code></span></p></td>
-<td>The metadata is writable
+<td class="enum_member_name"><p><a name="GES-META-WRITABLE:CAPS"></a>GES_META_WRITABLE</p></td>
+<td class="enum_member_description">
+<p>The metadata is writable</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 <tr>
-<td><p><a name="GES-META-READ-WRITE:CAPS"></a><span class="term"><code class="literal">GES_META_READ_WRITE</code></span></p></td>
-<td>The metadata is readable and writable
+<td class="enum_member_name"><p><a name="GES-META-READ-WRITE:CAPS"></a>GES_META_READ_WRITE</p></td>
+<td class="enum_member_description">
+<p>The metadata is readable and writable</p>
 </td>
+<td class="enum_member_annotations"> </td>
 </tr>
 </tbody>
 </table></div>
+</div>
 </div>
 </div>
 </div>
 <div class="footer">
 <hr>
-          Generated by GTK-Doc V1.19</div>
+          Generated by GTK-Doc V1.21</div>
 </body>
 </html>

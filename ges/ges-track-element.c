@@ -19,7 +19,7 @@
  */
 
 /**
- * SECTION:ges-track-element
+ * SECTION:gestrackelement
  * @short_description: Base Class for objects contained in a GESTrack
  *
  * #GESTrackElement is the Base Class for any object that can be contained in a
@@ -280,6 +280,12 @@ ges_track_element_init (GESTrackElement * self)
       g_hash_table_new_full ((GHashFunc) ges_pspec_hash, ges_pspec_equal,
       (GDestroyNotify) g_param_spec_unref, gst_object_unref);
 
+}
+
+static gint
+compare_gparamspec (GParamSpec ** a, GParamSpec ** b, gpointer udata)
+{
+  return g_strcmp0 ((*a)->name, (*b)->name);
 }
 
 static gfloat
@@ -1253,13 +1259,18 @@ GParamSpec **
 ges_track_element_list_children_properties (GESTrackElement * object,
     guint * n_properties)
 {
+  GParamSpec **ret;
   GESTrackElementClass *class;
 
   g_return_val_if_fail (GES_IS_TRACK_ELEMENT (object), NULL);
 
   class = GES_TRACK_ELEMENT_GET_CLASS (object);
 
-  return class->list_children_properties (object, n_properties);
+  ret = class->list_children_properties (object, n_properties);
+  g_qsort_with_data (ret, *n_properties, sizeof (GParamSpec *),
+      (GCompareDataFunc) compare_gparamspec, NULL);
+
+  return ret;
 }
 
 /**

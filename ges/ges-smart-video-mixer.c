@@ -108,6 +108,7 @@ _request_new_pad (GstElement * element, GstPadTemplate * templ,
 
   if (infos->mixer_pad == NULL) {
     GST_WARNING_OBJECT (element, "Could not get any pad from GstMixer");
+    g_slice_free (PadInfos, infos);
 
     return NULL;
   }
@@ -208,10 +209,10 @@ static void
 ges_smart_mixer_init (GESSmartMixer * self)
 {
   GstPad *pad;
-
   g_mutex_init (&self->lock);
 
-  self->mixer = gst_element_factory_make ("videomixer", "smart-mixer-mixer");
+  self->mixer = gst_element_factory_create (ges_get_compositor_factory (),
+      "smart-mixer-mixer");
   g_object_set (self->mixer, "background", 1, NULL);
   gst_bin_add (GST_BIN (self), self->mixer);
 
