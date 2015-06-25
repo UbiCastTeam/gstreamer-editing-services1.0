@@ -34,11 +34,11 @@
 GST_DEBUG_CATEGORY_EXTERN (_ges_debug);
 #define GST_CAT_DEFAULT _ges_debug
 
-/*  The first 2 GNL priorities are used for:
+/*  The first 2 NLE priorities are used for:
  *    0- The Mixing element
  *    1- The Gaps
  */
-#define MIN_GNL_PRIO 2
+#define MIN_NLE_PRIO 2
 #define LAYER_HEIGHT 1000
 
 #define _START(obj) GES_TIMELINE_ELEMENT_START (obj)
@@ -100,6 +100,17 @@ gboolean
 timeline_remove_element       (GESTimeline *timeline,
                                GESTimelineElement *element);
 
+G_GNUC_INTERNAL
+void
+timeline_fill_gaps            (GESTimeline *timeline);
+
+G_GNUC_INTERNAL GList *
+timeline_get_groups           (GESTimeline * timeline);
+
+G_GNUC_INTERNAL
+void
+track_resort_and_fill_gaps    (GESTrack *track);
+
 G_GNUC_INTERNAL void
 ges_asset_cache_init (void);
 
@@ -111,9 +122,6 @@ ges_asset_cache_put (GESAsset * asset, GSimpleAsyncResult *res);
 
 G_GNUC_INTERNAL gboolean
 ges_asset_cache_set_loaded(GType extractable_type, const gchar * id, GError *error);
-
-G_GNUC_INTERNAL GHashTable *
-ges_track_element_get_bindings_hashtable(GESTrackElement *element);
 
 GESAsset*
 ges_asset_cache_lookup(GType extractable_type, const gchar * id);
@@ -155,7 +163,7 @@ ges_formatter_set_project                        (GESFormatter *formatter,
 G_GNUC_INTERNAL GESProject *
 ges_formatter_get_project                        (GESFormatter *formatter);
 G_GNUC_INTERNAL  GESAsset *
-_find_formatter_asset_for_uri                    (const gchar *uri);
+_find_formatter_asset_for_id                     (const gchar *id);
 
 
 
@@ -175,7 +183,6 @@ G_GNUC_INTERNAL  gchar * ges_project_try_updating_id              (GESProject *s
 G_GNUC_INTERNAL  void ges_project_add_loading_asset               (GESProject *project,
                                                                    GType extractable_type,
                                                                    const gchar *id);
-
 /************************************************
  *                                              *
  *   GESBaseXmlFormatter internal methods       *
@@ -215,7 +222,7 @@ G_GNUC_INTERNAL void ges_base_xml_formatter_add_track           (GESBaseXmlForma
                                                                  GstStructure *properties,
                                                                  const gchar *metadatas,
                                                                  GError **error);
-void ges_base_xml_formatter_add_encoding_profile               (GESBaseXmlFormatter * self,
+G_GNUC_INTERNAL void ges_base_xml_formatter_add_encoding_profile(GESBaseXmlFormatter * self,
                                                                  const gchar *type,
                                                                  const gchar *parent,
                                                                  const gchar * name,
@@ -229,6 +236,7 @@ void ges_base_xml_formatter_add_encoding_profile               (GESBaseXmlFormat
                                                                  guint pass,
                                                                  gboolean variableframerate,
                                                                  GstStructure * properties,
+                                                                 gboolean enabled,
                                                                  GError ** error);
 G_GNUC_INTERNAL void ges_base_xml_formatter_add_track_element   (GESBaseXmlFormatter *self,
                                                                  GType effect_type,
@@ -240,6 +248,18 @@ G_GNUC_INTERNAL void ges_base_xml_formatter_add_track_element   (GESBaseXmlForma
                                                                  const gchar *metadatas,
                                                                  GError **error);
 
+G_GNUC_INTERNAL void ges_base_xml_formatter_add_source          (GESBaseXmlFormatter *self,
+                                                                 const gchar * track_id,
+                                                                 GstStructure *children_properties);
+
+G_GNUC_INTERNAL void ges_base_xml_formatter_add_group           (GESBaseXmlFormatter *self,
+                                                                 const gchar *name,
+                                                                 const gchar *properties);
+
+G_GNUC_INTERNAL void ges_base_xml_formatter_last_group_add_child(GESBaseXmlFormatter *self,
+                                                                 const gchar * id,
+                                                                 const gchar * name);
+
 G_GNUC_INTERNAL void ges_base_xml_formatter_add_control_binding (GESBaseXmlFormatter * self,
                                                                   const gchar * binding_type,
                                                                   const gchar * source_type,
@@ -248,7 +268,7 @@ G_GNUC_INTERNAL void ges_base_xml_formatter_add_control_binding (GESBaseXmlForma
                                                                   const gchar *track_id,
                                                                   GSList * timed_values);
 
-G_GNUC_INTERNAL void set_property_foreach                       (GQuark field_id,
+G_GNUC_INTERNAL gboolean set_property_foreach                   (GQuark field_id,
                                                                  const GValue * value,
                                                                  GObject * object);;
 
@@ -270,6 +290,13 @@ ges_base_xml_formatter_set_timeline_properties(GESBaseXmlFormatter * self,
 					       const gchar *properties,
 					       const gchar *metadatas);
 
+
+/****************************************************
+ *        GESCommandLineFormatter                   *
+ ****************************************************/
+GOptionGroup *
+_ges_command_line_formatter_get_option_group (void);
+
 /****************************************************
  *              GESContainer                        *
  ****************************************************/
@@ -290,7 +317,7 @@ GList*            ges_clip_create_track_elements  (GESClip *clip, GESTrackType t
 /****************************************************
  *              GESTrackElement                     *
  ****************************************************/
-#define         GNL_OBJECT_TRACK_ELEMENT_QUARK                  (g_quark_from_string ("gnl_object_track_element_quark"))
+#define         NLE_OBJECT_TRACK_ELEMENT_QUARK                  (g_quark_from_string ("nle_object_track_element_quark"))
 G_GNUC_INTERNAL gboolean  ges_track_element_set_track           (GESTrackElement * object, GESTrack * track);
 G_GNUC_INTERNAL guint32   _ges_track_element_get_layer_priority (GESTrackElement * element);
 G_GNUC_INTERNAL void ges_track_element_copy_properties          (GESTimelineElement * element,
@@ -301,8 +328,9 @@ G_GNUC_INTERNAL void ges_track_element_split_bindings (GESTrackElement *element,
 						       guint64 position);
 
 G_GNUC_INTERNAL GstElement *ges_source_create_topbin (const gchar * bin_name, GstElement * sub_element, ...);
-
-G_GNUC_INTERNAL void ges_track_set_caps (GESTrack *track, const GstCaps *caps);
+G_GNUC_INTERNAL void ges_track_set_caps                (GESTrack *track,
+                                                        const GstCaps *caps);
+G_GNUC_INTERNAL GstElement * ges_track_get_composition (GESTrack *track);
 
 
 /*********************************************
@@ -326,5 +354,17 @@ typedef struct GESMultiFileURI
 } GESMultiFileURI;
 
 G_GNUC_INTERNAL GESMultiFileURI * ges_multi_file_uri_new (const gchar * uri);
+
+/************************
+ * Our property masks   *
+ ************************/
+#define GES_PARAM_NO_SERIALIZATION (1 << (G_PARAM_USER_SHIFT + 1))
+
+/********************
+ *  Gnonlin helpers *
+ ********************/
+
+G_GNUC_INTERNAL gboolean nle_composition_add_object (GstElement *comp, GstElement *object);
+G_GNUC_INTERNAL gboolean nle_composition_remove_object (GstElement *comp, GstElement *object);
 
 #endif /* __GES_INTERNAL_H__ */

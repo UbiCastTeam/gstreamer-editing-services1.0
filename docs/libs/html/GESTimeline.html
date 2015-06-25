@@ -2,13 +2,13 @@
 <html>
 <head>
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-<title>GStreamer Editing Services 1.3.90 Reference Manual: GESTimeline</title>
+<title>GESTimeline: GStreamer Editing Services 1.5.2 Reference Manual</title>
 <meta name="generator" content="DocBook XSL Stylesheets V1.78.1">
-<link rel="home" href="index.html" title="GStreamer Editing Services 1.3.90 Reference Manual">
+<link rel="home" href="index.html" title="GStreamer Editing Services 1.5.2 Reference Manual">
 <link rel="up" href="ch02.html" title="Base Classes">
 <link rel="prev" href="ch02.html" title="Base Classes">
 <link rel="next" href="GESLayer.html" title="GESLayer">
-<meta name="generator" content="GTK-Doc V1.21 (XML mode)">
+<meta name="generator" content="GTK-Doc V1.24 (XML mode)">
 <link rel="stylesheet" href="style.css" type="text/css">
 </head>
 <body bgcolor="white" text="black" link="#0000FF" vlink="#840084" alink="#0000FF">
@@ -125,10 +125,34 @@
 </tr>
 <tr>
 <td class="function_type">
+<a href="https://developer.gnome.org/glib/unstable/glib-Basic-Types.html#gboolean"><span class="returnvalue">gboolean</span></a>
+</td>
+<td class="function_name">
+<a class="link" href="GESTimeline.html#ges-timeline-commit" title="ges_timeline_commit ()">ges_timeline_commit</a> <span class="c_punctuation">()</span>
+</td>
+</tr>
+<tr>
+<td class="function_type">
+<a href="https://developer.gnome.org/glib/unstable/glib-Basic-Types.html#gboolean"><span class="returnvalue">gboolean</span></a>
+</td>
+<td class="function_name">
+<a class="link" href="GESTimeline.html#ges-timeline-commit-sync" title="ges_timeline_commit_sync ()">ges_timeline_commit_sync</a> <span class="c_punctuation">()</span>
+</td>
+</tr>
+<tr>
+<td class="function_type">
 <a href="https://developer.gnome.org/glib/unstable/glib-Doubly-Linked-Lists.html#GList"><span class="returnvalue">GList</span></a> *
 </td>
 <td class="function_name">
 <a class="link" href="GESTimeline.html#ges-timeline-get-tracks" title="ges_timeline_get_tracks ()">ges_timeline_get_tracks</a> <span class="c_punctuation">()</span>
+</td>
+</tr>
+<tr>
+<td class="function_type">
+<a class="link" href="GESLayer.html" title="GESLayer"><span class="returnvalue">GESLayer</span></a> *
+</td>
+<td class="function_name">
+<a class="link" href="GESTimeline.html#ges-timeline-get-layer" title="ges_timeline_get_layer ()">ges_timeline_get_layer</a> <span class="c_punctuation">()</span>
 </td>
 </tr>
 <tr>
@@ -145,6 +169,14 @@
 </td>
 <td class="function_name">
 <a class="link" href="GESTimeline.html#ges-timeline-get-track-for-pad" title="ges_timeline_get_track_for_pad ()">ges_timeline_get_track_for_pad</a> <span class="c_punctuation">()</span>
+</td>
+</tr>
+<tr>
+<td class="function_type">
+<a href="http://gstreamer.freedesktop.org/data/doc/gstreamer/head/gstreamer/html/GstPad.html"><span class="returnvalue">GstPad</span></a> *
+</td>
+<td class="function_name">
+<a class="link" href="GESTimeline.html#ges-timeline-get-pad-for-track" title="ges_timeline_get_pad_for_track ()">ges_timeline_get_pad_for_track</a> <span class="c_punctuation">()</span>
 </td>
 </tr>
 <tr>
@@ -201,6 +233,14 @@
 <a class="link" href="GESTimeline.html#ges-timeline-get-element" title="ges_timeline_get_element ()">ges_timeline_get_element</a> <span class="c_punctuation">()</span>
 </td>
 </tr>
+<tr>
+<td class="function_type">
+<a href="https://developer.gnome.org/glib/unstable/glib-Basic-Types.html#gboolean"><span class="returnvalue">gboolean</span></a>
+</td>
+<td class="function_name">
+<a class="link" href="GESTimeline.html#ges-timeline-is-empty" title="ges_timeline_is_empty ()">ges_timeline_is_empty</a> <span class="c_punctuation">()</span>
+</td>
+</tr>
 </tbody>
 </table></div>
 </div>
@@ -243,43 +283,43 @@
 <tr>
 <td class="signal_type"><span class="returnvalue">void</span></td>
 <td class="signal_name"><a class="link" href="GESTimeline.html#GESTimeline-commited" title="The “commited” signal">commited</a></td>
-<td class="signal_flags">Run Last</td>
+<td class="signal_flags"><a href="https://developer.gnome.org/gobject/unstable/gobject-Signals.html#G-SIGNAL-RUN-LAST:CAPS">Run Last</a></td>
 </tr>
 <tr>
 <td class="signal_type"><span class="returnvalue">void</span></td>
 <td class="signal_name"><a class="link" href="GESTimeline.html#GESTimeline-layer-added" title="The “layer-added” signal">layer-added</a></td>
-<td class="signal_flags">Run First</td>
+<td class="signal_flags"><a href="https://developer.gnome.org/gobject/unstable/gobject-Signals.html#G-SIGNAL-RUN-FIRST:CAPS">Run First</a></td>
 </tr>
 <tr>
 <td class="signal_type"><span class="returnvalue">void</span></td>
 <td class="signal_name"><a class="link" href="GESTimeline.html#GESTimeline-layer-removed" title="The “layer-removed” signal">layer-removed</a></td>
-<td class="signal_flags">Run First</td>
+<td class="signal_flags"><a href="https://developer.gnome.org/gobject/unstable/gobject-Signals.html#G-SIGNAL-RUN-FIRST:CAPS">Run First</a></td>
 </tr>
 <tr>
 <td class="signal_type">
 <a href="https://developer.gnome.org/glib/unstable/glib-Pointer-Arrays.html#GPtrArray"><span class="returnvalue">GPtrArray</span></a>*</td>
 <td class="signal_name"><a class="link" href="GESTimeline.html#GESTimeline-select-tracks-for-object" title="The “select-tracks-for-object” signal">select-tracks-for-object</a></td>
-<td class="signal_flags">Run Last</td>
+<td class="signal_flags"><a href="https://developer.gnome.org/gobject/unstable/gobject-Signals.html#G-SIGNAL-RUN-LAST:CAPS">Run Last</a></td>
 </tr>
 <tr>
 <td class="signal_type"><span class="returnvalue">void</span></td>
 <td class="signal_name"><a class="link" href="GESTimeline.html#GESTimeline-snapping-ended" title="The “snapping-ended” signal">snapping-ended</a></td>
-<td class="signal_flags">Run Last</td>
+<td class="signal_flags"><a href="https://developer.gnome.org/gobject/unstable/gobject-Signals.html#G-SIGNAL-RUN-LAST:CAPS">Run Last</a></td>
 </tr>
 <tr>
 <td class="signal_type"><span class="returnvalue">void</span></td>
 <td class="signal_name"><a class="link" href="GESTimeline.html#GESTimeline-snapping-started" title="The “snapping-started” signal">snapping-started</a></td>
-<td class="signal_flags">Run Last</td>
+<td class="signal_flags"><a href="https://developer.gnome.org/gobject/unstable/gobject-Signals.html#G-SIGNAL-RUN-LAST:CAPS">Run Last</a></td>
 </tr>
 <tr>
 <td class="signal_type"><span class="returnvalue">void</span></td>
 <td class="signal_name"><a class="link" href="GESTimeline.html#GESTimeline-track-added" title="The “track-added” signal">track-added</a></td>
-<td class="signal_flags">Run First</td>
+<td class="signal_flags"><a href="https://developer.gnome.org/gobject/unstable/gobject-Signals.html#G-SIGNAL-RUN-FIRST:CAPS">Run First</a></td>
 </tr>
 <tr>
 <td class="signal_type"><span class="returnvalue">void</span></td>
 <td class="signal_name"><a class="link" href="GESTimeline.html#GESTimeline-track-removed" title="The “track-removed” signal">track-removed</a></td>
-<td class="signal_flags">Run First</td>
+<td class="signal_flags"><a href="https://developer.gnome.org/gobject/unstable/gobject-Signals.html#G-SIGNAL-RUN-FIRST:CAPS">Run First</a></td>
 </tr>
 </tbody>
 </table></div>
@@ -328,7 +368,7 @@ the <a class="link" href="GESTimeline.html" title="GESTimeline"><span class="typ
 <p>To save/load a timeline, you can use the <a class="link" href="GESTimeline.html#ges-timeline-load-from-uri" title="ges_timeline_load_from_uri ()"><code class="function">ges_timeline_load_from_uri()</code></a> and
 <a class="link" href="GESTimeline.html#ges-timeline-save-to-uri" title="ges_timeline_save_to_uri ()"><code class="function">ges_timeline_save_to_uri()</code></a> methods to use the default format. If you wish</p>
 <p>Note that any change you make in the timeline will not actually be taken
-into account until you call the <span class="type">ges_timeline_commit</span> method.</p>
+into account until you call the <a class="link" href="GESTimeline.html#ges-timeline-commit" title="ges_timeline_commit ()"><span class="type">ges_timeline_commit</span></a> method.</p>
 </div>
 <div class="refsect1">
 <a name="GESTimeline.functions_details"></a><h2>Functions</h2>
@@ -340,7 +380,6 @@ ges_timeline_new (<em class="parameter"><code><span class="type">void</span></co
 <div class="refsect3">
 <a name="id-1.3.2.11.2.5"></a><h4>Returns</h4>
 <p> The new timeline.</p>
-<p></p>
 </div>
 </div>
 <hr>
@@ -353,7 +392,6 @@ raw video track.</p>
 <div class="refsect3">
 <a name="id-1.3.2.11.3.5"></a><h4>Returns</h4>
 <p> The newly created <a class="link" href="GESTimeline.html" title="GESTimeline"><span class="type">GESTimeline</span></a>.</p>
-<p></p>
 </div>
 </div>
 <hr>
@@ -389,7 +427,6 @@ ges_timeline_new_from_uri (<em class="parameter"><code>const <a href="https://de
 <a name="id-1.3.2.11.4.6"></a><h4>Returns</h4>
 <p> A new timeline if the uri was loaded successfully, or NULL if the
 uri could not be loaded</p>
-<p></p>
 </div>
 </div>
 <hr>
@@ -427,7 +464,6 @@ by the <em class="parameter"><code>timeline</code></em>
 <div class="refsect3">
 <a name="id-1.3.2.11.5.6"></a><h4>Returns</h4>
 <p> TRUE if the layer was properly added, else FALSE.</p>
-<p></p>
 </div>
 </div>
 <hr>
@@ -497,7 +533,6 @@ method, you need to take a reference before calling.</p>
 <div class="refsect3">
 <a name="id-1.3.2.11.7.6"></a><h4>Returns</h4>
 <p> TRUE if the layer was properly removed, else FALSE.</p>
-<p></p>
 </div>
 </div>
 <hr>
@@ -533,7 +568,6 @@ pipeline.</p>
 <div class="refsect3">
 <a name="id-1.3.2.11.8.6"></a><h4>Returns</h4>
 <p> TRUE if the track was properly added, else FALSE.</p>
-<p></p>
 </div>
 </div>
 <hr>
@@ -575,7 +609,6 @@ function you must ensure that you have a reference to it.</p>
 <a name="id-1.3.2.11.9.6"></a><h4>Returns</h4>
 <p> TRUE if the <em class="parameter"><code>track</code></em>
 was properly removed, else FALSE.</p>
-<p></p>
 </div>
 </div>
 <hr>
@@ -617,7 +650,6 @@ ges_timeline_load_from_uri (<em class="parameter"><code><a class="link" href="GE
 <a name="id-1.3.2.11.10.6"></a><h4>Returns</h4>
 <p> TRUE if the timeline was loaded successfully, or FALSE if the uri
 could not be loaded.</p>
-<p></p>
 </div>
 </div>
 <hr>
@@ -673,7 +705,86 @@ or default to the formatter with highest rank. </p></td>
 <a name="id-1.3.2.11.11.6"></a><h4>Returns</h4>
 <p> TRUE if the timeline was successfully saved to the given location,
 else FALSE.</p>
-<p></p>
+</div>
+</div>
+<hr>
+<div class="refsect2">
+<a name="ges-timeline-commit"></a><h3>ges_timeline_commit ()</h3>
+<pre class="programlisting"><a href="https://developer.gnome.org/glib/unstable/glib-Basic-Types.html#gboolean"><span class="returnvalue">gboolean</span></a>
+ges_timeline_commit (<em class="parameter"><code><a class="link" href="GESTimeline.html" title="GESTimeline"><span class="type">GESTimeline</span></a> *timeline</code></em>);</pre>
+<p>Commit all the pending changes of the clips contained in the
+<em class="parameter"><code>timeline</code></em>
+.</p>
+<p>When changes happen in a timeline, they are not
+directly executed in the non-linear engine. Call this method once you are
+done with a set of changes and want it to be executed.</p>
+<p>The GESTimeline::commited signal will be emitted when the (possibly updated)
+<a href="http://gstreamer.freedesktop.org/data/doc/gstreamer/head/gstreamer/html/GstPipeline.html"><span class="type">GstPipeline</span></a> is ready to output data again, except if the state of the
+timeline was <span class="type">GST_STATE_READY</span> or <span class="type">GST_STATE_NULL</span>.</p>
+<p>Note that all the pending changes will automatically be executed when the
+timeline goes from <span class="type">GST_STATE_READY</span> to <span class="type">GST_STATE_PAUSED</span>, which usually is
+triggered by corresponding state changes in a containing <a class="link" href="GESPipeline.html" title="GESPipeline"><span class="type">GESPipeline</span></a>.</p>
+<p>You should not try to change the state of the timeline, seek it or add
+tracks to it during a commit operation, that is between a call to this
+function and after receiving the GESTimeline::commited signal.</p>
+<p>See <a class="link" href="GESTimeline.html#ges-timeline-commit-sync" title="ges_timeline_commit_sync ()"><span class="type">ges_timeline_commit_sync</span></a> if you don't want to bother with waiting
+for the signal.</p>
+<div class="refsect3">
+<a name="id-1.3.2.11.12.10"></a><h4>Parameters</h4>
+<div class="informaltable"><table width="100%" border="0">
+<colgroup>
+<col width="150px" class="parameters_name">
+<col class="parameters_description">
+<col width="200px" class="parameters_annotations">
+</colgroup>
+<tbody><tr>
+<td class="parameter_name"><p>timeline</p></td>
+<td class="parameter_description"><p>a <a class="link" href="GESTimeline.html" title="GESTimeline"><span class="type">GESTimeline</span></a></p></td>
+<td class="parameter_annotations"> </td>
+</tr></tbody>
+</table></div>
+</div>
+<div class="refsect3">
+<a name="id-1.3.2.11.12.11"></a><h4>Returns</h4>
+<p> <a href="https://developer.gnome.org/glib/unstable/glib-Standard-Macros.html#TRUE:CAPS"><code class="literal">TRUE</code></a> if pending changes were commited or <a href="https://developer.gnome.org/glib/unstable/glib-Standard-Macros.html#FALSE:CAPS"><code class="literal">FALSE</code></a> if nothing needed
+to be commited</p>
+</div>
+</div>
+<hr>
+<div class="refsect2">
+<a name="ges-timeline-commit-sync"></a><h3>ges_timeline_commit_sync ()</h3>
+<pre class="programlisting"><a href="https://developer.gnome.org/glib/unstable/glib-Basic-Types.html#gboolean"><span class="returnvalue">gboolean</span></a>
+ges_timeline_commit_sync (<em class="parameter"><code><a class="link" href="GESTimeline.html" title="GESTimeline"><span class="type">GESTimeline</span></a> *timeline</code></em>);</pre>
+<p>Commit all the pending changes of the <a href="../ges-1.0/GESClip.html"><span class="type">GESClips</span></a> contained in the
+<em class="parameter"><code>timeline</code></em>
+.</p>
+<p>Will return once the update is complete, that is when the
+(possibly updated) <a href="http://gstreamer.freedesktop.org/data/doc/gstreamer/head/gstreamer/html/GstPipeline.html"><span class="type">GstPipeline</span></a> is ready to output data again, or if the
+state of the timeline was <span class="type">GST_STATE_READY</span> or <span class="type">GST_STATE_NULL</span>.</p>
+<p>This function will wait for any pending state change of the timeline by
+calling <a href="http://gstreamer.freedesktop.org/data/doc/gstreamer/head/gstreamer/html/GstElement.html#gst-element-get-state"><span class="type">gst_element_get_state</span></a> with a <a href="http://gstreamer.freedesktop.org/data/doc/gstreamer/head/gstreamer/html/GstClock.html#GST-CLOCK-TIME-NONE:CAPS"><span class="type">GST_CLOCK_TIME_NONE</span></a> timeout, you
+should not try to change the state from another thread before this function
+has returned.</p>
+<p>See <a class="link" href="GESTimeline.html#ges-timeline-commit" title="ges_timeline_commit ()"><span class="type">ges_timeline_commit</span></a> for more information.</p>
+<div class="refsect3">
+<a name="id-1.3.2.11.13.8"></a><h4>Parameters</h4>
+<div class="informaltable"><table width="100%" border="0">
+<colgroup>
+<col width="150px" class="parameters_name">
+<col class="parameters_description">
+<col width="200px" class="parameters_annotations">
+</colgroup>
+<tbody><tr>
+<td class="parameter_name"><p>timeline</p></td>
+<td class="parameter_description"><p>a <a class="link" href="GESTimeline.html" title="GESTimeline"><span class="type">GESTimeline</span></a></p></td>
+<td class="parameter_annotations"> </td>
+</tr></tbody>
+</table></div>
+</div>
+<div class="refsect3">
+<a name="id-1.3.2.11.13.9"></a><h4>Returns</h4>
+<p> <a href="https://developer.gnome.org/glib/unstable/glib-Standard-Macros.html#TRUE:CAPS"><code class="literal">TRUE</code></a> if pending changes were commited or <a href="https://developer.gnome.org/glib/unstable/glib-Standard-Macros.html#FALSE:CAPS"><code class="literal">FALSE</code></a> if nothing needed
+to be commited</p>
 </div>
 </div>
 <hr>
@@ -683,7 +794,7 @@ else FALSE.</p>
 ges_timeline_get_tracks (<em class="parameter"><code><a class="link" href="GESTimeline.html" title="GESTimeline"><span class="type">GESTimeline</span></a> *timeline</code></em>);</pre>
 <p>Returns the list of <a class="link" href="GESTrack.html" title="GESTrack"><span class="type">GESTrack</span></a> used by the Timeline.</p>
 <div class="refsect3">
-<a name="id-1.3.2.11.12.5"></a><h4>Parameters</h4>
+<a name="id-1.3.2.11.14.5"></a><h4>Parameters</h4>
 <div class="informaltable"><table width="100%" border="0">
 <colgroup>
 <col width="150px" class="parameters_name">
@@ -698,10 +809,47 @@ ges_timeline_get_tracks (<em class="parameter"><code><a class="link" href="GESTi
 </table></div>
 </div>
 <div class="refsect3">
-<a name="id-1.3.2.11.12.6"></a><h4>Returns</h4>
+<a name="id-1.3.2.11.14.6"></a><h4>Returns</h4>
 <p> A list of <a class="link" href="GESTrack.html" title="GESTrack"><span class="type">GESTrack</span></a>.
 The caller should unref each track once he is done with them. </p>
 <p><span class="annotation">[<acronym title="Free data after the code is done."><span class="acronym">transfer full</span></acronym>][<acronym title="Generics and defining elements of containers and arrays."><span class="acronym">element-type</span></acronym> GESTrack]</span></p>
+</div>
+</div>
+<hr>
+<div class="refsect2">
+<a name="ges-timeline-get-layer"></a><h3>ges_timeline_get_layer ()</h3>
+<pre class="programlisting"><a class="link" href="GESLayer.html" title="GESLayer"><span class="returnvalue">GESLayer</span></a> *
+ges_timeline_get_layer (<em class="parameter"><code><a class="link" href="GESTimeline.html" title="GESTimeline"><span class="type">GESTimeline</span></a> *timeline</code></em>,
+                        <em class="parameter"><code><a href="https://developer.gnome.org/glib/unstable/glib-Basic-Types.html#guint"><span class="type">guint</span></a> priority</code></em>);</pre>
+<p>Retrieve the layer with <em class="parameter"><code>priority</code></em>
+ as a priority</p>
+<div class="refsect3">
+<a name="id-1.3.2.11.15.5"></a><h4>Parameters</h4>
+<div class="informaltable"><table width="100%" border="0">
+<colgroup>
+<col width="150px" class="parameters_name">
+<col class="parameters_description">
+<col width="200px" class="parameters_annotations">
+</colgroup>
+<tbody>
+<tr>
+<td class="parameter_name"><p>timeline</p></td>
+<td class="parameter_description"><p>The <a class="link" href="GESTimeline.html" title="GESTimeline"><span class="type">GESTimeline</span></a> to retrive a layer from</p></td>
+<td class="parameter_annotations"> </td>
+</tr>
+<tr>
+<td class="parameter_name"><p>priority</p></td>
+<td class="parameter_description"><p>The priority of the layer to find</p></td>
+<td class="parameter_annotations"> </td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<div class="refsect3">
+<a name="id-1.3.2.11.15.6"></a><h4>Returns</h4>
+<p> A <a class="link" href="GESLayer.html" title="GESLayer"><span class="type">GESLayer</span></a> or <a href="https://developer.gnome.org/glib/unstable/glib-Standard-Macros.html#NULL:CAPS"><code class="literal">NULL</code></a> if no layer with <em class="parameter"><code>priority</code></em>
+was found</p>
+<p>Since 1.6</p>
 </div>
 </div>
 <hr>
@@ -711,7 +859,7 @@ The caller should unref each track once he is done with them. </p>
 ges_timeline_get_layers (<em class="parameter"><code><a class="link" href="GESTimeline.html" title="GESTimeline"><span class="type">GESTimeline</span></a> *timeline</code></em>);</pre>
 <p>Get the list of <a class="link" href="GESLayer.html" title="GESLayer"><span class="type">GESLayer</span></a> present in the Timeline.</p>
 <div class="refsect3">
-<a name="id-1.3.2.11.13.5"></a><h4>Parameters</h4>
+<a name="id-1.3.2.11.16.5"></a><h4>Parameters</h4>
 <div class="informaltable"><table width="100%" border="0">
 <colgroup>
 <col width="150px" class="parameters_name">
@@ -726,7 +874,7 @@ ges_timeline_get_layers (<em class="parameter"><code><a class="link" href="GESTi
 </table></div>
 </div>
 <div class="refsect3">
-<a name="id-1.3.2.11.13.6"></a><h4>Returns</h4>
+<a name="id-1.3.2.11.16.6"></a><h4>Returns</h4>
 <p> the list of
 <a class="link" href="GESLayer.html" title="GESLayer"><span class="type">GESLayer</span></a> present in the Timeline sorted by priority.
 The caller should unref each Layer once he is done with them. </p>
@@ -743,7 +891,7 @@ ges_timeline_get_track_for_pad (<em class="parameter"><code><a class="link" href
 's <em class="parameter"><code>pad</code></em>
 .</p>
 <div class="refsect3">
-<a name="id-1.3.2.11.14.5"></a><h4>Parameters</h4>
+<a name="id-1.3.2.11.17.5"></a><h4>Parameters</h4>
 <div class="informaltable"><table width="100%" border="0">
 <colgroup>
 <col width="150px" class="parameters_name">
@@ -765,8 +913,46 @@ ges_timeline_get_track_for_pad (<em class="parameter"><code><a class="link" href
 </table></div>
 </div>
 <div class="refsect3">
-<a name="id-1.3.2.11.14.6"></a><h4>Returns</h4>
+<a name="id-1.3.2.11.17.6"></a><h4>Returns</h4>
 <p> The corresponding <a class="link" href="GESTrack.html" title="GESTrack"><span class="type">GESTrack</span></a> if it is found,
+or <a href="https://developer.gnome.org/glib/unstable/glib-Standard-Macros.html#NULL:CAPS"><code class="literal">NULL</code></a> if there is an error. </p>
+<p><span class="annotation">[<acronym title="Don't free data after the code is done."><span class="acronym">transfer none</span></acronym>]</span></p>
+</div>
+</div>
+<hr>
+<div class="refsect2">
+<a name="ges-timeline-get-pad-for-track"></a><h3>ges_timeline_get_pad_for_track ()</h3>
+<pre class="programlisting"><a href="http://gstreamer.freedesktop.org/data/doc/gstreamer/head/gstreamer/html/GstPad.html"><span class="returnvalue">GstPad</span></a> *
+ges_timeline_get_pad_for_track (<em class="parameter"><code><a class="link" href="GESTimeline.html" title="GESTimeline"><span class="type">GESTimeline</span></a> *timeline</code></em>,
+                                <em class="parameter"><code><a class="link" href="GESTrack.html" title="GESTrack"><span class="type">GESTrack</span></a> *track</code></em>);</pre>
+<p>Search the <a href="http://gstreamer.freedesktop.org/data/doc/gstreamer/head/gstreamer/html/GstPad.html"><span class="type">GstPad</span></a> corresponding to the given <em class="parameter"><code>timeline</code></em>
+'s <em class="parameter"><code>track</code></em>
+.</p>
+<div class="refsect3">
+<a name="id-1.3.2.11.18.5"></a><h4>Parameters</h4>
+<div class="informaltable"><table width="100%" border="0">
+<colgroup>
+<col width="150px" class="parameters_name">
+<col class="parameters_description">
+<col width="200px" class="parameters_annotations">
+</colgroup>
+<tbody>
+<tr>
+<td class="parameter_name"><p>timeline</p></td>
+<td class="parameter_description"><p>The <a class="link" href="GESTimeline.html" title="GESTimeline"><span class="type">GESTimeline</span></a></p></td>
+<td class="parameter_annotations"> </td>
+</tr>
+<tr>
+<td class="parameter_name"><p>track</p></td>
+<td class="parameter_description"><p>The <a class="link" href="GESTrack.html" title="GESTrack"><span class="type">GESTrack</span></a></p></td>
+<td class="parameter_annotations"> </td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<div class="refsect3">
+<a name="id-1.3.2.11.18.6"></a><h4>Returns</h4>
+<p> The corresponding <a href="http://gstreamer.freedesktop.org/data/doc/gstreamer/head/gstreamer/html/GstPad.html"><span class="type">GstPad</span></a> if it is found,
 or <a href="https://developer.gnome.org/glib/unstable/glib-Standard-Macros.html#NULL:CAPS"><code class="literal">NULL</code></a> if there is an error. </p>
 <p><span class="annotation">[<acronym title="Don't free data after the code is done."><span class="acronym">transfer none</span></acronym>]</span></p>
 </div>
@@ -779,7 +965,7 @@ ges_timeline_get_duration (<em class="parameter"><code><a class="link" href="GES
 <p>Get the current duration of <em class="parameter"><code>timeline</code></em>
 </p>
 <div class="refsect3">
-<a name="id-1.3.2.11.15.5"></a><h4>Parameters</h4>
+<a name="id-1.3.2.11.19.5"></a><h4>Parameters</h4>
 <div class="informaltable"><table width="100%" border="0">
 <colgroup>
 <col width="150px" class="parameters_name">
@@ -794,10 +980,9 @@ ges_timeline_get_duration (<em class="parameter"><code><a class="link" href="GES
 </table></div>
 </div>
 <div class="refsect3">
-<a name="id-1.3.2.11.15.6"></a><h4>Returns</h4>
+<a name="id-1.3.2.11.19.6"></a><h4>Returns</h4>
 <p> The current duration of <em class="parameter"><code>timeline</code></em>
 </p>
-<p></p>
 </div>
 </div>
 <hr>
@@ -807,7 +992,7 @@ ges_timeline_get_duration (<em class="parameter"><code><a class="link" href="GES
 </pre>
 <p>Helper macro to retrieve the project from which a <a class="link" href="GESTimeline.html" title="GESTimeline"><span class="type">GESTimeline</span></a> as been extracted</p>
 <div class="refsect3">
-<a name="id-1.3.2.11.16.5"></a><h4>Parameters</h4>
+<a name="id-1.3.2.11.20.5"></a><h4>Parameters</h4>
 <div class="informaltable"><table width="100%" border="0">
 <colgroup>
 <col width="150px" class="parameters_name">
@@ -830,7 +1015,7 @@ ges_timeline_get_auto_transition (<em class="parameter"><code><a class="link" hr
 <p>Gets whether transitions are automatically added when objects
 overlap or not.</p>
 <div class="refsect3">
-<a name="id-1.3.2.11.17.5"></a><h4>Parameters</h4>
+<a name="id-1.3.2.11.21.5"></a><h4>Parameters</h4>
 <div class="informaltable"><table width="100%" border="0">
 <colgroup>
 <col width="150px" class="parameters_name">
@@ -845,9 +1030,8 @@ overlap or not.</p>
 </table></div>
 </div>
 <div class="refsect3">
-<a name="id-1.3.2.11.17.6"></a><h4>Returns</h4>
+<a name="id-1.3.2.11.21.6"></a><h4>Returns</h4>
 <p> <a href="https://developer.gnome.org/glib/unstable/glib-Standard-Macros.html#TRUE:CAPS"><code class="literal">TRUE</code></a> if transitions are automatically added, else <a href="https://developer.gnome.org/glib/unstable/glib-Standard-Macros.html#FALSE:CAPS"><code class="literal">FALSE</code></a>.</p>
-<p></p>
 </div>
 </div>
 <hr>
@@ -860,7 +1044,7 @@ ges_timeline_set_auto_transition (<em class="parameter"><code><a class="link" hr
 . See the documentation of the
 property auto_transition for more information.</p>
 <div class="refsect3">
-<a name="id-1.3.2.11.18.5"></a><h4>Parameters</h4>
+<a name="id-1.3.2.11.22.5"></a><h4>Parameters</h4>
 <div class="informaltable"><table width="100%" border="0">
 <colgroup>
 <col width="150px" class="parameters_name">
@@ -891,7 +1075,7 @@ ges_timeline_get_snapping_distance (<em class="parameter"><code><a class="link" 
 the documentation of the property snapping_distance for more
 information.</p>
 <div class="refsect3">
-<a name="id-1.3.2.11.19.5"></a><h4>Parameters</h4>
+<a name="id-1.3.2.11.23.5"></a><h4>Parameters</h4>
 <div class="informaltable"><table width="100%" border="0">
 <colgroup>
 <col width="150px" class="parameters_name">
@@ -906,10 +1090,9 @@ information.</p>
 </table></div>
 </div>
 <div class="refsect3">
-<a name="id-1.3.2.11.19.6"></a><h4>Returns</h4>
+<a name="id-1.3.2.11.23.6"></a><h4>Returns</h4>
 <p> The <em class="parameter"><code>snapping_distance</code></em>
 property of the timeline</p>
-<p></p>
 </div>
 </div>
 <hr>
@@ -922,7 +1105,7 @@ ges_timeline_set_snapping_distance (<em class="parameter"><code><a class="link" 
  of the timeline. See the documentation of the
 property snapping_distance for more information.</p>
 <div class="refsect3">
-<a name="id-1.3.2.11.20.5"></a><h4>Parameters</h4>
+<a name="id-1.3.2.11.24.5"></a><h4>Parameters</h4>
 <div class="informaltable"><table width="100%" border="0">
 <colgroup>
 <col width="150px" class="parameters_name">
@@ -952,7 +1135,7 @@ ges_timeline_get_element (<em class="parameter"><code><a class="link" href="GEST
                           <em class="parameter"><code>const <a href="https://developer.gnome.org/glib/unstable/glib-Basic-Types.html#gchar"><span class="type">gchar</span></a> *name</code></em>);</pre>
 <p>Gets a <a class="link" href="GESTimelineElement.html" title="GESTimelineElement"><span class="type">GESTimelineElement</span></a> contained in the timeline</p>
 <div class="refsect3">
-<a name="id-1.3.2.11.21.5"></a><h4>Parameters</h4>
+<a name="id-1.3.2.11.25.5"></a><h4>Parameters</h4>
 <div class="informaltable"><table width="100%" border="0">
 <colgroup>
 <col width="150px" class="parameters_name">
@@ -967,10 +1150,36 @@ ges_timeline_get_element (<em class="parameter"><code><a class="link" href="GEST
 </table></div>
 </div>
 <div class="refsect3">
-<a name="id-1.3.2.11.21.6"></a><h4>Returns</h4>
+<a name="id-1.3.2.11.25.6"></a><h4>Returns</h4>
 <p> The <a class="link" href="GESTimelineElement.html" title="GESTimelineElement"><span class="type">GESTimelineElement</span></a> or <a href="https://developer.gnome.org/glib/unstable/glib-Standard-Macros.html#NULL:CAPS"><code class="literal">NULL</code></a> if
 not found. </p>
 <p><span class="annotation">[<acronym title="Free data after the code is done."><span class="acronym">transfer full</span></acronym>]</span></p>
+</div>
+</div>
+<hr>
+<div class="refsect2">
+<a name="ges-timeline-is-empty"></a><h3>ges_timeline_is_empty ()</h3>
+<pre class="programlisting"><a href="https://developer.gnome.org/glib/unstable/glib-Basic-Types.html#gboolean"><span class="returnvalue">gboolean</span></a>
+ges_timeline_is_empty (<em class="parameter"><code><a class="link" href="GESTimeline.html" title="GESTimeline"><span class="type">GESTimeline</span></a> *timeline</code></em>);</pre>
+<p>Check whether a <a class="link" href="GESTimelineElement.html" title="GESTimelineElement"><span class="type">GESTimelineElement</span></a> is empty or not</p>
+<div class="refsect3">
+<a name="id-1.3.2.11.26.5"></a><h4>Parameters</h4>
+<div class="informaltable"><table width="100%" border="0">
+<colgroup>
+<col width="150px" class="parameters_name">
+<col class="parameters_description">
+<col width="200px" class="parameters_annotations">
+</colgroup>
+<tbody><tr>
+<td class="parameter_name"><p>timeline</p></td>
+<td class="parameter_description"><p>a <a class="link" href="GESTimeline.html" title="GESTimeline"><span class="type">GESTimeline</span></a></p></td>
+<td class="parameter_annotations"> </td>
+</tr></tbody>
+</table></div>
+</div>
+<div class="refsect3">
+<a name="id-1.3.2.11.26.6"></a><h4>Returns</h4>
+<p> <a href="https://developer.gnome.org/glib/unstable/glib-Standard-Macros.html#TRUE:CAPS"><code class="literal">TRUE</code></a> if the timeline is empty <a href="https://developer.gnome.org/glib/unstable/glib-Standard-Macros.html#FALSE:CAPS"><code class="literal">FALSE</code></a> otherwize</p>
 </div>
 </div>
 </div>
@@ -1042,8 +1251,11 @@ with it neighboors. 0 means no snapping.</p>
 <pre class="programlisting"><span class="returnvalue">void</span>
 user_function (<a class="link" href="GESTimeline.html" title="GESTimeline"><span class="type">GESTimeline</span></a> *timeline,
                <a href="https://developer.gnome.org/glib/unstable/glib-Basic-Types.html#gpointer"><span class="type">gpointer</span></a>     user_data)</pre>
+<p>This signal will be emitted once the changes initiated by <a class="link" href="GESTimeline.html#ges-timeline-commit" title="ges_timeline_commit ()"><span class="type">ges_timeline_commit</span></a>
+have been executed in the backend. Use <a class="link" href="GESTimeline.html#ges-timeline-commit-sync" title="ges_timeline_commit_sync ()"><span class="type">ges_timeline_commit_sync</span></a> if you
+don't need to do anything in the meantime.</p>
 <div class="refsect3">
-<a name="id-1.3.2.14.2.4"></a><h4>Parameters</h4>
+<a name="id-1.3.2.14.2.5"></a><h4>Parameters</h4>
 <div class="informaltable"><table width="100%" border="0">
 <colgroup>
 <col width="150px" class="parameters_name">
@@ -1064,7 +1276,7 @@ user_function (<a class="link" href="GESTimeline.html" title="GESTimeline"><span
 </tbody>
 </table></div>
 </div>
-<p>Flags: Run Last</p>
+<p>Flags: <a href="https://developer.gnome.org/gobject/unstable/gobject-Signals.html#G-SIGNAL-RUN-LAST:CAPS">Run Last</a></p>
 </div>
 <hr>
 <div class="refsect2">
@@ -1101,7 +1313,7 @@ user_function (<a class="link" href="GESTimeline.html" title="GESTimeline"><span
 </tbody>
 </table></div>
 </div>
-<p>Flags: Run First</p>
+<p>Flags: <a href="https://developer.gnome.org/gobject/unstable/gobject-Signals.html#G-SIGNAL-RUN-FIRST:CAPS">Run First</a></p>
 </div>
 <hr>
 <div class="refsect2">
@@ -1138,7 +1350,7 @@ user_function (<a class="link" href="GESTimeline.html" title="GESTimeline"><span
 </tbody>
 </table></div>
 </div>
-<p>Flags: Run First</p>
+<p>Flags: <a href="https://developer.gnome.org/gobject/unstable/gobject-Signals.html#G-SIGNAL-RUN-FIRST:CAPS">Run First</a></p>
 </div>
 <hr>
 <div class="refsect2">
@@ -1186,7 +1398,7 @@ user_function (<a class="link" href="GESTimeline.html" title="GESTimeline"><span
 <p> a <a href="https://developer.gnome.org/glib/unstable/glib-Pointer-Arrays.html#GPtrArray"><span class="type">GPtrArray</span></a> of <span class="type">GESTrack-s</span> where that object should be added. </p>
 <p><span class="annotation">[<acronym title="Free data after the code is done."><span class="acronym">transfer full</span></acronym>][<acronym title="Generics and defining elements of containers and arrays."><span class="acronym">element-type</span></acronym> GESTrack]</span></p>
 </div>
-<p>Flags: Run Last</p>
+<p>Flags: <a href="https://developer.gnome.org/gobject/unstable/gobject-Signals.html#G-SIGNAL-RUN-LAST:CAPS">Run Last</a></p>
 </div>
 <hr>
 <div class="refsect2">
@@ -1197,7 +1409,7 @@ user_function (<a class="link" href="GESTimeline.html" title="GESTimeline"><span
                <a class="link" href="GESTrackElement.html" title="GESTrackElement"><span class="type">GESTrackElement</span></a> *arg2,
                <a href="https://developer.gnome.org/glib/unstable/glib-Basic-Types.html#guint64"><span class="type">guint64</span></a>          arg3,
                <a href="https://developer.gnome.org/glib/unstable/glib-Basic-Types.html#gpointer"><span class="type">gpointer</span></a>         user_data)</pre>
-<p>Flags: Run Last</p>
+<p>Flags: <a href="https://developer.gnome.org/gobject/unstable/gobject-Signals.html#G-SIGNAL-RUN-LAST:CAPS">Run Last</a></p>
 </div>
 <hr>
 <div class="refsect2">
@@ -1208,7 +1420,7 @@ user_function (<a class="link" href="GESTimeline.html" title="GESTimeline"><span
                <a class="link" href="GESTrackElement.html" title="GESTrackElement"><span class="type">GESTrackElement</span></a> *arg2,
                <a href="https://developer.gnome.org/glib/unstable/glib-Basic-Types.html#guint64"><span class="type">guint64</span></a>          arg3,
                <a href="https://developer.gnome.org/glib/unstable/glib-Basic-Types.html#gpointer"><span class="type">gpointer</span></a>         user_data)</pre>
-<p>Flags: Run Last</p>
+<p>Flags: <a href="https://developer.gnome.org/gobject/unstable/gobject-Signals.html#G-SIGNAL-RUN-LAST:CAPS">Run Last</a></p>
 </div>
 <hr>
 <div class="refsect2">
@@ -1245,7 +1457,7 @@ user_function (<a class="link" href="GESTimeline.html" title="GESTimeline"><span
 </tbody>
 </table></div>
 </div>
-<p>Flags: Run First</p>
+<p>Flags: <a href="https://developer.gnome.org/gobject/unstable/gobject-Signals.html#G-SIGNAL-RUN-FIRST:CAPS">Run First</a></p>
 </div>
 <hr>
 <div class="refsect2">
@@ -1282,12 +1494,11 @@ user_function (<a class="link" href="GESTimeline.html" title="GESTimeline"><span
 </tbody>
 </table></div>
 </div>
-<p>Flags: Run First</p>
+<p>Flags: <a href="https://developer.gnome.org/gobject/unstable/gobject-Signals.html#G-SIGNAL-RUN-FIRST:CAPS">Run First</a></p>
 </div>
 </div>
 </div>
 <div class="footer">
-<hr>
-          Generated by GTK-Doc V1.21</div>
+<hr>Generated by GTK-Doc V1.24</div>
 </body>
 </html>

@@ -2,13 +2,13 @@
 <html>
 <head>
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-<title>GStreamer Editing Services 1.3.90 Reference Manual: GESTrack</title>
+<title>GESTrack: GStreamer Editing Services 1.5.2 Reference Manual</title>
 <meta name="generator" content="DocBook XSL Stylesheets V1.78.1">
-<link rel="home" href="index.html" title="GStreamer Editing Services 1.3.90 Reference Manual">
+<link rel="home" href="index.html" title="GStreamer Editing Services 1.5.2 Reference Manual">
 <link rel="up" href="ch02.html" title="Base Classes">
 <link rel="prev" href="GESBaseEffectClip.html" title="GESBaseEffectClip">
 <link rel="next" href="GESTrackElement.html" title="GESTrackElement">
-<meta name="generator" content="GTK-Doc V1.21 (XML mode)">
+<meta name="generator" content="GTK-Doc V1.24 (XML mode)">
 <link rel="stylesheet" href="style.css" type="text/css">
 </head>
 <body bgcolor="white" text="black" link="#0000FF" vlink="#840084" alink="#0000FF">
@@ -65,6 +65,22 @@
 </td>
 <td class="function_name">
 <a class="link" href="GESTrack.html#ges-track-add-element" title="ges_track_add_element ()">ges_track_add_element</a> <span class="c_punctuation">()</span>
+</td>
+</tr>
+<tr>
+<td class="function_type">
+<span class="returnvalue">void</span>
+</td>
+<td class="function_name">
+<a class="link" href="GESTrack.html#ges-track-set-restriction-caps" title="ges_track_set_restriction_caps ()">ges_track_set_restriction_caps</a> <span class="c_punctuation">()</span>
+</td>
+</tr>
+<tr>
+<td class="function_type">
+<span class="returnvalue">void</span>
+</td>
+<td class="function_name">
+<a class="link" href="GESTrack.html#ges-track-update-restriction-caps" title="ges_track_update_restriction_caps ()">ges_track_update_restriction_caps</a> <span class="c_punctuation">()</span>
 </td>
 </tr>
 <tr>
@@ -143,13 +159,18 @@
 <tbody>
 <tr>
 <td class="signal_type"><span class="returnvalue">void</span></td>
+<td class="signal_name"><a class="link" href="GESTrack.html#GESTrack-commited" title="The “commited” signal">commited</a></td>
+<td class="signal_flags"><a href="https://developer.gnome.org/gobject/unstable/gobject-Signals.html#G-SIGNAL-RUN-LAST:CAPS">Run Last</a></td>
+</tr>
+<tr>
+<td class="signal_type"><span class="returnvalue">void</span></td>
 <td class="signal_name"><a class="link" href="GESTrack.html#GESTrack-track-element-added" title="The “track-element-added” signal">track-element-added</a></td>
-<td class="signal_flags">Run First</td>
+<td class="signal_flags"><a href="https://developer.gnome.org/gobject/unstable/gobject-Signals.html#G-SIGNAL-RUN-FIRST:CAPS">Run First</a></td>
 </tr>
 <tr>
 <td class="signal_type"><span class="returnvalue">void</span></td>
 <td class="signal_name"><a class="link" href="GESTrack.html#GESTrack-track-element-removed" title="The “track-element-removed” signal">track-element-removed</a></td>
-<td class="signal_flags">Run First</td>
+<td class="signal_flags"><a href="https://developer.gnome.org/gobject/unstable/gobject-Signals.html#G-SIGNAL-RUN-FIRST:CAPS">Run First</a></td>
 </tr>
 </tbody>
 </table></div>
@@ -192,7 +213,6 @@ GESTrack implements
 <a name="GESTrack.description"></a><h2>Description</h2>
 <p>Corresponds to one output format (i.e. audio OR video).</p>
 <p>Contains the compatible TrackElement(s).</p>
-<p>Wraps GNonLin's 'gnlcomposition' element.</p>
 </div>
 <div class="refsect1">
 <a name="GESTrack.functions_details"></a><h2>Functions</h2>
@@ -223,7 +243,6 @@ as a source to fill the gaps in <em class="parameter"><code>track</code></em>
 <p> A <a href="http://gstreamer.freedesktop.org/data/doc/gstreamer/head/gstreamer/html/GstElement.html"><span class="type">GstElement</span></a> (must be a source) that will be used to
 fill the gaps (periods of time in <em class="parameter"><code>track</code></em>
 that containes no source).</p>
-<p></p>
 </div>
 </div>
 <hr>
@@ -262,7 +281,6 @@ use those caps elsewhere, you will have to take an extra reference.</p>
 <div class="refsect3">
 <a name="id-1.3.11.11.3.7"></a><h4>Returns</h4>
 <p> A new <a class="link" href="GESTrack.html" title="GESTrack"><span class="type">GESTrack</span></a>.</p>
-<p></p>
 </div>
 </div>
 <hr>
@@ -301,7 +319,74 @@ and thus takes ownership of the <em class="parameter"><code>object</code></em>
 <a name="id-1.3.11.11.4.7"></a><h4>Returns</h4>
 <p> <a href="https://developer.gnome.org/glib/unstable/glib-Standard-Macros.html#TRUE:CAPS"><span class="type">TRUE</span></a> if the object was properly added. <a href="https://developer.gnome.org/glib/unstable/glib-Standard-Macros.html#FALSE:CAPS"><span class="type">FALSE</span></a> if the track does not
 want to accept the object.</p>
-<p></p>
+</div>
+</div>
+<hr>
+<div class="refsect2">
+<a name="ges-track-set-restriction-caps"></a><h3>ges_track_set_restriction_caps ()</h3>
+<pre class="programlisting"><span class="returnvalue">void</span>
+ges_track_set_restriction_caps (<em class="parameter"><code><a class="link" href="GESTrack.html" title="GESTrack"><span class="type">GESTrack</span></a> *track</code></em>,
+                                <em class="parameter"><code>const <a href="http://gstreamer.freedesktop.org/data/doc/gstreamer/head/gstreamer/html/GstCaps.html"><span class="type">GstCaps</span></a> *caps</code></em>);</pre>
+<p>Sets the given <em class="parameter"><code>caps</code></em>
+ as the caps the track has to output.</p>
+<div class="refsect3">
+<a name="id-1.3.11.11.5.5"></a><h4>Parameters</h4>
+<div class="informaltable"><table width="100%" border="0">
+<colgroup>
+<col width="150px" class="parameters_name">
+<col class="parameters_description">
+<col width="200px" class="parameters_annotations">
+</colgroup>
+<tbody>
+<tr>
+<td class="parameter_name"><p>track</p></td>
+<td class="parameter_description"><p>a <a class="link" href="GESTrack.html" title="GESTrack"><span class="type">GESTrack</span></a></p></td>
+<td class="parameter_annotations"> </td>
+</tr>
+<tr>
+<td class="parameter_name"><p>caps</p></td>
+<td class="parameter_description"><p>the <a href="http://gstreamer.freedesktop.org/data/doc/gstreamer/head/gstreamer/html/GstCaps.html"><span class="type">GstCaps</span></a> to set</p></td>
+<td class="parameter_annotations"> </td>
+</tr>
+</tbody>
+</table></div>
+</div>
+</div>
+<hr>
+<div class="refsect2">
+<a name="ges-track-update-restriction-caps"></a><h3>ges_track_update_restriction_caps ()</h3>
+<pre class="programlisting"><span class="returnvalue">void</span>
+ges_track_update_restriction_caps (<em class="parameter"><code><a class="link" href="GESTrack.html" title="GESTrack"><span class="type">GESTrack</span></a> *track</code></em>,
+                                   <em class="parameter"><code>const <a href="http://gstreamer.freedesktop.org/data/doc/gstreamer/head/gstreamer/html/GstCaps.html"><span class="type">GstCaps</span></a> *caps</code></em>);</pre>
+<p>Updates the restriction caps by modifying all the fields present in <em class="parameter"><code>caps</code></em>
+
+in the original restriction caps. If for example the current restriction caps
+are video/x-raw, format=I420, width=360 and <em class="parameter"><code>caps</code></em>
+ is video/x-raw, format=RGB,
+the restriction caps will be updated to video/x-raw, format=RGB, width=360.</p>
+<p>Modification happens for each structure in the new caps, and
+one can add new fields or structures through that function.</p>
+<div class="refsect3">
+<a name="id-1.3.11.11.6.6"></a><h4>Parameters</h4>
+<div class="informaltable"><table width="100%" border="0">
+<colgroup>
+<col width="150px" class="parameters_name">
+<col class="parameters_description">
+<col width="200px" class="parameters_annotations">
+</colgroup>
+<tbody>
+<tr>
+<td class="parameter_name"><p>track</p></td>
+<td class="parameter_description"><p>a <a class="link" href="GESTrack.html" title="GESTrack"><span class="type">GESTrack</span></a></p></td>
+<td class="parameter_annotations"> </td>
+</tr>
+<tr>
+<td class="parameter_name"><p>caps</p></td>
+<td class="parameter_description"><p>the <a href="http://gstreamer.freedesktop.org/data/doc/gstreamer/head/gstreamer/html/GstCaps.html"><span class="type">GstCaps</span></a> to update with</p></td>
+<td class="parameter_annotations"> </td>
+</tr>
+</tbody>
+</table></div>
 </div>
 </div>
 <hr>
@@ -319,7 +404,7 @@ removed. If you wish to use the <em class="parameter"><code>object</code></em>
 call <a href="http://gstreamer.freedesktop.org/data/doc/gstreamer/head/gstreamer/html/GstObject.html#gst-object-ref"><code class="function">gst_object_ref()</code></a> before removing it from the <em class="parameter"><code>track</code></em>
 .</p>
 <div class="refsect3">
-<a name="id-1.3.11.11.5.5"></a><h4>Parameters</h4>
+<a name="id-1.3.11.11.7.5"></a><h4>Parameters</h4>
 <div class="informaltable"><table width="100%" border="0">
 <colgroup>
 <col width="150px" class="parameters_name">
@@ -341,10 +426,9 @@ call <a href="http://gstreamer.freedesktop.org/data/doc/gstreamer/head/gstreamer
 </table></div>
 </div>
 <div class="refsect3">
-<a name="id-1.3.11.11.5.6"></a><h4>Returns</h4>
+<a name="id-1.3.11.11.7.6"></a><h4>Returns</h4>
 <p> <a href="https://developer.gnome.org/glib/unstable/glib-Standard-Macros.html#TRUE:CAPS"><span class="type">TRUE</span></a> if the object was removed, else <a href="https://developer.gnome.org/glib/unstable/glib-Standard-Macros.html#FALSE:CAPS"><span class="type">FALSE</span></a> if the track
 could not remove the object (like if it didn't belong to the track).</p>
-<p></p>
 </div>
 </div>
 <hr>
@@ -354,7 +438,7 @@ could not remove the object (like if it didn't belong to the track).</p>
 ges_track_get_caps (<em class="parameter"><code><a class="link" href="GESTrack.html" title="GESTrack"><span class="type">GESTrack</span></a> *track</code></em>);</pre>
 <p>Get the <a href="http://gstreamer.freedesktop.org/data/doc/gstreamer/head/gstreamer/html/GstCaps.html"><span class="type">GstCaps</span></a> this track is configured to output.</p>
 <div class="refsect3">
-<a name="id-1.3.11.11.6.5"></a><h4>Parameters</h4>
+<a name="id-1.3.11.11.8.5"></a><h4>Parameters</h4>
 <div class="informaltable"><table width="100%" border="0">
 <colgroup>
 <col width="150px" class="parameters_name">
@@ -369,9 +453,8 @@ ges_track_get_caps (<em class="parameter"><code><a class="link" href="GESTrack.h
 </table></div>
 </div>
 <div class="refsect3">
-<a name="id-1.3.11.11.6.6"></a><h4>Returns</h4>
+<a name="id-1.3.11.11.8.6"></a><h4>Returns</h4>
 <p> The <a href="http://gstreamer.freedesktop.org/data/doc/gstreamer/head/gstreamer/html/GstCaps.html"><span class="type">GstCaps</span></a> this track is configured to output.</p>
-<p></p>
 </div>
 </div>
 <hr>
@@ -382,7 +465,7 @@ ges_track_get_elements (<em class="parameter"><code><a class="link" href="GESTra
 <p>Gets the <a class="link" href="GESTrackElement.html" title="GESTrackElement"><span class="type">GESTrackElement</span></a> contained in <em class="parameter"><code>track</code></em>
 </p>
 <div class="refsect3">
-<a name="id-1.3.11.11.7.5"></a><h4>Parameters</h4>
+<a name="id-1.3.11.11.9.5"></a><h4>Parameters</h4>
 <div class="informaltable"><table width="100%" border="0">
 <colgroup>
 <col width="150px" class="parameters_name">
@@ -397,7 +480,7 @@ ges_track_get_elements (<em class="parameter"><code><a class="link" href="GESTra
 </table></div>
 </div>
 <div class="refsect3">
-<a name="id-1.3.11.11.7.6"></a><h4>Returns</h4>
+<a name="id-1.3.11.11.9.6"></a><h4>Returns</h4>
 <p> the list of
 <a class="link" href="GESTrackElement.html" title="GESTrackElement"><span class="type">GESTrackElement</span></a> present in the Track sorted by priority and start. </p>
 <p><span class="annotation">[<acronym title="Free data after the code is done."><span class="acronym">transfer full</span></acronym>][<acronym title="Generics and defining elements of containers and arrays."><span class="acronym">element-type</span></acronym> GESTrackElement]</span></p>
@@ -481,6 +564,36 @@ property.</p>
 <div class="refsect1">
 <a name="GESTrack.signal-details"></a><h2>Signal Details</h2>
 <div class="refsect2">
+<a name="GESTrack-commited"></a><h3>The <code class="literal">“commited”</code> signal</h3>
+<pre class="programlisting"><span class="returnvalue">void</span>
+user_function (<a class="link" href="GESTrack.html" title="GESTrack"><span class="type">GESTrack</span></a> *track,
+               <a href="https://developer.gnome.org/glib/unstable/glib-Basic-Types.html#gpointer"><span class="type">gpointer</span></a>  user_data)</pre>
+<div class="refsect3">
+<a name="id-1.3.11.14.2.4"></a><h4>Parameters</h4>
+<div class="informaltable"><table width="100%" border="0">
+<colgroup>
+<col width="150px" class="parameters_name">
+<col class="parameters_description">
+<col width="200px" class="parameters_annotations">
+</colgroup>
+<tbody>
+<tr>
+<td class="parameter_name"><p>track</p></td>
+<td class="parameter_description"><p>the <a class="link" href="GESTrack.html" title="GESTrack"><span class="type">GESTrack</span></a></p></td>
+<td class="parameter_annotations"> </td>
+</tr>
+<tr>
+<td class="parameter_name"><p>user_data</p></td>
+<td class="parameter_description"><p>user data set when the signal handler was connected.</p></td>
+<td class="parameter_annotations"> </td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p>Flags: <a href="https://developer.gnome.org/gobject/unstable/gobject-Signals.html#G-SIGNAL-RUN-LAST:CAPS">Run Last</a></p>
+</div>
+<hr>
+<div class="refsect2">
 <a name="GESTrack-track-element-added"></a><h3>The <code class="literal">“track-element-added”</code> signal</h3>
 <pre class="programlisting"><span class="returnvalue">void</span>
 user_function (<a class="link" href="GESTrack.html" title="GESTrack"><span class="type">GESTrack</span></a>        *object,
@@ -488,7 +601,7 @@ user_function (<a class="link" href="GESTrack.html" title="GESTrack"><span class
                <a href="https://developer.gnome.org/glib/unstable/glib-Basic-Types.html#gpointer"><span class="type">gpointer</span></a>         user_data)</pre>
 <p>Will be emitted after a track element was added to the track.</p>
 <div class="refsect3">
-<a name="id-1.3.11.14.2.5"></a><h4>Parameters</h4>
+<a name="id-1.3.11.14.3.5"></a><h4>Parameters</h4>
 <div class="informaltable"><table width="100%" border="0">
 <colgroup>
 <col width="150px" class="parameters_name">
@@ -514,7 +627,7 @@ user_function (<a class="link" href="GESTrack.html" title="GESTrack"><span class
 </tbody>
 </table></div>
 </div>
-<p>Flags: Run First</p>
+<p>Flags: <a href="https://developer.gnome.org/gobject/unstable/gobject-Signals.html#G-SIGNAL-RUN-FIRST:CAPS">Run First</a></p>
 </div>
 <hr>
 <div class="refsect2">
@@ -525,7 +638,7 @@ user_function (<a class="link" href="GESTrack.html" title="GESTrack"><span class
                <a href="https://developer.gnome.org/glib/unstable/glib-Basic-Types.html#gpointer"><span class="type">gpointer</span></a>         user_data)</pre>
 <p>Will be emitted after a track element was removed from the track.</p>
 <div class="refsect3">
-<a name="id-1.3.11.14.3.5"></a><h4>Parameters</h4>
+<a name="id-1.3.11.14.4.5"></a><h4>Parameters</h4>
 <div class="informaltable"><table width="100%" border="0">
 <colgroup>
 <col width="150px" class="parameters_name">
@@ -551,12 +664,11 @@ user_function (<a class="link" href="GESTrack.html" title="GESTrack"><span class
 </tbody>
 </table></div>
 </div>
-<p>Flags: Run First</p>
+<p>Flags: <a href="https://developer.gnome.org/gobject/unstable/gobject-Signals.html#G-SIGNAL-RUN-FIRST:CAPS">Run First</a></p>
 </div>
 </div>
 </div>
 <div class="footer">
-<hr>
-          Generated by GTK-Doc V1.21</div>
+<hr>Generated by GTK-Doc V1.24</div>
 </body>
 </html>

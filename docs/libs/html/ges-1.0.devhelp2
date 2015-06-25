@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8" standalone="no"?>
-<!DOCTYPE book PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "">
-<book xmlns="http://www.devhelp.net/book" title="GStreamer Editing Services 1.3.90 Reference Manual" link="index.html" author="" name="ges-1.0" version="2" language="c">
+<book xmlns="http://www.devhelp.net/book" title="GStreamer Editing Services 1.5.2 Reference Manual" link="index.html" author="" name="ges-1.0" version="2" language="c">
   <chapters>
     <sub name="GStreamer Editing Services Overview" link="ch01.html">
       <sub name="Overview and architecture" link="ges-architecture.html"/>
@@ -80,10 +79,10 @@
     <sub name="Annotation Glossary" link="annotation-glossary.html"/>
   </chapters>
   <functions>
-    <keyword type="" name="Timeline and TimelinePipeline" link="ges-architecture.html#id-1.2.4.3.2"/>
-    <keyword type="" name="Tracks and Layers" link="ges-architecture.html#id-1.2.4.3.3"/>
     <keyword type="function" name="ges_init ()" link="ges-Initialization.html#ges-init"/>
+    <keyword type="function" name="ges_init_check ()" link="ges-Initialization.html#ges-init-check"/>
     <keyword type="function" name="ges_version ()" link="ges-Initialization.html#ges-version"/>
+    <keyword type="function" name="ges_init_get_option_group ()" link="ges-Initialization.html#ges-init-get-option-group"/>
     <keyword type="macro" name="GES_VERSION_MAJOR" link="ges-Initialization.html#GES-VERSION-MAJOR:CAPS"/>
     <keyword type="macro" name="GES_VERSION_MICRO" link="ges-Initialization.html#GES-VERSION-MICRO:CAPS"/>
     <keyword type="macro" name="GES_VERSION_MINOR" link="ges-Initialization.html#GES-VERSION-MINOR:CAPS"/>
@@ -111,9 +110,13 @@
     <keyword type="function" name="ges_timeline_remove_track ()" link="GESTimeline.html#ges-timeline-remove-track"/>
     <keyword type="function" name="ges_timeline_load_from_uri ()" link="GESTimeline.html#ges-timeline-load-from-uri"/>
     <keyword type="function" name="ges_timeline_save_to_uri ()" link="GESTimeline.html#ges-timeline-save-to-uri"/>
+    <keyword type="function" name="ges_timeline_commit ()" link="GESTimeline.html#ges-timeline-commit"/>
+    <keyword type="function" name="ges_timeline_commit_sync ()" link="GESTimeline.html#ges-timeline-commit-sync"/>
     <keyword type="function" name="ges_timeline_get_tracks ()" link="GESTimeline.html#ges-timeline-get-tracks"/>
+    <keyword type="function" name="ges_timeline_get_layer ()" link="GESTimeline.html#ges-timeline-get-layer"/>
     <keyword type="function" name="ges_timeline_get_layers ()" link="GESTimeline.html#ges-timeline-get-layers"/>
     <keyword type="function" name="ges_timeline_get_track_for_pad ()" link="GESTimeline.html#ges-timeline-get-track-for-pad"/>
+    <keyword type="function" name="ges_timeline_get_pad_for_track ()" link="GESTimeline.html#ges-timeline-get-pad-for-track"/>
     <keyword type="function" name="ges_timeline_get_duration ()" link="GESTimeline.html#ges-timeline-get-duration"/>
     <keyword type="macro" name="ges_timeline_get_project()" link="GESTimeline.html#ges-timeline-get-project"/>
     <keyword type="function" name="ges_timeline_get_auto_transition ()" link="GESTimeline.html#ges-timeline-get-auto-transition"/>
@@ -121,6 +124,7 @@
     <keyword type="function" name="ges_timeline_get_snapping_distance ()" link="GESTimeline.html#ges-timeline-get-snapping-distance"/>
     <keyword type="function" name="ges_timeline_set_snapping_distance ()" link="GESTimeline.html#ges-timeline-set-snapping-distance"/>
     <keyword type="function" name="ges_timeline_get_element ()" link="GESTimeline.html#ges-timeline-get-element"/>
+    <keyword type="function" name="ges_timeline_is_empty ()" link="GESTimeline.html#ges-timeline-is-empty"/>
     <keyword type="struct" name="GESTimeline" link="GESTimeline.html#GESTimeline-struct"/>
     <keyword type="property" name="The “auto-transition” property" link="GESTimeline.html#GESTimeline--auto-transition"/>
     <keyword type="property" name="The “duration” property" link="GESTimeline.html#GESTimeline--duration"/>
@@ -176,6 +180,18 @@
     <keyword type="function" name="ges_timeline_element_copy ()" link="GESTimelineElement.html#ges-timeline-element-copy"/>
     <keyword type="function" name="ges_timeline_element_get_name ()" link="GESTimelineElement.html#ges-timeline-element-get-name"/>
     <keyword type="function" name="ges_timeline_element_set_name ()" link="GESTimelineElement.html#ges-timeline-element-set-name"/>
+    <keyword type="function" name="ges_timeline_element_list_children_properties ()" link="GESTimelineElement.html#ges-timeline-element-list-children-properties"/>
+    <keyword type="function" name="ges_timeline_element_lookup_child ()" link="GESTimelineElement.html#ges-timeline-element-lookup-child"/>
+    <keyword type="function" name="ges_timeline_element_get_child_property_by_pspec ()" link="GESTimelineElement.html#ges-timeline-element-get-child-property-by-pspec"/>
+    <keyword type="function" name="ges_timeline_element_get_child_property_valist ()" link="GESTimelineElement.html#ges-timeline-element-get-child-property-valist"/>
+    <keyword type="function" name="ges_timeline_element_get_child_properties ()" link="GESTimelineElement.html#ges-timeline-element-get-child-properties"/>
+    <keyword type="function" name="ges_timeline_element_set_child_property_valist ()" link="GESTimelineElement.html#ges-timeline-element-set-child-property-valist"/>
+    <keyword type="function" name="ges_timeline_element_set_child_property_by_pspec ()" link="GESTimelineElement.html#ges-timeline-element-set-child-property-by-pspec"/>
+    <keyword type="function" name="ges_timeline_element_set_child_properties ()" link="GESTimelineElement.html#ges-timeline-element-set-child-properties"/>
+    <keyword type="function" name="ges_timeline_element_set_child_property ()" link="GESTimelineElement.html#ges-timeline-element-set-child-property"/>
+    <keyword type="function" name="ges_timeline_element_get_child_property ()" link="GESTimelineElement.html#ges-timeline-element-get-child-property"/>
+    <keyword type="function" name="ges_timeline_element_add_child_property ()" link="GESTimelineElement.html#ges-timeline-element-add-child-property"/>
+    <keyword type="function" name="ges_timeline_element_remove_child_property ()" link="GESTimelineElement.html#ges-timeline-element-remove-child-property"/>
     <keyword type="macro" name="GES_TIMELINE_ELEMENT_PARENT()" link="GESTimelineElement.html#GES-TIMELINE-ELEMENT-PARENT:CAPS"/>
     <keyword type="macro" name="GES_TIMELINE_ELEMENT_TIMELINE()" link="GESTimelineElement.html#GES-TIMELINE-ELEMENT-TIMELINE:CAPS"/>
     <keyword type="macro" name="GES_TIMELINE_ELEMENT_START()" link="GESTimelineElement.html#GES-TIMELINE-ELEMENT-START:CAPS"/>
@@ -223,6 +239,8 @@
     <keyword type="function" name="GESCreateElementForGapFunc ()" link="GESTrack.html#GESCreateElementForGapFunc"/>
     <keyword type="function" name="ges_track_new ()" link="GESTrack.html#ges-track-new"/>
     <keyword type="function" name="ges_track_add_element ()" link="GESTrack.html#ges-track-add-element"/>
+    <keyword type="function" name="ges_track_set_restriction_caps ()" link="GESTrack.html#ges-track-set-restriction-caps"/>
+    <keyword type="function" name="ges_track_update_restriction_caps ()" link="GESTrack.html#ges-track-update-restriction-caps"/>
     <keyword type="function" name="ges_track_remove_element ()" link="GESTrack.html#ges-track-remove-element"/>
     <keyword type="function" name="ges_track_get_caps ()" link="GESTrack.html#ges-track-get-caps"/>
     <keyword type="function" name="ges_track_get_elements ()" link="GESTrack.html#ges-track-get-elements"/>
@@ -232,32 +250,34 @@
     <keyword type="property" name="The “mixing” property" link="GESTrack.html#GESTrack--mixing"/>
     <keyword type="property" name="The “restriction-caps” property" link="GESTrack.html#GESTrack--restriction-caps"/>
     <keyword type="property" name="The “track-type” property" link="GESTrack.html#GESTrack--track-type"/>
+    <keyword type="signal" name="The “commited” signal" link="GESTrack.html#GESTrack-commited"/>
     <keyword type="signal" name="The “track-element-added” signal" link="GESTrack.html#GESTrack-track-element-added"/>
     <keyword type="signal" name="The “track-element-removed” signal" link="GESTrack.html#GESTrack-track-element-removed"/>
     <keyword type="function" name="ges_track_element_set_active ()" link="GESTrackElement.html#ges-track-element-set-active"/>
     <keyword type="function" name="ges_track_element_get_track ()" link="GESTrackElement.html#ges-track-element-get-track"/>
-    <keyword type="function" name="ges_track_element_get_gnlobject ()" link="GESTrackElement.html#ges-track-element-get-gnlobject"/>
+    <keyword type="function" name="ges_track_element_get_nleobject ()" link="GESTrackElement.html#ges-track-element-get-nleobject"/>
     <keyword type="function" name="ges_track_element_get_element ()" link="GESTrackElement.html#ges-track-element-get-element"/>
     <keyword type="function" name="ges_track_element_is_active ()" link="GESTrackElement.html#ges-track-element-is-active"/>
-    <keyword type="function" name="ges_track_element_lookup_child ()" link="GESTrackElement.html#ges-track-element-lookup-child"/>
-    <keyword type="function" name="ges_track_element_list_children_properties ()" link="GESTrackElement.html#ges-track-element-list-children-properties"/>
-    <keyword type="function" name="ges_track_element_set_child_property ()" link="GESTrackElement.html#ges-track-element-set-child-property"/>
-    <keyword type="function" name="ges_track_element_set_child_properties ()" link="GESTrackElement.html#ges-track-element-set-child-properties"/>
-    <keyword type="function" name="ges_track_element_set_child_property_valist ()" link="GESTrackElement.html#ges-track-element-set-child-property-valist"/>
-    <keyword type="function" name="ges_track_element_set_child_property_by_pspec ()" link="GESTrackElement.html#ges-track-element-set-child-property-by-pspec"/>
-    <keyword type="function" name="ges_track_element_get_child_property ()" link="GESTrackElement.html#ges-track-element-get-child-property"/>
-    <keyword type="function" name="ges_track_element_get_child_properties ()" link="GESTrackElement.html#ges-track-element-get-child-properties"/>
-    <keyword type="function" name="ges_track_element_get_child_property_valist ()" link="GESTrackElement.html#ges-track-element-get-child-property-valist"/>
-    <keyword type="function" name="ges_track_element_get_child_property_by_pspec ()" link="GESTrackElement.html#ges-track-element-get-child-property-by-pspec"/>
+    <keyword type="function" name="ges_track_element_lookup_child ()" link="GESTrackElement.html#ges-track-element-lookup-child" deprecated="Use #ges_timeline_element_lookup_child"/>
+    <keyword type="function" name="ges_track_element_list_children_properties ()" link="GESTrackElement.html#ges-track-element-list-children-properties" deprecated="Use #ges_timeline_element_list_children_properties"/>
+    <keyword type="function" name="ges_track_element_set_child_property ()" link="GESTrackElement.html#ges-track-element-set-child-property" deprecated="use #ges_timeline_element_set_child_property instead"/>
+    <keyword type="function" name="ges_track_element_set_child_properties ()" link="GESTrackElement.html#ges-track-element-set-child-properties" deprecated="Use #ges_timeline_element_set_child_properties"/>
+    <keyword type="function" name="ges_track_element_set_child_property_valist ()" link="GESTrackElement.html#ges-track-element-set-child-property-valist" deprecated="Use #ges_timeline_element_set_child_property_valist"/>
+    <keyword type="function" name="ges_track_element_set_child_property_by_pspec ()" link="GESTrackElement.html#ges-track-element-set-child-property-by-pspec" deprecated="Use #ges_timeline_element_set_child_property_by_spec"/>
+    <keyword type="function" name="ges_track_element_get_child_property ()" link="GESTrackElement.html#ges-track-element-get-child-property" deprecated="Use #ges_timeline_element_get_child_property"/>
+    <keyword type="function" name="ges_track_element_get_child_properties ()" link="GESTrackElement.html#ges-track-element-get-child-properties" deprecated="Use #ges_timeline_element_get_child_properties"/>
+    <keyword type="function" name="ges_track_element_get_child_property_valist ()" link="GESTrackElement.html#ges-track-element-get-child-property-valist" deprecated="Use #ges_timeline_element_get_child_property_valist"/>
+    <keyword type="function" name="ges_track_element_get_child_property_by_pspec ()" link="GESTrackElement.html#ges-track-element-get-child-property-by-pspec" deprecated="Use #ges_timeline_element_get_child_property_by_pspec"/>
     <keyword type="function" name="ges_track_element_edit ()" link="GESTrackElement.html#ges-track-element-edit"/>
     <keyword type="function" name="ges_track_element_set_control_source ()" link="GESTrackElement.html#ges-track-element-set-control-source"/>
     <keyword type="function" name="ges_track_element_get_control_binding ()" link="GESTrackElement.html#ges-track-element-get-control-binding"/>
+    <keyword type="function" name="ges_track_element_get_all_control_bindings ()" link="GESTrackElement.html#ges-track-element-get-all-control-bindings"/>
     <keyword type="struct" name="GESTrackElement" link="GESTrackElement.html#GESTrackElement-struct"/>
     <keyword type="struct" name="GESTrackElementClass" link="GESTrackElement.html#GESTrackElementClass"/>
     <keyword type="property" name="The “active” property" link="GESTrackElement.html#GESTrackElement--active"/>
     <keyword type="property" name="The “track” property" link="GESTrackElement.html#GESTrackElement--track"/>
     <keyword type="property" name="The “track-type” property" link="GESTrackElement.html#GESTrackElement--track-type"/>
-    <keyword type="signal" name="The “deep-notify” signal" link="GESTrackElement.html#GESTrackElement-deep-notify"/>
+    <keyword type="signal" name="The “control-binding-added” signal" link="GESTrackElement.html#GESTrackElement-control-binding-added"/>
     <keyword type="struct" name="GESSource" link="GESSource.html#GESSource-struct"/>
     <keyword type="struct" name="GESSourceClass" link="GESSource.html#GESSourceClass"/>
     <keyword type="struct" name="GESVideoSource" link="GESVideoSource.html#GESVideoSource-struct"/>
@@ -286,22 +306,22 @@
     <keyword type="property" name="The “supported-formats” property" link="GESUriClip.html#GESUriClip--supported-formats"/>
     <keyword type="property" name="The “uri” property" link="GESUriClip.html#GESUriClip--uri"/>
     <keyword type="function" name="ges_title_clip_new ()" link="GESTitleClip.html#ges-title-clip-new"/>
-    <keyword type="function" name="ges_title_clip_set_text ()" link="GESTitleClip.html#ges-title-clip-set-text"/>
-    <keyword type="function" name="ges_title_clip_set_font_desc ()" link="GESTitleClip.html#ges-title-clip-set-font-desc"/>
-    <keyword type="function" name="ges_title_clip_set_halignment ()" link="GESTitleClip.html#ges-title-clip-set-halignment"/>
-    <keyword type="function" name="ges_title_clip_set_valignment ()" link="GESTitleClip.html#ges-title-clip-set-valignment"/>
-    <keyword type="function" name="ges_title_clip_set_color ()" link="GESTitleClip.html#ges-title-clip-set-color"/>
-    <keyword type="function" name="ges_title_clip_set_background ()" link="GESTitleClip.html#ges-title-clip-set-background"/>
-    <keyword type="function" name="ges_title_clip_set_xpos ()" link="GESTitleClip.html#ges-title-clip-set-xpos"/>
-    <keyword type="function" name="ges_title_clip_set_ypos ()" link="GESTitleClip.html#ges-title-clip-set-ypos"/>
-    <keyword type="function" name="ges_title_clip_get_text ()" link="GESTitleClip.html#ges-title-clip-get-text"/>
-    <keyword type="function" name="ges_title_clip_get_font_desc ()" link="GESTitleClip.html#ges-title-clip-get-font-desc"/>
-    <keyword type="function" name="ges_title_clip_get_valignment ()" link="GESTitleClip.html#ges-title-clip-get-valignment"/>
-    <keyword type="function" name="ges_title_clip_get_halignment ()" link="GESTitleClip.html#ges-title-clip-get-halignment"/>
-    <keyword type="function" name="ges_title_clip_get_text_color ()" link="GESTitleClip.html#ges-title-clip-get-text-color"/>
-    <keyword type="function" name="ges_title_clip_get_background_color ()" link="GESTitleClip.html#ges-title-clip-get-background-color"/>
-    <keyword type="function" name="ges_title_clip_get_xpos ()" link="GESTitleClip.html#ges-title-clip-get-xpos"/>
-    <keyword type="function" name="ges_title_clip_get_ypos ()" link="GESTitleClip.html#ges-title-clip-get-ypos"/>
+    <keyword type="function" name="ges_title_clip_set_text ()" link="GESTitleClip.html#ges-title-clip-set-text" deprecated=""/>
+    <keyword type="function" name="ges_title_clip_set_font_desc ()" link="GESTitleClip.html#ges-title-clip-set-font-desc" deprecated=""/>
+    <keyword type="function" name="ges_title_clip_set_halignment ()" link="GESTitleClip.html#ges-title-clip-set-halignment" deprecated=""/>
+    <keyword type="function" name="ges_title_clip_set_valignment ()" link="GESTitleClip.html#ges-title-clip-set-valignment" deprecated=""/>
+    <keyword type="function" name="ges_title_clip_set_color ()" link="GESTitleClip.html#ges-title-clip-set-color" deprecated=""/>
+    <keyword type="function" name="ges_title_clip_set_background ()" link="GESTitleClip.html#ges-title-clip-set-background" deprecated=""/>
+    <keyword type="function" name="ges_title_clip_set_xpos ()" link="GESTitleClip.html#ges-title-clip-set-xpos" deprecated=""/>
+    <keyword type="function" name="ges_title_clip_set_ypos ()" link="GESTitleClip.html#ges-title-clip-set-ypos" deprecated=""/>
+    <keyword type="function" name="ges_title_clip_get_text ()" link="GESTitleClip.html#ges-title-clip-get-text" deprecated=""/>
+    <keyword type="function" name="ges_title_clip_get_font_desc ()" link="GESTitleClip.html#ges-title-clip-get-font-desc" deprecated=""/>
+    <keyword type="function" name="ges_title_clip_get_valignment ()" link="GESTitleClip.html#ges-title-clip-get-valignment" deprecated=""/>
+    <keyword type="function" name="ges_title_clip_get_halignment ()" link="GESTitleClip.html#ges-title-clip-get-halignment" deprecated=""/>
+    <keyword type="function" name="ges_title_clip_get_text_color ()" link="GESTitleClip.html#ges-title-clip-get-text-color" deprecated=""/>
+    <keyword type="function" name="ges_title_clip_get_background_color ()" link="GESTitleClip.html#ges-title-clip-get-background-color" deprecated=""/>
+    <keyword type="function" name="ges_title_clip_get_xpos ()" link="GESTitleClip.html#ges-title-clip-get-xpos" deprecated=""/>
+    <keyword type="function" name="ges_title_clip_get_ypos ()" link="GESTitleClip.html#ges-title-clip-get-ypos" deprecated=""/>
     <keyword type="struct" name="GESTitleClip" link="GESTitleClip.html#GESTitleClip-struct"/>
     <keyword type="property" name="The “background” property" link="GESTitleClip.html#GESTitleClip--background"/>
     <keyword type="property" name="The “color” property" link="GESTitleClip.html#GESTitleClip--color"/>
@@ -364,7 +384,7 @@
     <keyword type="property" name="The “uri” property" link="GESAudioUriSource.html#GESAudioUriSource--uri"/>
     <keyword type="struct" name="GESVideoUriSource" link="GESVideoUriSource.html#GESVideoUriSource-struct"/>
     <keyword type="property" name="The “uri” property" link="GESVideoUriSource.html#GESVideoUriSource--uri"/>
-    <keyword type="function" name="ges_title_source_set_text ()" link="GESTitleSource.html#ges-title-source-set-text"/>
+    <keyword type="function" name="ges_title_source_set_text ()" link="GESTitleSource.html#ges-title-source-set-text" deprecated=""/>
     <keyword type="function" name="ges_title_source_set_font_desc ()" link="GESTitleSource.html#ges-title-source-set-font-desc"/>
     <keyword type="function" name="ges_title_source_set_halignment ()" link="GESTitleSource.html#ges-title-source-set-halignment"/>
     <keyword type="function" name="ges_title_source_set_valignment ()" link="GESTitleSource.html#ges-title-source-set-valignment"/>
@@ -441,9 +461,11 @@
     <keyword type="function" name="ges_pipeline_get_thumbnail_rgb24 ()" link="GESPipeline.html#ges-pipeline-get-thumbnail-rgb24"/>
     <keyword type="function" name="ges_pipeline_save_thumbnail ()" link="GESPipeline.html#ges-pipeline-save-thumbnail"/>
     <keyword type="struct" name="GESPipeline" link="GESPipeline.html#GESPipeline-struct"/>
+    <keyword type="property" name="The “audio-filter” property" link="GESPipeline.html#GESPipeline--audio-filter"/>
     <keyword type="property" name="The “audio-sink” property" link="GESPipeline.html#GESPipeline--audio-sink"/>
     <keyword type="property" name="The “mode” property" link="GESPipeline.html#GESPipeline--mode"/>
     <keyword type="property" name="The “timeline” property" link="GESPipeline.html#GESPipeline--timeline"/>
+    <keyword type="property" name="The “video-filter” property" link="GESPipeline.html#GESPipeline--video-filter"/>
     <keyword type="property" name="The “video-sink” property" link="GESPipeline.html#GESPipeline--video-sink"/>
     <keyword type="function" name="GESFormatterLoadFromURIMethod ()" link="GESFormatter.html#GESFormatterLoadFromURIMethod"/>
     <keyword type="function" name="GESFormatterSaveToURIMethod ()" link="GESFormatter.html#GESFormatterSaveToURIMethod"/>
@@ -507,6 +529,7 @@
     <keyword type="macro" name="GES_META_FORMATTER_VERSION" link="GESMetaContainer.html#GES-META-FORMATTER-VERSION:CAPS"/>
     <keyword type="macro" name="GES_META_FORMATTER_RANK" link="GESMetaContainer.html#GES-META-FORMATTER-RANK:CAPS"/>
     <keyword type="macro" name="GES_META_DESCRIPTION" link="GESMetaContainer.html#GES-META-DESCRIPTION:CAPS"/>
+    <keyword type="macro" name="GES_META_FORMAT_VERSION" link="GESMetaContainer.html#GES-META-FORMAT-VERSION:CAPS"/>
     <keyword type="signal" name="The “notify-meta” signal" link="GESMetaContainer.html#GESMetaContainer-notify-meta"/>
     <keyword type="function" name="GESExtractableCheckId ()" link="ges-GESExtractableInterface.html#GESExtractableCheckId"/>
     <keyword type="function" name="ges_extractable_get_asset ()" link="ges-GESExtractableInterface.html#ges-extractable-get-asset"/>
@@ -561,5 +584,128 @@
     <keyword type="struct" name="GESVideoTrack" link="ges-GESVideoTrack.html#GESVideoTrack"/>
     <keyword type="function" name="ges_audio_track_new ()" link="ges-GESAudioTrack.html#ges-audio-track-new"/>
     <keyword type="struct" name="GESAudioTrack" link="ges-GESAudioTrack.html#GESAudioTrack"/>
+    <keyword type="constant" name="GES_TRACK_TYPE_UNKNOWN" link="ges-GES-Enums.html#GES-TRACK-TYPE-UNKNOWN:CAPS"/>
+    <keyword type="constant" name="GES_TRACK_TYPE_AUDIO" link="ges-GES-Enums.html#GES-TRACK-TYPE-AUDIO:CAPS"/>
+    <keyword type="constant" name="GES_TRACK_TYPE_VIDEO" link="ges-GES-Enums.html#GES-TRACK-TYPE-VIDEO:CAPS"/>
+    <keyword type="constant" name="GES_TRACK_TYPE_TEXT" link="ges-GES-Enums.html#GES-TRACK-TYPE-TEXT:CAPS"/>
+    <keyword type="constant" name="GES_TRACK_TYPE_CUSTOM" link="ges-GES-Enums.html#GES-TRACK-TYPE-CUSTOM:CAPS"/>
+    <keyword type="constant" name="GES_VIDEO_STANDARD_TRANSITION_TYPE_NONE" link="ges-GES-Enums.html#GES-VIDEO-STANDARD-TRANSITION-TYPE-NONE:CAPS"/>
+    <keyword type="constant" name="GES_VIDEO_STANDARD_TRANSITION_TYPE_BAR_WIPE_LR" link="ges-GES-Enums.html#GES-VIDEO-STANDARD-TRANSITION-TYPE-BAR-WIPE-LR:CAPS"/>
+    <keyword type="constant" name="GES_VIDEO_STANDARD_TRANSITION_TYPE_BAR_WIPE_TB" link="ges-GES-Enums.html#GES-VIDEO-STANDARD-TRANSITION-TYPE-BAR-WIPE-TB:CAPS"/>
+    <keyword type="constant" name="GES_VIDEO_STANDARD_TRANSITION_TYPE_BOX_WIPE_TL" link="ges-GES-Enums.html#GES-VIDEO-STANDARD-TRANSITION-TYPE-BOX-WIPE-TL:CAPS"/>
+    <keyword type="constant" name="GES_VIDEO_STANDARD_TRANSITION_TYPE_BOX_WIPE_TR" link="ges-GES-Enums.html#GES-VIDEO-STANDARD-TRANSITION-TYPE-BOX-WIPE-TR:CAPS"/>
+    <keyword type="constant" name="GES_VIDEO_STANDARD_TRANSITION_TYPE_BOX_WIPE_BR" link="ges-GES-Enums.html#GES-VIDEO-STANDARD-TRANSITION-TYPE-BOX-WIPE-BR:CAPS"/>
+    <keyword type="constant" name="GES_VIDEO_STANDARD_TRANSITION_TYPE_BOX_WIPE_BL" link="ges-GES-Enums.html#GES-VIDEO-STANDARD-TRANSITION-TYPE-BOX-WIPE-BL:CAPS"/>
+    <keyword type="constant" name="GES_VIDEO_STANDARD_TRANSITION_TYPE_FOUR_BOX_WIPE_CI" link="ges-GES-Enums.html#GES-VIDEO-STANDARD-TRANSITION-TYPE-FOUR-BOX-WIPE-CI:CAPS"/>
+    <keyword type="constant" name="GES_VIDEO_STANDARD_TRANSITION_TYPE_FOUR_BOX_WIPE_CO" link="ges-GES-Enums.html#GES-VIDEO-STANDARD-TRANSITION-TYPE-FOUR-BOX-WIPE-CO:CAPS"/>
+    <keyword type="constant" name="GES_VIDEO_STANDARD_TRANSITION_TYPE_BARNDOOR_V" link="ges-GES-Enums.html#GES-VIDEO-STANDARD-TRANSITION-TYPE-BARNDOOR-V:CAPS"/>
+    <keyword type="constant" name="GES_VIDEO_STANDARD_TRANSITION_TYPE_BARNDOOR_H" link="ges-GES-Enums.html#GES-VIDEO-STANDARD-TRANSITION-TYPE-BARNDOOR-H:CAPS"/>
+    <keyword type="constant" name="GES_VIDEO_STANDARD_TRANSITION_TYPE_BOX_WIPE_TC" link="ges-GES-Enums.html#GES-VIDEO-STANDARD-TRANSITION-TYPE-BOX-WIPE-TC:CAPS"/>
+    <keyword type="constant" name="GES_VIDEO_STANDARD_TRANSITION_TYPE_BOX_WIPE_RC" link="ges-GES-Enums.html#GES-VIDEO-STANDARD-TRANSITION-TYPE-BOX-WIPE-RC:CAPS"/>
+    <keyword type="constant" name="GES_VIDEO_STANDARD_TRANSITION_TYPE_BOX_WIPE_BC" link="ges-GES-Enums.html#GES-VIDEO-STANDARD-TRANSITION-TYPE-BOX-WIPE-BC:CAPS"/>
+    <keyword type="constant" name="GES_VIDEO_STANDARD_TRANSITION_TYPE_BOX_WIPE_LC" link="ges-GES-Enums.html#GES-VIDEO-STANDARD-TRANSITION-TYPE-BOX-WIPE-LC:CAPS"/>
+    <keyword type="constant" name="GES_VIDEO_STANDARD_TRANSITION_TYPE_DIAGONAL_TL" link="ges-GES-Enums.html#GES-VIDEO-STANDARD-TRANSITION-TYPE-DIAGONAL-TL:CAPS"/>
+    <keyword type="constant" name="GES_VIDEO_STANDARD_TRANSITION_TYPE_DIAGONAL_TR" link="ges-GES-Enums.html#GES-VIDEO-STANDARD-TRANSITION-TYPE-DIAGONAL-TR:CAPS"/>
+    <keyword type="constant" name="GES_VIDEO_STANDARD_TRANSITION_TYPE_BOWTIE_V" link="ges-GES-Enums.html#GES-VIDEO-STANDARD-TRANSITION-TYPE-BOWTIE-V:CAPS"/>
+    <keyword type="constant" name="GES_VIDEO_STANDARD_TRANSITION_TYPE_BOWTIE_H" link="ges-GES-Enums.html#GES-VIDEO-STANDARD-TRANSITION-TYPE-BOWTIE-H:CAPS"/>
+    <keyword type="constant" name="GES_VIDEO_STANDARD_TRANSITION_TYPE_BARNDOOR_DBL" link="ges-GES-Enums.html#GES-VIDEO-STANDARD-TRANSITION-TYPE-BARNDOOR-DBL:CAPS"/>
+    <keyword type="constant" name="GES_VIDEO_STANDARD_TRANSITION_TYPE_BARNDOOR_DTL" link="ges-GES-Enums.html#GES-VIDEO-STANDARD-TRANSITION-TYPE-BARNDOOR-DTL:CAPS"/>
+    <keyword type="constant" name="GES_VIDEO_STANDARD_TRANSITION_TYPE_MISC_DIAGONAL_DBD" link="ges-GES-Enums.html#GES-VIDEO-STANDARD-TRANSITION-TYPE-MISC-DIAGONAL-DBD:CAPS"/>
+    <keyword type="constant" name="GES_VIDEO_STANDARD_TRANSITION_TYPE_MISC_DIAGONAL_DD" link="ges-GES-Enums.html#GES-VIDEO-STANDARD-TRANSITION-TYPE-MISC-DIAGONAL-DD:CAPS"/>
+    <keyword type="constant" name="GES_VIDEO_STANDARD_TRANSITION_TYPE_VEE_D" link="ges-GES-Enums.html#GES-VIDEO-STANDARD-TRANSITION-TYPE-VEE-D:CAPS"/>
+    <keyword type="constant" name="GES_VIDEO_STANDARD_TRANSITION_TYPE_VEE_L" link="ges-GES-Enums.html#GES-VIDEO-STANDARD-TRANSITION-TYPE-VEE-L:CAPS"/>
+    <keyword type="constant" name="GES_VIDEO_STANDARD_TRANSITION_TYPE_VEE_U" link="ges-GES-Enums.html#GES-VIDEO-STANDARD-TRANSITION-TYPE-VEE-U:CAPS"/>
+    <keyword type="constant" name="GES_VIDEO_STANDARD_TRANSITION_TYPE_VEE_R" link="ges-GES-Enums.html#GES-VIDEO-STANDARD-TRANSITION-TYPE-VEE-R:CAPS"/>
+    <keyword type="constant" name="GES_VIDEO_STANDARD_TRANSITION_TYPE_BARNVEE_D" link="ges-GES-Enums.html#GES-VIDEO-STANDARD-TRANSITION-TYPE-BARNVEE-D:CAPS"/>
+    <keyword type="constant" name="GES_VIDEO_STANDARD_TRANSITION_TYPE_BARNVEE_L" link="ges-GES-Enums.html#GES-VIDEO-STANDARD-TRANSITION-TYPE-BARNVEE-L:CAPS"/>
+    <keyword type="constant" name="GES_VIDEO_STANDARD_TRANSITION_TYPE_BARNVEE_U" link="ges-GES-Enums.html#GES-VIDEO-STANDARD-TRANSITION-TYPE-BARNVEE-U:CAPS"/>
+    <keyword type="constant" name="GES_VIDEO_STANDARD_TRANSITION_TYPE_BARNVEE_R" link="ges-GES-Enums.html#GES-VIDEO-STANDARD-TRANSITION-TYPE-BARNVEE-R:CAPS"/>
+    <keyword type="constant" name="GES_VIDEO_STANDARD_TRANSITION_TYPE_IRIS_RECT" link="ges-GES-Enums.html#GES-VIDEO-STANDARD-TRANSITION-TYPE-IRIS-RECT:CAPS"/>
+    <keyword type="constant" name="GES_VIDEO_STANDARD_TRANSITION_TYPE_CLOCK_CW12" link="ges-GES-Enums.html#GES-VIDEO-STANDARD-TRANSITION-TYPE-CLOCK-CW12:CAPS"/>
+    <keyword type="constant" name="GES_VIDEO_STANDARD_TRANSITION_TYPE_CLOCK_CW3" link="ges-GES-Enums.html#GES-VIDEO-STANDARD-TRANSITION-TYPE-CLOCK-CW3:CAPS"/>
+    <keyword type="constant" name="GES_VIDEO_STANDARD_TRANSITION_TYPE_CLOCK_CW6" link="ges-GES-Enums.html#GES-VIDEO-STANDARD-TRANSITION-TYPE-CLOCK-CW6:CAPS"/>
+    <keyword type="constant" name="GES_VIDEO_STANDARD_TRANSITION_TYPE_CLOCK_CW9" link="ges-GES-Enums.html#GES-VIDEO-STANDARD-TRANSITION-TYPE-CLOCK-CW9:CAPS"/>
+    <keyword type="constant" name="GES_VIDEO_STANDARD_TRANSITION_TYPE_PINWHEEL_TBV" link="ges-GES-Enums.html#GES-VIDEO-STANDARD-TRANSITION-TYPE-PINWHEEL-TBV:CAPS"/>
+    <keyword type="constant" name="GES_VIDEO_STANDARD_TRANSITION_TYPE_PINWHEEL_TBH" link="ges-GES-Enums.html#GES-VIDEO-STANDARD-TRANSITION-TYPE-PINWHEEL-TBH:CAPS"/>
+    <keyword type="constant" name="GES_VIDEO_STANDARD_TRANSITION_TYPE_PINWHEEL_FB" link="ges-GES-Enums.html#GES-VIDEO-STANDARD-TRANSITION-TYPE-PINWHEEL-FB:CAPS"/>
+    <keyword type="constant" name="GES_VIDEO_STANDARD_TRANSITION_TYPE_FAN_CT" link="ges-GES-Enums.html#GES-VIDEO-STANDARD-TRANSITION-TYPE-FAN-CT:CAPS"/>
+    <keyword type="constant" name="GES_VIDEO_STANDARD_TRANSITION_TYPE_FAN_CR" link="ges-GES-Enums.html#GES-VIDEO-STANDARD-TRANSITION-TYPE-FAN-CR:CAPS"/>
+    <keyword type="constant" name="GES_VIDEO_STANDARD_TRANSITION_TYPE_DOUBLEFAN_FOV" link="ges-GES-Enums.html#GES-VIDEO-STANDARD-TRANSITION-TYPE-DOUBLEFAN-FOV:CAPS"/>
+    <keyword type="constant" name="GES_VIDEO_STANDARD_TRANSITION_TYPE_DOUBLEFAN_FOH" link="ges-GES-Enums.html#GES-VIDEO-STANDARD-TRANSITION-TYPE-DOUBLEFAN-FOH:CAPS"/>
+    <keyword type="constant" name="GES_VIDEO_STANDARD_TRANSITION_TYPE_SINGLESWEEP_CWT" link="ges-GES-Enums.html#GES-VIDEO-STANDARD-TRANSITION-TYPE-SINGLESWEEP-CWT:CAPS"/>
+    <keyword type="constant" name="GES_VIDEO_STANDARD_TRANSITION_TYPE_SINGLESWEEP_CWR" link="ges-GES-Enums.html#GES-VIDEO-STANDARD-TRANSITION-TYPE-SINGLESWEEP-CWR:CAPS"/>
+    <keyword type="constant" name="GES_VIDEO_STANDARD_TRANSITION_TYPE_SINGLESWEEP_CWB" link="ges-GES-Enums.html#GES-VIDEO-STANDARD-TRANSITION-TYPE-SINGLESWEEP-CWB:CAPS"/>
+    <keyword type="constant" name="GES_VIDEO_STANDARD_TRANSITION_TYPE_SINGLESWEEP_CWL" link="ges-GES-Enums.html#GES-VIDEO-STANDARD-TRANSITION-TYPE-SINGLESWEEP-CWL:CAPS"/>
+    <keyword type="constant" name="GES_VIDEO_STANDARD_TRANSITION_TYPE_DOUBLESWEEP_PV" link="ges-GES-Enums.html#GES-VIDEO-STANDARD-TRANSITION-TYPE-DOUBLESWEEP-PV:CAPS"/>
+    <keyword type="constant" name="GES_VIDEO_STANDARD_TRANSITION_TYPE_DOUBLESWEEP_PD" link="ges-GES-Enums.html#GES-VIDEO-STANDARD-TRANSITION-TYPE-DOUBLESWEEP-PD:CAPS"/>
+    <keyword type="constant" name="GES_VIDEO_STANDARD_TRANSITION_TYPE_DOUBLESWEEP_OV" link="ges-GES-Enums.html#GES-VIDEO-STANDARD-TRANSITION-TYPE-DOUBLESWEEP-OV:CAPS"/>
+    <keyword type="constant" name="GES_VIDEO_STANDARD_TRANSITION_TYPE_DOUBLESWEEP_OH" link="ges-GES-Enums.html#GES-VIDEO-STANDARD-TRANSITION-TYPE-DOUBLESWEEP-OH:CAPS"/>
+    <keyword type="constant" name="GES_VIDEO_STANDARD_TRANSITION_TYPE_FAN_T" link="ges-GES-Enums.html#GES-VIDEO-STANDARD-TRANSITION-TYPE-FAN-T:CAPS"/>
+    <keyword type="constant" name="GES_VIDEO_STANDARD_TRANSITION_TYPE_FAN_R" link="ges-GES-Enums.html#GES-VIDEO-STANDARD-TRANSITION-TYPE-FAN-R:CAPS"/>
+    <keyword type="constant" name="GES_VIDEO_STANDARD_TRANSITION_TYPE_FAN_B" link="ges-GES-Enums.html#GES-VIDEO-STANDARD-TRANSITION-TYPE-FAN-B:CAPS"/>
+    <keyword type="constant" name="GES_VIDEO_STANDARD_TRANSITION_TYPE_FAN_L" link="ges-GES-Enums.html#GES-VIDEO-STANDARD-TRANSITION-TYPE-FAN-L:CAPS"/>
+    <keyword type="constant" name="GES_VIDEO_STANDARD_TRANSITION_TYPE_DOUBLEFAN_FIV" link="ges-GES-Enums.html#GES-VIDEO-STANDARD-TRANSITION-TYPE-DOUBLEFAN-FIV:CAPS"/>
+    <keyword type="constant" name="GES_VIDEO_STANDARD_TRANSITION_TYPE_DOUBLEFAN_FIH" link="ges-GES-Enums.html#GES-VIDEO-STANDARD-TRANSITION-TYPE-DOUBLEFAN-FIH:CAPS"/>
+    <keyword type="constant" name="GES_VIDEO_STANDARD_TRANSITION_TYPE_SINGLESWEEP_CWTL" link="ges-GES-Enums.html#GES-VIDEO-STANDARD-TRANSITION-TYPE-SINGLESWEEP-CWTL:CAPS"/>
+    <keyword type="constant" name="GES_VIDEO_STANDARD_TRANSITION_TYPE_SINGLESWEEP_CWBL" link="ges-GES-Enums.html#GES-VIDEO-STANDARD-TRANSITION-TYPE-SINGLESWEEP-CWBL:CAPS"/>
+    <keyword type="constant" name="GES_VIDEO_STANDARD_TRANSITION_TYPE_SINGLESWEEP_CWBR" link="ges-GES-Enums.html#GES-VIDEO-STANDARD-TRANSITION-TYPE-SINGLESWEEP-CWBR:CAPS"/>
+    <keyword type="constant" name="GES_VIDEO_STANDARD_TRANSITION_TYPE_SINGLESWEEP_CWTR" link="ges-GES-Enums.html#GES-VIDEO-STANDARD-TRANSITION-TYPE-SINGLESWEEP-CWTR:CAPS"/>
+    <keyword type="constant" name="GES_VIDEO_STANDARD_TRANSITION_TYPE_DOUBLESWEEP_PDTL" link="ges-GES-Enums.html#GES-VIDEO-STANDARD-TRANSITION-TYPE-DOUBLESWEEP-PDTL:CAPS"/>
+    <keyword type="constant" name="GES_VIDEO_STANDARD_TRANSITION_TYPE_DOUBLESWEEP_PDBL" link="ges-GES-Enums.html#GES-VIDEO-STANDARD-TRANSITION-TYPE-DOUBLESWEEP-PDBL:CAPS"/>
+    <keyword type="constant" name="GES_VIDEO_STANDARD_TRANSITION_TYPE_SALOONDOOR_T" link="ges-GES-Enums.html#GES-VIDEO-STANDARD-TRANSITION-TYPE-SALOONDOOR-T:CAPS"/>
+    <keyword type="constant" name="GES_VIDEO_STANDARD_TRANSITION_TYPE_SALOONDOOR_L" link="ges-GES-Enums.html#GES-VIDEO-STANDARD-TRANSITION-TYPE-SALOONDOOR-L:CAPS"/>
+    <keyword type="constant" name="GES_VIDEO_STANDARD_TRANSITION_TYPE_SALOONDOOR_B" link="ges-GES-Enums.html#GES-VIDEO-STANDARD-TRANSITION-TYPE-SALOONDOOR-B:CAPS"/>
+    <keyword type="constant" name="GES_VIDEO_STANDARD_TRANSITION_TYPE_SALOONDOOR_R" link="ges-GES-Enums.html#GES-VIDEO-STANDARD-TRANSITION-TYPE-SALOONDOOR-R:CAPS"/>
+    <keyword type="constant" name="GES_VIDEO_STANDARD_TRANSITION_TYPE_WINDSHIELD_R" link="ges-GES-Enums.html#GES-VIDEO-STANDARD-TRANSITION-TYPE-WINDSHIELD-R:CAPS"/>
+    <keyword type="constant" name="GES_VIDEO_STANDARD_TRANSITION_TYPE_WINDSHIELD_U" link="ges-GES-Enums.html#GES-VIDEO-STANDARD-TRANSITION-TYPE-WINDSHIELD-U:CAPS"/>
+    <keyword type="constant" name="GES_VIDEO_STANDARD_TRANSITION_TYPE_WINDSHIELD_V" link="ges-GES-Enums.html#GES-VIDEO-STANDARD-TRANSITION-TYPE-WINDSHIELD-V:CAPS"/>
+    <keyword type="constant" name="GES_VIDEO_STANDARD_TRANSITION_TYPE_WINDSHIELD_H" link="ges-GES-Enums.html#GES-VIDEO-STANDARD-TRANSITION-TYPE-WINDSHIELD-H:CAPS"/>
+    <keyword type="constant" name="GES_VIDEO_STANDARD_TRANSITION_TYPE_CROSSFADE" link="ges-GES-Enums.html#GES-VIDEO-STANDARD-TRANSITION-TYPE-CROSSFADE:CAPS"/>
+    <keyword type="constant" name="GES_TEXT_HALIGN_LEFT" link="ges-GES-Enums.html#GES-TEXT-HALIGN-LEFT:CAPS"/>
+    <keyword type="constant" name="GES_TEXT_HALIGN_CENTER" link="ges-GES-Enums.html#GES-TEXT-HALIGN-CENTER:CAPS"/>
+    <keyword type="constant" name="GES_TEXT_HALIGN_RIGHT" link="ges-GES-Enums.html#GES-TEXT-HALIGN-RIGHT:CAPS"/>
+    <keyword type="constant" name="GES_TEXT_HALIGN_POSITION" link="ges-GES-Enums.html#GES-TEXT-HALIGN-POSITION:CAPS"/>
+    <keyword type="constant" name="GES_TEXT_VALIGN_BASELINE" link="ges-GES-Enums.html#GES-TEXT-VALIGN-BASELINE:CAPS"/>
+    <keyword type="constant" name="GES_TEXT_VALIGN_BOTTOM" link="ges-GES-Enums.html#GES-TEXT-VALIGN-BOTTOM:CAPS"/>
+    <keyword type="constant" name="GES_TEXT_VALIGN_TOP" link="ges-GES-Enums.html#GES-TEXT-VALIGN-TOP:CAPS"/>
+    <keyword type="constant" name="GES_TEXT_VALIGN_POSITION" link="ges-GES-Enums.html#GES-TEXT-VALIGN-POSITION:CAPS"/>
+    <keyword type="constant" name="GES_TEXT_VALIGN_CENTER" link="ges-GES-Enums.html#GES-TEXT-VALIGN-CENTER:CAPS"/>
+    <keyword type="constant" name="GES_VIDEO_TEST_PATTERN_SMPTE" link="ges-GES-Enums.html#GES-VIDEO-TEST-PATTERN-SMPTE:CAPS"/>
+    <keyword type="constant" name="GES_VIDEO_TEST_PATTERN_SNOW" link="ges-GES-Enums.html#GES-VIDEO-TEST-PATTERN-SNOW:CAPS"/>
+    <keyword type="constant" name="GES_VIDEO_TEST_PATTERN_BLACK" link="ges-GES-Enums.html#GES-VIDEO-TEST-PATTERN-BLACK:CAPS"/>
+    <keyword type="constant" name="GES_VIDEO_TEST_PATTERN_WHITE" link="ges-GES-Enums.html#GES-VIDEO-TEST-PATTERN-WHITE:CAPS"/>
+    <keyword type="constant" name="GES_VIDEO_TEST_PATTERN_RED" link="ges-GES-Enums.html#GES-VIDEO-TEST-PATTERN-RED:CAPS"/>
+    <keyword type="constant" name="GES_VIDEO_TEST_PATTERN_GREEN" link="ges-GES-Enums.html#GES-VIDEO-TEST-PATTERN-GREEN:CAPS"/>
+    <keyword type="constant" name="GES_VIDEO_TEST_PATTERN_BLUE" link="ges-GES-Enums.html#GES-VIDEO-TEST-PATTERN-BLUE:CAPS"/>
+    <keyword type="constant" name="GES_VIDEO_TEST_PATTERN_CHECKERS1" link="ges-GES-Enums.html#GES-VIDEO-TEST-PATTERN-CHECKERS1:CAPS"/>
+    <keyword type="constant" name="GES_VIDEO_TEST_PATTERN_CHECKERS2" link="ges-GES-Enums.html#GES-VIDEO-TEST-PATTERN-CHECKERS2:CAPS"/>
+    <keyword type="constant" name="GES_VIDEO_TEST_PATTERN_CHECKERS4" link="ges-GES-Enums.html#GES-VIDEO-TEST-PATTERN-CHECKERS4:CAPS"/>
+    <keyword type="constant" name="GES_VIDEO_TEST_PATTERN_CHECKERS8" link="ges-GES-Enums.html#GES-VIDEO-TEST-PATTERN-CHECKERS8:CAPS"/>
+    <keyword type="constant" name="GES_VIDEO_TEST_PATTERN_CIRCULAR" link="ges-GES-Enums.html#GES-VIDEO-TEST-PATTERN-CIRCULAR:CAPS"/>
+    <keyword type="constant" name="GES_VIDEO_TEST_PATTERN_BLINK" link="ges-GES-Enums.html#GES-VIDEO-TEST-PATTERN-BLINK:CAPS"/>
+    <keyword type="constant" name="GES_VIDEO_TEST_PATTERN_SMPTE75" link="ges-GES-Enums.html#GES-VIDEO-TEST-PATTERN-SMPTE75:CAPS"/>
+    <keyword type="constant" name="GES_VIDEO_TEST_ZONE_PLATE" link="ges-GES-Enums.html#GES-VIDEO-TEST-ZONE-PLATE:CAPS"/>
+    <keyword type="constant" name="GES_VIDEO_TEST_GAMUT" link="ges-GES-Enums.html#GES-VIDEO-TEST-GAMUT:CAPS"/>
+    <keyword type="constant" name="GES_VIDEO_TEST_CHROMA_ZONE_PLATE" link="ges-GES-Enums.html#GES-VIDEO-TEST-CHROMA-ZONE-PLATE:CAPS"/>
+    <keyword type="constant" name="GES_VIDEO_TEST_PATTERN_SOLID" link="ges-GES-Enums.html#GES-VIDEO-TEST-PATTERN-SOLID:CAPS"/>
+    <keyword type="constant" name="GES_PIPELINE_MODE_PREVIEW_AUDIO" link="ges-GES-Enums.html#GES-PIPELINE-MODE-PREVIEW-AUDIO:CAPS"/>
+    <keyword type="constant" name="GES_PIPELINE_MODE_PREVIEW_VIDEO" link="ges-GES-Enums.html#GES-PIPELINE-MODE-PREVIEW-VIDEO:CAPS"/>
+    <keyword type="constant" name="GES_PIPELINE_MODE_PREVIEW" link="ges-GES-Enums.html#GES-PIPELINE-MODE-PREVIEW:CAPS"/>
+    <keyword type="constant" name="GES_PIPELINE_MODE_RENDER" link="ges-GES-Enums.html#GES-PIPELINE-MODE-RENDER:CAPS"/>
+    <keyword type="constant" name="GES_PIPELINE_MODE_SMART_RENDER" link="ges-GES-Enums.html#GES-PIPELINE-MODE-SMART-RENDER:CAPS"/>
+    <keyword type="constant" name="GES_EDGE_START" link="ges-GES-Enums.html#GES-EDGE-START:CAPS"/>
+    <keyword type="constant" name="GES_EDGE_END" link="ges-GES-Enums.html#GES-EDGE-END:CAPS"/>
+    <keyword type="constant" name="GES_EDGE_NONE" link="ges-GES-Enums.html#GES-EDGE-NONE:CAPS"/>
+    <keyword type="constant" name="GES_EDIT_MODE_NORMAL" link="ges-GES-Enums.html#GES-EDIT-MODE-NORMAL:CAPS"/>
+    <keyword type="constant" name="GES_EDIT_MODE_RIPPLE" link="ges-GES-Enums.html#GES-EDIT-MODE-RIPPLE:CAPS"/>
+    <keyword type="constant" name="GES_EDIT_MODE_ROLL" link="ges-GES-Enums.html#GES-EDIT-MODE-ROLL:CAPS"/>
+    <keyword type="constant" name="GES_EDIT_MODE_TRIM" link="ges-GES-Enums.html#GES-EDIT-MODE-TRIM:CAPS"/>
+    <keyword type="constant" name="GES_EDIT_MODE_SLIDE" link="ges-GES-Enums.html#GES-EDIT-MODE-SLIDE:CAPS"/>
+    <keyword type="constant" name="GES_META_READABLE" link="ges-GES-Enums.html#GES-META-READABLE:CAPS"/>
+    <keyword type="constant" name="GES_META_WRITABLE" link="ges-GES-Enums.html#GES-META-WRITABLE:CAPS"/>
+    <keyword type="constant" name="GES_META_READ_WRITE" link="ges-GES-Enums.html#GES-META-READ-WRITE:CAPS"/>
+    <keyword type="constant" name="GES_ERROR_ASSET_WRONG_ID" link="ges-GES-GErrors.html#GES-ERROR-ASSET-WRONG-ID:CAPS"/>
+    <keyword type="constant" name="GES_ERROR_ASSET_LOADING" link="ges-GES-GErrors.html#GES-ERROR-ASSET-LOADING:CAPS"/>
+    <keyword type="constant" name="GES_ERROR_FORMATTER_MALFORMED_INPUT_FILE" link="ges-GES-GErrors.html#GES-ERROR-FORMATTER-MALFORMED-INPUT-FILE:CAPS"/>
   </functions>
 </book>

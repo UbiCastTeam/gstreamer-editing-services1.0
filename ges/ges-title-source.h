@@ -71,7 +71,7 @@ struct _GESTitleSourceClass {
   /*< private >*/
 
   /* Padding for API extension */
-  gpointer _ges_reserved[GES_PADDING];
+  gpointer _ges_reserved[GES_PADDING - 1];
 };
 
 GType ges_title_source_get_type (void);

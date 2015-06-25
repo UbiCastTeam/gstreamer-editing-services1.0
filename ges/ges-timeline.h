@@ -109,14 +109,17 @@ gboolean ges_timeline_add_layer (GESTimeline *timeline, GESLayer *layer);
 GESLayer * ges_timeline_append_layer (GESTimeline * timeline);
 gboolean ges_timeline_remove_layer (GESTimeline *timeline, GESLayer *layer);
 GList* ges_timeline_get_layers (GESTimeline *timeline);
+GESLayer* ges_timeline_get_layer (GESTimeline *timeline, guint priority);
 
 gboolean ges_timeline_add_track (GESTimeline *timeline, GESTrack *track);
 gboolean ges_timeline_remove_track (GESTimeline *timeline, GESTrack *track);
 
 GESTrack * ges_timeline_get_track_for_pad (GESTimeline *timeline, GstPad *pad);
+GstPad * ges_timeline_get_pad_for_track (GESTimeline * timeline, GESTrack *track);
 GList *ges_timeline_get_tracks (GESTimeline *timeline);
 
 gboolean ges_timeline_commit (GESTimeline * timeline);
+gboolean ges_timeline_commit_sync (GESTimeline * timeline);
 
 GstClockTime ges_timeline_get_duration (GESTimeline *timeline);
 
@@ -125,6 +128,7 @@ void ges_timeline_set_auto_transition (GESTimeline * timeline, gboolean auto_tra
 GstClockTime ges_timeline_get_snapping_distance (GESTimeline * timeline);
 void ges_timeline_set_snapping_distance (GESTimeline * timeline, GstClockTime snapping_distance);
 GESTimelineElement * ges_timeline_get_element (GESTimeline * timeline, const gchar *name);
+gboolean ges_timeline_is_empty (GESTimeline * timeline);
 
 G_END_DECLS
 

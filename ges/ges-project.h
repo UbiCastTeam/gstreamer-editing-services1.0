@@ -59,7 +59,7 @@ struct _GESProjectClass
                               GESAsset   * asset);
   void     (*asset_removed)  (GESProject * self,
                               GESAsset   * asset);
-  gboolean (*missing_uri)    (GESProject * self,
+  gchar *  (*missing_uri)    (GESProject * self,
                               GError     * error,
                               GESAsset   * wrong_asset);
   gboolean (*loading_error)  (GESProject * self,
@@ -87,7 +87,7 @@ gboolean  ges_project_save         (GESProject * project,
 gboolean  ges_project_load         (GESProject * project,
                                     GESTimeline * timeline,
                                     GError **error);
-GESProject * ges_project_new       (const gchar *uri);
+GESProject * ges_project_new       (const gchar *id);
 gchar      * ges_project_get_uri   (GESProject *project);
 GESAsset   * ges_project_get_asset (GESProject * project,
                                     const gchar *id,
@@ -96,11 +96,17 @@ gboolean ges_project_create_asset  (GESProject * project,
                                     const gchar *id,
                                     GType extractable_type);
 
+GESAsset * ges_project_create_asset_sync        (GESProject * project,
+                                                 const gchar * id,
+                                                 GType extractable_type,
+                                                 GError **error);
 GList * ges_project_get_loading_assets          (GESProject * project);
 
 gboolean ges_project_add_encoding_profile       (GESProject *project,
                                                  GstEncodingProfile *profile);
 const GList *ges_project_list_encoding_profiles (GESProject *project);
+gboolean ges_add_missing_uri_relocation_uri    (const gchar * uri,
+                                                gboolean recurse);
 
 G_END_DECLS
 

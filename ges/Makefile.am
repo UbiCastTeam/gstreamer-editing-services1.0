@@ -3,12 +3,24 @@ built_source_make =
 
 lib_LTLIBRARIES = libges-@GST_API_VERSION@.la
 
+
 EXTRA_libges_@GST_API_VERSION@_la_SOURCES = gesmarshal.list
+
+EXTRA_DIST=parse.l
 
 CLEANFILES = $(BUILT_SOURCES) $(built_header_make) $(built_source_make) *.gcno *.gcda *.gcov *.gcov.out
 
+nodist_libges_@GST_API_VERSION@_la_SOURCES = lex.priv_ges_parse_yy.c parse_lex.h
+
+
 libges_@GST_API_VERSION@_la_SOURCES = 		\
 	$(built_source_make)			\
+	nle/nleobject.c		\
+	nle/nlecomposition.c	\
+	nle/nleghostpad.c		\
+	nle/nleoperation.c		\
+	nle/nlesource.c		\
+	nle/nleurisource.c  \
 	ges.c					\
 	ges-enums.c				\
 	ges-meta-container.c        \
@@ -59,6 +71,7 @@ libges_@GST_API_VERSION@_la_SOURCES = 		\
 	ges-project.c \
 	ges-base-xml-formatter.c \
 	ges-xml-formatter.c \
+	ges-command-line-formatter.c \
 	ges-auto-transition.c \
 	ges-timeline-element.c \
 	ges-container.c \
@@ -67,6 +80,9 @@ libges_@GST_API_VERSION@_la_SOURCES = 		\
 	ges-smart-video-mixer.c \
 	ges-utils.c \
 	ges-group.c \
+	ges-validate.c \
+	ges-structured-interface.c \
+	ges-structure-parser.c \
 	gstframepositionner.c
 
 libges_@GST_API_VERSION@includedir = $(includedir)/gstreamer-@GST_API_VERSION@/ges/
@@ -124,6 +140,7 @@ libges_@GST_API_VERSION@include_HEADERS = 	\
 	ges-project.h \
 	ges-base-xml-formatter.h \
 	ges-xml-formatter.h \
+	ges-command-line-formatter.h \
 	ges-timeline-element.h \
 	ges-container.h \
 	ges-effect-asset.h \
@@ -134,25 +151,38 @@ libges_@GST_API_VERSION@include_HEADERS = 	\
 	ges-version.h
 
 noinst_HEADERS = \
+	nle/nle.h			\
+	nle/nleobject.h		\
+	nle/nlecomposition.h	\
+	nle/nletypes.h		\
+	nle/nleghostpad.h		\
+	nle/nleoperation.h		\
+	nle/nlesource.h		\
+	nle/nletypes.h		\
+	nle/nleurisource.h \
 	ges-internal.h \
 	ges-auto-transition.h \
+	ges-structured-interface.h \
+	ges-structure-parser.h \
 	gstframepositionner.h
 
 libges_@GST_API_VERSION@_la_CFLAGS = -I$(top_srcdir) $(GST_PBUTILS_CFLAGS) \
 		$(GST_VIDEO_CFLAGS) $(GST_CONTROLLER_CFLAGS) $(GST_PLUGINS_BASE_CFLAGS) \
-		$(GST_CFLAGS) $(XML_CFLAGS) $(GIO_CFLAGS)
+		$(GST_CFLAGS) $(XML_CFLAGS) $(GIO_CFLAGS) $(GST_VALIDATE_CFLAGS)
 libges_@GST_API_VERSION@_la_LIBADD = $(GST_PBUTILS_LIBS) \
 		$(GST_VIDEO_LIBS) $(GST_CONTROLLER_LIBS) $(GST_PLUGINS_BASE_LIBS) \
-		$(GST_BASE_LIBS) $(GST_LIBS) $(XML_LIBS) $(GIO_LIBS)
+		$(GST_BASE_LIBS) $(GST_LIBS) $(XML_LIBS) $(GIO_LIBS) $(GST_VALIDATE_LIBS)
 libges_@GST_API_VERSION@_la_LDFLAGS = $(GST_LIB_LDFLAGS) $(GST_ALL_LDFLAGS) \
-		$(GST_LT_LDFLAGS) $(GIO_CFLAGS)
+		$(GST_LT_LDFLAGS) $(GIO_CFLAGS) $(GST_VALIDATE_CFLAGS)
 
 DISTCLEANFILE = $(CLEANFILES)
 
 #files built on make all/check/instal
 BUILT_SOURCES =			\
 	$(built_header_make)	\
-	$(built_source_make)
+	$(built_source_make)    \
+	lex.priv_ges_parse_yy.c \
+	parse_lex.h
 
 include $(top_srcdir)/common/gst-glib-gen.mak
 
@@ -160,11 +190,8 @@ if HAVE_INTROSPECTION
 BUILT_GIRSOURCES = GES-@GST_API_VERSION@.gir
 
 gir_headers=$(patsubst %,$(srcdir)/%, $(libges_@GST_API_VERSION@include_HEADERS))
-gir_headers+=$(patsubst %,$(builddir)/%, $(nodist_libges_@GST_API_VERSION@include_HEADERS))
 gir_sources=$(patsubst %,$(srcdir)/%, $(libges_@GST_API_VERSION@_la_SOURCES))
-gir_sources+=$(patsubst %,$(builddir)/%, $(nodist_libges_@GST_API_VERSION@_la_SOURCES))
 gir_cincludes=$(patsubst %,--c-include='ges/%',$(libges_@GST_API_VERSION@include_HEADERS))
-gir_cincludes+=$(patsubst %,--c-include='ges/%',$(nodist_libges_@GST_API_VERSION@include_HEADERS))
 
 GES-@GST_API_VERSION@.gir: $(INTROSPECTION_SCANNER) libges-@GST_API_VERSION@.la
 	$(AM_V_GEN)PKG_CONFIG_PATH="$(GST_PKG_CONFIG_PATH)" \
@@ -233,18 +260,5 @@ endif
 
 gcov: $(libges_@GST_API_VERSION@_la_SOURCES:=.gcov)
 
-Android.mk: Makefile.am $(BUILT_SOURCES)
-	androgenizer -:PROJECT libges -:SHARED libges-@GST_API_VERSION@ \
-	 -:TAGS eng debug \
-         -:REL_TOP $(top_srcdir) -:ABS_TOP $(abs_top_srcdir) \
-	 -:SOURCES $(libges_@GST_API_VERSION@_la_SOURCES) \
-	           $(nodist_libges_@GST_API_VERSION@_la_SOURCES) \
-	 -:CFLAGS $(DEFS) $(libges_@GST_API_VERSION@_la_CFLAGS) \
-	 -:LDFLAGS $(libges_@GST_API_VERSION@_la_LDFLAGS) \
-	           $(libges_@GST_API_VERSION@_la_LIBADD) \
-	           -ldl \
-	 -:HEADER_TARGET gstreamer-@GST_API_VERSION@/gst/interfaces \
-	 -:HEADERS $(libges_@GST_API_VERSION@include_HEADERS) \
-	           $(nodist_libges_@GST_API_VERSION@include_HEADERS) \
-	 -:PASSTHROUGH LOCAL_ARM_MODE:=arm \
-	> $@
+lex.priv_ges_parse_yy.c parse_lex.h: parse.l
+	$(AM_V_GEN)$(FLEX_PATH) --header-file=parse_lex.h -Ppriv_ges_parse_yy $^

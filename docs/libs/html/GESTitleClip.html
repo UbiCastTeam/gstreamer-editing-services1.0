@@ -2,13 +2,13 @@
 <html>
 <head>
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-<title>GStreamer Editing Services 1.3.90 Reference Manual: GESTitleClip</title>
+<title>GESTitleClip: GStreamer Editing Services 1.5.2 Reference Manual</title>
 <meta name="generator" content="DocBook XSL Stylesheets V1.78.1">
-<link rel="home" href="index.html" title="GStreamer Editing Services 1.3.90 Reference Manual">
+<link rel="home" href="index.html" title="GStreamer Editing Services 1.5.2 Reference Manual">
 <link rel="up" href="ch03.html" title="Timeline objects">
 <link rel="prev" href="GESUriClip.html" title="GESUriClip">
 <link rel="next" href="GESTestClip.html" title="GESTestClip">
-<meta name="generator" content="GTK-Doc V1.21 (XML mode)">
+<meta name="generator" content="GTK-Doc V1.24 (XML mode)">
 <link rel="stylesheet" href="style.css" type="text/css">
 </head>
 <body bgcolor="white" text="black" link="#0000FF" vlink="#840084" alink="#0000FF">
@@ -280,7 +280,6 @@ ges_title_clip_new (<em class="parameter"><code><span class="type">void</span></
 <a name="id-1.4.3.10.2.5"></a><h4>Returns</h4>
 <p> The newly created <a class="link" href="GESTitleClip.html" title="GESTitleClip"><span class="type">GESTitleClip</span></a>, or NULL if there was an
 error.</p>
-<p></p>
 </div>
 </div>
 <hr>
@@ -289,9 +288,14 @@ error.</p>
 <pre class="programlisting"><span class="returnvalue">void</span>
 ges_title_clip_set_text (<em class="parameter"><code><a class="link" href="GESTitleClip.html" title="GESTitleClip"><span class="type">GESTitleClip</span></a> *self</code></em>,
                          <em class="parameter"><code>const <a href="https://developer.gnome.org/glib/unstable/glib-Basic-Types.html#gchar"><span class="type">gchar</span></a> *text</code></em>);</pre>
+<div class="warning">
+<p><code class="literal">ges_title_clip_set_text</code> is deprecated and should not be used in newly-written code.</p>
+<p>use ges_track_element_get/set_children_properties on the
+underlying GESTrackElement instead</p>
+</div>
 <p>Sets the text this clip will render.</p>
 <div class="refsect3">
-<a name="id-1.4.3.10.3.5"></a><h4>Parameters</h4>
+<a name="id-1.4.3.10.3.6"></a><h4>Parameters</h4>
 <div class="informaltable"><table width="100%" border="0">
 <colgroup>
 <col width="150px" class="parameters_name">
@@ -320,9 +324,14 @@ made.</p></td>
 <pre class="programlisting"><span class="returnvalue">void</span>
 ges_title_clip_set_font_desc (<em class="parameter"><code><a class="link" href="GESTitleClip.html" title="GESTitleClip"><span class="type">GESTitleClip</span></a> *self</code></em>,
                               <em class="parameter"><code>const <a href="https://developer.gnome.org/glib/unstable/glib-Basic-Types.html#gchar"><span class="type">gchar</span></a> *font_desc</code></em>);</pre>
+<div class="warning">
+<p><code class="literal">ges_title_clip_set_font_desc</code> is deprecated and should not be used in newly-written code.</p>
+<p>use ges_track_element_get/set_children_properties on the
+underlying GESTrackElement instead</p>
+</div>
 <p>Sets the pango font description of the text.</p>
 <div class="refsect3">
-<a name="id-1.4.3.10.4.5"></a><h4>Parameters</h4>
+<a name="id-1.4.3.10.4.6"></a><h4>Parameters</h4>
 <div class="informaltable"><table width="100%" border="0">
 <colgroup>
 <col width="150px" class="parameters_name">
@@ -350,9 +359,14 @@ ges_title_clip_set_font_desc (<em class="parameter"><code><a class="link" href="
 <pre class="programlisting"><span class="returnvalue">void</span>
 ges_title_clip_set_halignment (<em class="parameter"><code><a class="link" href="GESTitleClip.html" title="GESTitleClip"><span class="type">GESTitleClip</span></a> *self</code></em>,
                                <em class="parameter"><code><a class="link" href="ges-GES-Enums.html#GESTextHAlign" title="enum GESTextHAlign"><span class="type">GESTextHAlign</span></a> halign</code></em>);</pre>
+<div class="warning">
+<p><code class="literal">ges_title_clip_set_halignment</code> is deprecated and should not be used in newly-written code.</p>
+<p>use ges_track_element_get/set_children_properties on the
+underlying GESTrackElement instead</p>
+</div>
 <p>Sets the horizontal aligment of the text.</p>
 <div class="refsect3">
-<a name="id-1.4.3.10.5.5"></a><h4>Parameters</h4>
+<a name="id-1.4.3.10.5.6"></a><h4>Parameters</h4>
 <div class="informaltable"><table width="100%" border="0">
 <colgroup>
 <col width="150px" class="parameters_name">
@@ -380,9 +394,14 @@ ges_title_clip_set_halignment (<em class="parameter"><code><a class="link" href=
 <pre class="programlisting"><span class="returnvalue">void</span>
 ges_title_clip_set_valignment (<em class="parameter"><code><a class="link" href="GESTitleClip.html" title="GESTitleClip"><span class="type">GESTitleClip</span></a> *self</code></em>,
                                <em class="parameter"><code><a class="link" href="ges-GES-Enums.html#GESTextVAlign" title="enum GESTextVAlign"><span class="type">GESTextVAlign</span></a> valign</code></em>);</pre>
+<div class="warning">
+<p><code class="literal">ges_title_clip_set_valignment</code> is deprecated and should not be used in newly-written code.</p>
+<p>use ges_track_element_get/set_children_properties on the
+underlying GESTrackElement instead</p>
+</div>
 <p>Sets the vertical aligment of the text.</p>
 <div class="refsect3">
-<a name="id-1.4.3.10.6.5"></a><h4>Parameters</h4>
+<a name="id-1.4.3.10.6.6"></a><h4>Parameters</h4>
 <div class="informaltable"><table width="100%" border="0">
 <colgroup>
 <col width="150px" class="parameters_name">
@@ -410,9 +429,14 @@ ges_title_clip_set_valignment (<em class="parameter"><code><a class="link" href=
 <pre class="programlisting"><span class="returnvalue">void</span>
 ges_title_clip_set_color (<em class="parameter"><code><a class="link" href="GESTitleClip.html" title="GESTitleClip"><span class="type">GESTitleClip</span></a> *self</code></em>,
                           <em class="parameter"><code><a href="https://developer.gnome.org/glib/unstable/glib-Basic-Types.html#guint32"><span class="type">guint32</span></a> color</code></em>);</pre>
+<div class="warning">
+<p><code class="literal">ges_title_clip_set_color</code> is deprecated and should not be used in newly-written code.</p>
+<p>use ges_track_element_get/set_children_properties on the
+underlying GESTrackElement instead</p>
+</div>
 <p>Sets the color of the text.</p>
 <div class="refsect3">
-<a name="id-1.4.3.10.7.5"></a><h4>Parameters</h4>
+<a name="id-1.4.3.10.7.6"></a><h4>Parameters</h4>
 <div class="informaltable"><table width="100%" border="0">
 <colgroup>
 <col width="150px" class="parameters_name">
@@ -441,9 +465,14 @@ is being set to</p></td>
 <pre class="programlisting"><span class="returnvalue">void</span>
 ges_title_clip_set_background (<em class="parameter"><code><a class="link" href="GESTitleClip.html" title="GESTitleClip"><span class="type">GESTitleClip</span></a> *self</code></em>,
                                <em class="parameter"><code><a href="https://developer.gnome.org/glib/unstable/glib-Basic-Types.html#guint32"><span class="type">guint32</span></a> background</code></em>);</pre>
+<div class="warning">
+<p><code class="literal">ges_title_clip_set_background</code> is deprecated and should not be used in newly-written code.</p>
+<p>use ges_track_element_get/set_children_properties on the
+underlying GESTrackElement instead</p>
+</div>
 <p>Sets the background of the text.</p>
 <div class="refsect3">
-<a name="id-1.4.3.10.8.5"></a><h4>Parameters</h4>
+<a name="id-1.4.3.10.8.6"></a><h4>Parameters</h4>
 <div class="informaltable"><table width="100%" border="0">
 <colgroup>
 <col width="150px" class="parameters_name">
@@ -472,9 +501,14 @@ is being set to</p></td>
 <pre class="programlisting"><span class="returnvalue">void</span>
 ges_title_clip_set_xpos (<em class="parameter"><code><a class="link" href="GESTitleClip.html" title="GESTitleClip"><span class="type">GESTitleClip</span></a> *self</code></em>,
                          <em class="parameter"><code><a href="https://developer.gnome.org/glib/unstable/glib-Basic-Types.html#gdouble"><span class="type">gdouble</span></a> position</code></em>);</pre>
+<div class="warning">
+<p><code class="literal">ges_title_clip_set_xpos</code> is deprecated and should not be used in newly-written code.</p>
+<p>use ges_track_element_get/set_children_properties on the
+underlying GESTrackElement instead</p>
+</div>
 <p>Sets the horizontal position of the text.</p>
 <div class="refsect3">
-<a name="id-1.4.3.10.9.5"></a><h4>Parameters</h4>
+<a name="id-1.4.3.10.9.6"></a><h4>Parameters</h4>
 <div class="informaltable"><table width="100%" border="0">
 <colgroup>
 <col width="150px" class="parameters_name">
@@ -503,9 +537,14 @@ is being set to</p></td>
 <pre class="programlisting"><span class="returnvalue">void</span>
 ges_title_clip_set_ypos (<em class="parameter"><code><a class="link" href="GESTitleClip.html" title="GESTitleClip"><span class="type">GESTitleClip</span></a> *self</code></em>,
                          <em class="parameter"><code><a href="https://developer.gnome.org/glib/unstable/glib-Basic-Types.html#gdouble"><span class="type">gdouble</span></a> position</code></em>);</pre>
+<div class="warning">
+<p><code class="literal">ges_title_clip_set_ypos</code> is deprecated and should not be used in newly-written code.</p>
+<p>use ges_track_element_get/set_children_properties on the
+underlying GESTrackElement instead</p>
+</div>
 <p>Sets the vertical position of the text.</p>
 <div class="refsect3">
-<a name="id-1.4.3.10.10.5"></a><h4>Parameters</h4>
+<a name="id-1.4.3.10.10.6"></a><h4>Parameters</h4>
 <div class="informaltable"><table width="100%" border="0">
 <colgroup>
 <col width="150px" class="parameters_name">
@@ -533,10 +572,15 @@ is being set to</p></td>
 <a name="ges-title-clip-get-text"></a><h3>ges_title_clip_get_text ()</h3>
 <pre class="programlisting">const <a href="https://developer.gnome.org/glib/unstable/glib-Basic-Types.html#gchar"><span class="returnvalue">gchar</span></a> *
 ges_title_clip_get_text (<em class="parameter"><code><a class="link" href="GESTitleClip.html" title="GESTitleClip"><span class="type">GESTitleClip</span></a> *self</code></em>);</pre>
+<div class="warning">
+<p><code class="literal">ges_title_clip_get_text</code> is deprecated and should not be used in newly-written code.</p>
+<p>use ges_track_element_get/set_children_properties on the
+underlying GESTrackElement instead</p>
+</div>
 <p>Get the text currently set on <em class="parameter"><code>self</code></em>
 .</p>
 <div class="refsect3">
-<a name="id-1.4.3.10.11.5"></a><h4>Parameters</h4>
+<a name="id-1.4.3.10.11.6"></a><h4>Parameters</h4>
 <div class="informaltable"><table width="100%" border="0">
 <colgroup>
 <col width="150px" class="parameters_name">
@@ -551,10 +595,9 @@ ges_title_clip_get_text (<em class="parameter"><code><a class="link" href="GESTi
 </table></div>
 </div>
 <div class="refsect3">
-<a name="id-1.4.3.10.11.6"></a><h4>Returns</h4>
+<a name="id-1.4.3.10.11.7"></a><h4>Returns</h4>
 <p> The text currently set on <em class="parameter"><code>self</code></em>
 .</p>
-<p></p>
 </div>
 </div>
 <hr>
@@ -562,10 +605,15 @@ ges_title_clip_get_text (<em class="parameter"><code><a class="link" href="GESTi
 <a name="ges-title-clip-get-font-desc"></a><h3>ges_title_clip_get_font_desc ()</h3>
 <pre class="programlisting">const <a href="https://developer.gnome.org/glib/unstable/glib-Basic-Types.html#gchar"><span class="returnvalue">gchar</span></a> *
 ges_title_clip_get_font_desc (<em class="parameter"><code><a class="link" href="GESTitleClip.html" title="GESTitleClip"><span class="type">GESTitleClip</span></a> *self</code></em>);</pre>
+<div class="warning">
+<p><code class="literal">ges_title_clip_get_font_desc</code> is deprecated and should not be used in newly-written code.</p>
+<p>use ges_track_element_get/set_children_properties on the
+underlying GESTrackElement instead</p>
+</div>
 <p>Get the pango font description used by <em class="parameter"><code>self</code></em>
 .</p>
 <div class="refsect3">
-<a name="id-1.4.3.10.12.5"></a><h4>Parameters</h4>
+<a name="id-1.4.3.10.12.6"></a><h4>Parameters</h4>
 <div class="informaltable"><table width="100%" border="0">
 <colgroup>
 <col width="150px" class="parameters_name">
@@ -580,10 +628,9 @@ ges_title_clip_get_font_desc (<em class="parameter"><code><a class="link" href="
 </table></div>
 </div>
 <div class="refsect3">
-<a name="id-1.4.3.10.12.6"></a><h4>Returns</h4>
+<a name="id-1.4.3.10.12.7"></a><h4>Returns</h4>
 <p> The pango font description used by <em class="parameter"><code>self</code></em>
 .</p>
-<p></p>
 </div>
 </div>
 <hr>
@@ -591,10 +638,15 @@ ges_title_clip_get_font_desc (<em class="parameter"><code><a class="link" href="
 <a name="ges-title-clip-get-valignment"></a><h3>ges_title_clip_get_valignment ()</h3>
 <pre class="programlisting"><a class="link" href="ges-GES-Enums.html#GESTextVAlign" title="enum GESTextVAlign"><span class="returnvalue">GESTextVAlign</span></a>
 ges_title_clip_get_valignment (<em class="parameter"><code><a class="link" href="GESTitleClip.html" title="GESTitleClip"><span class="type">GESTitleClip</span></a> *self</code></em>);</pre>
+<div class="warning">
+<p><code class="literal">ges_title_clip_get_valignment</code> is deprecated and should not be used in newly-written code.</p>
+<p>use ges_track_element_get/set_children_properties on the
+underlying GESTrackElement instead</p>
+</div>
 <p>Get the vertical aligment used by <em class="parameter"><code>self</code></em>
 .</p>
 <div class="refsect3">
-<a name="id-1.4.3.10.13.5"></a><h4>Parameters</h4>
+<a name="id-1.4.3.10.13.6"></a><h4>Parameters</h4>
 <div class="informaltable"><table width="100%" border="0">
 <colgroup>
 <col width="150px" class="parameters_name">
@@ -609,10 +661,9 @@ ges_title_clip_get_valignment (<em class="parameter"><code><a class="link" href=
 </table></div>
 </div>
 <div class="refsect3">
-<a name="id-1.4.3.10.13.6"></a><h4>Returns</h4>
+<a name="id-1.4.3.10.13.7"></a><h4>Returns</h4>
 <p> The vertical aligment used by <em class="parameter"><code>self</code></em>
 .</p>
-<p></p>
 </div>
 </div>
 <hr>
@@ -620,10 +671,15 @@ ges_title_clip_get_valignment (<em class="parameter"><code><a class="link" href=
 <a name="ges-title-clip-get-halignment"></a><h3>ges_title_clip_get_halignment ()</h3>
 <pre class="programlisting"><a class="link" href="ges-GES-Enums.html#GESTextHAlign" title="enum GESTextHAlign"><span class="returnvalue">GESTextHAlign</span></a>
 ges_title_clip_get_halignment (<em class="parameter"><code><a class="link" href="GESTitleClip.html" title="GESTitleClip"><span class="type">GESTitleClip</span></a> *self</code></em>);</pre>
+<div class="warning">
+<p><code class="literal">ges_title_clip_get_halignment</code> is deprecated and should not be used in newly-written code.</p>
+<p>use ges_track_element_get/set_children_properties on the
+underlying GESTrackElement instead</p>
+</div>
 <p>Get the horizontal aligment used by <em class="parameter"><code>self</code></em>
 .</p>
 <div class="refsect3">
-<a name="id-1.4.3.10.14.5"></a><h4>Parameters</h4>
+<a name="id-1.4.3.10.14.6"></a><h4>Parameters</h4>
 <div class="informaltable"><table width="100%" border="0">
 <colgroup>
 <col width="150px" class="parameters_name">
@@ -638,10 +694,9 @@ ges_title_clip_get_halignment (<em class="parameter"><code><a class="link" href=
 </table></div>
 </div>
 <div class="refsect3">
-<a name="id-1.4.3.10.14.6"></a><h4>Returns</h4>
+<a name="id-1.4.3.10.14.7"></a><h4>Returns</h4>
 <p> The horizontal aligment used by <em class="parameter"><code>self</code></em>
 .</p>
-<p></p>
 </div>
 </div>
 <hr>
@@ -649,10 +704,15 @@ ges_title_clip_get_halignment (<em class="parameter"><code><a class="link" href=
 <a name="ges-title-clip-get-text-color"></a><h3>ges_title_clip_get_text_color ()</h3>
 <pre class="programlisting">const <a href="https://developer.gnome.org/glib/unstable/glib-Basic-Types.html#guint32"><span class="returnvalue">guint32</span></a>
 ges_title_clip_get_text_color (<em class="parameter"><code><a class="link" href="GESTitleClip.html" title="GESTitleClip"><span class="type">GESTitleClip</span></a> *self</code></em>);</pre>
+<div class="warning">
+<p><code class="literal">ges_title_clip_get_text_color</code> is deprecated and should not be used in newly-written code.</p>
+<p>use ges_track_element_get/set_children_properties on the
+underlying GESTrackElement instead</p>
+</div>
 <p>Get the color used by <em class="parameter"><code>self</code></em>
 .</p>
 <div class="refsect3">
-<a name="id-1.4.3.10.15.5"></a><h4>Parameters</h4>
+<a name="id-1.4.3.10.15.6"></a><h4>Parameters</h4>
 <div class="informaltable"><table width="100%" border="0">
 <colgroup>
 <col width="150px" class="parameters_name">
@@ -667,10 +727,9 @@ ges_title_clip_get_text_color (<em class="parameter"><code><a class="link" href=
 </table></div>
 </div>
 <div class="refsect3">
-<a name="id-1.4.3.10.15.6"></a><h4>Returns</h4>
+<a name="id-1.4.3.10.15.7"></a><h4>Returns</h4>
 <p> The color used by <em class="parameter"><code>self</code></em>
 .</p>
-<p></p>
 </div>
 </div>
 <hr>
@@ -678,10 +737,15 @@ ges_title_clip_get_text_color (<em class="parameter"><code><a class="link" href=
 <a name="ges-title-clip-get-background-color"></a><h3>ges_title_clip_get_background_color ()</h3>
 <pre class="programlisting">const <a href="https://developer.gnome.org/glib/unstable/glib-Basic-Types.html#guint32"><span class="returnvalue">guint32</span></a>
 ges_title_clip_get_background_color (<em class="parameter"><code><a class="link" href="GESTitleClip.html" title="GESTitleClip"><span class="type">GESTitleClip</span></a> *self</code></em>);</pre>
+<div class="warning">
+<p><code class="literal">ges_title_clip_get_background_color</code> is deprecated and should not be used in newly-written code.</p>
+<p>use ges_track_element_get/set_children_properties on the
+underlying GESTrackElement instead</p>
+</div>
 <p>Get the background used by <em class="parameter"><code>self</code></em>
 .</p>
 <div class="refsect3">
-<a name="id-1.4.3.10.16.5"></a><h4>Parameters</h4>
+<a name="id-1.4.3.10.16.6"></a><h4>Parameters</h4>
 <div class="informaltable"><table width="100%" border="0">
 <colgroup>
 <col width="150px" class="parameters_name">
@@ -696,10 +760,9 @@ ges_title_clip_get_background_color (<em class="parameter"><code><a class="link"
 </table></div>
 </div>
 <div class="refsect3">
-<a name="id-1.4.3.10.16.6"></a><h4>Returns</h4>
+<a name="id-1.4.3.10.16.7"></a><h4>Returns</h4>
 <p> The color used by <em class="parameter"><code>self</code></em>
 .</p>
-<p></p>
 </div>
 </div>
 <hr>
@@ -707,10 +770,15 @@ ges_title_clip_get_background_color (<em class="parameter"><code><a class="link"
 <a name="ges-title-clip-get-xpos"></a><h3>ges_title_clip_get_xpos ()</h3>
 <pre class="programlisting">const <a href="https://developer.gnome.org/glib/unstable/glib-Basic-Types.html#gdouble"><span class="returnvalue">gdouble</span></a>
 ges_title_clip_get_xpos (<em class="parameter"><code><a class="link" href="GESTitleClip.html" title="GESTitleClip"><span class="type">GESTitleClip</span></a> *self</code></em>);</pre>
+<div class="warning">
+<p><code class="literal">ges_title_clip_get_xpos</code> is deprecated and should not be used in newly-written code.</p>
+<p>use ges_track_element_get/set_children_properties on the
+underlying GESTrackElement instead</p>
+</div>
 <p>Get the horizontal position used by <em class="parameter"><code>self</code></em>
 .</p>
 <div class="refsect3">
-<a name="id-1.4.3.10.17.5"></a><h4>Parameters</h4>
+<a name="id-1.4.3.10.17.6"></a><h4>Parameters</h4>
 <div class="informaltable"><table width="100%" border="0">
 <colgroup>
 <col width="150px" class="parameters_name">
@@ -725,10 +793,9 @@ ges_title_clip_get_xpos (<em class="parameter"><code><a class="link" href="GESTi
 </table></div>
 </div>
 <div class="refsect3">
-<a name="id-1.4.3.10.17.6"></a><h4>Returns</h4>
+<a name="id-1.4.3.10.17.7"></a><h4>Returns</h4>
 <p> The horizontal position used by <em class="parameter"><code>self</code></em>
 .</p>
-<p></p>
 </div>
 </div>
 <hr>
@@ -736,10 +803,15 @@ ges_title_clip_get_xpos (<em class="parameter"><code><a class="link" href="GESTi
 <a name="ges-title-clip-get-ypos"></a><h3>ges_title_clip_get_ypos ()</h3>
 <pre class="programlisting">const <a href="https://developer.gnome.org/glib/unstable/glib-Basic-Types.html#gdouble"><span class="returnvalue">gdouble</span></a>
 ges_title_clip_get_ypos (<em class="parameter"><code><a class="link" href="GESTitleClip.html" title="GESTitleClip"><span class="type">GESTitleClip</span></a> *self</code></em>);</pre>
+<div class="warning">
+<p><code class="literal">ges_title_clip_get_ypos</code> is deprecated and should not be used in newly-written code.</p>
+<p>use ges_track_element_get/set_children_properties on the
+underlying GESTrackElement instead</p>
+</div>
 <p>Get the vertical position used by <em class="parameter"><code>self</code></em>
 .</p>
 <div class="refsect3">
-<a name="id-1.4.3.10.18.5"></a><h4>Parameters</h4>
+<a name="id-1.4.3.10.18.6"></a><h4>Parameters</h4>
 <div class="informaltable"><table width="100%" border="0">
 <colgroup>
 <col width="150px" class="parameters_name">
@@ -754,10 +826,9 @@ ges_title_clip_get_ypos (<em class="parameter"><code><a class="link" href="GESTi
 </table></div>
 </div>
 <div class="refsect3">
-<a name="id-1.4.3.10.18.6"></a><h4>Returns</h4>
+<a name="id-1.4.3.10.18.7"></a><h4>Returns</h4>
 <p> The vertical position used by <em class="parameter"><code>self</code></em>
 .</p>
-<p></p>
 </div>
 </div>
 </div>
@@ -775,6 +846,11 @@ ges_title_clip_get_ypos (<em class="parameter"><code><a class="link" href="GESTi
 <a name="GESTitleClip--background"></a><h3>The <code class="literal">“background”</code> property</h3>
 <pre class="programlisting">  “background”               <a href="https://developer.gnome.org/glib/unstable/glib-Basic-Types.html#guint"><span class="type">guint</span></a></pre>
 <p>The background of the text</p>
+<div class="warning">
+<p><code class="literal">GESTitleClip:background</code> is deprecated and should not be used in newly-written code.</p>
+<p>use ges_track_element_get/set_children_properties on the
+underlying GESTrackElement instead</p>
+</div>
 <p>Flags: Read / Write / Construct</p>
 <p>Default value: 4294967295</p>
 </div>
@@ -783,6 +859,11 @@ ges_title_clip_get_ypos (<em class="parameter"><code><a class="link" href="GESTi
 <a name="GESTitleClip--color"></a><h3>The <code class="literal">“color”</code> property</h3>
 <pre class="programlisting">  “color”                    <a href="https://developer.gnome.org/glib/unstable/glib-Basic-Types.html#guint"><span class="type">guint</span></a></pre>
 <p>The color of the text</p>
+<div class="warning">
+<p><code class="literal">GESTitleClip:color</code> is deprecated and should not be used in newly-written code.</p>
+<p>use ges_track_element_get/set_children_properties on the
+underlying GESTrackElement instead</p>
+</div>
 <p>Flags: Read / Write / Construct</p>
 <p>Default value: 4294967295</p>
 </div>
@@ -791,6 +872,11 @@ ges_title_clip_get_ypos (<em class="parameter"><code><a class="link" href="GESTi
 <a name="GESTitleClip--font-desc"></a><h3>The <code class="literal">“font-desc”</code> property</h3>
 <pre class="programlisting">  “font-desc”                <a href="https://developer.gnome.org/glib/unstable/glib-Basic-Types.html#gchar"><span class="type">gchar</span></a> *</pre>
 <p>Pango font description string</p>
+<div class="warning">
+<p><code class="literal">GESTitleClip:font-desc</code> is deprecated and should not be used in newly-written code.</p>
+<p>use ges_track_element_get/set_children_properties on the
+underlying GESTrackElement instead</p>
+</div>
 <p>Flags: Read / Write / Construct</p>
 <p>Default value: "Serif 36"</p>
 </div>
@@ -799,6 +885,11 @@ ges_title_clip_get_ypos (<em class="parameter"><code><a class="link" href="GESTi
 <a name="GESTitleClip--halignment"></a><h3>The <code class="literal">“halignment”</code> property</h3>
 <pre class="programlisting">  “halignment”               <a class="link" href="ges-GES-Enums.html#GESTextHAlign" title="enum GESTextHAlign"><span class="type">GESTextHAlign</span></a></pre>
 <p>Horizontal alignment of the text</p>
+<div class="warning">
+<p><code class="literal">GESTitleClip:halignment</code> is deprecated and should not be used in newly-written code.</p>
+<p>use ges_track_element_get/set_children_properties on the
+underlying GESTrackElement instead</p>
+</div>
 <p>Flags: Read / Write / Construct</p>
 <p>Default value: GES_TEXT_HALIGN_CENTER</p>
 </div>
@@ -807,6 +898,11 @@ ges_title_clip_get_ypos (<em class="parameter"><code><a class="link" href="GESTi
 <a name="GESTitleClip--text"></a><h3>The <code class="literal">“text”</code> property</h3>
 <pre class="programlisting">  “text”                     <a href="https://developer.gnome.org/glib/unstable/glib-Basic-Types.html#gchar"><span class="type">gchar</span></a> *</pre>
 <p>The text to diplay</p>
+<div class="warning">
+<p><code class="literal">GESTitleClip:text</code> is deprecated and should not be used in newly-written code.</p>
+<p>use ges_track_element_get/set_children_properties on the
+underlying GESTrackElement instead</p>
+</div>
 <p>Flags: Read / Write / Construct</p>
 <p>Default value: ""</p>
 </div>
@@ -815,6 +911,11 @@ ges_title_clip_get_ypos (<em class="parameter"><code><a class="link" href="GESTi
 <a name="GESTitleClip--valignment"></a><h3>The <code class="literal">“valignment”</code> property</h3>
 <pre class="programlisting">  “valignment”               <a class="link" href="ges-GES-Enums.html#GESTextVAlign" title="enum GESTextVAlign"><span class="type">GESTextVAlign</span></a></pre>
 <p>Vertical alignent of the text</p>
+<div class="warning">
+<p><code class="literal">GESTitleClip:valignment</code> is deprecated and should not be used in newly-written code.</p>
+<p>use ges_track_element_get/set_children_properties on the
+underlying GESTrackElement instead</p>
+</div>
 <p>Flags: Read / Write / Construct</p>
 <p>Default value: GES_TEXT_VALIGN_BASELINE</p>
 </div>
@@ -823,6 +924,11 @@ ges_title_clip_get_ypos (<em class="parameter"><code><a class="link" href="GESTi
 <a name="GESTitleClip--xpos"></a><h3>The <code class="literal">“xpos”</code> property</h3>
 <pre class="programlisting">  “xpos”                     <a href="https://developer.gnome.org/glib/unstable/glib-Basic-Types.html#gdouble"><span class="type">gdouble</span></a></pre>
 <p>The horizontal position of the text</p>
+<div class="warning">
+<p><code class="literal">GESTitleClip:xpos</code> is deprecated and should not be used in newly-written code.</p>
+<p>use ges_track_element_get/set_children_properties on the
+underlying GESTrackElement instead</p>
+</div>
 <p>Flags: Read / Write / Construct</p>
 <p>Allowed values: [0,1]</p>
 <p>Default value: 0.5</p>
@@ -832,6 +938,11 @@ ges_title_clip_get_ypos (<em class="parameter"><code><a class="link" href="GESTi
 <a name="GESTitleClip--ypos"></a><h3>The <code class="literal">“ypos”</code> property</h3>
 <pre class="programlisting">  “ypos”                     <a href="https://developer.gnome.org/glib/unstable/glib-Basic-Types.html#gdouble"><span class="type">gdouble</span></a></pre>
 <p>The vertical position of the text</p>
+<div class="warning">
+<p><code class="literal">GESTitleClip:ypos</code> is deprecated and should not be used in newly-written code.</p>
+<p>use ges_track_element_get/set_children_properties on the
+underlying GESTrackElement instead</p>
+</div>
 <p>Flags: Read / Write / Construct</p>
 <p>Allowed values: [0,1]</p>
 <p>Default value: 0.5</p>
@@ -839,7 +950,6 @@ ges_title_clip_get_ypos (<em class="parameter"><code><a class="link" href="GESTi
 </div>
 </div>
 <div class="footer">
-<hr>
-          Generated by GTK-Doc V1.21</div>
+<hr>Generated by GTK-Doc V1.24</div>
 </body>
 </html>
