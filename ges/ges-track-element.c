@@ -29,13 +29,11 @@
  * its container, like the start position, the inpoint, the duration and the
  * priority.
  */
-#include "ges-utils.h"
 #include "ges-internal.h"
 #include "ges-extractable.h"
 #include "ges-track-element.h"
 #include "ges-clip.h"
 #include "ges-meta-container.h"
-#include <gobject/gvaluecollector.h>
 
 G_DEFINE_ABSTRACT_TYPE (GESTrackElement, ges_track_element,
     GES_TYPE_TIMELINE_ELEMENT);
@@ -44,20 +42,15 @@ struct _GESTrackElementPrivate
 {
   GESTrackType track_type;
 
-  /* These fields are only used before the gnlobject is available */
+  /* These fields are only used before the nleobject is available */
   guint64 pending_start;
   guint64 pending_inpoint;
   guint64 pending_duration;
   guint32 pending_priority;
   gboolean pending_active;
 
-  GstElement *gnlobject;        /* The GnlObject */
-  GstElement *element;          /* The element contained in the gnlobject (can be NULL) */
-
-  /* We keep a link between properties name and elements internally
-   * The hashtable should look like
-   * {GParamaSpec ---> element,}*/
-  GHashTable *children_props;
+  GstElement *nleobject;        /* The NleObject */
+  GstElement *element;          /* The element contained in the nleobject (can be NULL) */
 
   GESTrack *track;
 
@@ -92,19 +85,14 @@ static GParamSpec *properties[PROP_LAST];
 
 enum
 {
-  DEEP_NOTIFY,
+  CONTROL_BINDING_ADDED,
   LAST_SIGNAL
 };
 
 static guint ges_track_element_signals[LAST_SIGNAL] = { 0 };
 
-static GstElement *ges_track_element_create_gnl_object_func (GESTrackElement *
+static GstElement *ges_track_element_create_nle_object_func (GESTrackElement *
     object);
-
-static void connect_properties_signals (GESTrackElement * object);
-static void connect_signal (gpointer key, gpointer value, gpointer user_data);
-static void gst_element_prop_changed_cb (GstElement * element, GParamSpec * arg
-    G_GNUC_UNUSED, GESTrackElement * track_element);
 
 static gboolean _set_start (GESTimelineElement * element, GstClockTime start);
 static gboolean _set_inpoint (GESTimelineElement * element,
@@ -119,6 +107,31 @@ static GParamSpec **default_list_children_properties (GESTrackElement * object,
 static void
 _update_control_bindings (GESTimelineElement * element, GstClockTime inpoint,
     GstClockTime duration);
+
+static gboolean
+_lookup_child (GESTrackElement * object,
+    const gchar * prop_name, GstElement ** element, GParamSpec ** pspec)
+{
+  return
+      GES_TIMELINE_ELEMENT_GET_CLASS (object)->lookup_child
+      (GES_TIMELINE_ELEMENT (object), prop_name, (GObject **) element, pspec);
+}
+
+static gboolean
+strv_find_str (const gchar ** strv, const char *str)
+{
+  guint i;
+
+  if (strv == NULL)
+    return FALSE;
+
+  for (i = 0; strv[i]; i++) {
+    if (g_strcmp0 (strv[i], str) == 0)
+      return TRUE;
+  }
+
+  return FALSE;
+}
 
 static void
 ges_track_element_get_property (GObject * object, guint property_id,
@@ -165,11 +178,10 @@ ges_track_element_dispose (GObject * object)
   GESTrackElement *element = GES_TRACK_ELEMENT (object);
   GESTrackElementPrivate *priv = element->priv;
 
-  g_hash_table_destroy (priv->children_props);
   if (priv->bindings_hashtable)
     g_hash_table_destroy (priv->bindings_hashtable);
 
-  if (priv->gnlobject) {
+  if (priv->nleobject) {
     GstState cstate;
 
     if (priv->track != NULL) {
@@ -179,15 +191,15 @@ ges_track_element_dispose (GObject * object)
           " reference\n"
           "This problem may also be caused by a refcounting bug in"
           " the application or GES itself.", object, priv->track);
-      gst_element_get_state (priv->gnlobject, &cstate, NULL, 0);
+      gst_element_get_state (priv->nleobject, &cstate, NULL, 0);
       if (cstate != GST_STATE_NULL)
-        gst_element_set_state (priv->gnlobject, GST_STATE_NULL);
+        gst_element_set_state (priv->nleobject, GST_STATE_NULL);
     }
 
-    g_object_set_qdata (G_OBJECT (priv->gnlobject),
-        GNL_OBJECT_TRACK_ELEMENT_QUARK, NULL);
-    gst_object_unref (priv->gnlobject);
-    priv->gnlobject = NULL;
+    g_object_set_qdata (G_OBJECT (priv->nleobject),
+        NLE_OBJECT_TRACK_ELEMENT_QUARK, NULL);
+    gst_object_unref (priv->nleobject);
+    priv->nleobject = NULL;
   }
 
   G_OBJECT_CLASS (ges_track_element_parent_class)->dispose (object);
@@ -236,21 +248,18 @@ ges_track_element_class_init (GESTrackElementClass * klass)
   g_object_class_install_property (object_class, PROP_TRACK,
       properties[PROP_TRACK]);
 
-
   /**
-   * GESTrackElement::deep-notify:
+   * GESTrackElement::control-binding-added:
    * @track_element: a #GESTrackElement
-   * @prop_object: the object that originated the signal
-   * @prop: the property that changed
+   * @control_binding: the #GstControlBinding that has been added
    *
-   * The deep notify signal is used to be notified of property changes of all
-   * the childs of @track_element
+   * The control-bunding-added  is emitted each time a control binding
+   * is added for a child property of @track_element
    */
-  ges_track_element_signals[DEEP_NOTIFY] =
-      g_signal_new ("deep-notify", G_TYPE_FROM_CLASS (klass),
-      G_SIGNAL_RUN_FIRST | G_SIGNAL_NO_RECURSE | G_SIGNAL_DETAILED |
-      G_SIGNAL_NO_HOOKS, 0, NULL, NULL, g_cclosure_marshal_generic,
-      G_TYPE_NONE, 2, GST_TYPE_ELEMENT, G_TYPE_PARAM);
+  ges_track_element_signals[CONTROL_BINDING_ADDED] =
+      g_signal_new ("control-binding-added", G_TYPE_FROM_CLASS (klass),
+      G_SIGNAL_RUN_FIRST, 0, NULL, NULL, g_cclosure_marshal_generic,
+      G_TYPE_NONE, 1, GST_TYPE_CONTROL_BINDING);
 
   element_class->set_start = _set_start;
   element_class->set_duration = _set_duration;
@@ -258,8 +267,9 @@ ges_track_element_class_init (GESTrackElementClass * klass)
   element_class->set_priority = _set_priority;
   element_class->deep_copy = ges_track_element_copy_properties;
 
-  klass->create_gnl_object = ges_track_element_create_gnl_object_func;
+  klass->create_nle_object = ges_track_element_create_nle_object_func;
   klass->list_children_properties = default_list_children_properties;
+  klass->lookup_child = _lookup_child;
 }
 
 static void
@@ -272,20 +282,10 @@ ges_track_element_init (GESTrackElement * self)
   priv->pending_start = 0;
   priv->pending_inpoint = 0;
   priv->pending_duration = GST_SECOND;
-  priv->pending_priority = MIN_GNL_PRIO;
+  priv->pending_priority = MIN_NLE_PRIO;
   priv->pending_active = TRUE;
   priv->bindings_hashtable = g_hash_table_new_full (g_str_hash, g_str_equal,
       g_free, NULL);
-  priv->children_props =
-      g_hash_table_new_full ((GHashFunc) ges_pspec_hash, ges_pspec_equal,
-      (GDestroyNotify) g_param_spec_unref, gst_object_unref);
-
-}
-
-static gint
-compare_gparamspec (GParamSpec ** a, GParamSpec ** b, gpointer udata)
-{
-  return g_strcmp0 ((*a)->name, (*b)->name);
 }
 
 static gfloat
@@ -406,11 +406,11 @@ _set_start (GESTimelineElement * element, GstClockTime start)
 {
   GESTrackElement *object = GES_TRACK_ELEMENT (element);
 
-  if (object->priv->gnlobject != NULL) {
+  if (object->priv->nleobject != NULL) {
     if (G_UNLIKELY (start == _START (object)))
       return FALSE;
 
-    g_object_set (object->priv->gnlobject, "start", start, NULL);
+    g_object_set (object->priv->nleobject, "start", start, NULL);
   } else
     object->priv->pending_start = start;
 
@@ -422,12 +422,12 @@ _set_inpoint (GESTimelineElement * element, GstClockTime inpoint)
 {
   GESTrackElement *object = GES_TRACK_ELEMENT (element);
 
-  if (object->priv->gnlobject != NULL) {
+  if (object->priv->nleobject != NULL) {
     if (G_UNLIKELY (inpoint == _INPOINT (object)))
 
       return FALSE;
 
-    g_object_set (object->priv->gnlobject, "inpoint", inpoint, NULL);
+    g_object_set (object->priv->nleobject, "inpoint", inpoint, NULL);
   } else
     object->priv->pending_inpoint = inpoint;
 
@@ -446,11 +446,11 @@ _set_duration (GESTimelineElement * element, GstClockTime duration)
       duration > _INPOINT (object) + _MAXDURATION (element))
     duration = _MAXDURATION (element) - _INPOINT (object);
 
-  if (priv->gnlobject != NULL) {
+  if (priv->nleobject != NULL) {
     if (G_UNLIKELY (duration == _DURATION (object)))
       return FALSE;
 
-    g_object_set (priv->gnlobject, "duration", duration, NULL);
+    g_object_set (priv->nleobject, "duration", duration, NULL);
   } else
     priv->pending_duration = duration;
 
@@ -465,19 +465,19 @@ _set_priority (GESTimelineElement * element, guint32 priority)
 {
   GESTrackElement *object = GES_TRACK_ELEMENT (element);
 
-  if (priority < MIN_GNL_PRIO) {
-    GST_INFO_OBJECT (element, "Priority (%d) < MIN_GNL_PRIO, setting it to %d",
-        priority, MIN_GNL_PRIO);
-    priority = MIN_GNL_PRIO;
+  if (priority < MIN_NLE_PRIO) {
+    GST_INFO_OBJECT (element, "Priority (%d) < MIN_NLE_PRIO, setting it to %d",
+        priority, MIN_NLE_PRIO);
+    priority = MIN_NLE_PRIO;
   }
 
   GST_DEBUG ("object:%p, priority:%" G_GUINT32_FORMAT, object, priority);
 
-  if (object->priv->gnlobject != NULL) {
+  if (object->priv->nleobject != NULL) {
     if (G_UNLIKELY (priority == _PRIORITY (object)))
       return FALSE;
 
-    g_object_set (object->priv->gnlobject, "priority", priority, NULL);
+    g_object_set (object->priv->nleobject, "priority", priority, NULL);
   } else
     object->priv->pending_priority = priority;
 
@@ -501,11 +501,11 @@ ges_track_element_set_active (GESTrackElement * object, gboolean active)
 
   GST_DEBUG_OBJECT (object, "object:%p, active:%d", object, active);
 
-  if (object->priv->gnlobject != NULL) {
+  if (object->priv->nleobject != NULL) {
     if (G_UNLIKELY (active == object->active))
       return FALSE;
 
-    g_object_set (object->priv->gnlobject, "active", active, NULL);
+    g_object_set (object->priv->nleobject, "active", active, NULL);
 
     if (active != object->active) {
       object->active = active;
@@ -537,56 +537,29 @@ ges_track_element_get_track_type (GESTrackElement * object)
   return object->priv->track_type;
 }
 
-static void
-gst_element_prop_changed_cb (GstElement * element, GParamSpec * arg
-    G_GNUC_UNUSED, GESTrackElement * track_element)
-{
-  g_signal_emit (track_element, ges_track_element_signals[DEEP_NOTIFY], 0,
-      GST_ELEMENT (element), arg);
-}
-
-static void
-connect_signal (gpointer key, gpointer value, gpointer user_data)
-{
-  gchar *signame = g_strconcat ("notify::", G_PARAM_SPEC (key)->name, NULL);
-
-  g_signal_connect (G_OBJECT (value),
-      signame, G_CALLBACK (gst_element_prop_changed_cb),
-      GES_TRACK_ELEMENT (user_data));
-
-  g_free (signame);
-}
-
-static void
-connect_properties_signals (GESTrackElement * object)
-{
-  g_hash_table_foreach (object->priv->children_props,
-      (GHFunc) connect_signal, object);
-}
-
-/* default 'create_gnl_object' virtual method implementation */
+/* default 'create_nle_object' virtual method implementation */
 static GstElement *
-ges_track_element_create_gnl_object_func (GESTrackElement * self)
+ges_track_element_create_nle_object_func (GESTrackElement * self)
 {
   GESTrackElementClass *klass = NULL;
   GstElement *child = NULL;
-  GstElement *gnlobject;
+  GstElement *nleobject;
 
   klass = GES_TRACK_ELEMENT_GET_CLASS (self);
 
-  if (G_UNLIKELY (self->priv->gnlobject != NULL))
-    goto already_have_gnlobject;
+  if (G_UNLIKELY (self->priv->nleobject != NULL))
+    goto already_have_nleobject;
 
-  if (G_UNLIKELY (klass->gnlobject_factorytype == NULL))
-    goto no_gnlfactory;
+  if (G_UNLIKELY (klass->nleobject_factorytype == NULL))
+    goto no_nlefactory;
 
-  GST_DEBUG ("Creating a supporting gnlobject of type '%s'",
-      klass->gnlobject_factorytype);
+  GST_DEBUG ("Creating a supporting nleobject of type '%s'",
+      klass->nleobject_factorytype);
 
-  gnlobject = gst_element_factory_make (klass->gnlobject_factorytype, NULL);
+  nleobject = gst_element_factory_make (klass->nleobject_factorytype, NULL);
 
-  if (G_UNLIKELY (gnlobject == NULL))
-    goto no_gnlobject;
+  if (G_UNLIKELY (nleobject == NULL))
+    goto no_nleobject;
 
   if (klass->create_element) {
     GST_DEBUG ("Calling subclass 'create_element' vmethod");
@@ -595,97 +568,97 @@ ges_track_element_create_gnl_object_func (GESTrackElement * self)
     if (G_UNLIKELY (!child))
       goto child_failure;
 
-    if (!gst_bin_add (GST_BIN (gnlobject), child))
+    if (!gst_bin_add (GST_BIN (nleobject), child))
       goto add_failure;
 
-    GST_DEBUG ("Succesfully got the element to put in the gnlobject");
+    GST_DEBUG ("Succesfully got the element to put in the nleobject");
     self->priv->element = child;
   }
 
   GST_DEBUG ("done");
-  return gnlobject;
+  return nleobject;
 
 
   /* ERROR CASES */
 
-already_have_gnlobject:
+already_have_nleobject:
   {
-    GST_ERROR ("Already controlling a GnlObject %s",
-        GST_ELEMENT_NAME (self->priv->gnlobject));
+    GST_ERROR ("Already controlling a NleObject %s",
+        GST_ELEMENT_NAME (self->priv->nleobject));
     return NULL;
   }
 
-no_gnlfactory:
+no_nlefactory:
   {
-    GST_ERROR ("No GESTrackElement::gnlobject_factorytype implementation!");
+    GST_ERROR ("No GESTrackElement::nleobject_factorytype implementation!");
     return NULL;
   }
 
-no_gnlobject:
+no_nleobject:
   {
-    GST_ERROR ("Error creating a gnlobject of type '%s'",
-        klass->gnlobject_factorytype);
+    GST_ERROR ("Error creating a nleobject of type '%s'",
+        klass->nleobject_factorytype);
     return NULL;
   }
 
 child_failure:
   {
     GST_ERROR ("create_element returned NULL");
-    gst_object_unref (gnlobject);
+    gst_object_unref (nleobject);
     return NULL;
   }
 
 add_failure:
   {
-    GST_ERROR ("Error adding the contents to the gnlobject");
+    GST_ERROR ("Error adding the contents to the nleobject");
     gst_object_unref (child);
-    gst_object_unref (gnlobject);
+    gst_object_unref (nleobject);
     return NULL;
   }
 }
 
 static gboolean
-ensure_gnl_object (GESTrackElement * object)
+ensure_nle_object (GESTrackElement * object)
 {
   GESTrackElementClass *class;
-  GstElement *gnlobject;
+  GstElement *nleobject;
   gboolean res = TRUE;
 
-  if (object->priv->gnlobject && object->priv->valid)
+  if (object->priv->nleobject && object->priv->valid)
     return FALSE;
 
-  /* 1. Create the GnlObject */
-  GST_DEBUG ("Creating GnlObject");
+  /* 1. Create the NleObject */
+  GST_DEBUG ("Creating NleObject");
 
   class = GES_TRACK_ELEMENT_GET_CLASS (object);
 
-  if (G_UNLIKELY (class->create_gnl_object == NULL)) {
-    GST_ERROR ("No 'create_gnl_object' implementation !");
+  if (G_UNLIKELY (class->create_nle_object == NULL)) {
+    GST_ERROR ("No 'create_nle_object' implementation !");
     goto done;
   }
 
   GST_DEBUG ("Calling virtual method");
 
-  /* 2. Fill in the GnlObject */
-  if (object->priv->gnlobject == NULL) {
+  /* 2. Fill in the NleObject */
+  if (object->priv->nleobject == NULL) {
 
-    /* call the create_gnl_object virtual method */
-    gnlobject = class->create_gnl_object (object);
+    /* call the create_nle_object virtual method */
+    nleobject = class->create_nle_object (object);
 
-    if (G_UNLIKELY (gnlobject == NULL)) {
+    if (G_UNLIKELY (nleobject == NULL)) {
       GST_ERROR
-          ("'create_gnl_object' implementation returned TRUE but no GnlObject is available");
+          ("'create_nle_object' implementation returned TRUE but no NleObject is available");
       goto done;
     }
 
-    GST_DEBUG_OBJECT (object, "Got a valid GnlObject, now filling it in");
+    GST_DEBUG_OBJECT (object, "Got a valid NleObject, now filling it in");
 
-    object->priv->gnlobject = gst_object_ref (gnlobject);
-    g_object_set_qdata (G_OBJECT (gnlobject), GNL_OBJECT_TRACK_ELEMENT_QUARK,
+    object->priv->nleobject = gst_object_ref (nleobject);
+    g_object_set_qdata (G_OBJECT (nleobject), NLE_OBJECT_TRACK_ELEMENT_QUARK,
         object);
 
-    /* Set some properties on the GnlObject */
-    g_object_set (object->priv->gnlobject,
+    /* Set some properties on the NleObject */
+    g_object_set (object->priv->nleobject,
         "duration", object->priv->pending_duration,
         "start", object->priv->pending_start,
         "inpoint", object->priv->pending_inpoint,
@@ -701,7 +674,7 @@ ensure_gnl_object (GESTrackElement * object)
 
 
     if (object->priv->track != NULL)
-      g_object_set (object->priv->gnlobject,
+      g_object_set (object->priv->nleobject,
           "caps", ges_track_get_caps (object->priv->track), NULL);
 
   }
@@ -712,22 +685,6 @@ done:
   GST_DEBUG ("Returning res:%d", res);
 
   return res;
-}
-
-static gboolean
-strv_find_str (const gchar ** strv, const char *str)
-{
-  guint i;
-
-  if (strv == NULL)
-    return FALSE;
-
-  for (i = 0; strv[i]; i++) {
-    if (g_strcmp0 (strv[i], str) == 0)
-      return TRUE;
-  }
-
-  return FALSE;
 }
 
 /**
@@ -776,8 +733,8 @@ ges_track_element_add_children_props (GESTrackElement * self,
       }
 
       if (pspec->flags & G_PARAM_WRITABLE) {
-        g_hash_table_insert (self->priv->children_props,
-            g_param_spec_ref (pspec), gst_object_ref (element));
+        ges_timeline_element_add_child_property (GES_TIMELINE_ELEMENT (self),
+            pspec, G_OBJECT (element));
         GST_LOG_OBJECT (self,
             "added property %s to controllable properties successfully !",
             whitelist[i]);
@@ -787,8 +744,6 @@ ges_track_element_add_children_props (GESTrackElement * self,
             whitelist[i], gst_element_get_name (element));
 
     }
-
-    connect_properties_signals (self);
     return;
   }
 
@@ -827,8 +782,8 @@ ges_track_element_add_children_props (GESTrackElement * self,
             for (i = 0; i < nb_specs; i++) {
               if ((parray[i]->flags & G_PARAM_WRITABLE) &&
                   (!whitelist || strv_find_str (whitelist, parray[i]->name))) {
-                g_hash_table_insert (self->priv->children_props,
-                    g_param_spec_ref (parray[i]), gst_object_ref (child));
+                ges_timeline_element_add_child_property (GES_TIMELINE_ELEMENT
+                    (self), parray[i], G_OBJECT (child));
               }
             }
             g_free (parray);
@@ -861,8 +816,6 @@ ges_track_element_add_children_props (GESTrackElement * self,
     g_value_unset (&item);
   }
   gst_iterator_free (it);
-
-  connect_properties_signals (self);
 }
 
 /* INTERNAL USAGE */
@@ -881,12 +834,12 @@ ges_track_element_set_track (GESTrackElement * object, GESTrack * track)
   object->priv->track = track;
 
   if (object->priv->track) {
-    /* If we already have a gnlobject, we just set its caps properly */
-    if (object->priv->gnlobject) {
-      g_object_set (object->priv->gnlobject,
+    /* If we already have a nleobject, we just set its caps properly */
+    if (object->priv->nleobject) {
+      g_object_set (object->priv->nleobject,
           "caps", ges_track_get_caps (object->priv->track), NULL);
     } else {
-      ret = ensure_gnl_object (object);
+      ret = ensure_nle_object (object);
 
       /* if we had pending control bindings, add them and free them */
       if (ret && object->priv->pending_bindings) {
@@ -912,8 +865,15 @@ ges_track_element_set_track (GESTrackElement * object, GESTrack * track)
   return ret;
 }
 
+/**
+ * ges_track_element_get_all_control_bindings
+ * @trackelement: The #TrackElement from which to get all set bindings
+ *
+ * Returns: (element-type gchar* GstControlBinding)(transfer none): A
+ * #GHashTable containing all property_name: GstControlBinding
+ */
 GHashTable *
-ges_track_element_get_bindings_hashtable (GESTrackElement * trackelement)
+ges_track_element_get_all_control_bindings (GESTrackElement * trackelement)
 {
   GESTrackElementPrivate *priv = GES_TRACK_ELEMENT (trackelement)->priv;
 
@@ -923,10 +883,10 @@ ges_track_element_get_bindings_hashtable (GESTrackElement * trackelement)
 guint32
 _ges_track_element_get_layer_priority (GESTrackElement * element)
 {
-  if (_PRIORITY (element) < LAYER_HEIGHT + MIN_GNL_PRIO)
+  if (_PRIORITY (element) < LAYER_HEIGHT + MIN_NLE_PRIO)
     return 0;
 
-  return (_PRIORITY (element) - MIN_GNL_PRIO) / LAYER_HEIGHT;
+  return (_PRIORITY (element) - MIN_NLE_PRIO) / LAYER_HEIGHT;
 }
 
 /**
@@ -947,7 +907,7 @@ ges_track_element_get_track (GESTrackElement * object)
 }
 
 /**
- * ges_track_element_get_gnlobject:
+ * ges_track_element_get_nleobject:
  * @object: a #GESTrackElement
  *
  * Get the GNonLin object this object is controlling.
@@ -955,11 +915,11 @@ ges_track_element_get_track (GESTrackElement * object)
  * Returns: (transfer none): the GNonLin object this object is controlling.
  */
 GstElement *
-ges_track_element_get_gnlobject (GESTrackElement * object)
+ges_track_element_get_nleobject (GESTrackElement * object)
 {
   g_return_val_if_fail (GES_IS_TRACK_ELEMENT (object), NULL);
 
-  return object->priv->gnlobject;
+  return object->priv->nleobject;
 }
 
 /**
@@ -993,7 +953,7 @@ ges_track_element_is_active (GESTrackElement * object)
 {
   g_return_val_if_fail (GES_IS_TRACK_ELEMENT (object), FALSE);
 
-  if (G_UNLIKELY (object->priv->gnlobject == NULL))
+  if (G_UNLIKELY (object->priv->nleobject == NULL))
     return object->priv->pending_active;
   else
     return object->active;
@@ -1019,46 +979,15 @@ ges_track_element_is_active (GESTrackElement * object)
  * Returns: TRUE if @element and @pspec could be found. FALSE otherwise. In that
  * case the values for @pspec and @element are not modified. Unref @element after
  * usage.
+ *
+ * Deprecated: Use #ges_timeline_element_lookup_child
  */
 gboolean
 ges_track_element_lookup_child (GESTrackElement * object,
     const gchar * prop_name, GstElement ** element, GParamSpec ** pspec)
 {
-  GHashTableIter iter;
-  gpointer key, value;
-  gchar **names, *name, *classename;
-  gboolean res;
-
-  g_return_val_if_fail (GES_IS_TRACK_ELEMENT (object), FALSE);
-
-  classename = NULL;
-  res = FALSE;
-
-  names = g_strsplit (prop_name, "::", 2);
-  if (names[1] != NULL) {
-    classename = names[0];
-    name = names[1];
-  } else
-    name = names[0];
-
-  g_hash_table_iter_init (&iter, object->priv->children_props);
-  while (g_hash_table_iter_next (&iter, &key, &value)) {
-    if (g_strcmp0 (G_PARAM_SPEC (key)->name, name) == 0) {
-      if (classename == NULL ||
-          g_strcmp0 (G_OBJECT_TYPE_NAME (G_OBJECT (value)), classename) == 0) {
-        GST_DEBUG ("The %s property from %s has been found", name, classename);
-        if (element)
-          *element = gst_object_ref (value);
-
-        *pspec = g_param_spec_ref (key);
-        res = TRUE;
-        break;
-      }
-    }
-  }
-  g_strfreev (names);
-
-  return res;
+  return ges_timeline_element_lookup_child (GES_TIMELINE_ELEMENT (object),
+      prop_name, ((GObject **) element), pspec);
 }
 
 /**
@@ -1068,28 +997,19 @@ ges_track_element_lookup_child (GESTrackElement * object,
  * @value: the value
  *
  * Sets a property of a child of @object.
+ *
+ * Deprecated: Use #ges_timeline_element_set_child_property_by_spec
  */
 void
 ges_track_element_set_child_property_by_pspec (GESTrackElement * object,
     GParamSpec * pspec, GValue * value)
 {
-  GstElement *element;
   g_return_if_fail (GES_IS_TRACK_ELEMENT (object));
 
-
-  element = g_hash_table_lookup (object->priv->children_props, pspec);
-  if (!element)
-    goto not_found;
-
-  g_object_set_property (G_OBJECT (element), pspec->name, value);
+  ges_timeline_element_set_child_property_by_pspec (GES_TIMELINE_ELEMENT
+      (object), pspec, value);
 
   return;
-
-not_found:
-  {
-    GST_ERROR ("The %s property doesn't exist", pspec->name);
-    return;
-  }
 }
 
 /**
@@ -1103,62 +1023,15 @@ not_found:
  * that have the same property name, you can distinguish them using the following
  * syntax: 'ClasseName::property_name' as property name. If you don't, the
  * corresponding property of the first element found will be set.
+ *
+ * Deprecated: Use #ges_timeline_element_set_child_property_valist
  */
 void
 ges_track_element_set_child_property_valist (GESTrackElement * object,
     const gchar * first_property_name, va_list var_args)
 {
-  const gchar *name;
-  GParamSpec *pspec;
-  GstElement *element;
-
-  gchar *error = NULL;
-  GValue value = { 0, };
-
-  g_return_if_fail (GES_IS_TRACK_ELEMENT (object));
-
-  name = first_property_name;
-
-  /* Note: This part is in big part copied from the gst_child_object_set_valist
-   * method. */
-
-  /* iterate over pairs */
-  while (name) {
-    if (!ges_track_element_lookup_child (object, name, &element, &pspec))
-      goto not_found;
-
-#if GLIB_CHECK_VERSION(2,23,3)
-    G_VALUE_COLLECT_INIT (&value, pspec->value_type, var_args,
-        G_VALUE_NOCOPY_CONTENTS, &error);
-#else
-    g_value_init (&value, G_PARAM_SPEC_VALUE_TYPE (pspec));
-    G_VALUE_COLLECT (&value, var_args, G_VALUE_NOCOPY_CONTENTS, &error);
-#endif
-
-    if (error)
-      goto cant_copy;
-
-    g_object_set_property (G_OBJECT (element), pspec->name, &value);
-
-    gst_object_unref (element);
-    g_value_unset (&value);
-
-    name = va_arg (var_args, gchar *);
-  }
-  return;
-
-not_found:
-  {
-    GST_WARNING ("No property %s in OBJECT\n", name);
-    return;
-  }
-cant_copy:
-  {
-    GST_WARNING ("error copying value %s in object %p: %s", pspec->name, object,
-        error);
-    g_value_unset (&value);
-    return;
-  }
+  ges_timeline_element_set_child_property_valist (GES_TIMELINE_ELEMENT (object),
+      first_property_name, var_args);
 }
 
 /**
@@ -1172,6 +1045,8 @@ cant_copy:
  * that have the same property name, you can distinguish them using the following
  * syntax: 'ClasseName::property_name' as property name. If you don't, the
  * corresponding property of the first element found will be set.
+ *
+ * Deprecated: Use #ges_timeline_element_set_child_properties
  */
 void
 ges_track_element_set_child_properties (GESTrackElement * object,
@@ -1198,50 +1073,15 @@ ges_track_element_set_child_properties (GESTrackElement * object,
  * that have the same property name, you can distinguish them using the following
  * syntax: 'ClasseName::property_name' as property name. If you don't, the
  * corresponding property of the first element found will be set.
+ *
+ * Deprecated: Use #ges_timeline_element_get_child_property_valist
  */
 void
 ges_track_element_get_child_property_valist (GESTrackElement * object,
     const gchar * first_property_name, va_list var_args)
 {
-  const gchar *name;
-  gchar *error = NULL;
-  GValue value = { 0, };
-  GParamSpec *pspec;
-  GstElement *element;
-
-  g_return_if_fail (G_IS_OBJECT (object));
-
-  name = first_property_name;
-
-  /* This part is in big part copied from the gst_child_object_get_valist method */
-  while (name) {
-    if (!ges_track_element_lookup_child (object, name, &element, &pspec))
-      goto not_found;
-
-    g_value_init (&value, pspec->value_type);
-    g_object_get_property (G_OBJECT (element), pspec->name, &value);
-    gst_object_unref (element);
-
-    G_VALUE_LCOPY (&value, var_args, 0, &error);
-    if (error)
-      goto cant_copy;
-    g_value_unset (&value);
-    name = va_arg (var_args, gchar *);
-  }
-  return;
-
-not_found:
-  {
-    GST_WARNING ("no property %s in object", name);
-    return;
-  }
-cant_copy:
-  {
-    GST_WARNING ("error copying value %s in object %p: %s", pspec->name, object,
-        error);
-    g_value_unset (&value);
-    return;
-  }
+  ges_timeline_element_get_child_property_valist (GES_TIMELINE_ELEMENT (object),
+      first_property_name, var_args);
 }
 
 /**
@@ -1254,23 +1094,16 @@ cant_copy:
  *
  * Returns: (transfer full) (array length=n_properties): an array of #GParamSpec* which should be freed after use or
  * %NULL if something went wrong
+ *
+ * Deprecated: Use #ges_timeline_element_list_children_properties
  */
 GParamSpec **
 ges_track_element_list_children_properties (GESTrackElement * object,
     guint * n_properties)
 {
-  GParamSpec **ret;
-  GESTrackElementClass *class;
-
-  g_return_val_if_fail (GES_IS_TRACK_ELEMENT (object), NULL);
-
-  class = GES_TRACK_ELEMENT_GET_CLASS (object);
-
-  ret = class->list_children_properties (object, n_properties);
-  g_qsort_with_data (ret, *n_properties, sizeof (GParamSpec *),
-      (GCompareDataFunc) compare_gparamspec, NULL);
-
-  return ret;
+  return
+      ges_timeline_element_list_children_properties (GES_TIMELINE_ELEMENT
+      (object), n_properties);
 }
 
 /**
@@ -1281,6 +1114,8 @@ ges_track_element_list_children_properties (GESTrackElement * object,
  * name/return location pairs, followed by NULL
  *
  * Gets properties of a child of @object.
+ *
+ * Deprecated: Use #ges_timeline_element_get_child_properties
  */
 void
 ges_track_element_get_child_properties (GESTrackElement * object,
@@ -1303,28 +1138,15 @@ ges_track_element_get_child_properties (GESTrackElement * object,
  * @value: (out): return location for the value
  *
  * Gets a property of a child of @object.
+ *
+ * Deprecated: Use #ges_timeline_element_get_child_property_by_pspec
  */
 void
 ges_track_element_get_child_property_by_pspec (GESTrackElement * object,
     GParamSpec * pspec, GValue * value)
 {
-  GstElement *element;
-
-  g_return_if_fail (GES_IS_TRACK_ELEMENT (object));
-
-  element = g_hash_table_lookup (object->priv->children_props, pspec);
-  if (!element)
-    goto not_found;
-
-  g_object_get_property (G_OBJECT (element), pspec->name, value);
-
-  return;
-
-not_found:
-  {
-    GST_ERROR ("The %s property doesn't exist", pspec->name);
-    return;
-  }
+  ges_timeline_element_get_child_property_by_pspec (GES_TIMELINE_ELEMENT
+      (object), pspec, value);
 }
 
 /**
@@ -1340,104 +1162,53 @@ not_found:
  * is much more convenient for C programming.
  *
  * Returns: %TRUE if the property was set, %FALSE otherwize
+ *
+ * Deprecated: use #ges_timeline_element_set_child_property instead
  */
 gboolean
 ges_track_element_set_child_property (GESTrackElement * object,
     const gchar * property_name, GValue * value)
 {
-  GParamSpec *pspec;
-  GstElement *element;
-
-  g_return_val_if_fail (GES_IS_TRACK_ELEMENT (object), FALSE);
-
-  if (!ges_track_element_lookup_child (object, property_name, &element, &pspec))
-    goto not_found;
-
-  g_object_set_property (G_OBJECT (element), pspec->name, value);
-
-  gst_object_unref (element);
-  g_param_spec_unref (pspec);
-
-  return TRUE;
-
-not_found:
-  {
-    GST_WARNING_OBJECT (object, "The %s property doesn't exist", property_name);
-
-    return FALSE;
-  }
+  return ges_timeline_element_set_child_property (GES_TIMELINE_ELEMENT (object),
+      property_name, value);
 }
 
 /**
-* ges_track_element_get_child_property:
-* @object: The origin #GESTrackElement
-* @property_name: The name of the property
-* @value: (out): return location for the property value, it will
-* be initialized if it is initialized with 0
-*
-* In general, a copy is made of the property contents and
-* the caller is responsible for freeing the memory by calling
-* g_value_unset().
-*
-* Gets a property of a GstElement contained in @object.
-*
-* Note that #ges_track_element_get_child_property is really
-* intended for language bindings, #ges_track_element_get_child_properties
-* is much more convenient for C programming.
-*
-* Returns: %TRUE if the property was found, %FALSE otherwize
-*/
+ * ges_track_element_get_child_property:
+ * @object: The origin #GESTrackElement
+ * @property_name: The name of the property
+ * @value: (out): return location for the property value, it will
+ * be initialized if it is initialized with 0
+ *
+ * In general, a copy is made of the property contents and
+ * the caller is responsible for freeing the memory by calling
+ * g_value_unset().
+ *
+ * Gets a property of a GstElement contained in @object.
+ *
+ * Note that #ges_track_element_get_child_property is really
+ * intended for language bindings, #ges_track_element_get_child_properties
+ * is much more convenient for C programming.
+ *
+ * Returns: %TRUE if the property was found, %FALSE otherwize
+ *
+ * Deprecated: Use #ges_timeline_element_get_child_property
+ */
 gboolean
 ges_track_element_get_child_property (GESTrackElement * object,
     const gchar * property_name, GValue * value)
 {
-  GParamSpec *pspec;
-  GstElement *element;
-
-  g_return_val_if_fail (GES_IS_TRACK_ELEMENT (object), FALSE);
-
-  if (!ges_track_element_lookup_child (object, property_name, &element, &pspec))
-    goto not_found;
-
-  if (G_VALUE_TYPE (value) == G_TYPE_INVALID)
-    g_value_init (value, pspec->value_type);
-
-  g_object_get_property (G_OBJECT (element), pspec->name, value);
-
-  gst_object_unref (element);
-  g_param_spec_unref (pspec);
-
-  return TRUE;
-
-not_found:
-  {
-    GST_WARNING_OBJECT (object, "The %s property doesn't exist", property_name);
-
-    return FALSE;
-  }
+  return ges_timeline_element_get_child_property (GES_TIMELINE_ELEMENT (object),
+      property_name, value);
 }
 
 static GParamSpec **
 default_list_children_properties (GESTrackElement * object,
     guint * n_properties)
 {
-  GParamSpec **pspec, *spec;
-  GHashTableIter iter;
-  gpointer key, value;
-
-  guint i = 0;
-
-  *n_properties = g_hash_table_size (object->priv->children_props);
-  pspec = g_new (GParamSpec *, *n_properties);
-
-  g_hash_table_iter_init (&iter, object->priv->children_props);
-  while (g_hash_table_iter_next (&iter, &key, &value)) {
-    spec = G_PARAM_SPEC (key);
-    pspec[i] = g_param_spec_ref (spec);
-    i++;
-  }
-
-  return pspec;
+  return
+      GES_TIMELINE_ELEMENT_GET_CLASS (object)->list_children_properties
+      (GES_TIMELINE_ELEMENT (object), n_properties);
 }
 
 void
@@ -1449,7 +1220,7 @@ ges_track_element_copy_properties (GESTimelineElement * element,
   GValue val = { 0 };
   GESTrackElement *copy = GES_TRACK_ELEMENT (elementcopy);
 
-  ensure_gnl_object (copy);
+  ensure_nle_object (copy);
   specs =
       ges_track_element_list_children_properties (GES_TRACK_ELEMENT (element),
       &n_specs);
@@ -1670,6 +1441,8 @@ ges_track_element_set_control_source (GESTrackElement * object,
     gst_object_add_control_binding (GST_OBJECT (element), binding);
     g_hash_table_insert (priv->bindings_hashtable, g_strdup (property_name),
         binding);
+    g_signal_emit (object, ges_track_element_signals[CONTROL_BINDING_ADDED],
+        0, binding);
     return TRUE;
   }
 

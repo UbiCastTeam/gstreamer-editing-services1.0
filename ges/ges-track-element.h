@@ -71,17 +71,29 @@ struct _GESTrackElement {
 
 /**
  * GESTrackElementClass:
- * @gnlobject_factorytype: name of the GNonLin GStElementFactory type to use.
- * @create_gnl_object: method to create the GNonLin container object.
- * @create_element: method to return the GstElement to put in the gnlobject.
- * @active_changed: active property of gnlobject has changed
+ * @nleobject_factorytype: name of the GNonLin GStElementFactory type to use.
+ * @create_nle_object: method to create the GNonLin container object.
+ * @create_element: method to return the GstElement to put in the nleobject.
+ * @active_changed: active property of nleobject has changed
  * @list_children_properties: method to get children properties that user could
  *                            like to configure.
  *                            The default implementation will create an object
- *                            of type @gnlobject_factorytype and call
+ *                            of type @nleobject_factorytype and call
  *                            @create_element.
+ *                            DeprecatedUse: GESTimelineElement.list_children_properties instead
+ * @lookup_child: method letting subclasses look for a child, overriding the
+ *                simple standard behaviour. This vmethod can be used for example
+ *                in the case where you want the name of a child property to be
+ *                'overriden'. A good example of where it is usefull is the
+ *                GESTitleSource where we have a videotestsrc which has a
+ *                'foreground-color' property that is used in the TitleSource to
+ *                set the background color of the title, in that case, this method
+ *                has been overriden so that we tweak the name passed has parametter
+ *                to rename "background" to "foreground-backend" making our API
+ *                understandable.
+ *                Deprecated: use GESTimelineElement.lookup_child instead
  *
- * Subclasses can override the @create_gnl_object method to override what type
+ * Subclasses can override the @create_nle_object method to override what type
  * of GNonLin object will be created.
  */
 struct _GESTrackElementClass {
@@ -90,8 +102,8 @@ struct _GESTrackElementClass {
 
   /*< public >*/
   /* virtual methods for subclasses */
-  const gchar  *gnlobject_factorytype;
-  GstElement*  (*create_gnl_object)        (GESTrackElement * object);
+  const gchar  *nleobject_factorytype;
+  GstElement*  (*create_nle_object)        (GESTrackElement * object);
   GstElement*  (*create_element)           (GESTrackElement * object);
 
   void (*active_changed)       (GESTrackElement *object, gboolean active);
@@ -104,6 +116,10 @@ struct _GESTrackElementClass {
   /* virtual methods for subclasses */
   GParamSpec** (*list_children_properties) (GESTrackElement * object,
               guint *n_properties);
+  gboolean (*lookup_child)                 (GESTrackElement *object,
+                                            const gchar *prop_name,
+                                            GstElement **element,
+                                            GParamSpec **pspec);
   /*< private >*/
   /* Padding for API extension */
   gpointer _ges_reserved[GES_PADDING_LARGE];
@@ -117,7 +133,7 @@ GESTrackType ges_track_element_get_track_type  (GESTrackElement * object);
 void ges_track_element_set_track_type          (GESTrackElement * object,
                                                GESTrackType     type);
 
-GstElement * ges_track_element_get_gnlobject   (GESTrackElement * object);
+GstElement * ges_track_element_get_nleobject   (GESTrackElement * object);
 
 GstElement * ges_track_element_get_element     (GESTrackElement * object);
 
@@ -191,5 +207,7 @@ ges_track_element_add_children_props          (GESTrackElement *self,
                                                const gchar ** wanted_categories,
                                                const gchar **blacklist,
                                                const gchar **whitelist);
+GHashTable *
+ges_track_element_get_all_control_bindings (GESTrackElement * trackelement);
 G_END_DECLS
 #endif /* _GES_TRACK_ELEMENT */

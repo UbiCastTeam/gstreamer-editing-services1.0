@@ -111,7 +111,7 @@ GST_START_TEST (test_get_effects_from_tl)
   assert_equals_int (g_list_length (GES_CONTAINER_CHILDREN (source)), 1);
   video_source = GES_CONTAINER_CHILDREN (source)->data;
   fail_unless (GES_IS_VIDEO_TEST_SOURCE (video_source));
-  assert_equals_int (_PRIORITY (video_source), MIN_GNL_PRIO);
+  assert_equals_int (_PRIORITY (video_source), MIN_NLE_PRIO);
 
   GST_DEBUG ("Create effect");
   effect = ges_effect_new ("agingtv");
@@ -127,17 +127,17 @@ GST_START_TEST (test_get_effects_from_tl)
           GES_TIMELINE_ELEMENT (effect)));
   fail_unless (ges_track_element_get_track (GES_TRACK_ELEMENT (effect)) ==
       track_video);
-  assert_equals_int (_PRIORITY (effect), MIN_GNL_PRIO + 0);
-  assert_equals_int (_PRIORITY (video_source), MIN_GNL_PRIO + 1);
+  assert_equals_int (_PRIORITY (effect), MIN_NLE_PRIO + 0);
+  assert_equals_int (_PRIORITY (video_source), MIN_NLE_PRIO + 1);
 
   GST_DEBUG ("Adding effect 1");
   fail_unless (ges_container_add (GES_CONTAINER (source),
           GES_TIMELINE_ELEMENT (effect1)));
   fail_unless (ges_track_element_get_track (GES_TRACK_ELEMENT (effect1)) ==
       track_video);
-  assert_equals_int (_PRIORITY (effect), MIN_GNL_PRIO);
-  assert_equals_int (_PRIORITY (effect1), MIN_GNL_PRIO + 1);
-  assert_equals_int (_PRIORITY (video_source), MIN_GNL_PRIO + 2);
+  assert_equals_int (_PRIORITY (effect), MIN_NLE_PRIO);
+  assert_equals_int (_PRIORITY (effect1), MIN_NLE_PRIO + 1);
+  assert_equals_int (_PRIORITY (video_source), MIN_NLE_PRIO + 2);
 
   GST_DEBUG ("Adding effect 2");
   fail_unless (ges_container_add (GES_CONTAINER (source),
@@ -282,8 +282,8 @@ GST_START_TEST (test_priorities_clip)
   fail_unless (GES_IS_EFFECT (video_effect));
 
   /* FIXME This is ridiculus, both effects should have the same priority (0) */
-  assert_equals_int (_PRIORITY (audio_effect), MIN_GNL_PRIO);
-  assert_equals_int (_PRIORITY (video_effect), MIN_GNL_PRIO + 1);
+  assert_equals_int (_PRIORITY (audio_effect), MIN_NLE_PRIO);
+  assert_equals_int (_PRIORITY (video_effect), MIN_NLE_PRIO + 1);
   assert_equals_int (GES_CONTAINER_HEIGHT (effect_clip), 2);
 
   effect = ges_effect_new ("agingtv");
@@ -303,14 +303,14 @@ GST_START_TEST (test_priorities_clip)
 
   fail_unless (ges_clip_set_top_effect_priority (GES_CLIP (effect_clip),
           GES_BASE_EFFECT (effect1), 0));
-  assert_equals_int (_PRIORITY (effect), 3 + MIN_GNL_PRIO);
-  assert_equals_int (_PRIORITY (effect1), 0 + MIN_GNL_PRIO);
+  assert_equals_int (_PRIORITY (effect), 3 + MIN_NLE_PRIO);
+  assert_equals_int (_PRIORITY (effect1), 0 + MIN_NLE_PRIO);
   assert_equals_int (GES_CONTAINER_HEIGHT (effect_clip), 4);
 
   fail_unless (ges_clip_set_top_effect_priority (GES_CLIP (effect_clip),
           GES_BASE_EFFECT (effect1), 3));
-  assert_equals_int (_PRIORITY (effect), 2 + MIN_GNL_PRIO);
-  assert_equals_int (_PRIORITY (effect1), 3 + MIN_GNL_PRIO);
+  assert_equals_int (_PRIORITY (effect), 2 + MIN_NLE_PRIO);
+  assert_equals_int (_PRIORITY (effect1), 3 + MIN_NLE_PRIO);
   assert_equals_int (GES_CONTAINER_HEIGHT (effect_clip), 4);
 
   effects = ges_clip_get_top_effects (GES_CLIP (effect_clip));
@@ -354,7 +354,7 @@ GST_START_TEST (test_effect_set_properties)
   GESLayer *layer;
   GESTrack *track_video;
   GESEffectClip *effect_clip;
-  GESTrackElement *effect;
+  GESTimelineElement *effect;
   guint scratch_line, n_props, i;
   gboolean color_aging;
   GParamSpec **pspecs, *spec;
@@ -377,21 +377,21 @@ GST_START_TEST (test_effect_set_properties)
 
   ges_layer_add_clip (layer, (GESClip *) effect_clip);
 
-  effect = GES_TRACK_ELEMENT (ges_effect_new ("agingtv"));
+  effect = GES_TIMELINE_ELEMENT (ges_effect_new ("agingtv"));
   fail_unless (ges_container_add (GES_CONTAINER (effect_clip),
           GES_TIMELINE_ELEMENT (effect)));
   fail_unless (ges_track_element_get_track (GES_TRACK_ELEMENT (effect)) ==
       track_video);
 
-  ges_track_element_set_child_properties (effect,
+  ges_timeline_element_set_child_properties (effect,
       "GstAgingTV::scratch-lines", 17, "color-aging", FALSE, NULL);
-  ges_track_element_get_child_properties (effect,
+  ges_timeline_element_get_child_properties (effect,
       "GstAgingTV::scratch-lines", &scratch_line,
       "color-aging", &color_aging, NULL);
   fail_unless (scratch_line == 17);
   fail_unless (color_aging == FALSE);
 
-  pspecs = ges_track_element_list_children_properties (effect, &n_props);
+  pspecs = ges_timeline_element_list_children_properties (effect, &n_props);
   fail_unless (n_props == 7);
 
   spec = pspecs[0];
@@ -404,8 +404,8 @@ GST_START_TEST (test_effect_set_properties)
   g_value_init (&nval, G_TYPE_UINT);
   g_value_set_uint (&val, 10);
 
-  ges_track_element_set_child_property_by_pspec (effect, spec, &val);
-  ges_track_element_get_child_property_by_pspec (effect, spec, &nval);
+  ges_timeline_element_set_child_property_by_pspec (effect, spec, &val);
+  ges_timeline_element_get_child_property_by_pspec (effect, spec, &nval);
   fail_unless (g_value_get_uint (&nval) == 10);
 
   for (i = 0; i < n_props; i++) {
@@ -444,7 +444,7 @@ GST_START_TEST (test_clip_signals)
   GESLayer *layer;
   GESTrack *track_video;
   GESEffectClip *effect_clip;
-  GESEffect *effect;
+  GESTimelineElement *effect;
   GValue val = { 0, };
   gboolean effect_added = FALSE;
 
@@ -466,9 +466,8 @@ GST_START_TEST (test_clip_signals)
 
   ges_layer_add_clip (layer, (GESClip *) effect_clip);
 
-  effect = ges_effect_new ("agingtv");
-  fail_unless (ges_container_add (GES_CONTAINER (effect_clip),
-          GES_TIMELINE_ELEMENT (effect)));
+  effect = GES_TIMELINE_ELEMENT (ges_effect_new ("agingtv"));
+  fail_unless (ges_container_add (GES_CONTAINER (effect_clip), effect));
   fail_unless (effect_added);
   g_signal_handlers_disconnect_by_func (effect_clip, effect_added_cb,
       &effect_added);
@@ -477,11 +476,11 @@ GST_START_TEST (test_clip_signals)
   g_signal_connect (effect, "deep-notify", (GCallback) deep_prop_changed_cb,
       effect);
 
-  ges_track_element_set_child_properties (GES_TRACK_ELEMENT (effect),
+  ges_timeline_element_set_child_properties (effect,
       "GstAgingTV::scratch-lines", 17, NULL);
 
   g_value_init (&val, G_TYPE_UINT);
-  ges_track_element_get_child_property (GES_TRACK_ELEMENT (effect),
+  ges_timeline_element_get_child_property (effect,
       "GstAgingTV::scratch-lines", &val);
   fail_unless (G_VALUE_HOLDS_UINT (&val));
   g_value_unset (&val);

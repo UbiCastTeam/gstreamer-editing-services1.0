@@ -74,6 +74,7 @@
 #include <ges/ges-effect.h>
 #include <ges/ges-formatter.h>
 #include <ges/ges-pitivi-formatter.h>
+#include <ges/ges-command-line-formatter.h>
 #include <ges/ges-utils.h>
 #include <ges/ges-meta-container.h>
 #include <ges/ges-gerror.h>
@@ -84,10 +85,13 @@
 G_BEGIN_DECLS
 
 
-gboolean ges_init    (void);
-
-void     ges_version (guint * major, guint * minor, guint * micro,
-                      guint * nano);
+gboolean ges_init         (void);
+gboolean ges_init_check (int *argc, char **argv[], GError ** err);
+void     ges_version      (guint * major, guint * minor, guint * micro,
+                           guint * nano);
+GOptionGroup *
+ges_init_get_option_group (void);
+gboolean ges_validate_register_action_types (void);
 
 G_END_DECLS
 

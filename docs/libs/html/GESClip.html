@@ -2,13 +2,13 @@
 <html>
 <head>
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-<title>GStreamer Editing Services 1.3.90 Reference Manual: GESClip</title>
+<title>GESClip: GStreamer Editing Services 1.5.2 Reference Manual</title>
 <meta name="generator" content="DocBook XSL Stylesheets V1.78.1">
-<link rel="home" href="index.html" title="GStreamer Editing Services 1.3.90 Reference Manual">
+<link rel="home" href="index.html" title="GStreamer Editing Services 1.5.2 Reference Manual">
 <link rel="up" href="ch02.html" title="Base Classes">
 <link rel="prev" href="GESContainer.html" title="GESContainer">
 <link rel="next" href="GESSourceClip.html" title="GESSourceClip">
-<meta name="generator" content="GTK-Doc V1.21 (XML mode)">
+<meta name="generator" content="GTK-Doc V1.24 (XML mode)">
 <link rel="stylesheet" href="style.css" type="text/css">
 </head>
 <body bgcolor="white" text="black" link="#0000FF" vlink="#840084" alink="#0000FF">
@@ -275,7 +275,6 @@ of objects controlled by the <a class="link" href="GESClip.html" title="GESClip"
 <p> the <a class="link" href="GESTrackElement.html" title="GESTrackElement"><span class="type">GESTrackElement</span></a> to be used, or <a href="https://developer.gnome.org/glib/unstable/glib-Standard-Macros.html#NULL:CAPS"><code class="literal">NULL</code></a> if it can't provide one
 for the given <em class="parameter"><code>track</code></em>
 .</p>
-<p></p>
 </div>
 </div>
 <hr>
@@ -312,7 +311,6 @@ return more than one <a class="link" href="GESTrackElement.html" title="GESTrack
 <div class="refsect3">
 <a name="id-1.3.6.10.3.7"></a><h4>Returns</h4>
 <p> <a href="https://developer.gnome.org/glib/unstable/glib-Standard-Macros.html#TRUE:CAPS"><code class="literal">TRUE</code></a> on success <a href="https://developer.gnome.org/glib/unstable/glib-Standard-Macros.html#FALSE:CAPS"><code class="literal">FALSE</code></a> on failure.</p>
-<p></p>
 </div>
 </div>
 <hr>
@@ -321,10 +319,10 @@ return more than one <a class="link" href="GESTrackElement.html" title="GESTrack
 <pre class="programlisting"><a href="https://developer.gnome.org/glib/unstable/glib-Basic-Types.html#gboolean"><span class="returnvalue">gboolean</span></a>
 <span class="c_punctuation">(</span>*GESFillTrackElementFunc<span class="c_punctuation">)</span> (<em class="parameter"><code><a class="link" href="GESClip.html" title="GESClip"><span class="type">GESClip</span></a> *clip</code></em>,
                             <em class="parameter"><code><a class="link" href="GESTrackElement.html" title="GESTrackElement"><span class="type">GESTrackElement</span></a> *track_element</code></em>,
-                            <em class="parameter"><code><a href="http://gstreamer.freedesktop.org/data/doc/gstreamer/head/gstreamer/html/GstElement.html"><span class="type">GstElement</span></a> *gnlobj</code></em>);</pre>
+                            <em class="parameter"><code><a href="http://gstreamer.freedesktop.org/data/doc/gstreamer/head/gstreamer/html/GstElement.html"><span class="type">GstElement</span></a> *nleobj</code></em>);</pre>
 <p>A function that will be called when the GNonLin object of a corresponding
 track element needs to be filled.</p>
-<p>The implementer of this function shall add the proper <a href="http://gstreamer.freedesktop.org/data/doc/gstreamer/head/gstreamer/html/GstElement.html"><span class="type">GstElement</span></a> to <em class="parameter"><code>gnlobj</code></em>
+<p>The implementer of this function shall add the proper <a href="http://gstreamer.freedesktop.org/data/doc/gstreamer/head/gstreamer/html/GstElement.html"><span class="type">GstElement</span></a> to <em class="parameter"><code>nleobj</code></em>
 
 using <a href="http://gstreamer.freedesktop.org/data/doc/gstreamer/head/gstreamer/html/GstBin.html#gst-bin-add"><code class="function">gst_bin_add()</code></a>.</p>
 <div class="refsect3">
@@ -347,7 +345,7 @@ using <a href="http://gstreamer.freedesktop.org/data/doc/gstreamer/head/gstreame
 <td class="parameter_annotations"> </td>
 </tr>
 <tr>
-<td class="parameter_name"><p>gnlobj</p></td>
+<td class="parameter_name"><p>nleobj</p></td>
 <td class="parameter_description"><p>the GNonLin object that needs to be filled.</p></td>
 <td class="parameter_annotations"> </td>
 </tr>
@@ -356,9 +354,8 @@ using <a href="http://gstreamer.freedesktop.org/data/doc/gstreamer/head/gstreame
 </div>
 <div class="refsect3">
 <a name="id-1.3.6.10.4.7"></a><h4>Returns</h4>
-<p> TRUE if the implementer succesfully filled the <em class="parameter"><code>gnlobj</code></em>
+<p> TRUE if the implementer succesfully filled the <em class="parameter"><code>nleobj</code></em>
 , else <a href="https://developer.gnome.org/glib/unstable/glib-Standard-Macros.html#FALSE:CAPS"><span class="type">FALSE</span></a>.</p>
-<p></p>
 </div>
 </div>
 <hr>
@@ -603,7 +600,6 @@ ges_clip_get_top_effect_index (<em class="parameter"><code><a class="link" href=
 <div class="refsect3">
 <a name="id-1.3.6.10.10.6"></a><h4>Returns</h4>
 <p> The top index of the effect, -1 if something went wrong.</p>
-<p></p>
 </div>
 </div>
 <hr>
@@ -645,7 +641,6 @@ ges_clip_move_to_layer (<em class="parameter"><code><a class="link" href="GESCli
 <a name="id-1.3.6.10.11.6"></a><h4>Returns</h4>
 <p> <a href="https://developer.gnome.org/glib/unstable/glib-Standard-Macros.html#TRUE:CAPS"><code class="literal">TRUE</code></a> if <em class="parameter"><code>clip</code></em>
 could be moved <a href="https://developer.gnome.org/glib/unstable/glib-Standard-Macros.html#FALSE:CAPS"><code class="literal">FALSE</code></a> otherwize</p>
-<p></p>
 </div>
 </div>
 <hr>
@@ -689,7 +684,6 @@ inside this
 <a name="id-1.3.6.10.12.6"></a><h4>Returns</h4>
 <p> <a href="https://developer.gnome.org/glib/unstable/glib-Standard-Macros.html#TRUE:CAPS"><code class="literal">TRUE</code></a> if <em class="parameter"><code>effect</code></em>
 was successfuly moved, <a href="https://developer.gnome.org/glib/unstable/glib-Standard-Macros.html#FALSE:CAPS"><code class="literal">FALSE</code></a> otherwise.</p>
-<p></p>
 </div>
 </div>
 <hr>
@@ -749,7 +743,6 @@ ges_clip_get_supported_formats (<em class="parameter"><code><a class="link" href
 <a name="id-1.3.6.10.14.6"></a><h4>Returns</h4>
 <p> The formats supported by <em class="parameter"><code>clip</code></em>
 .</p>
-<p></p>
 </div>
 </div>
 <hr>
@@ -860,7 +853,6 @@ signal emission can be stop in the first fase.</p>
 </div>
 </div>
 <div class="footer">
-<hr>
-          Generated by GTK-Doc V1.21</div>
+<hr>Generated by GTK-Doc V1.24</div>
 </body>
 </html>
