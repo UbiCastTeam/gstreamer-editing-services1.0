@@ -1,8 +1,10 @@
 libges-1.0.so.0 libges-1.0-0 #MINVER#
+ _ges_command_line_formatter_get_option_group@Base 1.5.2
  _ges_container_get_priority_offset@Base 1.2.0
  _ges_container_set_height@Base 1.2.0
  _ges_container_set_priority_offset@Base 1.2.0
  _ges_debug@Base 1.2.0
+ ges_add_missing_uri_relocation_uri@Base 1.5.2
  ges_asset_cache_lookup@Base 1.2.0
  ges_asset_extract@Base 1.2.0
  ges_asset_get_extractable_type@Base 1.2.0
@@ -28,7 +30,6 @@ libges-1.0.so.0 libges-1.0-0 #MINVER#
  ges_base_effect_clip_get_type@Base 1.2.0
  ges_base_effect_get_type@Base 1.2.0
  ges_base_transition_clip_get_type@Base 1.2.0
- ges_base_xml_formatter_add_encoding_profile@Base 1.2.0
  ges_base_xml_formatter_get_type@Base 1.2.0
  ges_base_xml_formatter_set_timeline_properties@Base 1.2.0
  ges_clip_add_asset@Base 1.2.0
@@ -55,6 +56,7 @@ libges-1.0.so.0 libges-1.0-0 #MINVER#
  ges_clip_set_top_effect_index@Base 1.4.0
  ges_clip_set_top_effect_priority@Base 1.2.0
  ges_clip_split@Base 1.2.0
+ ges_command_line_formatter_get_type@Base 1.5.2
  ges_container_add@Base 1.2.0
  ges_container_edit@Base 1.2.0
  ges_container_get_children@Base 1.2.0
@@ -85,6 +87,8 @@ libges-1.0.so.0 libges-1.0-0 #MINVER#
  ges_group_new@Base 1.2.0
  ges_image_source_get_type@Base 1.2.0
  ges_init@Base 1.2.0
+ ges_init_check@Base 1.5.2
+ ges_init_get_option_group@Base 1.5.2
  ges_layer_add_asset@Base 1.2.0
  ges_layer_add_clip@Base 1.2.0
  ges_layer_get_auto_transition@Base 1.2.0
@@ -164,6 +168,7 @@ libges-1.0.so.0 libges-1.0-0 #MINVER#
  ges_project_add_asset@Base 1.2.0
  ges_project_add_encoding_profile@Base 1.2.0
  ges_project_create_asset@Base 1.2.0
+ ges_project_create_asset_sync@Base 1.5.2
  ges_project_get_asset@Base 1.2.0
  ges_project_get_loading_assets@Base 1.2.0
  ges_project_get_type@Base 1.2.0
@@ -182,6 +187,15 @@ libges-1.0.so.0 libges-1.0-0 #MINVER#
  ges_smart_mixer_new@Base 1.2.0
  ges_source_clip_get_type@Base 1.2.0
  ges_source_get_type@Base 1.2.0
+ ges_structure_parser_end_of_file@Base 1.5.2
+ ges_structure_parser_get_error@Base 1.5.2
+ ges_structure_parser_get_type@Base 1.5.2
+ ges_structure_parser_new@Base 1.5.2
+ ges_structure_parser_parse_default@Base 1.5.2
+ ges_structure_parser_parse_setter@Base 1.5.2
+ ges_structure_parser_parse_string@Base 1.5.2
+ ges_structure_parser_parse_symbol@Base 1.5.2
+ ges_structure_parser_parse_whitespace@Base 1.5.2
  ges_test_clip_get_frequency@Base 1.2.0
  ges_test_clip_get_type@Base 1.2.0
  ges_test_clip_get_volume@Base 1.2.0
@@ -231,7 +245,13 @@ libges-1.0.so.0 libges-1.0-0 #MINVER#
  ges_timeline_add_track@Base 1.2.0
  ges_timeline_append_layer@Base 1.2.0
  ges_timeline_commit@Base 1.2.0
+ ges_timeline_commit_sync@Base 1.5.2
+ ges_timeline_element_add_child_property@Base 1.5.2
  ges_timeline_element_copy@Base 1.2.0
+ ges_timeline_element_get_child_properties@Base 1.5.2
+ ges_timeline_element_get_child_property@Base 1.5.2
+ ges_timeline_element_get_child_property_by_pspec@Base 1.5.2
+ ges_timeline_element_get_child_property_valist@Base 1.5.2
  ges_timeline_element_get_duration@Base 1.2.0
  ges_timeline_element_get_inpoint@Base 1.2.0
  ges_timeline_element_get_max_duration@Base 1.2.0
@@ -242,10 +262,17 @@ libges-1.0.so.0 libges-1.0-0 #MINVER#
  ges_timeline_element_get_timeline@Base 1.2.0
  ges_timeline_element_get_toplevel_parent@Base 1.2.0
  ges_timeline_element_get_type@Base 1.2.0
+ ges_timeline_element_list_children_properties@Base 1.5.2
+ ges_timeline_element_lookup_child@Base 1.5.2
+ ges_timeline_element_remove_child_property@Base 1.5.2
  ges_timeline_element_ripple@Base 1.2.0
  ges_timeline_element_ripple_end@Base 1.2.0
  ges_timeline_element_roll_end@Base 1.2.0
  ges_timeline_element_roll_start@Base 1.2.0
+ ges_timeline_element_set_child_properties@Base 1.5.2
+ ges_timeline_element_set_child_property@Base 1.5.2
+ ges_timeline_element_set_child_property_by_pspec@Base 1.5.2
+ ges_timeline_element_set_child_property_valist@Base 1.5.2
  ges_timeline_element_set_duration@Base 1.2.0
  ges_timeline_element_set_inpoint@Base 1.2.0
  ges_timeline_element_set_max_duration@Base 1.2.0
@@ -258,11 +285,14 @@ libges-1.0.so.0 libges-1.0-0 #MINVER#
  ges_timeline_get_auto_transition@Base 1.2.0
  ges_timeline_get_duration@Base 1.2.0
  ges_timeline_get_element@Base 1.4.0
+ ges_timeline_get_layer@Base 1.5.2
  ges_timeline_get_layers@Base 1.2.0
+ ges_timeline_get_pad_for_track@Base 1.5.2
  ges_timeline_get_snapping_distance@Base 1.2.0
  ges_timeline_get_track_for_pad@Base 1.2.0
  ges_timeline_get_tracks@Base 1.2.0
  ges_timeline_get_type@Base 1.2.0
+ ges_timeline_is_empty@Base 1.5.2
  ges_timeline_load_from_uri@Base 1.2.0
  ges_timeline_new@Base 1.2.0
  ges_timeline_new_audio_video@Base 1.2.0
@@ -314,13 +344,14 @@ libges-1.0.so.0 libges-1.0-0 #MINVER#
  ges_track_element_asset_get_type@Base 1.2.0
  ges_track_element_asset_set_track_type@Base 1.2.0
  ges_track_element_edit@Base 1.2.0
+ ges_track_element_get_all_control_bindings@Base 1.5.2
  ges_track_element_get_child_properties@Base 1.2.0
  ges_track_element_get_child_property@Base 1.2.0
  ges_track_element_get_child_property_by_pspec@Base 1.2.0
  ges_track_element_get_child_property_valist@Base 1.2.0
  ges_track_element_get_control_binding@Base 1.2.0
  ges_track_element_get_element@Base 1.2.0
- ges_track_element_get_gnlobject@Base 1.2.0
+ ges_track_element_get_nleobject@Base 1.5.2
  ges_track_element_get_track@Base 1.2.0
  ges_track_element_get_track_type@Base 1.2.0
  ges_track_element_get_type@Base 1.2.0
@@ -347,6 +378,7 @@ libges-1.0.so.0 libges-1.0-0 #MINVER#
  ges_track_set_timeline@Base 1.2.0
  ges_track_type_get_type@Base 1.2.0
  ges_track_type_name@Base 1.2.0
+ ges_track_update_restriction_caps@Base 1.5.2
  ges_transition_clip_get_type@Base 1.2.0
  ges_transition_clip_new@Base 1.2.0
  ges_transition_clip_new_for_nick@Base 1.2.0
@@ -371,6 +403,7 @@ libges-1.0.so.0 libges-1.0-0 #MINVER#
  ges_uri_source_asset_get_stream_info@Base 1.2.0
  ges_uri_source_asset_get_stream_uri@Base 1.2.0
  ges_uri_source_asset_get_type@Base 1.2.0
+ ges_validate_register_action_types@Base 1.5.2
  ges_version@Base 1.2.0
  ges_video_source_get_type@Base 1.2.0
  ges_video_standard_transition_type_get_type@Base 1.2.0
@@ -390,3 +423,25 @@ libges-1.0.so.0 libges-1.0-0 #MINVER#
  ges_video_transition_set_transition_type@Base 1.2.0
  ges_video_uri_source_get_type@Base 1.2.0
  ges_xml_formatter_get_type@Base 1.2.0
+ nle_composition_get_type@Base 1.5.2
+ nle_init_ghostpad_category@Base 1.5.2
+ nle_media_to_object_time@Base 1.5.2
+ nle_object_cleanup@Base 1.5.2
+ nle_object_commit@Base 1.5.2
+ nle_object_get_type@Base 1.5.2
+ nle_object_ghost_pad@Base 1.5.2
+ nle_object_ghost_pad_no_target@Base 1.5.2
+ nle_object_ghost_pad_set_target@Base 1.5.2
+ nle_object_remove_ghost_pad@Base 1.5.2
+ nle_object_reset@Base 1.5.2
+ nle_object_seek_all_children@Base 1.5.2
+ nle_object_set_caps@Base 1.5.2
+ nle_object_set_commit_needed@Base 1.5.2
+ nle_object_to_media_time@Base 1.5.2
+ nle_object_translate_incoming_seek@Base 1.5.2
+ nle_operation_get_type@Base 1.5.2
+ nle_operation_hard_cleanup@Base 1.5.2
+ nle_operation_signal_input_priority_changed@Base 1.5.2
+ nle_operation_update_base_time@Base 1.5.2
+ nle_source_get_type@Base 1.5.2
+ nle_urisource_get_type@Base 1.5.2
