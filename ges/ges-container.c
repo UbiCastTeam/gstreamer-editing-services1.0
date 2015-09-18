@@ -265,6 +265,49 @@ _lookup_child (GESTimelineElement * self, const gchar * prop_name,
       (self, prop_name, child, pspec);
 }
 
+static GESTrackType
+_get_track_types (GESTimelineElement * object)
+{
+  GESTrackType types = GES_TRACK_TYPE_UNKNOWN;
+  GList *tmp, *children = ges_container_get_children (GES_CONTAINER (object),
+      TRUE);
+
+  for (tmp = children; tmp; tmp = tmp->next) {
+    if (GES_IS_TRACK_ELEMENT (tmp->data)) {
+      types |= ges_timeline_element_get_track_types (tmp->data);
+    }
+  }
+
+  g_list_free_full (children, gst_object_unref);
+
+  return types ^ GES_TRACK_TYPE_UNKNOWN;
+}
+
+static gboolean
+_paste (GESTimelineElement * element, GESTimelineElement * ref,
+    GstClockTime paste_position)
+{
+  GList *tmp;
+  GESContainer *self = GES_CONTAINER (element);
+  GESContainer *refcontainer = GES_CONTAINER (ref);
+
+  for (tmp = GES_CONTAINER_CHILDREN (refcontainer); tmp; tmp = tmp->next) {
+    ChildMapping *map;
+    GESTimelineElement *child, *refchild = GES_TIMELINE_ELEMENT (tmp->data);
+
+    map = g_hash_table_lookup (refcontainer->priv->mappings, refchild);
+    child = ges_timeline_element_copy (GES_TIMELINE_ELEMENT (refchild), TRUE);
+
+    ges_timeline_element_paste (child, paste_position + map->start_offset);
+    ges_timeline_element_set_timeline (element,
+        GES_TIMELINE_ELEMENT_TIMELINE (ref));
+    ges_container_add (self, child);
+  }
+
+  return TRUE;
+}
+
+
 /******************************************
  *                                        *
  * GObject virtual methods implementation *
@@ -363,6 +406,8 @@ ges_container_class_init (GESContainerClass * klass)
   element_class->set_inpoint = _set_inpoint;
   element_class->list_children_properties = _list_children_properties;
   element_class->lookup_child = _lookup_child;
+  element_class->get_track_types = _get_track_types;
+  element_class->paste = _paste;
 
   /* No default implementations */
   klass->remove_child = NULL;

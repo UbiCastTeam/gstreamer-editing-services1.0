@@ -891,25 +891,6 @@ nle_composition_class_init (NleCompositionClass * klass)
   nleobject_properties[NLEOBJECT_PROP_DURATION] =
       g_object_class_find_property (gobject_class, "duration");
 
-  /**
-   * NleComposition::commit
-   * @comp: a #NleComposition
-   * @recurse: Whether to commit recursiverly into (NleComposition) children of
-   *           @object. This is used in case we have composition inside
-   *           a nlesource composition, telling it to commit the included
-   *           composition state.
-   *
-   * Action signal to commit all the pending changes of the composition and
-   * its children timing properties
-   *
-   * Returns: %TRUE if changes have been commited, %FALSE if nothing had to
-   * be commited
-   */
-  _signals[COMMIT_SIGNAL] = g_signal_new ("commit", G_TYPE_FROM_CLASS (klass),
-      G_SIGNAL_RUN_LAST | G_SIGNAL_ACTION,
-      G_STRUCT_OFFSET (NleObjectClass, commit_signal_handler), NULL, NULL, NULL,
-      G_TYPE_BOOLEAN, 1, G_TYPE_BOOLEAN);
-
   _signals[COMMITED_SIGNAL] =
       g_signal_new ("commited", G_TYPE_FROM_CLASS (klass), G_SIGNAL_RUN_FIRST,
       0, NULL, NULL, g_cclosure_marshal_generic, G_TYPE_NONE, 1,
@@ -1020,6 +1001,10 @@ nle_composition_dispose (GObject * object)
   }
 
   nle_composition_reset_target_pad (comp);
+
+  if (priv->pending_io) {
+    g_hash_table_unref (priv->pending_io);
+  }
 
   G_OBJECT_CLASS (parent_class)->dispose (object);
 }
@@ -1715,7 +1700,7 @@ refine_start_stop_in_region_above_priority (NleComposition * composition,
     GST_LOG_OBJECT (object, "START %" GST_TIME_FORMAT "--%" GST_TIME_FORMAT,
         GST_TIME_ARGS (object->start), GST_TIME_ARGS (object->stop));
 
-    if ((object->priority >= priority) || (!object->active))
+    if ((object->priority >= priority) || (!NLE_OBJECT_ACTIVE (object)))
       continue;
 
     if (object->start <= timestamp)
@@ -1740,7 +1725,7 @@ refine_start_stop_in_region_above_priority (NleComposition * composition,
     GST_LOG_OBJECT (object, "STOP %" GST_TIME_FORMAT "--%" GST_TIME_FORMAT,
         GST_TIME_ARGS (object->start), GST_TIME_ARGS (object->stop));
 
-    if ((object->priority >= priority) || (!object->active))
+    if ((object->priority >= priority) || (!NLE_OBJECT_ACTIVE (object)))
       continue;
 
     if (object->stop >= timestamp)
@@ -1899,7 +1884,7 @@ get_stack_list (NleComposition * comp, GstClockTime timestamp,
       if (object->stop >= timestamp) {
         if ((object->start < timestamp) &&
             (object->priority >= priority) &&
-            ((!activeonly) || (object->active))) {
+            ((!activeonly) || (NLE_OBJECT_ACTIVE (object)))) {
           GST_LOG_OBJECT (comp, "adding %s: sorted to the stack",
               GST_OBJECT_NAME (object));
           stack = g_list_insert_sorted (stack, object,
@@ -1926,7 +1911,7 @@ get_stack_list (NleComposition * comp, GstClockTime timestamp,
       if (object->start <= timestamp) {
         if ((object->stop > timestamp) &&
             (object->priority >= priority) &&
-            ((!activeonly) || (object->active))) {
+            ((!activeonly) || (NLE_OBJECT_ACTIVE (object)))) {
           GST_LOG_OBJECT (comp, "adding %s: sorted to the stack",
               GST_OBJECT_NAME (object));
           stack = g_list_insert_sorted (stack, object,
@@ -2153,8 +2138,9 @@ _is_ready_to_restart_task (NleComposition * comp, GstEvent * event)
 
 
   if (comp->priv->seqnum_to_restart_task == seqnum) {
-    gchar *name = g_strdup_printf ("new-stack__%" GST_TIME_FORMAT "--%"
-        GST_TIME_FORMAT "", GST_TIME_ARGS (comp->priv->segment_start),
+    gchar *name = g_strdup_printf ("%s-new-stack__%" GST_TIME_FORMAT "--%"
+        GST_TIME_FORMAT "", GST_OBJECT_NAME (comp),
+        GST_TIME_ARGS (comp->priv->segment_start),
         GST_TIME_ARGS (comp->priv->segment_stop));
 
     GST_INFO_OBJECT (comp, "Got %s with proper seqnum"
@@ -2467,25 +2453,6 @@ update_start_stop_duration (NleComposition * comp)
       GST_TIME_ARGS (cobj->stop), GST_TIME_ARGS (cobj->duration));
 }
 
-static inline gboolean
-_parent_or_priority_changed (NleObject * obj, GNode * oldnode,
-    NleObject * newparent, GNode * node)
-{
-  NleObject *oldparent = NULL;
-
-  if (oldnode)
-    oldparent =
-        G_NODE_IS_ROOT (oldnode) ? NULL : (NleObject *) oldnode->parent->data;
-
-  if (oldparent != newparent)
-    return TRUE;
-
-  if (oldparent == NULL || newparent == NULL)
-    return FALSE;
-
-  return (g_node_child_index (node, obj) != g_node_child_index (oldnode, obj));
-}
-
 static void
 _link_to_parent (NleComposition * comp, NleObject * newobj,
     NleObject * newparent)
@@ -2533,11 +2500,16 @@ _relink_children_recursively (NleComposition * comp,
     _relink_single_node (comp, child, toplevel_seek);
 
   if (G_UNLIKELY (nbchildren < oper->num_sinks))
-    GST_ERROR ("Not enough sinkpads to link all objects to the operation ! "
-        "%d / %d", oper->num_sinks, nbchildren);
+    GST_ERROR_OBJECT (comp,
+        "%" GST_PTR_FORMAT
+        " Not enough sinkpads to link all objects to the operation ! "
+        "%d / %d", oper, oper->num_sinks, nbchildren);
 
-  if (G_UNLIKELY (nbchildren == 0))
-    GST_ERROR ("Operation has no child objects to be connected to !!!");
+  if (G_UNLIKELY (nbchildren == 0)) {
+    GST_ERROR_OBJECT (comp,
+        "Operation %" GST_PTR_FORMAT
+        " has no child objects to be connected to !!!", oper);
+  }
   /* Make sure we have enough sinkpads */
 }
 

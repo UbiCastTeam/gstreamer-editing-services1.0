@@ -115,6 +115,9 @@ struct _MoveContext
   GESEdge edge;
   GESEditMode mode;
 
+  /* The  start of the moving context */
+  GstClockTime start;
+
   /* Ripple and Roll Objects */
   GList *moving_trackelements;
 
@@ -125,8 +128,11 @@ struct _MoveContext
   /* Max priority of the objects currently in toplevel_containers */
   guint max_layer_prio;
 
-  /* Never trim so duration would becomes < 0 */
+  /* Never trim so duration would become < 0 */
   guint64 max_trim_pos;
+
+  /* Never trim so inpoint + duration would change */
+  guint64 min_trim_pos;
 
   /* fields to force/avoid new context */
   /* Set to %TRUE when the track is doing updates of track element
@@ -147,6 +153,11 @@ struct _GESTimelinePrivate
 
   /* The auto-transition of the timeline */
   gboolean auto_transition;
+  /* Use to determine that a edit action should be rolled
+   * back because it leads to a wrong state of the element
+   * position (currently only happens if 3 clips overlap) */
+  gboolean needs_rollback;
+  gboolean rolling_back;
 
   /* Timeline edition modes and snapping management */
   guint64 snapping_distance;
@@ -838,19 +849,25 @@ _find_transition_from_auto_transitions (GESTimeline * timeline,
     GESTrackElement * next, GstClockTime transition_duration)
 {
   GList *tmp;
-  GESAutoTransition *auto_transition = NULL;
-
-  gchar *key = g_strdup_printf ("%p%p", prev, next);
 
   for (tmp = timeline->priv->auto_transitions; tmp; tmp = tmp->next) {
-    if (!g_strcmp0 (GES_AUTO_TRANSITION (tmp->data)->key, key)) {
-      auto_transition = tmp->data;
-      break;
+    GESAutoTransition *auto_trans = (GESAutoTransition *) tmp->data;
+
+    /* We already have a transition linked to one of the elements we want to
+     * find a transition for */
+    if (auto_trans->previous_source == prev || auto_trans->next_source == next) {
+      if (auto_trans->previous_source != prev
+          || auto_trans->next_source != next) {
+        timeline->priv->needs_rollback = TRUE;
+        GST_INFO_OBJECT (timeline, "Failed creating auto transition, "
+            " trying to have 3 clips overlapping, rolling back");
+      }
+
+      return auto_trans;
     }
   }
-  g_free (key);
 
-  return auto_transition;
+  return NULL;
 }
 
 static GESAutoTransition *
@@ -963,7 +980,8 @@ _create_transitions_on_layer (GESTimeline * timeline, GESLayer * layer,
           == toplevel)
         continue;
 
-      if (g_list_find (priv->movecontext.moving_trackelements, next))
+      if (priv->movecontext.moving_trackelements &&
+          GES_TIMELINE_ELEMENT_START (next) > priv->movecontext.start)
         continue;
 
       transition_duration = (_START (prev) + _DURATION (prev)) - _START (next);
@@ -992,11 +1010,18 @@ create_transitions (GESTimeline * timeline, GESTrackElement * track_element)
   GList *layer_node;
 
   GESTimelinePrivate *priv = timeline->priv;
+  MoveContext *mv_ctx = &timeline->priv->movecontext;
 
   if (!priv->needs_transitions_update)
     return;
 
-  GST_DEBUG_OBJECT (timeline, "Creating transitions around %p", track_element);
+  if (mv_ctx->moving_trackelements &&
+      GES_TIMELINE_ELEMENT_START (track_element) > mv_ctx->start) {
+    GST_DEBUG_OBJECT (timeline, "Not creating transition around %"
+        GES_TIMELINE_ELEMENT_FORMAT " as it is not the first rippled"
+        " element", GES_TIMELINE_ELEMENT_ARGS (track_element));
+    return;
+  }
 
   track = ges_track_element_get_track (track_element);
   layer_node = g_list_find_custom (timeline->layers,
@@ -1019,6 +1044,7 @@ init_movecontext (MoveContext * mv_ctx, gboolean first_init)
         g_hash_table_new (g_direct_hash, g_direct_equal);
 
   mv_ctx->moving_trackelements = NULL;
+  mv_ctx->start = G_MAXUINT64;
   mv_ctx->max_trim_pos = G_MAXUINT64;
   mv_ctx->min_move_layer = G_MAXUINT;
   mv_ctx->max_layer_prio = 0;
@@ -1267,7 +1293,10 @@ done:
   if (emit) {
     GstClockTime snap_time = ret ? *ret : GST_CLOCK_TIME_NONE;
 
-    ges_timeline_emit_snappig (timeline, trackelement, ret);
+    if (!timeline->priv->needs_rollback)
+      ges_timeline_emit_snappig (timeline, trackelement, ret);
+    else
+      ges_timeline_emit_snappig (timeline, trackelement, NULL);
 
     GST_DEBUG_OBJECT (timeline, "Snaping at %" GST_TIME_FORMAT,
         GST_TIME_ARGS (snap_time));
@@ -1304,6 +1333,7 @@ add_toplevel_container (MoveContext * mv_ctx, GESTrackElement * trackelement)
     } else
       g_assert_not_reached ();
 
+    mv_ctx->start = MIN (mv_ctx->start, GES_TIMELINE_ELEMENT_START (toplevel));
     g_hash_table_insert (mv_ctx->toplevel_containers, toplevel, toplevel);
 
   }
@@ -1328,6 +1358,7 @@ ges_move_context_set_objects (GESTimeline * timeline, GESTrackElement * obj,
     case GES_EDGE_START:
       /* set it properly in the context of "trimming" */
       mv_ctx->max_trim_pos = 0;
+      mv_ctx->min_trim_pos = 0;
       start = _START (obj);
 
       if (g_sequence_iter_is_begin (trackelement_iter))
@@ -1344,9 +1375,12 @@ ges_move_context_set_objects (GESTimeline * timeline, GESTrackElement * obj,
         if (tmpend <= start) {
           mv_ctx->max_trim_pos =
               MAX (mv_ctx->max_trim_pos, _START (tmptrackelement));
+          mv_ctx->min_trim_pos = MAX (mv_ctx->min_trim_pos,
+              _START (tmptrackelement) - _INPOINT (tmptrackelement));
           mv_ctx->moving_trackelements =
               g_list_prepend (mv_ctx->moving_trackelements, tmptrackelement);
         }
+
 
         if (g_sequence_iter_is_begin (iter))
           break;
@@ -1547,8 +1581,15 @@ ges_timeline_trim_object_simple (GESTimeline * timeline,
 
       /* Calculate new values */
       position = MIN (position, start + duration);
-      inpoint = inpoint + position > start ? inpoint + position - start : 0;
 
+      if (inpoint + position < start) {
+        GST_INFO_OBJECT (timeline, "Track element %s inpoint would be negative,"
+            " not trimming", GES_TIMELINE_ELEMENT_NAME (track_element));
+        gst_object_unref (toplevel);
+        return FALSE;
+      }
+
+      inpoint = inpoint + position - start;
       real_dur = _END (element) - position;
       duration = CLAMP (real_dur, 0, max_duration > inpoint ?
           max_duration - inpoint : G_MAXUINT64);
@@ -1619,7 +1660,7 @@ timeline_ripple_object (GESTimeline * timeline, GESTrackElement * obj,
   MoveContext *mv_ctx = &timeline->priv->movecontext;
 
   mv_ctx->ignore_needs_ctx = TRUE;
-
+  timeline->priv->needs_rollback = FALSE;
   if (!ges_timeline_set_moving_context (timeline, obj, GES_EDIT_MODE_RIPPLE,
           edge, layers))
     goto error;
@@ -1650,6 +1691,30 @@ timeline_ripple_object (GESTimeline * timeline, GESTrackElement * obj,
       }
       g_list_free (moved_clips);
       _set_start0 (GES_TIMELINE_ELEMENT (obj), position);
+
+      if (timeline->priv->needs_rollback && !timeline->priv->rolling_back) {
+        timeline->priv->rolling_back = TRUE;
+        for (tmp = mv_ctx->moving_trackelements; tmp; tmp = tmp->next) {
+          trackelement = GES_TRACK_ELEMENT (tmp->data);
+          new_start = _START (trackelement) - offset;
+
+          container = add_toplevel_container (mv_ctx, trackelement);
+          /* Make sure not to move 2 times the same Clip */
+          if (g_list_find (moved_clips, container) == NULL) {
+            _set_start0 (GES_TIMELINE_ELEMENT (trackelement), new_start);
+            moved_clips = g_list_prepend (moved_clips, container);
+          }
+
+        }
+        g_list_free (moved_clips);
+        _set_start0 (GES_TIMELINE_ELEMENT (obj), position - offset);
+
+        ges_timeline_emit_snappig (timeline, obj, NULL);
+        mv_ctx->needs_move_ctx = TRUE;
+        timeline->priv->rolling_back = FALSE;
+
+        goto error;
+      }
 
       break;
     case GES_EDGE_END:
@@ -1684,7 +1749,6 @@ timeline_ripple_object (GESTimeline * timeline, GESTrackElement * obj,
         }
         if (GES_IS_GROUP (container))
           container->children_control_mode = GES_CHILDREN_UPDATE;
-
       }
 
       g_list_free (moved_clips);
@@ -1728,16 +1792,36 @@ timeline_trim_object (GESTimeline * timeline, GESTrackElement * object,
     GList * layers, GESEdge edge, guint64 position)
 {
   gboolean ret = FALSE;
+  GstClockTime cpos;
   MoveContext *mv_ctx = &timeline->priv->movecontext;
 
   mv_ctx->ignore_needs_ctx = TRUE;
 
+  timeline->priv->needs_rollback = FALSE;
   if (!ges_timeline_set_moving_context (timeline, object, GES_EDIT_MODE_TRIM,
           edge, layers))
     goto end;
 
+  switch (edge) {
+    case GES_EDGE_START:
+      cpos = GES_TIMELINE_ELEMENT_START (object);
+      break;
+    case GES_EDGE_END:
+      cpos = GES_TIMELINE_ELEMENT_END (object);
+      break;
+    default:
+      goto end;
+  }
   ret = ges_timeline_trim_object_simple (timeline,
       GES_TIMELINE_ELEMENT (object), layers, edge, position, TRUE);
+
+  if (timeline->priv->needs_rollback && !timeline->priv->rolling_back) {
+    timeline->priv->rolling_back = TRUE;
+    ret = FALSE;
+    timeline_trim_object (timeline, object, layers, edge, cpos);
+    ges_timeline_emit_snappig (timeline, object, NULL);
+    timeline->priv->rolling_back = FALSE;
+  }
 
 end:
   mv_ctx->ignore_needs_ctx = FALSE;
@@ -1772,7 +1856,8 @@ timeline_roll_object (GESTimeline * timeline, GESTrackElement * obj,
     case GES_EDGE_START:
 
       /* Avoid negative durations */
-      if (position < mv_ctx->max_trim_pos || position > end)
+      if (position < mv_ctx->max_trim_pos || position > end ||
+          position < mv_ctx->min_trim_pos)
         goto error;
 
       cur = g_hash_table_lookup (timeline->priv->by_start, obj);
@@ -1782,6 +1867,14 @@ timeline_roll_object (GESTimeline * timeline, GESTrackElement * obj,
 
       ret &= ges_timeline_trim_object_simple (timeline,
           GES_TIMELINE_ELEMENT (obj), layers, GES_EDGE_START, position, FALSE);
+
+      if (!ret) {
+        GST_INFO_OBJECT (timeline, "Could not trim %s",
+            GES_TIMELINE_ELEMENT_NAME (obj));
+
+        return FALSE;
+      }
+
 
       /* In the case we reached max_duration we just make sure to roll
        * everything to the real new position */
@@ -1885,6 +1978,7 @@ ges_timeline_move_object_simple (GESTimeline * timeline,
     GESTimelineElement * element, GList * layers, GESEdge edge,
     guint64 position)
 {
+  GstClockTime cpos = GES_TIMELINE_ELEMENT_START (element);
   guint64 *snap_end, *snap_st, *cur, off1, off2, end;
   GESTrackElement *track_element;
 
@@ -1894,6 +1988,7 @@ ges_timeline_move_object_simple (GESTimeline * timeline,
       g_list_find (timeline->priv->movecontext.moving_trackelements, element))
     return FALSE;
 
+  timeline->priv->needs_rollback = FALSE;
   track_element = GES_TRACK_ELEMENT (element);
   end = position + _DURATION (get_toplevel_container (track_element));
   cur = g_hash_table_lookup (timeline->priv->by_end, track_element);
@@ -1927,9 +2022,19 @@ ges_timeline_move_object_simple (GESTimeline * timeline,
     ges_timeline_emit_snappig (timeline, track_element, snap_st);
   } else
     ges_timeline_emit_snappig (timeline, track_element, NULL);
-
+  timeline->priv->needs_rollback = FALSE;
 
   _set_start0 (GES_TIMELINE_ELEMENT (track_element), position);
+
+  if (timeline->priv->needs_rollback && !timeline->priv->rolling_back) {
+    timeline->priv->needs_rollback = FALSE;
+    timeline->priv->rolling_back = TRUE;
+    ges_timeline_move_object_simple (timeline, element, layers, edge, cpos);
+    ges_timeline_emit_snappig (timeline, track_element, NULL);
+    timeline->priv->rolling_back = FALSE;
+
+    return FALSE;
+  }
 
   return TRUE;
 }
@@ -1939,8 +2044,6 @@ timeline_context_to_layer (GESTimeline * timeline, gint offset)
 {
   gboolean ret = TRUE;
   MoveContext *mv_ctx = &timeline->priv->movecontext;
-
-
 
   /* Layer's priority is always positive */
   if (offset != 0 && (offset > 0 || mv_ctx->min_move_layer >= -offset)) {
@@ -1954,6 +2057,7 @@ timeline_context_to_layer (GESTimeline * timeline, gint offset)
     GST_DEBUG ("Moving %d object, offset %d",
         g_hash_table_size (mv_ctx->toplevel_containers), offset);
 
+    timeline->priv->needs_rollback = FALSE;
     g_hash_table_iter_init (&iter, mv_ctx->toplevel_containers);
     while (g_hash_table_iter_next (&iter, (gpointer *) & key,
             (gpointer *) & value)) {
@@ -1993,6 +2097,13 @@ timeline_context_to_layer (GESTimeline * timeline, gint offset)
     mv_ctx->min_move_layer = mv_ctx->min_move_layer + offset;
 
     mv_ctx->ignore_needs_ctx = FALSE;
+
+    if (timeline->priv->needs_rollback && !timeline->priv->rolling_back) {
+      ret = FALSE;
+      timeline->priv->rolling_back = TRUE;
+      timeline_context_to_layer (timeline, -offset);
+      timeline->priv->rolling_back = FALSE;
+    }
   }
 
   return ret;
@@ -2081,9 +2192,59 @@ static void
 layer_auto_transition_changed_cb (GESLayer * layer,
     GParamSpec * arg G_GNUC_UNUSED, GESTimeline * timeline)
 {
+  GList *tmp, *clips;
+
+  timeline->priv->needs_rollback = FALSE;
   _create_transitions_on_layer (timeline, layer, NULL, NULL,
       _create_auto_transition_from_transitions);
 
+  clips = ges_layer_get_clips (layer);
+  for (tmp = clips; tmp; tmp = tmp->next) {
+    if (GES_IS_TRANSITION_CLIP (tmp->data)) {
+      GList *tmpautotrans;
+      gboolean found = FALSE;
+
+      for (tmpautotrans = timeline->priv->auto_transitions; tmpautotrans;
+          tmpautotrans = tmpautotrans->next) {
+        if (GES_AUTO_TRANSITION (tmpautotrans->data)->transition_clip ==
+            tmp->data) {
+          found = TRUE;
+          break;
+        }
+      }
+
+      if (!found) {
+        GST_ERROR_OBJECT (timeline,
+            "Transition %s could not be wrapped into an auto transition"
+            " REMOVING it", GES_TIMELINE_ELEMENT_NAME (tmp->data));
+
+        ges_layer_remove_clip (layer, tmp->data);
+      }
+    }
+  }
+  g_list_free_full (clips, gst_object_unref);
+
+  if (timeline->priv->needs_rollback) {
+    GList *tmp, *trans;
+
+    ges_layer_set_auto_transition (layer, FALSE);
+    GST_ERROR_OBJECT (layer, "Has overlapping transition, "
+        " we can't handle that, setting auto_transition"
+        " to FALSE, and removing all transitions");
+    trans = g_list_copy (timeline->priv->auto_transitions);
+    for (tmp = trans; tmp; tmp = tmp->next) {
+      g_signal_emit_by_name (tmp->data, "destroy-me");
+    }
+
+    g_list_free (trans);
+
+    trans = ges_layer_get_clips (layer);
+    for (tmp = trans; tmp; tmp = tmp->next) {
+      if (GES_IS_TRANSITION_CLIP (tmp->data))
+        ges_layer_remove_clip (layer, tmp->data);
+    }
+    g_list_free_full (trans, gst_object_unref);
+  }
 }
 
 static void
@@ -2947,6 +3108,7 @@ ges_timeline_remove_track (GESTimeline * timeline, GESTrack * track)
   }
 
   tr_priv = tmp->data;
+  gst_object_unref (tr_priv->pad);
   priv->priv_tracks = g_list_remove (priv->priv_tracks, tr_priv);
   UNLOCK_DYN (timeline);
   timeline->tracks = g_list_remove (timeline->tracks, track);

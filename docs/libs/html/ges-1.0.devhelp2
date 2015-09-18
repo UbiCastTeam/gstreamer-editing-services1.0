@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8" standalone="no"?>
-<book xmlns="http://www.devhelp.net/book" title="GStreamer Editing Services 1.5.2 Reference Manual" link="index.html" author="" name="ges-1.0" version="2" language="c">
+<book xmlns="http://www.devhelp.net/book" title="GStreamer Editing Services 1.5.91 Reference Manual" link="index.html" author="" name="ges-1.0" version="2" language="c">
   <chapters>
     <sub name="GStreamer Editing Services Overview" link="ch01.html">
       <sub name="Overview and architecture" link="ges-architecture.html"/>
@@ -178,6 +178,7 @@
     <keyword type="function" name="ges_timeline_element_trim ()" link="GESTimelineElement.html#ges-timeline-element-trim"/>
     <keyword type="function" name="ges_timeline_element_get_toplevel_parent ()" link="GESTimelineElement.html#ges-timeline-element-get-toplevel-parent"/>
     <keyword type="function" name="ges_timeline_element_copy ()" link="GESTimelineElement.html#ges-timeline-element-copy"/>
+    <keyword type="function" name="ges_timeline_element_paste ()" link="GESTimelineElement.html#ges-timeline-element-paste" since="1.6.0"/>
     <keyword type="function" name="ges_timeline_element_get_name ()" link="GESTimelineElement.html#ges-timeline-element-get-name"/>
     <keyword type="function" name="ges_timeline_element_set_name ()" link="GESTimelineElement.html#ges-timeline-element-set-name"/>
     <keyword type="function" name="ges_timeline_element_list_children_properties ()" link="GESTimelineElement.html#ges-timeline-element-list-children-properties"/>
@@ -192,6 +193,7 @@
     <keyword type="function" name="ges_timeline_element_get_child_property ()" link="GESTimelineElement.html#ges-timeline-element-get-child-property"/>
     <keyword type="function" name="ges_timeline_element_add_child_property ()" link="GESTimelineElement.html#ges-timeline-element-add-child-property"/>
     <keyword type="function" name="ges_timeline_element_remove_child_property ()" link="GESTimelineElement.html#ges-timeline-element-remove-child-property"/>
+    <keyword type="function" name="ges_timeline_element_get_track_types ()" link="GESTimelineElement.html#ges-timeline-element-get-track-types" since="1.6.0"/>
     <keyword type="macro" name="GES_TIMELINE_ELEMENT_PARENT()" link="GESTimelineElement.html#GES-TIMELINE-ELEMENT-PARENT:CAPS"/>
     <keyword type="macro" name="GES_TIMELINE_ELEMENT_TIMELINE()" link="GESTimelineElement.html#GES-TIMELINE-ELEMENT-TIMELINE:CAPS"/>
     <keyword type="macro" name="GES_TIMELINE_ELEMENT_START()" link="GESTimelineElement.html#GES-TIMELINE-ELEMENT-START:CAPS"/>
@@ -255,7 +257,8 @@
     <keyword type="signal" name="The “track-element-removed” signal" link="GESTrack.html#GESTrack-track-element-removed"/>
     <keyword type="function" name="ges_track_element_set_active ()" link="GESTrackElement.html#ges-track-element-set-active"/>
     <keyword type="function" name="ges_track_element_get_track ()" link="GESTrackElement.html#ges-track-element-get-track"/>
-    <keyword type="function" name="ges_track_element_get_nleobject ()" link="GESTrackElement.html#ges-track-element-get-nleobject"/>
+    <keyword type="function" name="ges_track_element_get_nleobject ()" link="GESTrackElement.html#ges-track-element-get-nleobject" since="1.6"/>
+    <keyword type="function" name="ges_track_element_get_gnlobject ()" link="GESTrackElement.html#ges-track-element-get-gnlobject" deprecated="use #ges_track_element_get_nleobject instead."/>
     <keyword type="function" name="ges_track_element_get_element ()" link="GESTrackElement.html#ges-track-element-get-element"/>
     <keyword type="function" name="ges_track_element_is_active ()" link="GESTrackElement.html#ges-track-element-is-active"/>
     <keyword type="function" name="ges_track_element_lookup_child ()" link="GESTrackElement.html#ges-track-element-lookup-child" deprecated="Use #ges_timeline_element_lookup_child"/>
@@ -272,12 +275,14 @@
     <keyword type="function" name="ges_track_element_set_control_source ()" link="GESTrackElement.html#ges-track-element-set-control-source"/>
     <keyword type="function" name="ges_track_element_get_control_binding ()" link="GESTrackElement.html#ges-track-element-get-control-binding"/>
     <keyword type="function" name="ges_track_element_get_all_control_bindings ()" link="GESTrackElement.html#ges-track-element-get-all-control-bindings"/>
+    <keyword type="function" name="ges_track_element_remove_control_binding ()" link="GESTrackElement.html#ges-track-element-remove-control-binding"/>
     <keyword type="struct" name="GESTrackElement" link="GESTrackElement.html#GESTrackElement-struct"/>
     <keyword type="struct" name="GESTrackElementClass" link="GESTrackElement.html#GESTrackElementClass"/>
     <keyword type="property" name="The “active” property" link="GESTrackElement.html#GESTrackElement--active"/>
     <keyword type="property" name="The “track” property" link="GESTrackElement.html#GESTrackElement--track"/>
     <keyword type="property" name="The “track-type” property" link="GESTrackElement.html#GESTrackElement--track-type"/>
     <keyword type="signal" name="The “control-binding-added” signal" link="GESTrackElement.html#GESTrackElement-control-binding-added"/>
+    <keyword type="signal" name="The “control-binding-reomved” signal" link="GESTrackElement.html#GESTrackElement-control-binding-reomved"/>
     <keyword type="struct" name="GESSource" link="GESSource.html#GESSource-struct"/>
     <keyword type="struct" name="GESSourceClass" link="GESSource.html#GESSourceClass"/>
     <keyword type="struct" name="GESVideoSource" link="GESVideoSource.html#GESVideoSource-struct"/>

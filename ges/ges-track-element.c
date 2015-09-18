@@ -86,12 +86,13 @@ static GParamSpec *properties[PROP_LAST];
 enum
 {
   CONTROL_BINDING_ADDED,
+  CONTROL_BINDING_REMOVED,
   LAST_SIGNAL
 };
 
 static guint ges_track_element_signals[LAST_SIGNAL] = { 0 };
 
-static GstElement *ges_track_element_create_nle_object_func (GESTrackElement *
+static GstElement *ges_track_element_create_gnl_object_func (GESTrackElement *
     object);
 
 static gboolean _set_start (GESTimelineElement * element, GstClockTime start);
@@ -100,6 +101,7 @@ static gboolean _set_inpoint (GESTimelineElement * element,
 static gboolean _set_duration (GESTimelineElement * element,
     GstClockTime duration);
 static gboolean _set_priority (GESTimelineElement * element, guint32 priority);
+GESTrackType _get_track_types (GESTimelineElement * object);
 
 static GParamSpec **default_list_children_properties (GESTrackElement * object,
     guint * n_properties);
@@ -261,13 +263,27 @@ ges_track_element_class_init (GESTrackElementClass * klass)
       G_SIGNAL_RUN_FIRST, 0, NULL, NULL, g_cclosure_marshal_generic,
       G_TYPE_NONE, 1, GST_TYPE_CONTROL_BINDING);
 
+  /**
+   * GESTrackElement::control-binding-added:
+   * @track_element: a #GESTrackElement
+   * @control_binding: the #GstControlBinding that has been added
+   *
+   * The control-bunding-added  is emitted each time a control binding
+   * is added for a child property of @track_element
+   */
+  ges_track_element_signals[CONTROL_BINDING_REMOVED] =
+      g_signal_new ("control-binding-reomved", G_TYPE_FROM_CLASS (klass),
+      G_SIGNAL_RUN_FIRST, 0, NULL, NULL, g_cclosure_marshal_generic,
+      G_TYPE_NONE, 1, GST_TYPE_CONTROL_BINDING);
+
   element_class->set_start = _set_start;
   element_class->set_duration = _set_duration;
   element_class->set_inpoint = _set_inpoint;
   element_class->set_priority = _set_priority;
+  element_class->get_track_types = _get_track_types;
   element_class->deep_copy = ges_track_element_copy_properties;
 
-  klass->create_nle_object = ges_track_element_create_nle_object_func;
+  klass->create_gnl_object = ges_track_element_create_gnl_object_func;
   klass->list_children_properties = default_list_children_properties;
   klass->lookup_child = _lookup_child;
 }
@@ -290,11 +306,19 @@ ges_track_element_init (GESTrackElement * self)
 
 static gfloat
 interpolate_values_for_position (GstTimedValue * first_value,
-    GstTimedValue * second_value, guint64 position)
+    GstTimedValue * second_value, guint64 position, gboolean absolute)
 {
   gfloat diff;
   GstClockTime interval;
   gfloat value_at_pos;
+
+  g_assert (second_value || first_value);
+
+  if (first_value == NULL)
+    return second_value->value;
+
+  if (second_value == NULL)
+    return first_value->value;
 
   diff = second_value->value - first_value->value;
   interval = second_value->timestamp - first_value->timestamp;
@@ -308,7 +332,8 @@ interpolate_values_for_position (GstTimedValue * first_value,
         first_value->value - ((float) (first_value->timestamp -
             position) / (float) interval) * diff;
 
-  value_at_pos = CLAMP (value_at_pos, 0.0, 1.0);
+  if (!absolute)
+    value_at_pos = CLAMP (value_at_pos, 0.0, 1.0);
 
   return value_at_pos;
 }
@@ -327,6 +352,7 @@ _update_control_bindings (GESTimelineElement * element, GstClockTime inpoint,
 
   for (n = 0; n < n_specs; ++n) {
     GList *values, *tmp;
+    gboolean absolute;
     GstTimedValue *last, *first, *prev = NULL, *next = NULL;
     gfloat value_at_pos;
 
@@ -337,6 +363,7 @@ _update_control_bindings (GESTimelineElement * element, GstClockTime inpoint,
 
     g_object_get (binding, "control_source", &source, NULL);
 
+    g_object_get (binding, "absolute", &absolute, NULL);
     if (duration == 0) {
       gst_timed_value_control_source_unset_all (GST_TIMED_VALUE_CONTROL_SOURCE
           (source));
@@ -359,7 +386,8 @@ _update_control_bindings (GESTimelineElement * element, GstClockTime inpoint,
         break;
     }
 
-    value_at_pos = interpolate_values_for_position (first, next, inpoint);
+    value_at_pos =
+        interpolate_values_for_position (first, next, inpoint, absolute);
     gst_timed_value_control_source_unset (source, first->timestamp);
     gst_timed_value_control_source_set (source, inpoint, value_at_pos);
 
@@ -378,7 +406,8 @@ _update_control_bindings (GESTimelineElement * element, GstClockTime inpoint,
       }
 
       value_at_pos =
-          interpolate_values_for_position (prev, last, duration + inpoint);
+          interpolate_values_for_position (prev, last, duration + inpoint,
+          absolute);
 
       gst_timed_value_control_source_unset (source, last->timestamp);
       gst_timed_value_control_source_set (source, duration + inpoint,
@@ -484,6 +513,12 @@ _set_priority (GESTimelineElement * element, guint32 priority)
   return TRUE;
 }
 
+GESTrackType
+_get_track_types (GESTimelineElement * object)
+{
+  return ges_track_element_get_track_type (GES_TRACK_ELEMENT (object));
+}
+
 /**
  * ges_track_element_set_active:
  * @object: a #GESTrackElement
@@ -537,9 +572,9 @@ ges_track_element_get_track_type (GESTrackElement * object)
   return object->priv->track_type;
 }
 
-/* default 'create_nle_object' virtual method implementation */
+/* default 'create_gnl_object' virtual method implementation */
 static GstElement *
-ges_track_element_create_nle_object_func (GESTrackElement * self)
+ges_track_element_create_gnl_object_func (GESTrackElement * self)
 {
   GESTrackElementClass *klass = NULL;
   GstElement *child = NULL;
@@ -632,8 +667,8 @@ ensure_nle_object (GESTrackElement * object)
 
   class = GES_TRACK_ELEMENT_GET_CLASS (object);
 
-  if (G_UNLIKELY (class->create_nle_object == NULL)) {
-    GST_ERROR ("No 'create_nle_object' implementation !");
+  if (G_UNLIKELY (class->create_gnl_object == NULL)) {
+    GST_ERROR ("No 'create_gnl_object' implementation !");
     goto done;
   }
 
@@ -642,12 +677,12 @@ ensure_nle_object (GESTrackElement * object)
   /* 2. Fill in the NleObject */
   if (object->priv->nleobject == NULL) {
 
-    /* call the create_nle_object virtual method */
-    nleobject = class->create_nle_object (object);
+    /* call the create_gnl_object virtual method */
+    nleobject = class->create_gnl_object (object);
 
     if (G_UNLIKELY (nleobject == NULL)) {
       GST_ERROR
-          ("'create_nle_object' implementation returned TRUE but no NleObject is available");
+          ("'create_gnl_object' implementation returned TRUE but no NleObject is available");
       goto done;
     }
 
@@ -907,12 +942,32 @@ ges_track_element_get_track (GESTrackElement * object)
 }
 
 /**
+ * ges_track_element_get_gnlobject:
+ * @object: a #GESTrackElement
+ *
+ * Get the NleObject object this object is controlling.
+ *
+ * Returns: (transfer none): the NleObject object this object is controlling.
+ *
+ * Deprecated: use #ges_track_element_get_nleobject instead.
+ */
+GstElement *
+ges_track_element_get_gnlobject (GESTrackElement * object)
+{
+  g_return_val_if_fail (GES_IS_TRACK_ELEMENT (object), NULL);
+
+  return object->priv->nleobject;
+}
+
+/**
  * ges_track_element_get_nleobject:
  * @object: a #GESTrackElement
  *
  * Get the GNonLin object this object is controlling.
  *
  * Returns: (transfer none): the GNonLin object this object is controlling.
+ *
+ * Since: 1.6
  */
 GstElement *
 ges_track_element_get_nleobject (GESTrackElement * object)
@@ -1235,12 +1290,80 @@ ges_track_element_copy_properties (GESTimelineElement * element,
   g_free (specs);
 }
 
+static void
+_split_binding (GESTrackElement * element, GESTrackElement * new_element,
+    guint64 position, GstTimedValueControlSource * source,
+    GstTimedValueControlSource * new_source, gboolean absolute)
+{
+  GstTimedValue *last_value = NULL;
+  gboolean past_position = FALSE;
+  GList *values, *tmp;
+
+  values =
+      gst_timed_value_control_source_get_all (GST_TIMED_VALUE_CONTROL_SOURCE
+      (source));
+
+  for (tmp = values; tmp; tmp = tmp->next) {
+    GstTimedValue *value = tmp->data;
+
+    if (value->timestamp > position && !past_position) {
+      gfloat value_at_pos;
+
+      /* FIXME We should be able to use gst_control_source_get_value so
+       * all modes are handled. Right now that method only works if the value
+       * we are looking for is between two actual keyframes which is not enough
+       * in our case. bug #706621 */
+      value_at_pos =
+          interpolate_values_for_position (last_value, value, position,
+          absolute);
+
+      past_position = TRUE;
+
+      gst_timed_value_control_source_set (new_source, position, value_at_pos);
+      gst_timed_value_control_source_set (new_source, value->timestamp,
+          value->value);
+
+      gst_timed_value_control_source_unset (source, value->timestamp);
+      gst_timed_value_control_source_set (source, position, value_at_pos);
+    } else if (past_position) {
+      gst_timed_value_control_source_set (new_source, value->timestamp,
+          value->value);
+      gst_timed_value_control_source_unset (source, value->timestamp);
+    }
+    last_value = value;
+
+  }
+}
+
+static void
+_copy_binding (GESTrackElement * element, GESTrackElement * new_element,
+    guint64 position, GstTimedValueControlSource * source,
+    GstTimedValueControlSource * new_source, gboolean absolute)
+{
+  GList *values, *tmp;
+
+  values =
+      gst_timed_value_control_source_get_all (GST_TIMED_VALUE_CONTROL_SOURCE
+      (source));
+  for (tmp = values; tmp; tmp = tmp->next) {
+    GstTimedValue *value = tmp->data;
+
+    gst_timed_value_control_source_set (new_source, value->timestamp,
+        value->value);
+  }
+}
+
+/* position == GST_CLOCK_TIME_NONE means that we do a simple copy
+ * other position means that the function will do a splitting
+ * and thus interpollate the values in the element and new_element
+ */
 void
-ges_track_element_split_bindings (GESTrackElement * element,
+ges_track_element_copy_bindings (GESTrackElement * element,
     GESTrackElement * new_element, guint64 position)
 {
   GParamSpec **specs;
   guint n, n_specs;
+  gboolean absolute;
   GstControlBinding *binding;
   GstTimedValueControlSource *source, *new_source;
 
@@ -1248,61 +1371,39 @@ ges_track_element_split_bindings (GESTrackElement * element,
       ges_track_element_list_children_properties (GES_TRACK_ELEMENT (element),
       &n_specs);
   for (n = 0; n < n_specs; ++n) {
-    GList *values, *tmp;
-    GstTimedValue *last_value = NULL;
-    gboolean past_position = FALSE;
     GstInterpolationMode mode;
 
     binding = ges_track_element_get_control_binding (element, specs[n]->name);
     if (!binding)
       continue;
 
-    g_object_get (binding, "control_source", &source, NULL);
-
     /* FIXME : this should work as well with other types of control sources */
+    g_object_get (binding, "control_source", &source, NULL);
     if (!GST_IS_TIMED_VALUE_CONTROL_SOURCE (source))
       continue;
+
+    g_object_get (binding, "absolute", &absolute, NULL);
+    g_object_get (source, "mode", &mode, NULL);
 
     new_source =
         GST_TIMED_VALUE_CONTROL_SOURCE (gst_interpolation_control_source_new
         ());
-
-    g_object_get (source, "mode", &mode, NULL);
     g_object_set (new_source, "mode", mode, NULL);
 
-    values =
-        gst_timed_value_control_source_get_all (GST_TIMED_VALUE_CONTROL_SOURCE
-        (source));
-    for (tmp = values; tmp; tmp = tmp->next) {
-      GstTimedValue *value = tmp->data;
-      if (value->timestamp > position) {
-        gfloat value_at_pos;
+    if (GST_CLOCK_TIME_IS_VALID (position))
+      _split_binding (element, new_element, position, source, new_source,
+          absolute);
+    else
+      _copy_binding (element, new_element, position, source, new_source,
+          absolute);
 
-        /* FIXME We should be able to use gst_control_source_get_value so
-         * all modes are handled. Right now that method only works if the value
-         * we are looking for is between two actual keyframes which is not enough
-         * in our case. bug #706621 */
-        value_at_pos =
-            interpolate_values_for_position (last_value, value, position);
-
-        past_position = TRUE;
-
-        gst_timed_value_control_source_set (new_source, position, value_at_pos);
-        gst_timed_value_control_source_set (new_source, value->timestamp,
-            value->value);
-        gst_timed_value_control_source_unset (source, value->timestamp);
-        gst_timed_value_control_source_set (source, position, value_at_pos);
-      } else if (past_position) {
-        gst_timed_value_control_source_unset (source, value->timestamp);
-        gst_timed_value_control_source_set (new_source, value->timestamp,
-            value->value);
-      }
-      last_value = value;
-    }
-
-    /* We only manage direct bindings, see TODO in set_control_source */
-    ges_track_element_set_control_source (new_element,
-        GST_CONTROL_SOURCE (new_source), specs[n]->name, "direct");
+    /* We only manage direct (absolute) bindings, see TODO in set_control_source */
+    if (absolute)
+      ges_track_element_set_control_source (new_element,
+          GST_CONTROL_SOURCE (new_source), specs[n]->name, "direct-absolute");
+    else
+      ges_track_element_set_control_source (new_element,
+          GST_CONTROL_SOURCE (new_source), specs[n]->name, "direct");
   }
 
   g_free (specs);
@@ -1350,19 +1451,19 @@ ges_track_element_edit (GESTrackElement * object,
 
   switch (mode) {
     case GES_EDIT_MODE_NORMAL:
-      timeline_move_object (timeline, object, layers, edge, position);
+      return timeline_move_object (timeline, object, layers, edge, position);
       break;
     case GES_EDIT_MODE_TRIM:
-      timeline_trim_object (timeline, object, layers, edge, position);
+      return timeline_trim_object (timeline, object, layers, edge, position);
       break;
     case GES_EDIT_MODE_RIPPLE:
-      timeline_ripple_object (timeline, object, layers, edge, position);
+      return timeline_ripple_object (timeline, object, layers, edge, position);
       break;
     case GES_EDIT_MODE_ROLL:
-      timeline_roll_object (timeline, object, layers, edge, position);
+      return timeline_roll_object (timeline, object, layers, edge, position);
       break;
     case GES_EDIT_MODE_SLIDE:
-      timeline_slide_object (timeline, object, layers, edge, position);
+      return timeline_slide_object (timeline, object, layers, edge, position);
       break;
     default:
       GST_ERROR ("Unkown edit mode: %d", mode);
@@ -1372,6 +1473,52 @@ ges_track_element_edit (GESTrackElement * object,
   return TRUE;
 }
 
+/**
+ * ges_track_element_remove_control_binding:
+ * @object: the #GESTrackElement on which to set a control binding
+ * @property_name: The name of the property to control.
+ * @binding_type: The type of binding to create. Only "direct" is available for now.
+ *
+ * Removes a #GstControlBinding from @object.
+ *
+ * Returns: %TRUE if the binding could be removed, %FALSE if an error
+ * occured
+ */
+gboolean
+ges_track_element_remove_control_binding (GESTrackElement * object,
+    const gchar * property_name)
+{
+  GESTrackElementPrivate *priv;
+  GstControlBinding *binding;
+  GstObject *target;
+
+  g_return_val_if_fail (GES_IS_TRACK_ELEMENT (object), FALSE);
+
+  priv = GES_TRACK_ELEMENT (object)->priv;
+  binding =
+      (GstControlBinding *) g_hash_table_lookup (priv->bindings_hashtable,
+      property_name);
+
+  if (binding) {
+    g_object_get (binding, "object", &target, NULL);
+    GST_DEBUG_OBJECT (object, "Removing binding %p for property %s", binding,
+        property_name);
+
+    gst_object_ref (binding);
+    gst_object_remove_control_binding (target, binding);
+
+    g_signal_emit (object, ges_track_element_signals[CONTROL_BINDING_REMOVED],
+        0, binding);
+
+    gst_object_unref (target);
+    gst_object_unref (binding);
+    g_hash_table_remove (priv->bindings_hashtable, property_name);
+
+    return TRUE;
+  }
+
+  return FALSE;
+}
 
 /**
  * ges_track_element_set_control_source:
@@ -1396,6 +1543,7 @@ ges_track_element_set_control_source (GESTrackElement * object,
   GstElement *element;
   GParamSpec *pspec;
   GstControlBinding *binding;
+  gboolean direct, direct_absolute;
 
   g_return_val_if_fail (GES_IS_TRACK_ELEMENT (object), FALSE);
   priv = GES_TRACK_ELEMENT (object)->priv;
@@ -1425,7 +1573,10 @@ ges_track_element_set_control_source (GESTrackElement * object,
   }
 
   /* TODO : update this according to new types of bindings */
-  if (!g_strcmp0 (binding_type, "direct")) {
+  direct = !g_strcmp0 (binding_type, "direct");
+  direct_absolute = !g_strcmp0 (binding_type, "direct-absolute");
+
+  if (direct || direct_absolute) {
     /* First remove existing binding */
     binding =
         (GstControlBinding *) g_hash_table_lookup (priv->bindings_hashtable,
@@ -1435,9 +1586,16 @@ ges_track_element_set_control_source (GESTrackElement * object,
           property_name);
       gst_object_remove_control_binding (GST_OBJECT (element), binding);
     }
-    binding =
-        gst_direct_control_binding_new (GST_OBJECT (element), property_name,
-        source);
+
+    if (direct_absolute)
+      binding =
+          gst_direct_control_binding_new_absolute (GST_OBJECT (element),
+          property_name, source);
+    else
+      binding =
+          gst_direct_control_binding_new (GST_OBJECT (element), property_name,
+          source);
+
     gst_object_add_control_binding (GST_OBJECT (element), binding);
     g_hash_table_insert (priv->bindings_hashtable, g_strdup (property_name),
         binding);

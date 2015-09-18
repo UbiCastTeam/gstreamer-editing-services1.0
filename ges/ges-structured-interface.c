@@ -37,9 +37,28 @@ _get_clocktime (GstStructure * structure, const gchar * name, gpointer var)
     if (G_VALUE_TYPE (gvalue) == GST_TYPE_CLOCK_TIME) {
       *val = (GstClockTime) g_value_get_uint64 (gvalue);
       found = TRUE;
-    } else if (G_VALUE_TYPE (gvalue) == G_TYPE_DOUBLE) {
-      *val = (GstClockTime) g_value_get_double (gvalue) * GST_SECOND;
+    } else if (G_VALUE_TYPE (gvalue) == G_TYPE_UINT64) {
+      *val = (GstClockTime) g_value_get_uint64 (gvalue);
       found = TRUE;
+    } else if (G_VALUE_TYPE (gvalue) == G_TYPE_UINT) {
+      *val = (GstClockTime) g_value_get_uint (gvalue);
+      found = TRUE;
+    } else if (G_VALUE_TYPE (gvalue) == G_TYPE_INT) {
+      *val = (GstClockTime) g_value_get_int (gvalue);
+      found = TRUE;
+    } else if (G_VALUE_TYPE (gvalue) == G_TYPE_INT64) {
+      *val = (GstClockTime) g_value_get_int64 (gvalue);
+      found = TRUE;
+    } else if (G_VALUE_TYPE (gvalue) == G_TYPE_DOUBLE) {
+      gdouble d = g_value_get_double (gvalue);
+
+      found = TRUE;
+      if (d == -1.0)
+        *val = GST_CLOCK_TIME_NONE;
+      else {
+        *val = d * GST_SECOND;
+        *val = GST_ROUND_UP_4 (*val);
+      }
     }
   }
 
@@ -66,7 +85,10 @@ _get_clocktime (GstStructure * structure, const gchar * name, gpointer var)
 } G_STMT_END
 
 #define TRY_GET(name,type,var,def) G_STMT_START {\
-  if (!gst_structure_get (structure, name, type, var, NULL)) {\
+  if (type == GST_TYPE_CLOCK_TIME) {\
+    if (!_get_clocktime(structure,name,var))\
+      *var = def; \
+  } else if  (!gst_structure_get (structure, name, type, var, NULL)) {\
     *var = def; \
   } \
 } G_STMT_END
@@ -324,7 +346,8 @@ _ges_add_clip_from_struct (GESTimeline * timeline, GstStructure * structure,
   TRY_GET ("pattern", G_TYPE_STRING, &pattern, NULL);
   TRY_GET ("name", G_TYPE_STRING, &name, NULL);
   TRY_GET ("layer-priority", G_TYPE_INT, &layer_priority, -1);
-  TRY_GET ("layer", G_TYPE_INT, &layer_priority, -1);
+  if (layer_priority == -1)
+    TRY_GET ("layer", G_TYPE_INT, &layer_priority, -1);
   TRY_GET ("type", G_TYPE_STRING, &type_string, "GESUriClip");
   TRY_GET ("start", GST_TYPE_CLOCK_TIME, &start, GST_CLOCK_TIME_NONE);
   TRY_GET ("inpoint", GST_TYPE_CLOCK_TIME, &inpoint, 0);
@@ -396,11 +419,12 @@ _ges_add_clip_from_struct (GESTimeline * timeline, GstStructure * structure,
     if (name
         && !ges_timeline_element_set_name (GES_TIMELINE_ELEMENT (clip), name)) {
       res = FALSE;
-      g_error_new (GES_ERROR, 0, "couldn't set name %s on clip with id %s",
+      *error =
+          g_error_new (GES_ERROR, 0, "couldn't set name %s on clip with id %s",
           name, asset_id);
     }
   } else {
-    g_error_new (GES_ERROR, 0,
+    *error = g_error_new (GES_ERROR, 0,
         "Couldn't add clip with id %s to layer with priority %d", asset_id,
         layer_priority);
   }

@@ -52,6 +52,18 @@ GST_DEBUG_CATEGORY_EXTERN (_ges_debug);
 #define _set_duration0 ges_timeline_element_set_duration
 #define _set_priority0 ges_timeline_element_set_priority
 
+#define GES_TIMELINE_ELEMENT_FORMAT \
+    "s:%p" \
+    " start: %" GST_TIME_FORMAT \
+    " inpoint: %" GST_TIME_FORMAT \
+    " duration: %" GST_TIME_FORMAT
+
+#define GES_TIMELINE_ELEMENT_ARGS(element) \
+    GES_TIMELINE_ELEMENT_NAME(element), element, \
+    GST_TIME_ARGS(GES_TIMELINE_ELEMENT_START(element)), \
+    GST_TIME_ARGS(GES_TIMELINE_ELEMENT_INPOINT(element)), \
+    GST_TIME_ARGS(GES_TIMELINE_ELEMENT_DURATION(element))
+
 G_GNUC_INTERNAL gboolean
 timeline_ripple_object         (GESTimeline *timeline, GESTrackElement *obj,
                                     GList * layers, GESEdge edge,
@@ -111,6 +123,10 @@ G_GNUC_INTERNAL
 void
 track_resort_and_fill_gaps    (GESTrack *track);
 
+G_GNUC_INTERNAL
+void
+track_disable_last_gap        (GESTrack *track, gboolean disabled);
+
 G_GNUC_INTERNAL void
 ges_asset_cache_init (void);
 
@@ -118,7 +134,7 @@ G_GNUC_INTERNAL void
 ges_asset_set_id (GESAsset *asset, const gchar *id);
 
 G_GNUC_INTERNAL void
-ges_asset_cache_put (GESAsset * asset, GSimpleAsyncResult *res);
+ges_asset_cache_put (GESAsset * asset, GTask *task);
 
 G_GNUC_INTERNAL gboolean
 ges_asset_cache_set_loaded(GType extractable_type, const gchar * id, GError *error);
@@ -284,7 +300,7 @@ G_GNUC_INTERNAL gint element_end_compare                  (GESTimelineElement * 
 G_GNUC_INTERNAL GstElementFactory *
 ges_get_compositor_factory                                (void);
 
-void
+G_GNUC_INTERNAL void
 ges_base_xml_formatter_set_timeline_properties(GESBaseXmlFormatter * self,
 					       GESTimeline *timeline,
 					       const gchar *properties,
@@ -294,7 +310,7 @@ ges_base_xml_formatter_set_timeline_properties(GESBaseXmlFormatter * self,
 /****************************************************
  *        GESCommandLineFormatter                   *
  ****************************************************/
-GOptionGroup *
+G_GNUC_INTERNAL GOptionGroup *
 _ges_command_line_formatter_get_option_group (void);
 
 /****************************************************
@@ -306,12 +322,12 @@ G_GNUC_INTERNAL void _ges_container_sort_children_by_end  (GESContainer *contain
 /****************************************************
  *                  GESClip                         *
  ****************************************************/
-void              ges_clip_set_layer              (GESClip *clip, GESLayer  *layer);
-gboolean          ges_clip_is_moving_from_layer   (GESClip *clip);
-guint32           ges_clip_get_layer_priority     (GESClip *clip);
-void              ges_clip_set_moving_from_layer  (GESClip *clip, gboolean is_moving);
-GESTrackElement*  ges_clip_create_track_element   (GESClip *clip, GESTrackType type);
-GList*            ges_clip_create_track_elements  (GESClip *clip, GESTrackType type);
+G_GNUC_INTERNAL void              ges_clip_set_layer              (GESClip *clip, GESLayer  *layer);
+G_GNUC_INTERNAL gboolean          ges_clip_is_moving_from_layer   (GESClip *clip);
+G_GNUC_INTERNAL guint32           ges_clip_get_layer_priority     (GESClip *clip);
+G_GNUC_INTERNAL void              ges_clip_set_moving_from_layer  (GESClip *clip, gboolean is_moving);
+G_GNUC_INTERNAL GESTrackElement*  ges_clip_create_track_element   (GESClip *clip, GESTrackType type);
+G_GNUC_INTERNAL GList*            ges_clip_create_track_elements  (GESClip *clip, GESTrackType type);
 
 
 /****************************************************
@@ -323,7 +339,7 @@ G_GNUC_INTERNAL guint32   _ges_track_element_get_layer_priority (GESTrackElement
 G_GNUC_INTERNAL void ges_track_element_copy_properties          (GESTimelineElement * element,
                                                                  GESTimelineElement * elementcopy);
 
-G_GNUC_INTERNAL void ges_track_element_split_bindings (GESTrackElement *element,
+G_GNUC_INTERNAL void ges_track_element_copy_bindings (GESTrackElement *element,
 						       GESTrackElement *new_element,
 						       guint64 position);
 
@@ -364,7 +380,8 @@ G_GNUC_INTERNAL GESMultiFileURI * ges_multi_file_uri_new (const gchar * uri);
  *  Gnonlin helpers *
  ********************/
 
-G_GNUC_INTERNAL gboolean nle_composition_add_object (GstElement *comp, GstElement *object);
-G_GNUC_INTERNAL gboolean nle_composition_remove_object (GstElement *comp, GstElement *object);
+G_GNUC_INTERNAL gboolean ges_nle_composition_add_object (GstElement *comp, GstElement *object);
+G_GNUC_INTERNAL gboolean ges_nle_composition_remove_object (GstElement *comp, GstElement *object);
+G_GNUC_INTERNAL gboolean ges_nle_object_commit (GstElement * nlesource, gboolean recurse);
 
 #endif /* __GES_INTERNAL_H__ */
