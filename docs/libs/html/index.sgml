@@ -273,6 +273,7 @@
 <ANCHOR id="ges-timeline-element-trim" href="ges-1.0/GESTimelineElement.html#ges-timeline-element-trim">
 <ANCHOR id="ges-timeline-element-get-toplevel-parent" href="ges-1.0/GESTimelineElement.html#ges-timeline-element-get-toplevel-parent">
 <ANCHOR id="ges-timeline-element-copy" href="ges-1.0/GESTimelineElement.html#ges-timeline-element-copy">
+<ANCHOR id="ges-timeline-element-paste" href="ges-1.0/GESTimelineElement.html#ges-timeline-element-paste">
 <ANCHOR id="ges-timeline-element-get-name" href="ges-1.0/GESTimelineElement.html#ges-timeline-element-get-name">
 <ANCHOR id="ges-timeline-element-set-name" href="ges-1.0/GESTimelineElement.html#ges-timeline-element-set-name">
 <ANCHOR id="ges-timeline-element-list-children-properties" href="ges-1.0/GESTimelineElement.html#ges-timeline-element-list-children-properties">
@@ -287,6 +288,7 @@
 <ANCHOR id="ges-timeline-element-get-child-property" href="ges-1.0/GESTimelineElement.html#ges-timeline-element-get-child-property">
 <ANCHOR id="ges-timeline-element-add-child-property" href="ges-1.0/GESTimelineElement.html#ges-timeline-element-add-child-property">
 <ANCHOR id="ges-timeline-element-remove-child-property" href="ges-1.0/GESTimelineElement.html#ges-timeline-element-remove-child-property">
+<ANCHOR id="ges-timeline-element-get-track-types" href="ges-1.0/GESTimelineElement.html#ges-timeline-element-get-track-types">
 <ANCHOR id="GES-TIMELINE-ELEMENT-PARENT:CAPS" href="ges-1.0/GESTimelineElement.html#GES-TIMELINE-ELEMENT-PARENT:CAPS">
 <ANCHOR id="GES-TIMELINE-ELEMENT-TIMELINE:CAPS" href="ges-1.0/GESTimelineElement.html#GES-TIMELINE-ELEMENT-TIMELINE:CAPS">
 <ANCHOR id="GES-TIMELINE-ELEMENT-START:CAPS" href="ges-1.0/GESTimelineElement.html#GES-TIMELINE-ELEMENT-START:CAPS">
@@ -427,6 +429,7 @@
 <ANCHOR id="ges-track-element-set-active" href="ges-1.0/GESTrackElement.html#ges-track-element-set-active">
 <ANCHOR id="ges-track-element-get-track" href="ges-1.0/GESTrackElement.html#ges-track-element-get-track">
 <ANCHOR id="ges-track-element-get-nleobject" href="ges-1.0/GESTrackElement.html#ges-track-element-get-nleobject">
+<ANCHOR id="ges-track-element-get-gnlobject" href="ges-1.0/GESTrackElement.html#ges-track-element-get-gnlobject">
 <ANCHOR id="ges-track-element-get-element" href="ges-1.0/GESTrackElement.html#ges-track-element-get-element">
 <ANCHOR id="ges-track-element-is-active" href="ges-1.0/GESTrackElement.html#ges-track-element-is-active">
 <ANCHOR id="ges-track-element-lookup-child" href="ges-1.0/GESTrackElement.html#ges-track-element-lookup-child">
@@ -443,6 +446,7 @@
 <ANCHOR id="ges-track-element-set-control-source" href="ges-1.0/GESTrackElement.html#ges-track-element-set-control-source">
 <ANCHOR id="ges-track-element-get-control-binding" href="ges-1.0/GESTrackElement.html#ges-track-element-get-control-binding">
 <ANCHOR id="ges-track-element-get-all-control-bindings" href="ges-1.0/GESTrackElement.html#ges-track-element-get-all-control-bindings">
+<ANCHOR id="ges-track-element-remove-control-binding" href="ges-1.0/GESTrackElement.html#ges-track-element-remove-control-binding">
 <ANCHOR id="GESTrackElement.other_details" href="ges-1.0/GESTrackElement.html#GESTrackElement.other_details">
 <ANCHOR id="GESTrackElement-struct" href="ges-1.0/GESTrackElement.html#GESTrackElement-struct">
 <ANCHOR id="GESTrackElementClass" href="ges-1.0/GESTrackElement.html#GESTrackElementClass">
@@ -452,6 +456,7 @@
 <ANCHOR id="GESTrackElement--track-type" href="ges-1.0/GESTrackElement.html#GESTrackElement--track-type">
 <ANCHOR id="GESTrackElement.signal-details" href="ges-1.0/GESTrackElement.html#GESTrackElement.signal-details">
 <ANCHOR id="GESTrackElement-control-binding-added" href="ges-1.0/GESTrackElement.html#GESTrackElement-control-binding-added">
+<ANCHOR id="GESTrackElement-control-binding-reomved" href="ges-1.0/GESTrackElement.html#GESTrackElement-control-binding-reomved">
 <ANCHOR id="GESSource" href="ges-1.0/GESSource.html">
 <ANCHOR id="GESSource.other" href="ges-1.0/GESSource.html#GESSource.other">
 <ANCHOR id="GESSource.object-hierarchy" href="ges-1.0/GESSource.html#GESSource.object-hierarchy">

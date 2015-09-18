@@ -173,14 +173,7 @@ libges_@GST_API_VERSION@_la_DEPENDENCIES = $(am__DEPENDENCIES_1) \
 	$(am__DEPENDENCIES_1) $(am__DEPENDENCIES_1) \
 	$(am__DEPENDENCIES_1) $(am__DEPENDENCIES_1)
 am__objects_1 =
-am__dirstamp = $(am__leading_dot)dirstamp
 am_libges_@GST_API_VERSION@_la_OBJECTS = $(am__objects_1) \
-	nle/libges_@GST_API_VERSION@_la-nleobject.lo \
-	nle/libges_@GST_API_VERSION@_la-nlecomposition.lo \
-	nle/libges_@GST_API_VERSION@_la-nleghostpad.lo \
-	nle/libges_@GST_API_VERSION@_la-nleoperation.lo \
-	nle/libges_@GST_API_VERSION@_la-nlesource.lo \
-	nle/libges_@GST_API_VERSION@_la-nleurisource.lo \
 	libges_@GST_API_VERSION@_la-ges.lo \
 	libges_@GST_API_VERSION@_la-ges-enums.lo \
 	libges_@GST_API_VERSION@_la-ges-meta-container.lo \
@@ -413,10 +406,15 @@ GST_PACKAGE_ORIGIN = @GST_PACKAGE_ORIGIN@
 GST_PBUTILS_CFLAGS = @GST_PBUTILS_CFLAGS@
 GST_PBUTILS_LIBS = @GST_PBUTILS_LIBS@
 GST_PKG_CONFIG_PATH = @GST_PKG_CONFIG_PATH@
+GST_PLUGINS_ALL = @GST_PLUGINS_ALL@
 GST_PLUGINS_BASE_CFLAGS = @GST_PLUGINS_BASE_CFLAGS@
 GST_PLUGINS_BASE_DIR = @GST_PLUGINS_BASE_DIR@
 GST_PLUGINS_BASE_LIBS = @GST_PLUGINS_BASE_LIBS@
 GST_PLUGINS_DIR = @GST_PLUGINS_DIR@
+GST_PLUGINS_NONPORTED = @GST_PLUGINS_NONPORTED@
+GST_PLUGINS_SELECTED = @GST_PLUGINS_SELECTED@
+GST_PLUGIN_LDFLAGS = @GST_PLUGIN_LDFLAGS@
+GST_PLUGIN_LIBTOOLFLAGS = @GST_PLUGIN_LIBTOOLFLAGS@
 GST_PREFIX = @GST_PREFIX@
 GST_REVISION = @GST_REVISION@
 GST_TOOLS_DIR = @GST_TOOLS_DIR@
@@ -591,12 +589,6 @@ CLEANFILES = $(BUILT_SOURCES) $(built_header_make) \
 nodist_libges_@GST_API_VERSION@_la_SOURCES = lex.priv_ges_parse_yy.c parse_lex.h
 libges_@GST_API_VERSION@_la_SOURCES = \
 	$(built_source_make)			\
-	nle/nleobject.c		\
-	nle/nlecomposition.c	\
-	nle/nleghostpad.c		\
-	nle/nleoperation.c		\
-	nle/nlesource.c		\
-	nle/nleurisource.c  \
 	ges.c					\
 	ges-enums.c				\
 	ges-meta-container.c        \
@@ -727,15 +719,6 @@ libges_@GST_API_VERSION@include_HEADERS = \
 	ges-version.h
 
 noinst_HEADERS = \
-	nle/nle.h			\
-	nle/nleobject.h		\
-	nle/nlecomposition.h	\
-	nle/nletypes.h		\
-	nle/nleghostpad.h		\
-	nle/nleoperation.h		\
-	nle/nlesource.h		\
-	nle/nletypes.h		\
-	nle/nleurisource.h \
 	ges-internal.h \
 	ges-auto-transition.h \
 	ges-structured-interface.h \
@@ -846,32 +829,12 @@ clean-libLTLIBRARIES:
 	  echo rm -f $${locs}; \
 	  rm -f $${locs}; \
 	}
-nle/$(am__dirstamp):
-	@$(MKDIR_P) nle
-	@: > nle/$(am__dirstamp)
-nle/$(DEPDIR)/$(am__dirstamp):
-	@$(MKDIR_P) nle/$(DEPDIR)
-	@: > nle/$(DEPDIR)/$(am__dirstamp)
-nle/libges_@GST_API_VERSION@_la-nleobject.lo: nle/$(am__dirstamp) \
-	nle/$(DEPDIR)/$(am__dirstamp)
-nle/libges_@GST_API_VERSION@_la-nlecomposition.lo:  \
-	nle/$(am__dirstamp) nle/$(DEPDIR)/$(am__dirstamp)
-nle/libges_@GST_API_VERSION@_la-nleghostpad.lo: nle/$(am__dirstamp) \
-	nle/$(DEPDIR)/$(am__dirstamp)
-nle/libges_@GST_API_VERSION@_la-nleoperation.lo: nle/$(am__dirstamp) \
-	nle/$(DEPDIR)/$(am__dirstamp)
-nle/libges_@GST_API_VERSION@_la-nlesource.lo: nle/$(am__dirstamp) \
-	nle/$(DEPDIR)/$(am__dirstamp)
-nle/libges_@GST_API_VERSION@_la-nleurisource.lo: nle/$(am__dirstamp) \
-	nle/$(DEPDIR)/$(am__dirstamp)
 
 libges-@GST_API_VERSION@.la: $(libges_@GST_API_VERSION@_la_OBJECTS) $(libges_@GST_API_VERSION@_la_DEPENDENCIES) $(EXTRA_libges_@GST_API_VERSION@_la_DEPENDENCIES) 
 	$(AM_V_CCLD)$(libges_@GST_API_VERSION@_la_LINK) -rpath $(libdir) $(libges_@GST_API_VERSION@_la_OBJECTS) $(libges_@GST_API_VERSION@_la_LIBADD) $(LIBS)
 
 mostlyclean-compile:
 	-rm -f *.$(OBJEXT)
-	-rm -f nle/*.$(OBJEXT)
-	-rm -f nle/*.lo
 
 distclean-compile:
 	-rm -f *.tab.c
@@ -940,12 +903,6 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/libges_@GST_API_VERSION@_la-ges.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/libges_@GST_API_VERSION@_la-gstframepositionner.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/libges_@GST_API_VERSION@_la-lex.priv_ges_parse_yy.Plo@am__quote@
-@AMDEP_TRUE@@am__include@ @am__quote@nle/$(DEPDIR)/libges_@GST_API_VERSION@_la-nlecomposition.Plo@am__quote@
-@AMDEP_TRUE@@am__include@ @am__quote@nle/$(DEPDIR)/libges_@GST_API_VERSION@_la-nleghostpad.Plo@am__quote@
-@AMDEP_TRUE@@am__include@ @am__quote@nle/$(DEPDIR)/libges_@GST_API_VERSION@_la-nleobject.Plo@am__quote@
-@AMDEP_TRUE@@am__include@ @am__quote@nle/$(DEPDIR)/libges_@GST_API_VERSION@_la-nleoperation.Plo@am__quote@
-@AMDEP_TRUE@@am__include@ @am__quote@nle/$(DEPDIR)/libges_@GST_API_VERSION@_la-nlesource.Plo@am__quote@
-@AMDEP_TRUE@@am__include@ @am__quote@nle/$(DEPDIR)/libges_@GST_API_VERSION@_la-nleurisource.Plo@am__quote@
 
 .c.o:
 @am__fastdepCC_TRUE@	$(AM_V_CC)depbase=`echo $@ | sed 's|[^/]*$$|$(DEPDIR)/&|;s|\.o$$||'`;\
@@ -970,48 +927,6 @@ distclean-compile:
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='$<' object='$@' libtool=yes @AMDEPBACKSLASH@
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
 @am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(LTCOMPILE) -c -o $@ $<
-
-nle/libges_@GST_API_VERSION@_la-nleobject.lo: nle/nleobject.c
-@am__fastdepCC_TRUE@	$(AM_V_CC)$(LIBTOOL) $(AM_V_lt) --tag=CC $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(libges_@GST_API_VERSION@_la_CFLAGS) $(CFLAGS) -MT nle/libges_@GST_API_VERSION@_la-nleobject.lo -MD -MP -MF nle/$(DEPDIR)/libges_@GST_API_VERSION@_la-nleobject.Tpo -c -o nle/libges_@GST_API_VERSION@_la-nleobject.lo `test -f 'nle/nleobject.c' || echo '$(srcdir)/'`nle/nleobject.c
-@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) nle/$(DEPDIR)/libges_@GST_API_VERSION@_la-nleobject.Tpo nle/$(DEPDIR)/libges_@GST_API_VERSION@_la-nleobject.Plo
-@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='nle/nleobject.c' object='nle/libges_@GST_API_VERSION@_la-nleobject.lo' libtool=yes @AMDEPBACKSLASH@
-@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
-@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(LIBTOOL) $(AM_V_lt) --tag=CC $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(libges_@GST_API_VERSION@_la_CFLAGS) $(CFLAGS) -c -o nle/libges_@GST_API_VERSION@_la-nleobject.lo `test -f 'nle/nleobject.c' || echo '$(srcdir)/'`nle/nleobject.c
-
-nle/libges_@GST_API_VERSION@_la-nlecomposition.lo: nle/nlecomposition.c
-@am__fastdepCC_TRUE@	$(AM_V_CC)$(LIBTOOL) $(AM_V_lt) --tag=CC $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(libges_@GST_API_VERSION@_la_CFLAGS) $(CFLAGS) -MT nle/libges_@GST_API_VERSION@_la-nlecomposition.lo -MD -MP -MF nle/$(DEPDIR)/libges_@GST_API_VERSION@_la-nlecomposition.Tpo -c -o nle/libges_@GST_API_VERSION@_la-nlecomposition.lo `test -f 'nle/nlecomposition.c' || echo '$(srcdir)/'`nle/nlecomposition.c
-@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) nle/$(DEPDIR)/libges_@GST_API_VERSION@_la-nlecomposition.Tpo nle/$(DEPDIR)/libges_@GST_API_VERSION@_la-nlecomposition.Plo
-@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='nle/nlecomposition.c' object='nle/libges_@GST_API_VERSION@_la-nlecomposition.lo' libtool=yes @AMDEPBACKSLASH@
-@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
-@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(LIBTOOL) $(AM_V_lt) --tag=CC $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(libges_@GST_API_VERSION@_la_CFLAGS) $(CFLAGS) -c -o nle/libges_@GST_API_VERSION@_la-nlecomposition.lo `test -f 'nle/nlecomposition.c' || echo '$(srcdir)/'`nle/nlecomposition.c
-
-nle/libges_@GST_API_VERSION@_la-nleghostpad.lo: nle/nleghostpad.c
-@am__fastdepCC_TRUE@	$(AM_V_CC)$(LIBTOOL) $(AM_V_lt) --tag=CC $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(libges_@GST_API_VERSION@_la_CFLAGS) $(CFLAGS) -MT nle/libges_@GST_API_VERSION@_la-nleghostpad.lo -MD -MP -MF nle/$(DEPDIR)/libges_@GST_API_VERSION@_la-nleghostpad.Tpo -c -o nle/libges_@GST_API_VERSION@_la-nleghostpad.lo `test -f 'nle/nleghostpad.c' || echo '$(srcdir)/'`nle/nleghostpad.c
-@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) nle/$(DEPDIR)/libges_@GST_API_VERSION@_la-nleghostpad.Tpo nle/$(DEPDIR)/libges_@GST_API_VERSION@_la-nleghostpad.Plo
-@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='nle/nleghostpad.c' object='nle/libges_@GST_API_VERSION@_la-nleghostpad.lo' libtool=yes @AMDEPBACKSLASH@
-@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
-@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(LIBTOOL) $(AM_V_lt) --tag=CC $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(libges_@GST_API_VERSION@_la_CFLAGS) $(CFLAGS) -c -o nle/libges_@GST_API_VERSION@_la-nleghostpad.lo `test -f 'nle/nleghostpad.c' || echo '$(srcdir)/'`nle/nleghostpad.c
-
-nle/libges_@GST_API_VERSION@_la-nleoperation.lo: nle/nleoperation.c
-@am__fastdepCC_TRUE@	$(AM_V_CC)$(LIBTOOL) $(AM_V_lt) --tag=CC $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(libges_@GST_API_VERSION@_la_CFLAGS) $(CFLAGS) -MT nle/libges_@GST_API_VERSION@_la-nleoperation.lo -MD -MP -MF nle/$(DEPDIR)/libges_@GST_API_VERSION@_la-nleoperation.Tpo -c -o nle/libges_@GST_API_VERSION@_la-nleoperation.lo `test -f 'nle/nleoperation.c' || echo '$(srcdir)/'`nle/nleoperation.c
-@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) nle/$(DEPDIR)/libges_@GST_API_VERSION@_la-nleoperation.Tpo nle/$(DEPDIR)/libges_@GST_API_VERSION@_la-nleoperation.Plo
-@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='nle/nleoperation.c' object='nle/libges_@GST_API_VERSION@_la-nleoperation.lo' libtool=yes @AMDEPBACKSLASH@
-@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
-@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(LIBTOOL) $(AM_V_lt) --tag=CC $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(libges_@GST_API_VERSION@_la_CFLAGS) $(CFLAGS) -c -o nle/libges_@GST_API_VERSION@_la-nleoperation.lo `test -f 'nle/nleoperation.c' || echo '$(srcdir)/'`nle/nleoperation.c
-
-nle/libges_@GST_API_VERSION@_la-nlesource.lo: nle/nlesource.c
-@am__fastdepCC_TRUE@	$(AM_V_CC)$(LIBTOOL) $(AM_V_lt) --tag=CC $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(libges_@GST_API_VERSION@_la_CFLAGS) $(CFLAGS) -MT nle/libges_@GST_API_VERSION@_la-nlesource.lo -MD -MP -MF nle/$(DEPDIR)/libges_@GST_API_VERSION@_la-nlesource.Tpo -c -o nle/libges_@GST_API_VERSION@_la-nlesource.lo `test -f 'nle/nlesource.c' || echo '$(srcdir)/'`nle/nlesource.c
-@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) nle/$(DEPDIR)/libges_@GST_API_VERSION@_la-nlesource.Tpo nle/$(DEPDIR)/libges_@GST_API_VERSION@_la-nlesource.Plo
-@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='nle/nlesource.c' object='nle/libges_@GST_API_VERSION@_la-nlesource.lo' libtool=yes @AMDEPBACKSLASH@
-@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
-@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(LIBTOOL) $(AM_V_lt) --tag=CC $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(libges_@GST_API_VERSION@_la_CFLAGS) $(CFLAGS) -c -o nle/libges_@GST_API_VERSION@_la-nlesource.lo `test -f 'nle/nlesource.c' || echo '$(srcdir)/'`nle/nlesource.c
-
-nle/libges_@GST_API_VERSION@_la-nleurisource.lo: nle/nleurisource.c
-@am__fastdepCC_TRUE@	$(AM_V_CC)$(LIBTOOL) $(AM_V_lt) --tag=CC $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(libges_@GST_API_VERSION@_la_CFLAGS) $(CFLAGS) -MT nle/libges_@GST_API_VERSION@_la-nleurisource.lo -MD -MP -MF nle/$(DEPDIR)/libges_@GST_API_VERSION@_la-nleurisource.Tpo -c -o nle/libges_@GST_API_VERSION@_la-nleurisource.lo `test -f 'nle/nleurisource.c' || echo '$(srcdir)/'`nle/nleurisource.c
-@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) nle/$(DEPDIR)/libges_@GST_API_VERSION@_la-nleurisource.Tpo nle/$(DEPDIR)/libges_@GST_API_VERSION@_la-nleurisource.Plo
-@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='nle/nleurisource.c' object='nle/libges_@GST_API_VERSION@_la-nleurisource.lo' libtool=yes @AMDEPBACKSLASH@
-@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
-@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(LIBTOOL) $(AM_V_lt) --tag=CC $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(libges_@GST_API_VERSION@_la_CFLAGS) $(CFLAGS) -c -o nle/libges_@GST_API_VERSION@_la-nleurisource.lo `test -f 'nle/nleurisource.c' || echo '$(srcdir)/'`nle/nleurisource.c
 
 libges_@GST_API_VERSION@_la-ges.lo: ges.c
 @am__fastdepCC_TRUE@	$(AM_V_CC)$(LIBTOOL) $(AM_V_lt) --tag=CC $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(libges_@GST_API_VERSION@_la_CFLAGS) $(CFLAGS) -MT libges_@GST_API_VERSION@_la-ges.lo -MD -MP -MF $(DEPDIR)/libges_@GST_API_VERSION@_la-ges.Tpo -c -o libges_@GST_API_VERSION@_la-ges.lo `test -f 'ges.c' || echo '$(srcdir)/'`ges.c
@@ -1466,7 +1381,6 @@ mostlyclean-libtool:
 
 clean-libtool:
 	-rm -rf .libs _libs
-	-rm -rf nle/.libs nle/_libs
 install-girDATA: $(gir_DATA)
 	@$(NORMAL_INSTALL)
 	@list='$(gir_DATA)'; test -n "$(girdir)" || list=; \
@@ -1649,8 +1563,6 @@ clean-generic:
 distclean-generic:
 	-test -z "$(CONFIG_CLEAN_FILES)" || rm -f $(CONFIG_CLEAN_FILES)
 	-test . = "$(srcdir)" || test -z "$(CONFIG_CLEAN_VPATH_FILES)" || rm -f $(CONFIG_CLEAN_VPATH_FILES)
-	-rm -f nle/$(DEPDIR)/$(am__dirstamp)
-	-rm -f nle/$(am__dirstamp)
 
 maintainer-clean-generic:
 	@echo "This command is intended for maintainers to use"
@@ -1662,7 +1574,7 @@ clean-am: clean-generic clean-libLTLIBRARIES clean-libtool \
 	mostlyclean-am
 
 distclean: distclean-am
-	-rm -rf ./$(DEPDIR) nle/$(DEPDIR)
+	-rm -rf ./$(DEPDIR)
 	-rm -f Makefile
 distclean-am: clean-am distclean-compile distclean-generic \
 	distclean-tags
@@ -1710,7 +1622,7 @@ install-ps-am:
 installcheck-am:
 
 maintainer-clean: maintainer-clean-am
-	-rm -rf ./$(DEPDIR) nle/$(DEPDIR)
+	-rm -rf ./$(DEPDIR)
 	-rm -f Makefile
 maintainer-clean-am: distclean-am maintainer-clean-generic
 

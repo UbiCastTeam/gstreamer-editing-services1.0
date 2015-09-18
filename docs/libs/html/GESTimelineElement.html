@@ -2,9 +2,9 @@
 <html>
 <head>
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-<title>GESTimelineElement: GStreamer Editing Services 1.5.2 Reference Manual</title>
+<title>GESTimelineElement: GStreamer Editing Services 1.5.91 Reference Manual</title>
 <meta name="generator" content="DocBook XSL Stylesheets V1.78.1">
-<link rel="home" href="index.html" title="GStreamer Editing Services 1.5.2 Reference Manual">
+<link rel="home" href="index.html" title="GStreamer Editing Services 1.5.91 Reference Manual">
 <link rel="up" href="ch02.html" title="Base Classes">
 <link rel="prev" href="GESLayer.html" title="GESLayer">
 <link rel="next" href="GESContainer.html" title="GESContainer">
@@ -212,6 +212,14 @@ another inside a GESTimeline.</p>
 </tr>
 <tr>
 <td class="function_type">
+<a href="https://developer.gnome.org/glib/unstable/glib-Basic-Types.html#gboolean"><span class="returnvalue">gboolean</span></a>
+</td>
+<td class="function_name">
+<a class="link" href="GESTimelineElement.html#ges-timeline-element-paste" title="ges_timeline_element_paste ()">ges_timeline_element_paste</a> <span class="c_punctuation">()</span>
+</td>
+</tr>
+<tr>
+<td class="function_type">
 <a href="https://developer.gnome.org/glib/unstable/glib-Basic-Types.html#gchar"><span class="returnvalue">gchar</span></a> *
 </td>
 <td class="function_name">
@@ -320,6 +328,14 @@ another inside a GESTimeline.</p>
 </td>
 <td class="function_name">
 <a class="link" href="GESTimelineElement.html#ges-timeline-element-remove-child-property" title="ges_timeline_element_remove_child_property ()">ges_timeline_element_remove_child_property</a> <span class="c_punctuation">()</span>
+</td>
+</tr>
+<tr>
+<td class="function_type">
+<a class="link" href="ges-GES-Enums.html#GESTrackType" title="enum GESTrackType"><span class="returnvalue">GESTrackType</span></a>
+</td>
+<td class="function_name">
+<a class="link" href="GESTimelineElement.html#ges-timeline-element-get-track-types" title="ges_timeline_element_get_track_types ()">ges_timeline_element_get_track_types</a> <span class="c_punctuation">()</span>
 </td>
 </tr>
 <tr>
@@ -1144,6 +1160,43 @@ contains or not</p></td>
 </div>
 <hr>
 <div class="refsect2">
+<a name="ges-timeline-element-paste"></a><h3>ges_timeline_element_paste ()</h3>
+<pre class="programlisting"><a href="https://developer.gnome.org/glib/unstable/glib-Basic-Types.html#gboolean"><span class="returnvalue">gboolean</span></a>
+ges_timeline_element_paste (<em class="parameter"><code><a class="link" href="GESTimelineElement.html" title="GESTimelineElement"><span class="type">GESTimelineElement</span></a> *self</code></em>,
+                            <em class="parameter"><code><a href="http://gstreamer.freedesktop.org/data/doc/gstreamer/head/gstreamer/html/GstClock.html#GstClockTime"><span class="type">GstClockTime</span></a> paste_position</code></em>);</pre>
+<p>Paste <em class="parameter"><code>self</code></em>
+ inside the timeline. <em class="parameter"><code>self</code></em>
+ must have been created
+using ges_timeline_element_copy with recurse=TRUE set,
+otherwise it will fail.</p>
+<div class="refsect3">
+<a name="id-1.3.4.9.23.5"></a><h4>Parameters</h4>
+<div class="informaltable"><table width="100%" border="0">
+<colgroup>
+<col width="150px" class="parameters_name">
+<col class="parameters_description">
+<col width="200px" class="parameters_annotations">
+</colgroup>
+<tbody>
+<tr>
+<td class="parameter_name"><p>self</p></td>
+<td class="parameter_description"><p>The <a class="link" href="GESTimelineElement.html" title="GESTimelineElement"><span class="type">GESTimelineElement</span></a> to paste</p></td>
+<td class="parameter_annotations"> </td>
+</tr>
+<tr>
+<td class="parameter_name"><p>paste_position</p></td>
+<td class="parameter_description"><p>The position in the timeline the element should
+be copied to, meaning it will become the start of <em class="parameter"><code>self</code></em>
+</p></td>
+<td class="parameter_annotations"> </td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p class="since">Since: 1.6.0</p>
+</div>
+<hr>
+<div class="refsect2">
 <a name="ges-timeline-element-get-name"></a><h3>ges_timeline_element_get_name ()</h3>
 <pre class="programlisting"><a href="https://developer.gnome.org/glib/unstable/glib-Basic-Types.html#gchar"><span class="returnvalue">gchar</span></a> *
 ges_timeline_element_get_name (<em class="parameter"><code><a class="link" href="GESTimelineElement.html" title="GESTimelineElement"><span class="type">GESTimelineElement</span></a> *self</code></em>);</pre>
@@ -1151,7 +1204,7 @@ ges_timeline_element_get_name (<em class="parameter"><code><a class="link" href=
 .
 Caller should <a href="https://developer.gnome.org/glib/unstable/glib-Memory-Allocation.html#g-free"><code class="function">g_free()</code></a> the return value after usage.</p>
 <div class="refsect3">
-<a name="id-1.3.4.9.23.5"></a><h4>Parameters</h4>
+<a name="id-1.3.4.9.24.5"></a><h4>Parameters</h4>
 <div class="informaltable"><table width="100%" border="0">
 <colgroup>
 <col width="150px" class="parameters_name">
@@ -1166,7 +1219,7 @@ Caller should <a href="https://developer.gnome.org/glib/unstable/glib-Memory-All
 </table></div>
 </div>
 <div class="refsect3">
-<a name="id-1.3.4.9.23.6"></a><h4>Returns</h4>
+<a name="id-1.3.4.9.24.6"></a><h4>Returns</h4>
 <p> The name of <em class="parameter"><code>self</code></em>
 . </p>
 <p><span class="annotation">[<acronym title="Free data after the code is done."><span class="acronym">transfer full</span></acronym>]</span></p>
@@ -1183,7 +1236,7 @@ ges_timeline_element_set_name (<em class="parameter"><code><a class="link" href=
 This function makes a copy of the provided name, so the caller retains ownership
 of the name it sent.</p>
 <div class="refsect3">
-<a name="id-1.3.4.9.24.5"></a><h4>Parameters</h4>
+<a name="id-1.3.4.9.25.5"></a><h4>Parameters</h4>
 <div class="informaltable"><table width="100%" border="0">
 <colgroup>
 <col width="150px" class="parameters_name">
@@ -1217,7 +1270,7 @@ ges_timeline_element_list_children_properties
 children of <em class="parameter"><code>self</code></em>
 .</p>
 <div class="refsect3">
-<a name="id-1.3.4.9.25.5"></a><h4>Parameters</h4>
+<a name="id-1.3.4.9.26.5"></a><h4>Parameters</h4>
 <div class="informaltable"><table width="100%" border="0">
 <colgroup>
 <col width="150px" class="parameters_name">
@@ -1239,7 +1292,7 @@ children of <em class="parameter"><code>self</code></em>
 </table></div>
 </div>
 <div class="refsect3">
-<a name="id-1.3.4.9.25.6"></a><h4>Returns</h4>
+<a name="id-1.3.4.9.26.6"></a><h4>Returns</h4>
 <p> an array of <a href="https://developer.gnome.org/gobject/unstable/gobject-GParamSpec.html#GParamSpec"><span class="type">GParamSpec</span></a>* which should be freed after use or
 <a href="https://developer.gnome.org/glib/unstable/glib-Standard-Macros.html#NULL:CAPS"><code class="literal">NULL</code></a> if something went wrong. </p>
 <p><span class="annotation">[<acronym title="Free data after the code is done."><span class="acronym">transfer full</span></acronym>][<acronym title="Parameter points to an array of items."><span class="acronym">array</span></acronym> length=n_properties]</span></p>
@@ -1261,7 +1314,7 @@ contained elements have this property name you will get the first one, unless yo
 specify the class name in <em class="parameter"><code>name</code></em>
 .</p>
 <div class="refsect3">
-<a name="id-1.3.4.9.26.5"></a><h4>Parameters</h4>
+<a name="id-1.3.4.9.27.5"></a><h4>Parameters</h4>
 <div class="informaltable"><table width="100%" border="0">
 <colgroup>
 <col width="150px" class="parameters_name">
@@ -1299,7 +1352,7 @@ describing the property. </p></td>
 </table></div>
 </div>
 <div class="refsect3">
-<a name="id-1.3.4.9.26.6"></a><h4>Returns</h4>
+<a name="id-1.3.4.9.27.6"></a><h4>Returns</h4>
 <p> TRUE if <em class="parameter"><code>element</code></em>
 and <em class="parameter"><code>pspec</code></em>
 could be found. FALSE otherwise. In that
@@ -1333,7 +1386,7 @@ that have the same property name, you can distinguish them using the following
 syntax: 'ClasseName::property_name' as property name. If you don't, the
 corresponding property of the first element found will be set.</p>
 <div class="refsect3">
-<a name="id-1.3.4.9.28.5"></a><h4>Parameters</h4>
+<a name="id-1.3.4.9.29.5"></a><h4>Parameters</h4>
 <div class="informaltable"><table width="100%" border="0">
 <colgroup>
 <col width="150px" class="parameters_name">
@@ -1372,7 +1425,7 @@ ges_timeline_element_get_child_properties
 <p>Gets properties of a child of <em class="parameter"><code>self</code></em>
 .</p>
 <div class="refsect3">
-<a name="id-1.3.4.9.29.5"></a><h4>Parameters</h4>
+<a name="id-1.3.4.9.30.5"></a><h4>Parameters</h4>
 <div class="informaltable"><table width="100%" border="0">
 <colgroup>
 <col width="150px" class="parameters_name">
@@ -1414,7 +1467,7 @@ that have the same property name, you can distinguish them using the following
 syntax: 'ClasseName::property_name' as property name. If you don't, the
 corresponding property of the first element found will be set.</p>
 <div class="refsect3">
-<a name="id-1.3.4.9.30.5"></a><h4>Parameters</h4>
+<a name="id-1.3.4.9.31.5"></a><h4>Parameters</h4>
 <div class="informaltable"><table width="100%" border="0">
 <colgroup>
 <col width="150px" class="parameters_name">
@@ -1453,7 +1506,7 @@ ges_timeline_element_set_child_property_by_pspec
 <p>Sets a property of a child of <em class="parameter"><code>self</code></em>
 .</p>
 <div class="refsect3">
-<a name="id-1.3.4.9.31.5"></a><h4>Parameters</h4>
+<a name="id-1.3.4.9.32.5"></a><h4>Parameters</h4>
 <div class="informaltable"><table width="100%" border="0">
 <colgroup>
 <col width="150px" class="parameters_name">
@@ -1494,7 +1547,7 @@ that have the same property name, you can distinguish them using the following
 syntax: 'ClasseName::property_name' as property name. If you don't, the
 corresponding property of the first element found will be set.</p>
 <div class="refsect3">
-<a name="id-1.3.4.9.32.5"></a><h4>Parameters</h4>
+<a name="id-1.3.4.9.33.5"></a><h4>Parameters</h4>
 <div class="informaltable"><table width="100%" border="0">
 <colgroup>
 <col width="150px" class="parameters_name">
@@ -1536,7 +1589,7 @@ ges_timeline_element_set_child_property
 intended for language bindings, <a class="link" href="GESTimelineElement.html#ges-timeline-element-set-child-properties" title="ges_timeline_element_set_child_properties ()"><span class="type">ges_timeline_element_set_child_properties</span></a>
 is much more convenient for C programming.</p>
 <div class="refsect3">
-<a name="id-1.3.4.9.33.6"></a><h4>Parameters</h4>
+<a name="id-1.3.4.9.34.6"></a><h4>Parameters</h4>
 <div class="informaltable"><table width="100%" border="0">
 <colgroup>
 <col width="150px" class="parameters_name">
@@ -1563,7 +1616,7 @@ is much more convenient for C programming.</p>
 </table></div>
 </div>
 <div class="refsect3">
-<a name="id-1.3.4.9.33.7"></a><h4>Returns</h4>
+<a name="id-1.3.4.9.34.7"></a><h4>Returns</h4>
 <p> <a href="https://developer.gnome.org/glib/unstable/glib-Standard-Macros.html#TRUE:CAPS"><code class="literal">TRUE</code></a> if the property was set, <a href="https://developer.gnome.org/glib/unstable/glib-Standard-Macros.html#FALSE:CAPS"><code class="literal">FALSE</code></a> otherwize</p>
 </div>
 </div>
@@ -1584,7 +1637,7 @@ the caller is responsible for freeing the memory by calling
 intended for language bindings, <a class="link" href="GESTimelineElement.html#ges-timeline-element-get-child-properties" title="ges_timeline_element_get_child_properties ()"><span class="type">ges_timeline_element_get_child_properties</span></a>
 is much more convenient for C programming.</p>
 <div class="refsect3">
-<a name="id-1.3.4.9.34.7"></a><h4>Parameters</h4>
+<a name="id-1.3.4.9.35.7"></a><h4>Parameters</h4>
 <div class="informaltable"><table width="100%" border="0">
 <colgroup>
 <col width="150px" class="parameters_name">
@@ -1612,7 +1665,7 @@ be initialized if it is initialized with 0. </p></td>
 </table></div>
 </div>
 <div class="refsect3">
-<a name="id-1.3.4.9.34.8"></a><h4>Returns</h4>
+<a name="id-1.3.4.9.35.8"></a><h4>Returns</h4>
 <p> <a href="https://developer.gnome.org/glib/unstable/glib-Standard-Macros.html#TRUE:CAPS"><code class="literal">TRUE</code></a> if the property was found, <a href="https://developer.gnome.org/glib/unstable/glib-Standard-Macros.html#FALSE:CAPS"><code class="literal">FALSE</code></a> otherwize</p>
 </div>
 </div>
@@ -1635,12 +1688,36 @@ ges_timeline_element_remove_child_property
 </div>
 <hr>
 <div class="refsect2">
+<a name="ges-timeline-element-get-track-types"></a><h3>ges_timeline_element_get_track_types ()</h3>
+<pre class="programlisting"><a class="link" href="ges-GES-Enums.html#GESTrackType" title="enum GESTrackType"><span class="returnvalue">GESTrackType</span></a>
+ges_timeline_element_get_track_types (<em class="parameter"><code><a class="link" href="GESTimelineElement.html" title="GESTimelineElement"><span class="type">GESTimelineElement</span></a> *self</code></em>);</pre>
+<p>Gets all the TrackTypes <em class="parameter"><code>self</code></em>
+ will interact with</p>
+<div class="refsect3">
+<a name="id-1.3.4.9.38.5"></a><h4>Parameters</h4>
+<div class="informaltable"><table width="100%" border="0">
+<colgroup>
+<col width="150px" class="parameters_name">
+<col class="parameters_description">
+<col width="200px" class="parameters_annotations">
+</colgroup>
+<tbody><tr>
+<td class="parameter_name"><p>self</p></td>
+<td class="parameter_description"><p>A <a class="link" href="GESTimelineElement.html" title="GESTimelineElement"><span class="type">GESTimelineElement</span></a></p></td>
+<td class="parameter_annotations"> </td>
+</tr></tbody>
+</table></div>
+</div>
+<p class="since">Since: 1.6.0</p>
+</div>
+<hr>
+<div class="refsect2">
 <a name="GES-TIMELINE-ELEMENT-PARENT:CAPS"></a><h3>GES_TIMELINE_ELEMENT_PARENT()</h3>
 <pre class="programlisting">#define GES_TIMELINE_ELEMENT_PARENT(obj) (((GESTimelineElement*)obj)-&gt;parent)
 </pre>
 <p>The parent of the object.</p>
 <div class="refsect3">
-<a name="id-1.3.4.9.37.5"></a><h4>Parameters</h4>
+<a name="id-1.3.4.9.39.5"></a><h4>Parameters</h4>
 <div class="informaltable"><table width="100%" border="0">
 <colgroup>
 <col width="150px" class="parameters_name">
@@ -1662,7 +1739,7 @@ ges_timeline_element_remove_child_property
 </pre>
 <p>The timeline in which the object is.</p>
 <div class="refsect3">
-<a name="id-1.3.4.9.38.5"></a><h4>Parameters</h4>
+<a name="id-1.3.4.9.40.5"></a><h4>Parameters</h4>
 <div class="informaltable"><table width="100%" border="0">
 <colgroup>
 <col width="150px" class="parameters_name">
@@ -1684,7 +1761,7 @@ ges_timeline_element_remove_child_property
 </pre>
 <p>The start position of the object (in nanoseconds).</p>
 <div class="refsect3">
-<a name="id-1.3.4.9.39.5"></a><h4>Parameters</h4>
+<a name="id-1.3.4.9.41.5"></a><h4>Parameters</h4>
 <div class="informaltable"><table width="100%" border="0">
 <colgroup>
 <col width="150px" class="parameters_name">
@@ -1706,7 +1783,7 @@ ges_timeline_element_remove_child_property
 </pre>
 <p>The end position of the object (in nanoseconds).</p>
 <div class="refsect3">
-<a name="id-1.3.4.9.40.5"></a><h4>Parameters</h4>
+<a name="id-1.3.4.9.42.5"></a><h4>Parameters</h4>
 <div class="informaltable"><table width="100%" border="0">
 <colgroup>
 <col width="150px" class="parameters_name">
@@ -1728,7 +1805,7 @@ ges_timeline_element_remove_child_property
 </pre>
 <p>The in-point of the object (in nanoseconds).</p>
 <div class="refsect3">
-<a name="id-1.3.4.9.41.5"></a><h4>Parameters</h4>
+<a name="id-1.3.4.9.43.5"></a><h4>Parameters</h4>
 <div class="informaltable"><table width="100%" border="0">
 <colgroup>
 <col width="150px" class="parameters_name">
@@ -1750,7 +1827,7 @@ ges_timeline_element_remove_child_property
 </pre>
 <p>The duration of the object (in nanoseconds).</p>
 <div class="refsect3">
-<a name="id-1.3.4.9.42.5"></a><h4>Parameters</h4>
+<a name="id-1.3.4.9.44.5"></a><h4>Parameters</h4>
 <div class="informaltable"><table width="100%" border="0">
 <colgroup>
 <col width="150px" class="parameters_name">
@@ -1772,7 +1849,7 @@ ges_timeline_element_remove_child_property
 </pre>
 <p>The maximun duration of the object (in nanoseconds).</p>
 <div class="refsect3">
-<a name="id-1.3.4.9.43.5"></a><h4>Parameters</h4>
+<a name="id-1.3.4.9.45.5"></a><h4>Parameters</h4>
 <div class="informaltable"><table width="100%" border="0">
 <colgroup>
 <col width="150px" class="parameters_name">
@@ -1794,7 +1871,7 @@ ges_timeline_element_remove_child_property
 </pre>
 <p>The priority of the object.</p>
 <div class="refsect3">
-<a name="id-1.3.4.9.44.5"></a><h4>Parameters</h4>
+<a name="id-1.3.4.9.46.5"></a><h4>Parameters</h4>
 <div class="informaltable"><table width="100%" border="0">
 <colgroup>
 <col width="150px" class="parameters_name">
@@ -1816,7 +1893,7 @@ ges_timeline_element_remove_child_property
 </pre>
 <p>The name of the object.</p>
 <div class="refsect3">
-<a name="id-1.3.4.9.45.5"></a><h4>Parameters</h4>
+<a name="id-1.3.4.9.47.5"></a><h4>Parameters</h4>
 <div class="informaltable"><table width="100%" border="0">
 <colgroup>
 <col width="150px" class="parameters_name">
@@ -1929,10 +2006,13 @@ sure to properly call g_object_notify.</p>
   gboolean (*roll_end)         (GESTimelineElement *self, guint64  end);
   gboolean (*trim)             (GESTimelineElement *self, guint64  start);
   void     (*deep_copy)        (GESTimelineElement *self, GESTimelineElement *copy);
+  gboolean (*paste)            (GESTimelineElement *self, GESTimelineElement *ref_element,
+                                GstClockTime paste_position);
 
   GParamSpec** (*list_children_properties) (GESTimelineElement * self, guint *n_properties);
   gboolean (*lookup_child)                 (GESTimelineElement *self, const gchar *prop_name,
                                             GObject **child, GParamSpec **pspec);
+  GESTrackType (*get_track_types)          (GESTimelineElement * self);
 } GESTimelineElementClass;
 </pre>
 <p>The GESTimelineElement base class. Subclasses should override at least
@@ -2026,12 +2106,22 @@ into <em class="parameter"><code>copy</code></em>
 <td class="struct_member_annotations"> </td>
 </tr>
 <tr>
+<td class="struct_member_name"><p><em class="structfield"><code><a name="GESTimelineElementClass.paste"></a>paste</code></em> ()</p></td>
+<td> </td>
+<td> </td>
+</tr>
+<tr>
 <td class="struct_member_name"><p><em class="structfield"><code><a name="GESTimelineElementClass.list-children-properties"></a>list_children_properties</code></em> ()</p></td>
 <td> </td>
 <td> </td>
 </tr>
 <tr>
 <td class="struct_member_name"><p><em class="structfield"><code><a name="GESTimelineElementClass.lookup-child"></a>lookup_child</code></em> ()</p></td>
+<td> </td>
+<td> </td>
+</tr>
+<tr>
+<td class="struct_member_name"><p><em class="structfield"><code><a name="GESTimelineElementClass.get-track-types"></a>get_track_types</code></em> ()</p></td>
 <td> </td>
 <td> </td>
 </tr>
