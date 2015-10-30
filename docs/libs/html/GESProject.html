@@ -2,9 +2,9 @@
 <html>
 <head>
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-<title>GESProject: GStreamer Editing Services 1.6.0 Reference Manual</title>
+<title>GESProject: GStreamer Editing Services 1.6.1 Reference Manual</title>
 <meta name="generator" content="DocBook XSL Stylesheets V1.78.1">
-<link rel="home" href="index.html" title="GStreamer Editing Services 1.6.0 Reference Manual">
+<link rel="home" href="index.html" title="GStreamer Editing Services 1.6.1 Reference Manual">
 <link rel="up" href="ch08.html" title="Assets">
 <link rel="prev" href="GESUriSourceAsset.html" title="GESUriSourceAsset">
 <link rel="next" href="ch09.html" title="Tracks">
@@ -254,16 +254,16 @@ means that you can extract <a class="link" href="GESTimeline.html" title="GESTim
 8
 9
 10</pre></td>
-        <td class="listing_code"><pre class="programlisting"><span class="usertype">GESProject</span><span class="normal"> </span><span class="symbol">*</span><span class="normal">project</span><span class="symbol">;</span>
-<span class="usertype">GESTimeline</span><span class="normal"> </span><span class="symbol">*</span><span class="normal">timeline</span><span class="symbol">;</span>
+        <td class="listing_code"><pre class="programlisting">GESProject <span class="gtkdoc opt">*</span>project<span class="gtkdoc opt">;</span>
+GESTimeline <span class="gtkdoc opt">*</span>timeline<span class="gtkdoc opt">;</span>
 
-<span class="normal">project </span><span class="symbol">=</span><span class="normal"> </span><span class="function"><a href="../ges-1.0/GESProject.html#ges-project-new">ges_project_new</a></span><span class="normal"> </span><span class="symbol">(</span><span class="string">"file:///path/to/a/valid/project/uri"</span><span class="symbol">);</span>
+project <span class="gtkdoc opt">=</span> <span class="function"><a href="/usr/share/gtk-doc/html/ges-1.0/GESProject.html#ges-project-new">ges_project_new</a></span> <span class="gtkdoc opt">(</span><span class="string">&quot;file:///path/to/a/valid/project/uri&quot;</span><span class="gtkdoc opt">);</span>
 
-<span class="comment">// Here you can connect to the various signal to get more infos about</span>
-<span class="comment">// what is happening and recover from errors if possible</span>
-<span class="symbol">...</span>
+<span class="gtkdoc slc">// Here you can connect to the various signal to get more infos about</span>
+<span class="gtkdoc slc">// what is happening and recover from errors if possible</span>
+<span class="gtkdoc opt">...</span>
 
-<span class="normal">timeline </span><span class="symbol">=</span><span class="normal"> </span><span class="function"><a href="../ges-1.0/GESAsset.html#ges-asset-extract">ges_asset_extract</a></span><span class="normal"> </span><span class="symbol">(</span><span class="function">GES_ASSET</span><span class="normal"> </span><span class="symbol">(</span><span class="normal">project</span><span class="symbol">));</span></pre></td>
+timeline <span class="gtkdoc opt">=</span> <span class="function"><a href="/usr/share/gtk-doc/html/ges-1.0/GESAsset.html#ges-asset-extract">ges_asset_extract</a></span> <span class="gtkdoc opt">(</span><span class="function">GES_ASSET</span> <span class="gtkdoc opt">(</span>project<span class="gtkdoc opt">));</span></pre></td>
       </tr>
     </tbody>
   </table>
@@ -869,7 +869,7 @@ user_function (<a class="link" href="GESProject.html" title="GESProject"><span c
                <a href="https://developer.gnome.org/glib/unstable/glib-Basic-Types.html#gpointer"><span class="type">gpointer</span></a>    user_data)</pre>
 <p>Informs you that a <a class="link" href="GESAsset.html" title="GESAsset"><span class="type">GESAsset</span></a> could not be created. In case of
 missing GStreamer plugins, the error will be set to <a href="http://gstreamer.freedesktop.org/data/doc/gstreamer/head/gstreamer/html/gstreamer-GstGError.html#GST-CORE-ERROR:CAPS"><span class="type">GST_CORE_ERROR</span></a>
-<span class="type">GST_CORE_ERROR_MISSING_PLUGIN</span></p>
+<a href="http://gstreamer.freedesktop.org/data/doc/gstreamer/head/gstreamer/html/gstreamer-GstGError.html#GST-CORE-ERROR-MISSING-PLUGIN:CAPS"><span class="type">GST_CORE_ERROR_MISSING_PLUGIN</span></a></p>
 <div class="refsect3">
 <a name="id-1.9.6.14.4.5"></a><h4>Parameters</h4>
 <div class="informaltable"><table width="100%" border="0">
@@ -975,21 +975,21 @@ user_function (<a class="link" href="GESProject.html" title="GESProject"><span c
 13
 14
 15</pre></td>
-        <td class="listing_code"><pre class="programlisting"><span class="keyword">static</span><span class="normal"> <a href="https://developer.gnome.org/glib/unstable/glib-Basic-Types.html#gchar">gchar</a></span>
-<span class="function">source_moved_cb</span><span class="normal"> </span><span class="symbol">(</span><span class="usertype">GESProject</span><span class="normal"> </span><span class="symbol">*</span><span class="normal">project</span><span class="symbol">,</span><span class="normal"> </span><span class="usertype">GError</span><span class="normal"> </span><span class="symbol">*</span><span class="normal">error</span><span class="symbol">,</span><span class="normal"> </span><span class="usertype">GESAsset</span><span class="normal"> </span><span class="symbol">*</span><span class="normal">asset_with_error</span><span class="symbol">)</span>
-<span class="cbracket">{</span>
-<span class="normal">  </span><span class="keyword">return</span><span class="normal"> </span><span class="function"><a href="https://developer.gnome.org/glib/unstable/glib-String-Utility-Functions.html#g-strdup">g_strdup</a></span><span class="normal"> </span><span class="symbol">(</span><span class="string">"file:///the/new/uri.ogg"</span><span class="symbol">);</span>
-<span class="cbracket">}</span>
+        <td class="listing_code"><pre class="programlisting"><span class="gtkdoc kwb">static</span> gchar
+<span class="function">source_moved_cb</span> <span class="gtkdoc opt">(</span>GESProject <span class="gtkdoc opt">*</span>project<span class="gtkdoc opt">,</span> GError <span class="gtkdoc opt">*</span>error<span class="gtkdoc opt">,</span> GESAsset <span class="gtkdoc opt">*</span>asset_with_error<span class="gtkdoc opt">)</span>
+<span class="gtkdoc opt">{</span>
+  <span class="keyword">return</span> <span class="function"><a href="https://developer.gnome.org/glib/unstable/glib-String-Utility-Functions.html#g-strdup">g_strdup</a></span> <span class="gtkdoc opt">(</span><span class="string">&quot;file:///the/new/uri.ogg&quot;</span><span class="gtkdoc opt">);</span>
+<span class="gtkdoc opt">}</span>
 
-<span class="keyword">static</span><span class="normal"> </span><span class="type">int</span>
-<span class="function">main</span><span class="normal"> </span><span class="symbol">(</span><span class="type">int</span><span class="normal"> argc</span><span class="symbol">,</span><span class="normal"> <a href="https://developer.gnome.org/glib/unstable/glib-Basic-Types.html#gchar">gchar</a> </span><span class="symbol">**</span><span class="normal"> argv</span><span class="symbol">)</span>
-<span class="cbracket">{</span>
-<span class="normal">  </span><span class="usertype">GESTimeline</span><span class="normal"> </span><span class="symbol">*</span><span class="normal">timeline</span><span class="symbol">;</span>
-<span class="normal">  </span><span class="usertype">GESProject</span><span class="normal"> </span><span class="symbol">*</span><span class="normal">project </span><span class="symbol">=</span><span class="normal"> </span><span class="function"><a href="../ges-1.0/GESProject.html#ges-project-new">ges_project_new</a></span><span class="normal"> </span><span class="symbol">(</span><span class="string">"file:///some/uri.xges"</span><span class="symbol">);</span>
+<span class="gtkdoc kwb">static int</span>
+<span class="function">main</span> <span class="gtkdoc opt">(</span><span class="gtkdoc kwb">int</span> argc<span class="gtkdoc opt">,</span> gchar <span class="gtkdoc opt">**</span> argv<span class="gtkdoc opt">)</span>
+<span class="gtkdoc opt">{</span>
+  GESTimeline <span class="gtkdoc opt">*</span>timeline<span class="gtkdoc opt">;</span>
+  GESProject <span class="gtkdoc opt">*</span>project <span class="gtkdoc opt">=</span> <span class="function"><a href="/usr/share/gtk-doc/html/ges-1.0/GESProject.html#ges-project-new">ges_project_new</a></span> <span class="gtkdoc opt">(</span><span class="string">&quot;file:///some/uri.xges&quot;</span><span class="gtkdoc opt">);</span>
 
-<span class="normal">  </span><span class="function"><a href="https://developer.gnome.org/gobject/unstable/gobject-Signals.html#g-signal-connect">g_signal_connect</a></span><span class="normal"> </span><span class="symbol">(</span><span class="normal">project</span><span class="symbol">,</span><span class="normal"> </span><span class="string">"missing-uri"</span><span class="symbol">,</span><span class="normal"> source_moved_cb</span><span class="symbol">,</span><span class="normal"> <a href="https://developer.gnome.org/glib/unstable/glib-Standard-Macros.html#NULL:CAPS">NULL</a></span><span class="symbol">);</span>
-<span class="normal">  timeline </span><span class="symbol">=</span><span class="normal"> </span><span class="function"><a href="../ges-1.0/GESAsset.html#ges-asset-extract">ges_asset_extract</a></span><span class="normal"> </span><span class="symbol">(</span><span class="function">GES_ASSET</span><span class="normal"> </span><span class="symbol">(</span><span class="normal">project</span><span class="symbol">));</span>
-<span class="cbracket">}</span></pre></td>
+  <span class="function"><a href="https://developer.gnome.org/gobject/unstable/gobject-Signals.html#g-signal-connect">g_signal_connect</a></span> <span class="gtkdoc opt">(</span>project<span class="gtkdoc opt">,</span> <span class="string">&quot;missing-uri&quot;</span><span class="gtkdoc opt">,</span> source_moved_cb<span class="gtkdoc opt">,</span> NULL<span class="gtkdoc opt">);</span>
+  timeline <span class="gtkdoc opt">=</span> <span class="function"><a href="/usr/share/gtk-doc/html/ges-1.0/GESAsset.html#ges-asset-extract">ges_asset_extract</a></span> <span class="gtkdoc opt">(</span><span class="function">GES_ASSET</span> <span class="gtkdoc opt">(</span>project<span class="gtkdoc opt">));</span>
+<span class="gtkdoc opt">}</span></pre></td>
       </tr>
     </tbody>
   </table>
