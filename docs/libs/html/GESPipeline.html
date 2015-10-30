@@ -2,9 +2,9 @@
 <html>
 <head>
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-<title>GESPipeline: GStreamer Editing Services 1.6.0 Reference Manual</title>
+<title>GESPipeline: GStreamer Editing Services 1.6.1 Reference Manual</title>
 <meta name="generator" content="DocBook XSL Stylesheets V1.78.1">
-<link rel="home" href="index.html" title="GStreamer Editing Services 1.6.0 Reference Manual">
+<link rel="home" href="index.html" title="GStreamer Editing Services 1.6.1 Reference Manual">
 <link rel="up" href="ch05.html" title="Convenience classes">
 <link rel="prev" href="ch05.html" title="Convenience classes">
 <link rel="next" href="ch06.html" title="Serialization Classes">
@@ -293,7 +293,7 @@ ges_pipeline_set_mode (<em class="parameter"><code><a class="link" href="GESPipe
 . The default mode when
 creating a <a class="link" href="GESPipeline.html" title="GESPipeline"><span class="type">GESPipeline</span></a> is <a class="link" href="ges-GES-Enums.html#GES-PIPELINE-MODE-PREVIEW:CAPS"><span class="type">GES_PIPELINE_MODE_PREVIEW</span></a>.</p>
 <p>Note: The <em class="parameter"><code>pipeline</code></em>
- will be set to <span class="type">GST_STATE_NULL</span> during this call due to
+ will be set to <a href="http://gstreamer.freedesktop.org/data/doc/gstreamer/head/gstreamer/html/GstElement.html#GST-STATE-NULL:CAPS"><span class="type">GST_STATE_NULL</span></a> during this call due to
 the internal changes that happen. The caller will therefore have to 
 set the <em class="parameter"><code>pipeline</code></em>
  to the requested state after calling this method.</p>
@@ -449,7 +449,7 @@ the <a class="link" href="GESPipeline.html" title="GESPipeline"><span class="typ
 <tbody>
 <tr>
 <td class="parameter_name"><p>self</p></td>
-<td class="parameter_description"><p>a <a class="link" href="GESPipeline.html" title="GESPipeline"><span class="type">GESPipeline</span></a> in <code class="literal">GST_STATE_NULL</code></p></td>
+<td class="parameter_description"><p>a <a class="link" href="GESPipeline.html" title="GESPipeline"><span class="type">GESPipeline</span></a> in <a href="http://gstreamer.freedesktop.org/data/doc/gstreamer/head/gstreamer/html/GstElement.html#GST-STATE-NULL:CAPS"><code class="literal">GST_STATE_NULL</code></a></p></td>
 <td class="parameter_annotations"> </td>
 </tr>
 <tr>
@@ -480,7 +480,7 @@ the <a class="link" href="GESPipeline.html" title="GESPipeline"><span class="typ
 <tbody>
 <tr>
 <td class="parameter_name"><p>self</p></td>
-<td class="parameter_description"><p>a <a class="link" href="GESPipeline.html" title="GESPipeline"><span class="type">GESPipeline</span></a> in <code class="literal">GST_STATE_NULL</code></p></td>
+<td class="parameter_description"><p>a <a class="link" href="GESPipeline.html" title="GESPipeline"><span class="type">GESPipeline</span></a> in <a href="http://gstreamer.freedesktop.org/data/doc/gstreamer/head/gstreamer/html/GstElement.html#GST-STATE-NULL:CAPS"><code class="literal">GST_STATE_NULL</code></a></p></td>
 <td class="parameter_annotations"> </td>
 </tr>
 <tr>
@@ -539,7 +539,7 @@ associated with the buffer.</p>
 <tbody>
 <tr>
 <td class="parameter_name"><p>self</p></td>
-<td class="parameter_description"><p>a <a class="link" href="GESPipeline.html" title="GESPipeline"><span class="type">GESPipeline</span></a> in <code class="literal">GST_STATE_PLAYING</code> or <code class="literal">GST_STATE_PAUSED</code></p></td>
+<td class="parameter_description"><p>a <a class="link" href="GESPipeline.html" title="GESPipeline"><span class="type">GESPipeline</span></a> in <a href="http://gstreamer.freedesktop.org/data/doc/gstreamer/head/gstreamer/html/GstElement.html#GST-STATE-PLAYING:CAPS"><code class="literal">GST_STATE_PLAYING</code></a> or <a href="http://gstreamer.freedesktop.org/data/doc/gstreamer/head/gstreamer/html/GstElement.html#GST-STATE-PAUSED:CAPS"><code class="literal">GST_STATE_PAUSED</code></a></p></td>
 <td class="parameter_annotations"> </td>
 </tr>
 <tr>
@@ -583,7 +583,7 @@ with the buffer.</p>
 <tbody>
 <tr>
 <td class="parameter_name"><p>self</p></td>
-<td class="parameter_description"><p>a <a class="link" href="GESPipeline.html" title="GESPipeline"><span class="type">GESPipeline</span></a> in <code class="literal">GST_STATE_PLAYING</code> or <code class="literal">GST_STATE_PAUSED</code></p></td>
+<td class="parameter_description"><p>a <a class="link" href="GESPipeline.html" title="GESPipeline"><span class="type">GESPipeline</span></a> in <a href="http://gstreamer.freedesktop.org/data/doc/gstreamer/head/gstreamer/html/GstElement.html#GST-STATE-PLAYING:CAPS"><code class="literal">GST_STATE_PLAYING</code></a> or <a href="http://gstreamer.freedesktop.org/data/doc/gstreamer/head/gstreamer/html/GstElement.html#GST-STATE-PAUSED:CAPS"><code class="literal">GST_STATE_PAUSED</code></a></p></td>
 <td class="parameter_annotations"> </td>
 </tr>
 <tr>
@@ -628,7 +628,7 @@ ges_pipeline_save_thumbnail (<em class="parameter"><code><a class="link" href="G
 <tbody>
 <tr>
 <td class="parameter_name"><p>self</p></td>
-<td class="parameter_description"><p>a <a class="link" href="GESPipeline.html" title="GESPipeline"><span class="type">GESPipeline</span></a> in <code class="literal">GST_STATE_PLAYING</code> or <code class="literal">GST_STATE_PAUSED</code></p></td>
+<td class="parameter_description"><p>a <a class="link" href="GESPipeline.html" title="GESPipeline"><span class="type">GESPipeline</span></a> in <a href="http://gstreamer.freedesktop.org/data/doc/gstreamer/head/gstreamer/html/GstElement.html#GST-STATE-PLAYING:CAPS"><code class="literal">GST_STATE_PLAYING</code></a> or <a href="http://gstreamer.freedesktop.org/data/doc/gstreamer/head/gstreamer/html/GstElement.html#GST-STATE-PAUSED:CAPS"><code class="literal">GST_STATE_PAUSED</code></a></p></td>
 <td class="parameter_annotations"> </td>
 </tr>
 <tr>
