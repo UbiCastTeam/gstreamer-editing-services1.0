@@ -1,4 +1,4 @@
-DISTCHECK_CONFIGURE_FLAGS=--enable-gtk-doc
+DISTCHECK_CONFIGURE_FLAGS=--enable-gtk-doc --with-bash-completion-dir=no
 
 SUBDIRS = ges tests tools common m4 pkgconfig docs bindings plugins
 
@@ -10,7 +10,7 @@ DIST_SUBDIRS = $(SUBDIRS)
 EXTRA_DIST = \
 	gst-editing-services.spec depcomp \
 	AUTHORS COPYING NEWS README RELEASE \
-	ChangeLog autogen.sh
+	ChangeLog autogen.sh gst-editing-services.doap
 
 DISTCLEANFILES = _stdint.h
 

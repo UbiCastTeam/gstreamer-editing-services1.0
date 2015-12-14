@@ -2,9 +2,9 @@
 <html>
 <head>
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-<title>GESMetaContainer: GStreamer Editing Services 1.6.1 Reference Manual</title>
+<title>GESMetaContainer: GStreamer Editing Services 1.6.2 Reference Manual</title>
 <meta name="generator" content="DocBook XSL Stylesheets V1.78.1">
-<link rel="home" href="index.html" title="GStreamer Editing Services 1.6.1 Reference Manual">
+<link rel="home" href="index.html" title="GStreamer Editing Services 1.6.2 Reference Manual">
 <link rel="up" href="ch07.html" title="Interfaces">
 <link rel="prev" href="ch07.html" title="Interfaces">
 <link rel="next" href="ges-GESExtractableInterface.html" title="GESExtractableInterface">
@@ -752,7 +752,7 @@ can not be found. </p></td>
 <pre class="programlisting"><a href="https://developer.gnome.org/glib/unstable/glib-Basic-Types.html#gboolean"><span class="returnvalue">gboolean</span></a>
 ges_meta_container_get_int64 (<em class="parameter"><code><a class="link" href="GESMetaContainer.html" title="GESMetaContainer"><span class="type">GESMetaContainer</span></a> *container</code></em>,
                               <em class="parameter"><code>const <a href="https://developer.gnome.org/glib/unstable/glib-Basic-Types.html#gchar"><span class="type">gchar</span></a> *meta_item</code></em>,
-                              <em class="parameter"><code><span class="type">gint64</span> *dest</code></em>);</pre>
+                              <em class="parameter"><code><a href="https://developer.gnome.org/glib/unstable/glib-Basic-Types.html#gint64"><span class="type">gint64</span></a> *dest</code></em>);</pre>
 <div class="refsect3">
 <a name="id-1.8.2.11.11.4"></a><h4>Parameters</h4>
 <div class="informaltable"><table width="100%" border="0">
@@ -857,7 +857,7 @@ can not be found. </p></td>
 <pre class="programlisting"><a href="https://developer.gnome.org/glib/unstable/glib-Basic-Types.html#gboolean"><span class="returnvalue">gboolean</span></a>
 ges_meta_container_get_uint64 (<em class="parameter"><code><a class="link" href="GESMetaContainer.html" title="GESMetaContainer"><span class="type">GESMetaContainer</span></a> *container</code></em>,
                                <em class="parameter"><code>const <a href="https://developer.gnome.org/glib/unstable/glib-Basic-Types.html#gchar"><span class="type">gchar</span></a> *meta_item</code></em>,
-                               <em class="parameter"><code><span class="type">guint64</span> *dest</code></em>);</pre>
+                               <em class="parameter"><code><a href="https://developer.gnome.org/glib/unstable/glib-Basic-Types.html#guint64"><span class="type">guint64</span></a> *dest</code></em>);</pre>
 <div class="refsect3">
 <a name="id-1.8.2.11.14.4"></a><h4>Parameters</h4>
 <div class="informaltable"><table width="100%" border="0">
@@ -1116,7 +1116,7 @@ ges_meta_container_set_int (<em class="parameter"><code><a class="link" href="GE
 <pre class="programlisting"><a href="https://developer.gnome.org/glib/unstable/glib-Basic-Types.html#gboolean"><span class="returnvalue">gboolean</span></a>
 ges_meta_container_set_int64 (<em class="parameter"><code><a class="link" href="GESMetaContainer.html" title="GESMetaContainer"><span class="type">GESMetaContainer</span></a> *container</code></em>,
                               <em class="parameter"><code>const <a href="https://developer.gnome.org/glib/unstable/glib-Basic-Types.html#gchar"><span class="type">gchar</span></a> *meta_item</code></em>,
-                              <em class="parameter"><code><span class="type">gint64</span> value</code></em>);</pre>
+                              <em class="parameter"><code><a href="https://developer.gnome.org/glib/unstable/glib-Basic-Types.html#gint64"><span class="type">gint64</span></a> value</code></em>);</pre>
 <p>Sets the value of a given meta item</p>
 <p>Return: <a href="https://developer.gnome.org/glib/unstable/glib-Standard-Macros.html#TRUE:CAPS"><code class="literal">TRUE</code></a> if the meta could be added, <a href="https://developer.gnome.org/glib/unstable/glib-Standard-Macros.html#FALSE:CAPS"><code class="literal">FALSE</code></a> otherwize</p>
 <div class="refsect3">
@@ -1227,7 +1227,7 @@ ges_meta_container_set_uint (<em class="parameter"><code><a class="link" href="G
 <pre class="programlisting"><a href="https://developer.gnome.org/glib/unstable/glib-Basic-Types.html#gboolean"><span class="returnvalue">gboolean</span></a>
 ges_meta_container_set_uint64 (<em class="parameter"><code><a class="link" href="GESMetaContainer.html" title="GESMetaContainer"><span class="type">GESMetaContainer</span></a> *container</code></em>,
                                <em class="parameter"><code>const <a href="https://developer.gnome.org/glib/unstable/glib-Basic-Types.html#gchar"><span class="type">gchar</span></a> *meta_item</code></em>,
-                               <em class="parameter"><code><span class="type">guint64</span> value</code></em>);</pre>
+                               <em class="parameter"><code><a href="https://developer.gnome.org/glib/unstable/glib-Basic-Types.html#guint64"><span class="type">guint64</span></a> value</code></em>);</pre>
 <p>Sets the value of a given meta item</p>
 <p>Return: <a href="https://developer.gnome.org/glib/unstable/glib-Standard-Macros.html#TRUE:CAPS"><code class="literal">TRUE</code></a> if the meta could be added, <a href="https://developer.gnome.org/glib/unstable/glib-Standard-Macros.html#FALSE:CAPS"><code class="literal">FALSE</code></a> otherwize</p>
 <div class="refsect3">
@@ -1407,7 +1407,7 @@ ges_meta_container_register_meta_int64
                                (<em class="parameter"><code><a class="link" href="GESMetaContainer.html" title="GESMetaContainer"><span class="type">GESMetaContainer</span></a> *container</code></em>,
                                 <em class="parameter"><code><a class="link" href="ges-GES-Enums.html#GESMetaFlag" title="enum GESMetaFlag"><span class="type">GESMetaFlag</span></a> flags</code></em>,
                                 <em class="parameter"><code>const <a href="https://developer.gnome.org/glib/unstable/glib-Basic-Types.html#gchar"><span class="type">gchar</span></a> *meta_item</code></em>,
-                                <em class="parameter"><code><span class="type">gint64</span> value</code></em>);</pre>
+                                <em class="parameter"><code><a href="https://developer.gnome.org/glib/unstable/glib-Basic-Types.html#gint64"><span class="type">gint64</span></a> value</code></em>);</pre>
 <p>Sets a static meta on <em class="parameter"><code>container</code></em>
 . This method lets you define static
 metadatas, which means that the type of the registered will be the only
@@ -1455,7 +1455,7 @@ ges_meta_container_register_meta_uint64
                                (<em class="parameter"><code><a class="link" href="GESMetaContainer.html" title="GESMetaContainer"><span class="type">GESMetaContainer</span></a> *container</code></em>,
                                 <em class="parameter"><code><a class="link" href="ges-GES-Enums.html#GESMetaFlag" title="enum GESMetaFlag"><span class="type">GESMetaFlag</span></a> flags</code></em>,
                                 <em class="parameter"><code>const <a href="https://developer.gnome.org/glib/unstable/glib-Basic-Types.html#gchar"><span class="type">gchar</span></a> *meta_item</code></em>,
-                                <em class="parameter"><code><span class="type">guint64</span> value</code></em>);</pre>
+                                <em class="parameter"><code><a href="https://developer.gnome.org/glib/unstable/glib-Basic-Types.html#guint64"><span class="type">guint64</span></a> value</code></em>);</pre>
 <p>Sets a static meta on <em class="parameter"><code>container</code></em>
 . This method lets you define static
 metadatas, which means that the type of the registered will be the only
