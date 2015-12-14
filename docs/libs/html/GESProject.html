@@ -2,9 +2,9 @@
 <html>
 <head>
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-<title>GESProject: GStreamer Editing Services 1.6.1 Reference Manual</title>
+<title>GESProject: GStreamer Editing Services 1.6.2 Reference Manual</title>
 <meta name="generator" content="DocBook XSL Stylesheets V1.78.1">
-<link rel="home" href="index.html" title="GStreamer Editing Services 1.6.1 Reference Manual">
+<link rel="home" href="index.html" title="GStreamer Editing Services 1.6.2 Reference Manual">
 <link rel="up" href="ch08.html" title="Assets">
 <link rel="prev" href="GESUriSourceAsset.html" title="GESUriSourceAsset">
 <link rel="next" href="ch09.html" title="Tracks">
@@ -257,13 +257,13 @@ means that you can extract <a class="link" href="GESTimeline.html" title="GESTim
         <td class="listing_code"><pre class="programlisting">GESProject <span class="gtkdoc opt">*</span>project<span class="gtkdoc opt">;</span>
 GESTimeline <span class="gtkdoc opt">*</span>timeline<span class="gtkdoc opt">;</span>
 
-project <span class="gtkdoc opt">=</span> <span class="function"><a href="/usr/share/gtk-doc/html/ges-1.0/GESProject.html#ges-project-new">ges_project_new</a></span> <span class="gtkdoc opt">(</span><span class="string">&quot;file:///path/to/a/valid/project/uri&quot;</span><span class="gtkdoc opt">);</span>
+project <span class="gtkdoc opt">=</span> <span class="function"><a href="../ges-1.0/GESProject.html#ges-project-new">ges_project_new</a></span> <span class="gtkdoc opt">(</span><span class="string">&quot;file:///path/to/a/valid/project/uri&quot;</span><span class="gtkdoc opt">);</span>
 
 <span class="gtkdoc slc">// Here you can connect to the various signal to get more infos about</span>
 <span class="gtkdoc slc">// what is happening and recover from errors if possible</span>
 <span class="gtkdoc opt">...</span>
 
-timeline <span class="gtkdoc opt">=</span> <span class="function"><a href="/usr/share/gtk-doc/html/ges-1.0/GESAsset.html#ges-asset-extract">ges_asset_extract</a></span> <span class="gtkdoc opt">(</span><span class="function">GES_ASSET</span> <span class="gtkdoc opt">(</span>project<span class="gtkdoc opt">));</span></pre></td>
+timeline <span class="gtkdoc opt">=</span> <span class="function"><a href="../ges-1.0/GESAsset.html#ges-asset-extract">ges_asset_extract</a></span> <span class="gtkdoc opt">(</span><span class="function">GES_ASSET</span> <span class="gtkdoc opt">(</span>project<span class="gtkdoc opt">));</span></pre></td>
       </tr>
     </tbody>
   </table>
@@ -985,10 +985,10 @@ user_function (<a class="link" href="GESProject.html" title="GESProject"><span c
 <span class="function">main</span> <span class="gtkdoc opt">(</span><span class="gtkdoc kwb">int</span> argc<span class="gtkdoc opt">,</span> gchar <span class="gtkdoc opt">**</span> argv<span class="gtkdoc opt">)</span>
 <span class="gtkdoc opt">{</span>
   GESTimeline <span class="gtkdoc opt">*</span>timeline<span class="gtkdoc opt">;</span>
-  GESProject <span class="gtkdoc opt">*</span>project <span class="gtkdoc opt">=</span> <span class="function"><a href="/usr/share/gtk-doc/html/ges-1.0/GESProject.html#ges-project-new">ges_project_new</a></span> <span class="gtkdoc opt">(</span><span class="string">&quot;file:///some/uri.xges&quot;</span><span class="gtkdoc opt">);</span>
+  GESProject <span class="gtkdoc opt">*</span>project <span class="gtkdoc opt">=</span> <span class="function"><a href="../ges-1.0/GESProject.html#ges-project-new">ges_project_new</a></span> <span class="gtkdoc opt">(</span><span class="string">&quot;file:///some/uri.xges&quot;</span><span class="gtkdoc opt">);</span>
 
   <span class="function"><a href="https://developer.gnome.org/gobject/unstable/gobject-Signals.html#g-signal-connect">g_signal_connect</a></span> <span class="gtkdoc opt">(</span>project<span class="gtkdoc opt">,</span> <span class="string">&quot;missing-uri&quot;</span><span class="gtkdoc opt">,</span> source_moved_cb<span class="gtkdoc opt">,</span> NULL<span class="gtkdoc opt">);</span>
-  timeline <span class="gtkdoc opt">=</span> <span class="function"><a href="/usr/share/gtk-doc/html/ges-1.0/GESAsset.html#ges-asset-extract">ges_asset_extract</a></span> <span class="gtkdoc opt">(</span><span class="function">GES_ASSET</span> <span class="gtkdoc opt">(</span>project<span class="gtkdoc opt">));</span>
+  timeline <span class="gtkdoc opt">=</span> <span class="function"><a href="../ges-1.0/GESAsset.html#ges-asset-extract">ges_asset_extract</a></span> <span class="gtkdoc opt">(</span><span class="function">GES_ASSET</span> <span class="gtkdoc opt">(</span>project<span class="gtkdoc opt">));</span>
 <span class="gtkdoc opt">}</span></pre></td>
       </tr>
     </tbody>
