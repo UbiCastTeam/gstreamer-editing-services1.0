@@ -90,13 +90,14 @@ POST_UNINSTALL = :
 build_triplet = @build@
 host_triplet = @host@
 target_triplet = @target@
-check_PROGRAMS = ges/backgroundsource$(EXEEXT) ges/basic$(EXEEXT) \
-	ges/layer$(EXEEXT) ges/effects$(EXEEXT) ges/uriclip$(EXEEXT) \
-	ges/clip$(EXEEXT) ges/timelineedition$(EXEEXT) \
-	ges/titles$(EXEEXT) ges/transition$(EXEEXT) \
-	ges/overlays$(EXEEXT) ges/text_properties$(EXEEXT) \
-	ges/mixers$(EXEEXT) ges/group$(EXEEXT) ges/project$(EXEEXT) \
-	ges/track$(EXEEXT) nle/simple$(EXEEXT) nle/complex$(EXEEXT) \
+check_PROGRAMS = ges/asset$(EXEEXT) ges/backgroundsource$(EXEEXT) \
+	ges/basic$(EXEEXT) ges/layer$(EXEEXT) ges/effects$(EXEEXT) \
+	ges/uriclip$(EXEEXT) ges/clip$(EXEEXT) \
+	ges/timelineedition$(EXEEXT) ges/titles$(EXEEXT) \
+	ges/transition$(EXEEXT) ges/overlays$(EXEEXT) \
+	ges/text_properties$(EXEEXT) ges/mixers$(EXEEXT) \
+	ges/group$(EXEEXT) ges/project$(EXEEXT) ges/track$(EXEEXT) \
+	nle/simple$(EXEEXT) nle/complex$(EXEEXT) \
 	nle/nleoperation$(EXEEXT) nle/nlecomposition$(EXEEXT)
 subdir = tests/check
 ACLOCAL_M4 = $(top_srcdir)/aclocal.m4
@@ -149,6 +150,10 @@ libtestutils_la_LINK = $(LIBTOOL) $(AM_V_lt) --tag=CC \
 	$(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=link $(CCLD) \
 	$(libtestutils_la_CFLAGS) $(CFLAGS) $(AM_LDFLAGS) $(LDFLAGS) \
 	-o $@
+ges_asset_SOURCES = ges/asset.c
+ges_asset_OBJECTS = ges/asset.$(OBJEXT)
+ges_asset_LDADD = $(LDADD)
+ges_asset_DEPENDENCIES = $(am__DEPENDENCIES_2) libtestutils.la
 ges_backgroundsource_SOURCES = ges/backgroundsource.c
 ges_backgroundsource_OBJECTS = ges/backgroundsource.$(OBJEXT)
 ges_backgroundsource_LDADD = $(LDADD)
@@ -263,18 +268,20 @@ AM_V_CCLD = $(am__v_CCLD_@AM_V@)
 am__v_CCLD_ = $(am__v_CCLD_@AM_DEFAULT_V@)
 am__v_CCLD_0 = @echo "  CCLD    " $@;
 am__v_CCLD_1 = 
-SOURCES = $(libtestutils_la_SOURCES) ges/backgroundsource.c \
-	ges/basic.c ges/clip.c ges/effects.c ges/group.c ges/layer.c \
-	ges/mixers.c ges/overlays.c ges/project.c \
-	ges/text_properties.c ges/timelineedition.c ges/titles.c \
-	ges/track.c ges/transition.c ges/uriclip.c nle/complex.c \
-	nle/nlecomposition.c nle/nleoperation.c nle/simple.c
-DIST_SOURCES = $(libtestutils_la_SOURCES) ges/backgroundsource.c \
-	ges/basic.c ges/clip.c ges/effects.c ges/group.c ges/layer.c \
-	ges/mixers.c ges/overlays.c ges/project.c \
-	ges/text_properties.c ges/timelineedition.c ges/titles.c \
-	ges/track.c ges/transition.c ges/uriclip.c nle/complex.c \
-	nle/nlecomposition.c nle/nleoperation.c nle/simple.c
+SOURCES = $(libtestutils_la_SOURCES) ges/asset.c \
+	ges/backgroundsource.c ges/basic.c ges/clip.c ges/effects.c \
+	ges/group.c ges/layer.c ges/mixers.c ges/overlays.c \
+	ges/project.c ges/text_properties.c ges/timelineedition.c \
+	ges/titles.c ges/track.c ges/transition.c ges/uriclip.c \
+	nle/complex.c nle/nlecomposition.c nle/nleoperation.c \
+	nle/simple.c
+DIST_SOURCES = $(libtestutils_la_SOURCES) ges/asset.c \
+	ges/backgroundsource.c ges/basic.c ges/clip.c ges/effects.c \
+	ges/group.c ges/layer.c ges/mixers.c ges/overlays.c \
+	ges/project.c ges/text_properties.c ges/timelineedition.c \
+	ges/titles.c ges/track.c ges/transition.c ges/uriclip.c \
+	nle/complex.c nle/nlecomposition.c nle/nleoperation.c \
+	nle/simple.c
 am__can_run_installinfo = \
   case $$AM_UPDATE_INFO_DIR in \
     n|no|NO) false;; \
@@ -898,6 +905,11 @@ clean-checkPROGRAMS:
 	list=`for p in $$list; do echo "$$p"; done | sed 's/$(EXEEXT)$$//'`; \
 	echo " rm -f" $$list; \
 	rm -f $$list
+ges/asset.$(OBJEXT): ges/$(am__dirstamp) ges/$(DEPDIR)/$(am__dirstamp)
+
+ges/asset$(EXEEXT): $(ges_asset_OBJECTS) $(ges_asset_DEPENDENCIES) $(EXTRA_ges_asset_DEPENDENCIES) ges/$(am__dirstamp)
+	@rm -f ges/asset$(EXEEXT)
+	$(AM_V_CCLD)$(LINK) $(ges_asset_OBJECTS) $(ges_asset_LDADD) $(LIBS)
 ges/backgroundsource.$(OBJEXT): ges/$(am__dirstamp) \
 	ges/$(DEPDIR)/$(am__dirstamp)
 
@@ -1018,6 +1030,7 @@ mostlyclean-compile:
 distclean-compile:
 	-rm -f *.tab.c
 
+@AMDEP_TRUE@@am__include@ @am__quote@ges/$(DEPDIR)/asset.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@ges/$(DEPDIR)/backgroundsource.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@ges/$(DEPDIR)/basic.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@ges/$(DEPDIR)/clip.Po@am__quote@
@@ -1279,6 +1292,13 @@ recheck: all $(check_PROGRAMS)
 	        am__force_recheck=am--force-recheck \
 	        TEST_LOGS="$$log_list"; \
 	exit $$?
+ges/asset.log: ges/asset$(EXEEXT)
+	@p='ges/asset$(EXEEXT)'; \
+	b='ges/asset'; \
+	$(am__check_pre) $(LOG_DRIVER) --test-name "$$f" \
+	--log-file $$b.log --trs-file $$b.trs \
+	$(am__common_driver_flags) $(AM_LOG_DRIVER_FLAGS) $(LOG_DRIVER_FLAGS) -- $(LOG_COMPILE) \
+	"$$tst" $(AM_TESTS_FD_REDIRECT)
 ges/backgroundsource.log: ges/backgroundsource$(EXEEXT)
 	@p='ges/backgroundsource$(EXEEXT)'; \
 	b='ges/backgroundsource'; \
@@ -1648,7 +1668,7 @@ LOOPS ?= 10
 	--show-possibly-lost=no                                 \
 	--leak-resolution=high --num-callers=20			\
 	./$* 2>&1 | tee $$valgrind_log ;			\
-	if grep "==" $$valgrind_log > /dev/null 2>&1; then	\
+	if grep "^==" $$valgrind_log > /dev/null 2>&1; then	\
 	    rm $$valgrind_log;					\
 	    exit 1;						\
 	fi ;							\

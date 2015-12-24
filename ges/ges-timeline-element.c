@@ -247,6 +247,9 @@ ges_timeline_element_dispose (GObject * object)
 {
   GESTimelineElement *self = GES_TIMELINE_ELEMENT (object);
 
+  if (self->priv->children_props)
+    g_hash_table_unref (self->priv->children_props);
+
   g_clear_object (&self->priv->copied_from);
 }
 
@@ -1146,7 +1149,8 @@ ges_timeline_element_get_toplevel_parent (GESTimelineElement * self)
 
   g_return_val_if_fail (GES_IS_TIMELINE_ELEMENT (self), NULL);
 
-  while (GES_TIMELINE_ELEMENT_PARENT (toplevel))
+  while (GES_TIMELINE_ELEMENT_PARENT (toplevel) &&
+      GES_TIMELINE_ELEMENT_PARENT (toplevel)->priv->serialize)
     toplevel = GES_TIMELINE_ELEMENT_PARENT (toplevel);
 
   return gst_object_ref (toplevel);

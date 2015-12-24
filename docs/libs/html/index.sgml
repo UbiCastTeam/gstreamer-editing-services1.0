@@ -529,7 +529,13 @@
 <ANCHOR id="ges-asset-request-async" href="ges-1.0/GESAsset.html#ges-asset-request-async">
 <ANCHOR id="ges-asset-request-finish" href="ges-1.0/GESAsset.html#ges-asset-request-finish">
 <ANCHOR id="ges-asset-extract" href="ges-1.0/GESAsset.html#ges-asset-extract">
+<ANCHOR id="ges-asset-get-error" href="ges-1.0/GESAsset.html#ges-asset-get-error">
 <ANCHOR id="ges-list-assets" href="ges-1.0/GESAsset.html#ges-list-assets">
+<ANCHOR id="ges-asset-set-proxy" href="ges-1.0/GESAsset.html#ges-asset-set-proxy">
+<ANCHOR id="ges-asset-list-proxies" href="ges-1.0/GESAsset.html#ges-asset-list-proxies">
+<ANCHOR id="ges-asset-get-proxy-target" href="ges-1.0/GESAsset.html#ges-asset-get-proxy-target">
+<ANCHOR id="ges-asset-get-proxy" href="ges-1.0/GESAsset.html#ges-asset-get-proxy">
+<ANCHOR id="ges-asset-needs-reload" href="ges-1.0/GESAsset.html#ges-asset-needs-reload">
 <ANCHOR id="GESAsset.other_details" href="ges-1.0/GESAsset.html#GESAsset.other_details">
 <ANCHOR id="GESAsset-struct" href="ges-1.0/GESAsset.html#GESAsset-struct">
 <ANCHOR id="GESUriClip" href="ges-1.0/GESUriClip.html">
@@ -1116,6 +1122,7 @@
 <ANCHOR id="GESProject--uri" href="ges-1.0/GESProject.html#GESProject--uri">
 <ANCHOR id="GESProject.signal-details" href="ges-1.0/GESProject.html#GESProject.signal-details">
 <ANCHOR id="GESProject-asset-added" href="ges-1.0/GESProject.html#GESProject-asset-added">
+<ANCHOR id="GESProject-asset-loading" href="ges-1.0/GESProject.html#GESProject-asset-loading">
 <ANCHOR id="GESProject-asset-removed" href="ges-1.0/GESProject.html#GESProject-asset-removed">
 <ANCHOR id="GESProject-error-loading-asset" href="ges-1.0/GESProject.html#GESProject-error-loading-asset">
 <ANCHOR id="GESProject-loaded" href="ges-1.0/GESProject.html#GESProject-loaded">

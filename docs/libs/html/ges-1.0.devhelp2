@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8" standalone="no"?>
-<book xmlns="http://www.devhelp.net/book" title="GStreamer Editing Services 1.6.2 Reference Manual" link="index.html" author="" name="ges-1.0" version="2" language="c">
+<book xmlns="http://www.devhelp.net/book" title="GStreamer Editing Services 1.7.1 Reference Manual" link="index.html" author="" name="ges-1.0" version="2" language="c">
   <chapters>
     <sub name="GStreamer Editing Services Overview" link="ch01.html">
       <sub name="Overview and architecture" link="ges-architecture.html"/>
@@ -297,7 +297,13 @@
     <keyword type="function" name="ges_asset_request_async ()" link="GESAsset.html#ges-asset-request-async"/>
     <keyword type="function" name="ges_asset_request_finish ()" link="GESAsset.html#ges-asset-request-finish"/>
     <keyword type="function" name="ges_asset_extract ()" link="GESAsset.html#ges-asset-extract"/>
+    <keyword type="function" name="ges_asset_get_error ()" link="GESAsset.html#ges-asset-get-error" since="1.8"/>
     <keyword type="function" name="ges_list_assets ()" link="GESAsset.html#ges-list-assets"/>
+    <keyword type="function" name="ges_asset_set_proxy ()" link="GESAsset.html#ges-asset-set-proxy"/>
+    <keyword type="function" name="ges_asset_list_proxies ()" link="GESAsset.html#ges-asset-list-proxies"/>
+    <keyword type="function" name="ges_asset_get_proxy_target ()" link="GESAsset.html#ges-asset-get-proxy-target"/>
+    <keyword type="function" name="ges_asset_get_proxy ()" link="GESAsset.html#ges-asset-get-proxy"/>
+    <keyword type="function" name="ges_asset_needs_reload ()" link="GESAsset.html#ges-asset-needs-reload"/>
     <keyword type="struct" name="GESAsset" link="GESAsset.html#GESAsset-struct"/>
     <keyword type="function" name="ges_uri_clip_new ()" link="GESUriClip.html#ges-uri-clip-new"/>
     <keyword type="function" name="ges_uri_clip_get_uri ()" link="GESUriClip.html#ges-uri-clip-get-uri"/>
@@ -581,6 +587,7 @@
     <keyword type="struct" name="GESProject" link="GESProject.html#GESProject-struct"/>
     <keyword type="property" name="The “uri” property" link="GESProject.html#GESProject--uri"/>
     <keyword type="signal" name="The “asset-added” signal" link="GESProject.html#GESProject-asset-added"/>
+    <keyword type="signal" name="The “asset-loading” signal" link="GESProject.html#GESProject-asset-loading"/>
     <keyword type="signal" name="The “asset-removed” signal" link="GESProject.html#GESProject-asset-removed"/>
     <keyword type="signal" name="The “error-loading-asset” signal" link="GESProject.html#GESProject-error-loading-asset"/>
     <keyword type="signal" name="The “loaded” signal" link="GESProject.html#GESProject-loaded"/>
