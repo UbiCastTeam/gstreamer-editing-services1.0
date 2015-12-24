@@ -87,11 +87,9 @@ gst_frame_positionner_update_properties (GstFramePositionner * pos,
   if (pos->track_width && pos->track_height) {
     caps =
         gst_caps_new_simple ("video/x-raw", "width", G_TYPE_INT,
-        pos->track_width, "height", G_TYPE_INT, pos->track_height,
-        "pixel-aspect-ratio", GST_TYPE_FRACTION, 1, 1, NULL);
+        pos->track_width, "height", G_TYPE_INT, pos->track_height, NULL);
   } else {
-    caps = gst_caps_new_simple ("video/x-raw",
-        "pixel-aspect-ratio", GST_TYPE_FRACTION, 1, 1, NULL);
+    caps = gst_caps_new_empty_simple ("video/x-raw");
   }
 
   if (pos->fps_n != -1)
@@ -109,7 +107,7 @@ gst_frame_positionner_update_properties (GstFramePositionner * pos,
     pos->height = pos->track_height;
   }
 
-  GST_DEBUG_OBJECT (pos, "setting caps : %s", gst_caps_to_string (caps));
+  GST_DEBUG_OBJECT (caps, "setting caps");
 
   g_object_set (pos->capsfilter, "caps", caps, NULL);
 

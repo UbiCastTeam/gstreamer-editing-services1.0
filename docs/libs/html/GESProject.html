@@ -2,9 +2,9 @@
 <html>
 <head>
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-<title>GESProject: GStreamer Editing Services 1.6.2 Reference Manual</title>
+<title>GESProject: GStreamer Editing Services 1.7.1 Reference Manual</title>
 <meta name="generator" content="DocBook XSL Stylesheets V1.78.1">
-<link rel="home" href="index.html" title="GStreamer Editing Services 1.6.2 Reference Manual">
+<link rel="home" href="index.html" title="GStreamer Editing Services 1.7.1 Reference Manual">
 <link rel="up" href="ch08.html" title="Assets">
 <link rel="prev" href="GESUriSourceAsset.html" title="GESUriSourceAsset">
 <link rel="next" href="ch09.html" title="Tracks">
@@ -181,6 +181,11 @@
 </tr>
 <tr>
 <td class="signal_type"><span class="returnvalue">void</span></td>
+<td class="signal_name"><a class="link" href="GESProject.html#GESProject-asset-loading" title="The “asset-loading” signal">asset-loading</a></td>
+<td class="signal_flags"><a href="https://developer.gnome.org/gobject/unstable/gobject-Signals.html#G-SIGNAL-RUN-LAST:CAPS">Run Last</a></td>
+</tr>
+<tr>
+<td class="signal_type"><span class="returnvalue">void</span></td>
 <td class="signal_name"><a class="link" href="GESProject.html#GESProject-asset-removed" title="The “asset-removed” signal">asset-removed</a></td>
 <td class="signal_flags"><a href="https://developer.gnome.org/gobject/unstable/gobject-Signals.html#G-SIGNAL-RUN-LAST:CAPS">Run Last</a></td>
 </tr>
@@ -257,13 +262,13 @@ means that you can extract <a class="link" href="GESTimeline.html" title="GESTim
         <td class="listing_code"><pre class="programlisting">GESProject <span class="gtkdoc opt">*</span>project<span class="gtkdoc opt">;</span>
 GESTimeline <span class="gtkdoc opt">*</span>timeline<span class="gtkdoc opt">;</span>
 
-project <span class="gtkdoc opt">=</span> <span class="function"><a href="../ges-1.0/GESProject.html#ges-project-new">ges_project_new</a></span> <span class="gtkdoc opt">(</span><span class="string">&quot;file:///path/to/a/valid/project/uri&quot;</span><span class="gtkdoc opt">);</span>
+project <span class="gtkdoc opt">=</span> <span class="function"><a href="/usr/share/gtk-doc/html/ges-1.0/GESProject.html#ges-project-new">ges_project_new</a></span> <span class="gtkdoc opt">(</span><span class="string">&quot;file:///path/to/a/valid/project/uri&quot;</span><span class="gtkdoc opt">);</span>
 
 <span class="gtkdoc slc">// Here you can connect to the various signal to get more infos about</span>
 <span class="gtkdoc slc">// what is happening and recover from errors if possible</span>
 <span class="gtkdoc opt">...</span>
 
-timeline <span class="gtkdoc opt">=</span> <span class="function"><a href="../ges-1.0/GESAsset.html#ges-asset-extract">ges_asset_extract</a></span> <span class="gtkdoc opt">(</span><span class="function">GES_ASSET</span> <span class="gtkdoc opt">(</span>project<span class="gtkdoc opt">));</span></pre></td>
+timeline <span class="gtkdoc opt">=</span> <span class="function"><a href="/usr/share/gtk-doc/html/ges-1.0/GESAsset.html#ges-asset-extract">ges_asset_extract</a></span> <span class="gtkdoc opt">(</span><span class="function">GES_ASSET</span> <span class="gtkdoc opt">(</span>project<span class="gtkdoc opt">));</span></pre></td>
       </tr>
     </tbody>
   </table>
@@ -788,7 +793,7 @@ and thus can not be used. </p>
 <div class="refsect2">
 <a name="GESProject-asset-added"></a><h3>The <code class="literal">“asset-added”</code> signal</h3>
 <pre class="programlisting"><span class="returnvalue">void</span>
-user_function (<a class="link" href="GESProject.html" title="GESProject"><span class="type">GESProject</span></a> *formatter,
+user_function (<a class="link" href="GESProject.html" title="GESProject"><span class="type">GESProject</span></a> *project,
                <a class="link" href="GESAsset.html" title="GESAsset"><span class="type">GESAsset</span></a>   *asset,
                <a href="https://developer.gnome.org/glib/unstable/glib-Basic-Types.html#gpointer"><span class="type">gpointer</span></a>    user_data)</pre>
 <div class="refsect3">
@@ -801,7 +806,7 @@ user_function (<a class="link" href="GESProject.html" title="GESProject"><span c
 </colgroup>
 <tbody>
 <tr>
-<td class="parameter_name"><p>formatter</p></td>
+<td class="parameter_name"><p>project</p></td>
 <td class="parameter_description"><p>the <a class="link" href="GESProject.html" title="GESProject"><span class="type">GESProject</span></a></p></td>
 <td class="parameter_annotations"> </td>
 </tr>
@@ -823,9 +828,9 @@ user_function (<a class="link" href="GESProject.html" title="GESProject"><span c
 </div>
 <hr>
 <div class="refsect2">
-<a name="GESProject-asset-removed"></a><h3>The <code class="literal">“asset-removed”</code> signal</h3>
+<a name="GESProject-asset-loading"></a><h3>The <code class="literal">“asset-loading”</code> signal</h3>
 <pre class="programlisting"><span class="returnvalue">void</span>
-user_function (<a class="link" href="GESProject.html" title="GESProject"><span class="type">GESProject</span></a> *formatter,
+user_function (<a class="link" href="GESProject.html" title="GESProject"><span class="type">GESProject</span></a> *project,
                <a class="link" href="GESAsset.html" title="GESAsset"><span class="type">GESAsset</span></a>   *asset,
                <a href="https://developer.gnome.org/glib/unstable/glib-Basic-Types.html#gpointer"><span class="type">gpointer</span></a>    user_data)</pre>
 <div class="refsect3">
@@ -838,7 +843,44 @@ user_function (<a class="link" href="GESProject.html" title="GESProject"><span c
 </colgroup>
 <tbody>
 <tr>
-<td class="parameter_name"><p>formatter</p></td>
+<td class="parameter_name"><p>project</p></td>
+<td class="parameter_description"><p>the <a class="link" href="GESProject.html" title="GESProject"><span class="type">GESProject</span></a></p></td>
+<td class="parameter_annotations"> </td>
+</tr>
+<tr>
+<td class="parameter_name"><p>asset</p></td>
+<td class="parameter_description"><p>The <a class="link" href="GESAsset.html" title="GESAsset"><span class="type">GESAsset</span></a> that started loading</p></td>
+<td class="parameter_annotations"> </td>
+</tr>
+<tr>
+<td class="parameter_name"><p>user_data</p></td>
+<td class="parameter_description"><p>user data set when the signal handler was connected.</p></td>
+<td class="parameter_annotations"> </td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p>Flags: <a href="https://developer.gnome.org/gobject/unstable/gobject-Signals.html#G-SIGNAL-RUN-LAST:CAPS">Run Last</a></p>
+<p class="since">Since: 1.8</p>
+</div>
+<hr>
+<div class="refsect2">
+<a name="GESProject-asset-removed"></a><h3>The <code class="literal">“asset-removed”</code> signal</h3>
+<pre class="programlisting"><span class="returnvalue">void</span>
+user_function (<a class="link" href="GESProject.html" title="GESProject"><span class="type">GESProject</span></a> *project,
+               <a class="link" href="GESAsset.html" title="GESAsset"><span class="type">GESAsset</span></a>   *asset,
+               <a href="https://developer.gnome.org/glib/unstable/glib-Basic-Types.html#gpointer"><span class="type">gpointer</span></a>    user_data)</pre>
+<div class="refsect3">
+<a name="id-1.9.6.14.4.4"></a><h4>Parameters</h4>
+<div class="informaltable"><table width="100%" border="0">
+<colgroup>
+<col width="150px" class="parameters_name">
+<col class="parameters_description">
+<col width="200px" class="parameters_annotations">
+</colgroup>
+<tbody>
+<tr>
+<td class="parameter_name"><p>project</p></td>
 <td class="parameter_description"><p>the <a class="link" href="GESProject.html" title="GESProject"><span class="type">GESProject</span></a></p></td>
 <td class="parameter_annotations"> </td>
 </tr>
@@ -871,7 +913,7 @@ user_function (<a class="link" href="GESProject.html" title="GESProject"><span c
 missing GStreamer plugins, the error will be set to <a href="http://gstreamer.freedesktop.org/data/doc/gstreamer/head/gstreamer/html/gstreamer-GstGError.html#GST-CORE-ERROR:CAPS"><span class="type">GST_CORE_ERROR</span></a>
 <a href="http://gstreamer.freedesktop.org/data/doc/gstreamer/head/gstreamer/html/gstreamer-GstGError.html#GST-CORE-ERROR-MISSING-PLUGIN:CAPS"><span class="type">GST_CORE_ERROR_MISSING_PLUGIN</span></a></p>
 <div class="refsect3">
-<a name="id-1.9.6.14.4.5"></a><h4>Parameters</h4>
+<a name="id-1.9.6.14.5.5"></a><h4>Parameters</h4>
 <div class="informaltable"><table width="100%" border="0">
 <colgroup>
 <col width="150px" class="parameters_name">
@@ -920,7 +962,7 @@ user_function (<a class="link" href="GESProject.html" title="GESProject"><span c
                <a class="link" href="GESTimeline.html" title="GESTimeline"><span class="type">GESTimeline</span></a> *timeline,
                <a href="https://developer.gnome.org/glib/unstable/glib-Basic-Types.html#gpointer"><span class="type">gpointer</span></a>     user_data)</pre>
 <div class="refsect3">
-<a name="id-1.9.6.14.5.4"></a><h4>Parameters</h4>
+<a name="id-1.9.6.14.6.4"></a><h4>Parameters</h4>
 <div class="informaltable"><table width="100%" border="0">
 <colgroup>
 <col width="150px" class="parameters_name">
@@ -985,10 +1027,10 @@ user_function (<a class="link" href="GESProject.html" title="GESProject"><span c
 <span class="function">main</span> <span class="gtkdoc opt">(</span><span class="gtkdoc kwb">int</span> argc<span class="gtkdoc opt">,</span> gchar <span class="gtkdoc opt">**</span> argv<span class="gtkdoc opt">)</span>
 <span class="gtkdoc opt">{</span>
   GESTimeline <span class="gtkdoc opt">*</span>timeline<span class="gtkdoc opt">;</span>
-  GESProject <span class="gtkdoc opt">*</span>project <span class="gtkdoc opt">=</span> <span class="function"><a href="../ges-1.0/GESProject.html#ges-project-new">ges_project_new</a></span> <span class="gtkdoc opt">(</span><span class="string">&quot;file:///some/uri.xges&quot;</span><span class="gtkdoc opt">);</span>
+  GESProject <span class="gtkdoc opt">*</span>project <span class="gtkdoc opt">=</span> <span class="function"><a href="/usr/share/gtk-doc/html/ges-1.0/GESProject.html#ges-project-new">ges_project_new</a></span> <span class="gtkdoc opt">(</span><span class="string">&quot;file:///some/uri.xges&quot;</span><span class="gtkdoc opt">);</span>
 
   <span class="function"><a href="https://developer.gnome.org/gobject/unstable/gobject-Signals.html#g-signal-connect">g_signal_connect</a></span> <span class="gtkdoc opt">(</span>project<span class="gtkdoc opt">,</span> <span class="string">&quot;missing-uri&quot;</span><span class="gtkdoc opt">,</span> source_moved_cb<span class="gtkdoc opt">,</span> NULL<span class="gtkdoc opt">);</span>
-  timeline <span class="gtkdoc opt">=</span> <span class="function"><a href="../ges-1.0/GESAsset.html#ges-asset-extract">ges_asset_extract</a></span> <span class="gtkdoc opt">(</span><span class="function">GES_ASSET</span> <span class="gtkdoc opt">(</span>project<span class="gtkdoc opt">));</span>
+  timeline <span class="gtkdoc opt">=</span> <span class="function"><a href="/usr/share/gtk-doc/html/ges-1.0/GESAsset.html#ges-asset-extract">ges_asset_extract</a></span> <span class="gtkdoc opt">(</span><span class="function">GES_ASSET</span> <span class="gtkdoc opt">(</span>project<span class="gtkdoc opt">));</span>
 <span class="gtkdoc opt">}</span></pre></td>
       </tr>
     </tbody>
@@ -997,7 +1039,7 @@ user_function (<a class="link" href="GESProject.html" title="GESProject"><span c
 
 <p></p>
 <div class="refsect3">
-<a name="id-1.9.6.14.6.6"></a><h4>Parameters</h4>
+<a name="id-1.9.6.14.7.6"></a><h4>Parameters</h4>
 <div class="informaltable"><table width="100%" border="0">
 <colgroup>
 <col width="150px" class="parameters_name">
@@ -1030,7 +1072,7 @@ only to find out what the new location is.</p></td>
 </table></div>
 </div>
 <div class="refsect3">
-<a name="id-1.9.6.14.6.7"></a><h4>Returns</h4>
+<a name="id-1.9.6.14.7.7"></a><h4>Returns</h4>
 <p> The new URI of <em class="parameter"><code>wrong_asset</code></em>
 . </p>
 <p><span class="annotation">[<acronym title="Free data after the code is done."><span class="acronym">transfer full</span></acronym>][<acronym title="NULL is OK, both for passing and for returning."><span class="acronym">allow-none</span></acronym>]</span></p>

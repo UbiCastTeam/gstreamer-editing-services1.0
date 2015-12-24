@@ -537,7 +537,9 @@ top_build_prefix = @top_build_prefix@
 top_builddir = @top_builddir@
 top_srcdir = @top_srcdir@
 DISTCHECK_CONFIGURE_FLAGS = --enable-gtk-doc --with-bash-completion-dir=no
-SUBDIRS = ges tests tools common m4 pkgconfig docs bindings plugins
+@BUILD_EXAMPLES_FALSE@EXAMPLES_SUBDIRS = 
+@BUILD_EXAMPLES_TRUE@EXAMPLES_SUBDIRS = examples
+SUBDIRS = ges tests tools common m4 pkgconfig docs bindings plugins $(EXAMPLES_SUBDIRS)
 DIST_SUBDIRS = $(SUBDIRS)
 
 # include before EXTRA_DIST for win32 assignment
@@ -1081,6 +1083,9 @@ release: dist
 	@if [ -d ../www/data/src ]; then \
 	  mv -v $(PACKAGE)-$(VERSION).tar.xz ../www/data/src/$(PACKAGE)/ ; \
 	  mv -v $(PACKAGE)-$(VERSION).tar.xz.sha256sum ../www/data/src/$(PACKAGE)/ ; \
+	elif [ -d ../../www/data/src ]; then \
+	  mv -v $(PACKAGE)-$(VERSION).tar.xz ../../www/data/src/$(PACKAGE)/ ; \
+	  mv -v $(PACKAGE)-$(VERSION).tar.xz.sha256sum ../../www/data/src/$(PACKAGE)/ ; \
 	fi
 	@echo "================================================================================================="
 
