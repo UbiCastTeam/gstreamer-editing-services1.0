@@ -6,13 +6,19 @@ libges-1.0.so.0 libges-1.0-0 #MINVER#
  ges_add_missing_uri_relocation_uri@Base 1.5.91
  ges_asset_cache_lookup@Base 1.2.0
  ges_asset_extract@Base 1.2.0
+ ges_asset_get_error@Base 1.7.1
  ges_asset_get_extractable_type@Base 1.2.0
  ges_asset_get_id@Base 1.2.0
+ ges_asset_get_proxy@Base 1.7.1
+ ges_asset_get_proxy_target@Base 1.7.1
  ges_asset_get_type@Base 1.2.0
+ ges_asset_list_proxies@Base 1.7.1
+ ges_asset_needs_reload@Base 1.7.1
  ges_asset_request@Base 1.2.0
  ges_asset_request_async@Base 1.2.0
  ges_asset_request_finish@Base 1.2.0
  ges_asset_set_proxy@Base 1.2.0
+ ges_asset_try_proxy@Base 1.7.1
  ges_audio_source_get_type@Base 1.2.0
  ges_audio_test_source_get_freq@Base 1.2.0
  ges_audio_test_source_get_type@Base 1.2.0

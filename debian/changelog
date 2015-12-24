@@ -1,3 +1,13 @@
+gstreamer-editing-services1.0 (1.7.1-1) experimental; urgency=medium
+
+  * New upstream unstable release:
+    + debian/control:
+      - Build-depend on GLib >= 2.40 and GStreamer >= 1.7.1.
+    + debian/libges-1.0-0.symbols:
+      - Add new symbols.
+
+ -- Sebastian Dröge <slomo@debian.org>  Thu, 24 Dec 2015 15:06:37 +0100
+
 gstreamer-editing-services1.0 (1.6.2-1) unstable; urgency=medium
 
   * New upstream bugfix release.
