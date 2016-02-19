@@ -4,7 +4,7 @@ REGISTRY_ENVIRONMENT = \
 	GST_REGISTRY_1_0=$(CHECK_REGISTRY)
 
 # GST_PLUGINS_XYZ_DIR is only set in an uninstalled setup
-AM_TESTS_ENVIRONMENT = \
+AM_TESTS_ENVIRONMENT += \
 	$(REGISTRY_ENVIRONMENT)                                 \
 	GST_PLUGIN_SYSTEM_PATH_1_0=				\
 	GST_PLUGIN_PATH_1_0=$(top_builddir)/plugins:$(GST_PLUGINS_BAD_DIR):$(GST_PLUGINS_LIBAV_DIR):$(GST_PLUGINS_UGLY_DIR):$(GST_PLUGINS_GOOD_DIR):$(GST_PLUGINS_BASE_DIR):$(GST_PLUGINS_DIR)
@@ -122,3 +122,13 @@ coverage-report:
 	  perl $(top_srcdir)/common/coverage/coverage-report-entry.pl   \
 	    $(top_builddir)/$$file > coverage/$$file.html; 		\
 	done
+
+check:
+if HAVE_NOSETESTS
+if WITH_PYTHON
+	${NOSETESTS} --verbose $(top_srcdir)/tests/check/python/test_*.py
+
+check-python:
+	${NOSETESTS} --verbose $(top_srcdir)/tests/check/python/test_*.py
+endif
+endif

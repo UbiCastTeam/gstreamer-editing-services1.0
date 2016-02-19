@@ -2,9 +2,9 @@
 <html>
 <head>
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-<title>GESEffect: GStreamer Editing Services 1.7.1 Reference Manual</title>
-<meta name="generator" content="DocBook XSL Stylesheets V1.78.1">
-<link rel="home" href="index.html" title="GStreamer Editing Services 1.7.1 Reference Manual">
+<title>GESEffect: GStreamer Editing Services 1.7.2 Reference Manual</title>
+<meta name="generator" content="DocBook XSL Stylesheets V1.79.1">
+<link rel="home" href="index.html" title="GStreamer Editing Services 1.7.2 Reference Manual">
 <link rel="up" href="ch04.html" title="Track objects">
 <link rel="prev" href="GESMultiFileSource.html" title="GESMultiFileSource">
 <link rel="next" href="ch05.html" title="Convenience classes">
@@ -37,7 +37,7 @@ bin description to a stream in a GESSourceClip or a GESLayer</p>
 </tr></table></div>
 <div class="refsect1">
 <a name="GESEffect.functions"></a><h2>Functions</h2>
-<div class="informaltable"><table width="100%" border="0">
+<div class="informaltable"><table class="informaltable" width="100%" border="0">
 <colgroup>
 <col width="150px" class="functions_return">
 <col class="functions_name">
@@ -54,7 +54,7 @@ bin description to a stream in a GESSourceClip or a GESLayer</p>
 </div>
 <div class="refsect1">
 <a name="GESEffect.properties"></a><h2>Properties</h2>
-<div class="informaltable"><table border="0">
+<div class="informaltable"><table class="informaltable" border="0">
 <colgroup>
 <col width="150px" class="properties_type">
 <col width="300px" class="properties_name">
@@ -70,7 +70,7 @@ bin description to a stream in a GESSourceClip or a GESLayer</p>
 </div>
 <div class="refsect1">
 <a name="GESEffect.other"></a><h2>Types and Values</h2>
-<div class="informaltable"><table width="100%" border="0">
+<div class="informaltable"><table class="informaltable" width="100%" border="0">
 <colgroup>
 <col width="150px" class="name">
 <col class="description">
@@ -112,10 +112,15 @@ GESEffect implements
 <a name="ges-effect-new"></a><h3>ges_effect_new ()</h3>
 <pre class="programlisting"><a class="link" href="GESEffect.html" title="GESEffect"><span class="returnvalue">GESEffect</span></a> *
 ges_effect_new (<em class="parameter"><code>const <a href="https://developer.gnome.org/glib/unstable/glib-Basic-Types.html#gchar"><span class="type">gchar</span></a> *bin_description</code></em>);</pre>
-<p>Creates a new <a class="link" href="GESEffect.html" title="GESEffect"><span class="type">GESEffect</span></a> from the description of the bin.</p>
+<p>Creates a new <a class="link" href="GESEffect.html" title="GESEffect"><span class="type">GESEffect</span></a> from the description of the bin. It should be
+possible to determine the type of the effect through the element
+'klass' metadata of the GstElements that will be created.
+In that corner case, you should use:
+<a class="link" href="GESAsset.html#ges-asset-request" title="ges_asset_request ()"><span class="type">ges_asset_request</span></a> (GES_TYPE_EFFECT, "audio your ! bin ! description", NULL);
+and extract that asset to be in full control.</p>
 <div class="refsect3">
 <a name="id-1.5.13.10.2.5"></a><h4>Parameters</h4>
-<div class="informaltable"><table width="100%" border="0">
+<div class="informaltable"><table class="informaltable" width="100%" border="0">
 <colgroup>
 <col width="150px" class="parameters_name">
 <col class="parameters_description">

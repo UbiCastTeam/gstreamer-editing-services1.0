@@ -1149,8 +1149,7 @@ ges_timeline_element_get_toplevel_parent (GESTimelineElement * self)
 
   g_return_val_if_fail (GES_IS_TIMELINE_ELEMENT (self), NULL);
 
-  while (GES_TIMELINE_ELEMENT_PARENT (toplevel) &&
-      GES_TIMELINE_ELEMENT_PARENT (toplevel)->priv->serialize)
+  while (GES_TIMELINE_ELEMENT_PARENT (toplevel))
     toplevel = GES_TIMELINE_ELEMENT_PARENT (toplevel);
 
   return gst_object_ref (toplevel);
@@ -1263,7 +1262,7 @@ ges_timeline_element_add_child_property (GESTimelineElement * self,
 }
 
 /**
- * ges_track_element_get_child_property_by_pspec:
+ * ges_timeline_element_get_child_property_by_pspec:
  * @self: a #GESTrackElement
  * @pspec: The #GParamSpec that specifies the property you want to get
  * @value: (out): return location for the value
@@ -1366,7 +1365,7 @@ not_found:
 
 /**
 * ges_timeline_element_get_child_property:
-* @object: The origin #GESTimelineElement
+* @self: The origin #GESTimelineElement
 * @property_name: The name of the property
 * @value: (out): return location for the property value, it will
 * be initialized if it is initialized with 0
@@ -1421,7 +1420,7 @@ not_found:
  *     proper GParamSpec in case various GstElement-s contain the same property
  *     name. If you don't do so, you will get the first element found, having
  *     this property and the and the corresponding GParamSpec.
- * @element: (out) (allow-none) (transfer full): pointer to a #GstElement that
+ * @child: (out) (allow-none) (transfer full): pointer to a #GstElement that
  *     takes the real object to set property on
  * @pspec: (out) (allow-none) (transfer full): pointer to take the #GParamSpec
  *     describing the property
@@ -1698,25 +1697,27 @@ ges_timeline_element_get_track_types (GESTimelineElement * self)
  * using ges_timeline_element_copy with recurse=TRUE set,
  * otherwise it will fail.
  *
+ * Returns: (transfer none): Paste @self copying the element
+ *
  * Since: 1.6.0
  */
-gboolean
+GESTimelineElement *
 ges_timeline_element_paste (GESTimelineElement * self,
     GstClockTime paste_position)
 {
-  gboolean res;
+  GESTimelineElement *res;
   g_return_val_if_fail (GES_IS_TIMELINE_ELEMENT (self), FALSE);
 
   if (!self->priv->copied_from) {
     GST_ERROR_OBJECT (self, "Is not being 'deeply' copied!");
 
-    return FALSE;
+    return NULL;
   }
 
   if (!GES_TIMELINE_ELEMENT_GET_CLASS (self)->paste) {
     GST_ERROR_OBJECT (self, "No paste vmethod implemented");
 
-    return FALSE;
+    return NULL;
   }
 
   res = GES_TIMELINE_ELEMENT_GET_CLASS (self)->paste (self,
@@ -1724,5 +1725,5 @@ ges_timeline_element_paste (GESTimelineElement * self,
 
   g_clear_object (&self->priv->copied_from);
 
-  return res;
+  return g_object_ref (res);
 }
