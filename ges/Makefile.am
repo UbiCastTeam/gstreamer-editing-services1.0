@@ -139,7 +139,6 @@ libges_@GST_API_VERSION@include_HEADERS = 	\
 	ges-container.h \
 	ges-effect-asset.h \
 	ges-smart-adder.h \
-	ges-smart-video-mixer.h \
 	ges-utils.h \
 	ges-group.h \
 	ges-version.h
@@ -149,6 +148,7 @@ noinst_HEADERS = \
 	ges-auto-transition.h \
 	ges-structured-interface.h \
 	ges-structure-parser.h \
+	ges-smart-video-mixer.h \
 	gstframepositionner.h
 
 libges_@GST_API_VERSION@_la_CFLAGS = -I$(top_srcdir) $(GST_PBUTILS_CFLAGS) \
@@ -206,8 +206,8 @@ GES-@GST_API_VERSION@.gir: $(INTROSPECTION_SCANNER) libges-@GST_API_VERSION@.la
 		--pkg gstreamer-controller-@GST_API_VERSION@ \
 		--pkg gio-2.0 \
 		--pkg-export ges-@GST_API_VERSION@ \
-		--add-init-section="gst_init(NULL, NULL);" \
-		--add-init-section="ges_init(NULL, NULL);" \
+		--add-init-section="$(INTROSPECTION_INIT)" \
+		--add-init-section="extern gboolean ges_init(void); ges_init();" \
 		--output $@ \
 		$(gir_headers) \
 		$(gir_sources)
