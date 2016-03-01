@@ -2,10 +2,10 @@
 <html>
 <head>
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-<title>Object Hierarchy: GStreamer Editing Services 1.7.2 Reference Manual</title>
+<title>Object Hierarchy: GStreamer Editing Services 1.7.90 Reference Manual</title>
 <meta name="generator" content="DocBook XSL Stylesheets V1.79.1">
-<link rel="home" href="index.html" title="GStreamer Editing Services 1.7.2 Reference Manual">
-<link rel="up" href="index.html" title="GStreamer Editing Services 1.7.2 Reference Manual">
+<link rel="home" href="index.html" title="GStreamer Editing Services 1.7.90 Reference Manual">
+<link rel="up" href="index.html" title="GStreamer Editing Services 1.7.90 Reference Manual">
 <link rel="prev" href="ges-GESAudioTrack.html" title="GESAudioTrack">
 <link rel="next" href="api-index-full.html" title="API Index">
 <meta name="generator" content="GTK-Doc V1.24 (XML mode)">
@@ -36,18 +36,19 @@
     <span class="lineart">│</span>   <span class="lineart">├──</span> <a class="link" href="GESLayer.html" title="GESLayer">GESLayer</a>
     <span class="lineart">│</span>   <span class="lineart">╰──</span> <a class="link" href="GESTimelineElement.html" title="GESTimelineElement">GESTimelineElement</a>
     <span class="lineart">│</span>       <span class="lineart">├──</span> <a class="link" href="GESContainer.html" title="GESContainer">GESContainer</a>
-    <span class="lineart">│</span>       <span class="lineart">│</span>   <span class="lineart">╰──</span> <a class="link" href="GESClip.html" title="GESClip">GESClip</a>
-    <span class="lineart">│</span>       <span class="lineart">│</span>       <span class="lineart">├──</span> <a class="link" href="GESOperationClip.html" title="GESOperationClip">GESOperationClip</a>
-    <span class="lineart">│</span>       <span class="lineart">│</span>       <span class="lineart">│</span>   <span class="lineart">├──</span> <a class="link" href="GESOverlayClip.html" title="GESOverlayClip">GESOverlayClip</a>
-    <span class="lineart">│</span>       <span class="lineart">│</span>       <span class="lineart">│</span>   <span class="lineart">│</span>   <span class="lineart">╰──</span> <a class="link" href="GESTextOverlayClip.html" title="GESTextOverlayClip">GESTextOverlayClip</a>
-    <span class="lineart">│</span>       <span class="lineart">│</span>       <span class="lineart">│</span>   <span class="lineart">├──</span> <a class="link" href="GESBaseTransitionClip.html" title="GESBaseTransitionClip">GESBaseTransitionClip</a>
-    <span class="lineart">│</span>       <span class="lineart">│</span>       <span class="lineart">│</span>   <span class="lineart">│</span>   <span class="lineart">╰──</span> <a class="link" href="GESTransitionClip.html" title="GESTransitionClip">GESTransitionClip</a>
-    <span class="lineart">│</span>       <span class="lineart">│</span>       <span class="lineart">│</span>   <span class="lineart">╰──</span> <a class="link" href="GESBaseEffectClip.html" title="GESBaseEffectClip">GESBaseEffectClip</a>
-    <span class="lineart">│</span>       <span class="lineart">│</span>       <span class="lineart">│</span>       <span class="lineart">╰──</span> <a class="link" href="GESEffectClip.html" title="GESEffectClip">GESEffectClip</a>
-    <span class="lineart">│</span>       <span class="lineart">│</span>       <span class="lineart">╰──</span> <a class="link" href="GESSourceClip.html" title="GESSourceClip">GESSourceClip</a>
-    <span class="lineart">│</span>       <span class="lineart">│</span>           <span class="lineart">├──</span> <a class="link" href="GESTestClip.html" title="GESTestClip">GESTestClip</a>
-    <span class="lineart">│</span>       <span class="lineart">│</span>           <span class="lineart">├──</span> <a class="link" href="GESUriClip.html" title="GESUriClip">GESUriClip</a>
-    <span class="lineart">│</span>       <span class="lineart">│</span>           <span class="lineart">╰──</span> <a class="link" href="GESTitleClip.html" title="GESTitleClip">GESTitleClip</a>
+    <span class="lineart">│</span>       <span class="lineart">│</span>   <span class="lineart">├──</span> <a class="link" href="GESClip.html" title="GESClip">GESClip</a>
+    <span class="lineart">│</span>       <span class="lineart">│</span>   <span class="lineart">│</span>   <span class="lineart">├──</span> <a class="link" href="GESOperationClip.html" title="GESOperationClip">GESOperationClip</a>
+    <span class="lineart">│</span>       <span class="lineart">│</span>   <span class="lineart">│</span>   <span class="lineart">│</span>   <span class="lineart">├──</span> <a class="link" href="GESOverlayClip.html" title="GESOverlayClip">GESOverlayClip</a>
+    <span class="lineart">│</span>       <span class="lineart">│</span>   <span class="lineart">│</span>   <span class="lineart">│</span>   <span class="lineart">│</span>   <span class="lineart">╰──</span> <a class="link" href="GESTextOverlayClip.html" title="GESTextOverlayClip">GESTextOverlayClip</a>
+    <span class="lineart">│</span>       <span class="lineart">│</span>   <span class="lineart">│</span>   <span class="lineart">│</span>   <span class="lineart">├──</span> <a class="link" href="GESBaseTransitionClip.html" title="GESBaseTransitionClip">GESBaseTransitionClip</a>
+    <span class="lineart">│</span>       <span class="lineart">│</span>   <span class="lineart">│</span>   <span class="lineart">│</span>   <span class="lineart">│</span>   <span class="lineart">╰──</span> <a class="link" href="GESTransitionClip.html" title="GESTransitionClip">GESTransitionClip</a>
+    <span class="lineart">│</span>       <span class="lineart">│</span>   <span class="lineart">│</span>   <span class="lineart">│</span>   <span class="lineart">╰──</span> <a class="link" href="GESBaseEffectClip.html" title="GESBaseEffectClip">GESBaseEffectClip</a>
+    <span class="lineart">│</span>       <span class="lineart">│</span>   <span class="lineart">│</span>   <span class="lineart">│</span>       <span class="lineart">╰──</span> <a class="link" href="GESEffectClip.html" title="GESEffectClip">GESEffectClip</a>
+    <span class="lineart">│</span>       <span class="lineart">│</span>   <span class="lineart">│</span>   <span class="lineart">╰──</span> <a class="link" href="GESSourceClip.html" title="GESSourceClip">GESSourceClip</a>
+    <span class="lineart">│</span>       <span class="lineart">│</span>   <span class="lineart">│</span>       <span class="lineart">├──</span> <a class="link" href="GESTestClip.html" title="GESTestClip">GESTestClip</a>
+    <span class="lineart">│</span>       <span class="lineart">│</span>   <span class="lineart">│</span>       <span class="lineart">├──</span> <a class="link" href="GESUriClip.html" title="GESUriClip">GESUriClip</a>
+    <span class="lineart">│</span>       <span class="lineart">│</span>   <span class="lineart">│</span>       <span class="lineart">╰──</span> <a class="link" href="GESTitleClip.html" title="GESTitleClip">GESTitleClip</a>
+    <span class="lineart">│</span>       <span class="lineart">│</span>   <span class="lineart">╰──</span> <a class="link" href="GESGroup.html" title="GESGroup">GESGroup</a>
     <span class="lineart">│</span>       <span class="lineart">╰──</span> <a class="link" href="GESTrackElement.html" title="GESTrackElement">GESTrackElement</a>
     <span class="lineart">│</span>           <span class="lineart">├──</span> <a class="link" href="GESSource.html" title="GESSource">GESSource</a>
     <span class="lineart">│</span>           <span class="lineart">│</span>   <span class="lineart">├──</span> <a class="link" href="GESAudioSource.html" title="GESAudioSource">GESAudioSource</a>
