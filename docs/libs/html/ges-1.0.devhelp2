@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8" standalone="no"?>
-<book xmlns="http://www.devhelp.net/book" title="GStreamer Editing Services 1.7.2 Reference Manual" link="index.html" author="" name="ges-1.0" version="2" language="c">
+<book xmlns="http://www.devhelp.net/book" title="GStreamer Editing Services 1.7.90 Reference Manual" link="index.html" author="" name="ges-1.0" version="2" language="c">
   <chapters>
     <sub name="GStreamer Editing Services Overview" link="ch01.html">
       <sub name="Overview and architecture" link="ges-architecture.html"/>
@@ -34,7 +34,7 @@
       <sub name="GESTextOverlayClip" link="GESTextOverlayClip.html"/>
       <sub name="GESTransitionClip" link="GESTransitionClip.html"/>
       <sub name="GESEffectClip" link="GESEffectClip.html"/>
-      <sub name="GESGroup" link="ges-GESGroup.html"/>
+      <sub name="GESGroup" link="GESGroup.html"/>
     </sub>
     <sub name="Track objects" link="ch04.html">
       <sub name="GESAudioUriSource" link="GESAudioUriSource.html"/>
@@ -130,6 +130,8 @@
     <keyword type="property" name="The “duration” property" link="GESTimeline.html#GESTimeline--duration"/>
     <keyword type="property" name="The “snapping-distance” property" link="GESTimeline.html#GESTimeline--snapping-distance"/>
     <keyword type="signal" name="The “commited” signal" link="GESTimeline.html#GESTimeline-commited"/>
+    <keyword type="signal" name="The “group-added” signal" link="GESTimeline.html#GESTimeline-group-added"/>
+    <keyword type="signal" name="The “group-removed” signal" link="GESTimeline.html#GESTimeline-group-removed"/>
     <keyword type="signal" name="The “layer-added” signal" link="GESTimeline.html#GESTimeline-layer-added"/>
     <keyword type="signal" name="The “layer-removed” signal" link="GESTimeline.html#GESTimeline-layer-removed"/>
     <keyword type="signal" name="The “select-tracks-for-object” signal" link="GESTimeline.html#GESTimeline-select-tracks-for-object"/>
@@ -389,8 +391,8 @@
     <keyword type="struct" name="GESEffectClip" link="GESEffectClip.html#GESEffectClip-struct"/>
     <keyword type="property" name="The “audio-bin-description” property" link="GESEffectClip.html#GESEffectClip--audio-bin-description"/>
     <keyword type="property" name="The “video-bin-description” property" link="GESEffectClip.html#GESEffectClip--video-bin-description"/>
-    <keyword type="function" name="ges_group_new ()" link="ges-GESGroup.html#ges-group-new"/>
-    <keyword type="struct" name="GESGroup" link="ges-GESGroup.html#GESGroup"/>
+    <keyword type="function" name="ges_group_new ()" link="GESGroup.html#ges-group-new"/>
+    <keyword type="struct" name="GESGroup" link="GESGroup.html#GESGroup-struct"/>
     <keyword type="struct" name="GESAudioUriSource" link="GESAudioUriSource.html#GESAudioUriSource-struct"/>
     <keyword type="property" name="The “uri” property" link="GESAudioUriSource.html#GESAudioUriSource--uri"/>
     <keyword type="struct" name="GESVideoUriSource" link="GESVideoUriSource.html#GESVideoUriSource-struct"/>
