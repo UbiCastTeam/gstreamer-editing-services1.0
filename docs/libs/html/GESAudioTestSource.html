@@ -2,13 +2,13 @@
 <html>
 <head>
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-<title>GESAudioTestSource: GStreamer Editing Services 1.7.91 Reference Manual</title>
+<title>GESAudioTestSource: GStreamer Editing Services 1.8.0 Reference Manual</title>
 <meta name="generator" content="DocBook XSL Stylesheets V1.79.1">
-<link rel="home" href="index.html" title="GStreamer Editing Services 1.7.91 Reference Manual">
+<link rel="home" href="index.html" title="GStreamer Editing Services 1.8.0 Reference Manual">
 <link rel="up" href="ch04.html" title="Track objects">
 <link rel="prev" href="GESTitleSource.html" title="GESTitleSource">
 <link rel="next" href="GESVideoTestSource.html" title="GESVideoTestSource">
-<meta name="generator" content="GTK-Doc V1.24 (XML mode)">
+<meta name="generator" content="GTK-Doc V1.25 (XML mode)">
 <link rel="stylesheet" href="style.css" type="text/css">
 </head>
 <body bgcolor="white" text="black" link="#0000FF" vlink="#840084" alink="#0000FF">
@@ -91,8 +91,8 @@
 </div>
 <div class="refsect1">
 <a name="GESAudioTestSource.object-hierarchy"></a><h2>Object Hierarchy</h2>
-<pre class="screen">    <a href="https://developer.gnome.org/gobject/unstable/gobject-The-Base-Object-Type.html#GObject">GObject</a>
-    <span class="lineart">╰──</span> <a href="https://developer.gnome.org/gobject/unstable/gobject-The-Base-Object-Type.html#GInitiallyUnowned">GInitiallyUnowned</a>
+<pre class="screen">    <a href="/usr/share/gtk-doc/html/gobjectgobject-The-Base-Object-Type.html#GObject-struct">GObject</a>
+    <span class="lineart">╰──</span> <a href="/usr/share/gtk-doc/html/gobjectgobject-The-Base-Object-Type.html#GInitiallyUnowned">GInitiallyUnowned</a>
         <span class="lineart">╰──</span> <a class="link" href="GESTimelineElement.html" title="GESTimelineElement">GESTimelineElement</a>
             <span class="lineart">╰──</span> <a class="link" href="GESTrackElement.html" title="GESTrackElement">GESTrackElement</a>
                 <span class="lineart">╰──</span> <a class="link" href="GESSource.html" title="GESSource">GESSource</a>
@@ -123,10 +123,10 @@ track.</p>
 <a name="ges-audio-test-source-set-freq"></a><h3>ges_audio_test_source_set_freq ()</h3>
 <pre class="programlisting"><span class="returnvalue">void</span>
 ges_audio_test_source_set_freq (<em class="parameter"><code><a class="link" href="GESAudioTestSource.html" title="GESAudioTestSource"><span class="type">GESAudioTestSource</span></a> *self</code></em>,
-                                <em class="parameter"><code><a href="https://developer.gnome.org/glib/unstable/glib-Basic-Types.html#gdouble"><span class="type">gdouble</span></a> freq</code></em>);</pre>
+                                <em class="parameter"><code><a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gdouble"><span class="type">gdouble</span></a> freq</code></em>);</pre>
 <p>Lets you set the frequency applied on the track element</p>
 <div class="refsect3">
-<a name="id-1.5.5.9.2.5"></a><h4>Parameters</h4>
+<a name="ges-audio-test-source-set-freq.parameters"></a><h4>Parameters</h4>
 <div class="informaltable"><table class="informaltable" width="100%" border="0">
 <colgroup>
 <col width="150px" class="parameters_name">
@@ -154,10 +154,10 @@ ges_audio_test_source_set_freq (<em class="parameter"><code><a class="link" href
 <a name="ges-audio-test-source-set-volume"></a><h3>ges_audio_test_source_set_volume ()</h3>
 <pre class="programlisting"><span class="returnvalue">void</span>
 ges_audio_test_source_set_volume (<em class="parameter"><code><a class="link" href="GESAudioTestSource.html" title="GESAudioTestSource"><span class="type">GESAudioTestSource</span></a> *self</code></em>,
-                                  <em class="parameter"><code><a href="https://developer.gnome.org/glib/unstable/glib-Basic-Types.html#gdouble"><span class="type">gdouble</span></a> volume</code></em>);</pre>
+                                  <em class="parameter"><code><a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gdouble"><span class="type">gdouble</span></a> volume</code></em>);</pre>
 <p>Sets the volume of the test audio signal.</p>
 <div class="refsect3">
-<a name="id-1.5.5.9.3.5"></a><h4>Parameters</h4>
+<a name="ges-audio-test-source-set-volume.parameters"></a><h4>Parameters</h4>
 <div class="informaltable"><table class="informaltable" width="100%" border="0">
 <colgroup>
 <col width="150px" class="parameters_name">
@@ -188,7 +188,7 @@ ges_audio_test_source_get_freq (<em class="parameter"><code><a class="link" href
 <p>Get the current frequency of <em class="parameter"><code>self</code></em>
 .</p>
 <div class="refsect3">
-<a name="id-1.5.5.9.4.5"></a><h4>Parameters</h4>
+<a name="ges-audio-test-source-get-freq.parameters"></a><h4>Parameters</h4>
 <div class="informaltable"><table class="informaltable" width="100%" border="0">
 <colgroup>
 <col width="150px" class="parameters_name">
@@ -203,7 +203,7 @@ ges_audio_test_source_get_freq (<em class="parameter"><code><a class="link" href
 </table></div>
 </div>
 <div class="refsect3">
-<a name="id-1.5.5.9.4.6"></a><h4>Returns</h4>
+<a name="ges-audio-test-source-get-freq.returns"></a><h4>Returns</h4>
 <p> The current frequency of <em class="parameter"><code>self</code></em>
 .</p>
 </div>
@@ -216,7 +216,7 @@ ges_audio_test_source_get_volume (<em class="parameter"><code><a class="link" hr
 <p>Get the current volume of <em class="parameter"><code>self</code></em>
 .</p>
 <div class="refsect3">
-<a name="id-1.5.5.9.5.5"></a><h4>Parameters</h4>
+<a name="ges-audio-test-source-get-volume.parameters"></a><h4>Parameters</h4>
 <div class="informaltable"><table class="informaltable" width="100%" border="0">
 <colgroup>
 <col width="150px" class="parameters_name">
@@ -231,7 +231,7 @@ ges_audio_test_source_get_volume (<em class="parameter"><code><a class="link" hr
 </table></div>
 </div>
 <div class="refsect3">
-<a name="id-1.5.5.9.5.6"></a><h4>Returns</h4>
+<a name="ges-audio-test-source-get-volume.returns"></a><h4>Returns</h4>
 <p> The current volume of <em class="parameter"><code>self</code></em>
 </p>
 </div>
@@ -246,6 +246,6 @@ ges_audio_test_source_get_volume (<em class="parameter"><code><a class="link" hr
 </div>
 </div>
 <div class="footer">
-<hr>Generated by GTK-Doc V1.24</div>
+<hr>Generated by GTK-Doc V1.25</div>
 </body>
 </html>

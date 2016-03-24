@@ -2,13 +2,13 @@
 <html>
 <head>
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-<title>GESContainer: GStreamer Editing Services 1.7.91 Reference Manual</title>
+<title>GESContainer: GStreamer Editing Services 1.8.0 Reference Manual</title>
 <meta name="generator" content="DocBook XSL Stylesheets V1.79.1">
-<link rel="home" href="index.html" title="GStreamer Editing Services 1.7.91 Reference Manual">
+<link rel="home" href="index.html" title="GStreamer Editing Services 1.8.0 Reference Manual">
 <link rel="up" href="ch02.html" title="Base Classes">
 <link rel="prev" href="GESTimelineElement.html" title="GESTimelineElement">
 <link rel="next" href="GESClip.html" title="GESClip">
-<meta name="generator" content="GTK-Doc V1.24 (XML mode)">
+<meta name="generator" content="GTK-Doc V1.25 (XML mode)">
 <link rel="stylesheet" href="style.css" type="text/css">
 </head>
 <body bgcolor="white" text="black" link="#0000FF" vlink="#840084" alink="#0000FF">
@@ -56,7 +56,7 @@ GESTimelineElement-s</p>
 </tr>
 <tr>
 <td class="function_type">
-<a href="https://developer.gnome.org/glib/unstable/glib-Doubly-Linked-Lists.html#GList"><span class="returnvalue">GList</span></a> *
+<a href="/usr/share/gtk-doc/html/glibglib-Doubly-Linked-Lists.html#GList"><span class="returnvalue">GList</span></a> *
 </td>
 <td class="function_name">
 <a class="link" href="GESContainer.html#ges-container-get-children" title="ges_container_get_children ()">ges_container_get_children</a> <span class="c_punctuation">()</span>
@@ -64,7 +64,7 @@ GESTimelineElement-s</p>
 </tr>
 <tr>
 <td class="function_type">
-<a href="https://developer.gnome.org/glib/unstable/glib-Basic-Types.html#gboolean"><span class="returnvalue">gboolean</span></a>
+<a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gboolean"><span class="returnvalue">gboolean</span></a>
 </td>
 <td class="function_name">
 <a class="link" href="GESContainer.html#ges-container-add" title="ges_container_add ()">ges_container_add</a> <span class="c_punctuation">()</span>
@@ -72,7 +72,7 @@ GESTimelineElement-s</p>
 </tr>
 <tr>
 <td class="function_type">
-<a href="https://developer.gnome.org/glib/unstable/glib-Basic-Types.html#gboolean"><span class="returnvalue">gboolean</span></a>
+<a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gboolean"><span class="returnvalue">gboolean</span></a>
 </td>
 <td class="function_name">
 <a class="link" href="GESContainer.html#ges-container-remove" title="ges_container_remove ()">ges_container_remove</a> <span class="c_punctuation">()</span>
@@ -80,7 +80,7 @@ GESTimelineElement-s</p>
 </tr>
 <tr>
 <td class="function_type">
-<a href="https://developer.gnome.org/glib/unstable/glib-Doubly-Linked-Lists.html#GList"><span class="returnvalue">GList</span></a> *
+<a href="/usr/share/gtk-doc/html/glibglib-Doubly-Linked-Lists.html#GList"><span class="returnvalue">GList</span></a> *
 </td>
 <td class="function_name">
 <a class="link" href="GESContainer.html#ges-container-ungroup" title="ges_container_ungroup ()">ges_container_ungroup</a> <span class="c_punctuation">()</span>
@@ -118,8 +118,8 @@ GESTimelineElement-s</p>
 </div>
 <div class="refsect1">
 <a name="GESContainer.object-hierarchy"></a><h2>Object Hierarchy</h2>
-<pre class="screen">    <a href="https://developer.gnome.org/gobject/unstable/gobject-The-Base-Object-Type.html#GObject">GObject</a>
-    <span class="lineart">╰──</span> <a href="https://developer.gnome.org/gobject/unstable/gobject-The-Base-Object-Type.html#GInitiallyUnowned">GInitiallyUnowned</a>
+<pre class="screen">    <a href="/usr/share/gtk-doc/html/gobjectgobject-The-Base-Object-Type.html#GObject-struct">GObject</a>
+    <span class="lineart">╰──</span> <a href="/usr/share/gtk-doc/html/gobjectgobject-The-Base-Object-Type.html#GInitiallyUnowned">GInitiallyUnowned</a>
         <span class="lineart">╰──</span> <a class="link" href="GESTimelineElement.html" title="GESTimelineElement">GESTimelineElement</a>
             <span class="lineart">╰──</span> GESContainer
                 <span class="lineart">├──</span> <a class="link" href="GESClip.html" title="GESClip">GESClip</a>
@@ -146,10 +146,10 @@ GESContainer implements
 <a name="GES-CONTAINER-CHILDREN:CAPS"></a><h3>GES_CONTAINER_CHILDREN()</h3>
 <pre class="programlisting">#define GES_CONTAINER_CHILDREN(obj) (((GESContainer*)obj)-&gt;children)
 </pre>
-<p>A <a href="https://developer.gnome.org/glib/unstable/glib-Doubly-Linked-Lists.html#GList"><span class="type">GList</span></a> containing the children of <em class="parameter"><code>object</code></em>
+<p>A <a href="/usr/share/gtk-doc/html/glibglib-Doubly-Linked-Lists.html#GList"><span class="type">GList</span></a> containing the children of <em class="parameter"><code>object</code></em>
 </p>
 <div class="refsect3">
-<a name="id-1.3.5.9.2.5"></a><h4>Parameters</h4>
+<a name="GES-CONTAINER-CHILDREN.parameters"></a><h4>Parameters</h4>
 <div class="informaltable"><table class="informaltable" width="100%" border="0">
 <colgroup>
 <col width="150px" class="parameters_name">
@@ -171,7 +171,7 @@ GESContainer implements
 </pre>
 <p>The span of priorities this object occupies.</p>
 <div class="refsect3">
-<a name="id-1.3.5.9.3.5"></a><h4>Parameters</h4>
+<a name="GES-CONTAINER-HEIGHT.parameters"></a><h4>Parameters</h4>
 <div class="informaltable"><table class="informaltable" width="100%" border="0">
 <colgroup>
 <col width="150px" class="parameters_name">
@@ -189,15 +189,15 @@ GESContainer implements
 <hr>
 <div class="refsect2">
 <a name="ges-container-get-children"></a><h3>ges_container_get_children ()</h3>
-<pre class="programlisting"><a href="https://developer.gnome.org/glib/unstable/glib-Doubly-Linked-Lists.html#GList"><span class="returnvalue">GList</span></a> *
+<pre class="programlisting"><a href="/usr/share/gtk-doc/html/glibglib-Doubly-Linked-Lists.html#GList"><span class="returnvalue">GList</span></a> *
 ges_container_get_children (<em class="parameter"><code><a class="link" href="GESContainer.html" title="GESContainer"><span class="type">GESContainer</span></a> *container</code></em>,
-                            <em class="parameter"><code><a href="https://developer.gnome.org/glib/unstable/glib-Basic-Types.html#gboolean"><span class="type">gboolean</span></a> recursive</code></em>);</pre>
+                            <em class="parameter"><code><a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gboolean"><span class="type">gboolean</span></a> recursive</code></em>);</pre>
 <p>Get the list of <a class="link" href="GESTimelineElement.html" title="GESTimelineElement"><span class="type">GESTimelineElement</span></a> contained in <em class="parameter"><code>container</code></em>
 
 The user is responsible for unreffing the contained objects
 and freeing the list.</p>
 <div class="refsect3">
-<a name="id-1.3.5.9.4.5"></a><h4>Parameters</h4>
+<a name="ges-container-get-children.parameters"></a><h4>Parameters</h4>
 <div class="informaltable"><table class="informaltable" width="100%" border="0">
 <colgroup>
 <col width="150px" class="parameters_name">
@@ -220,7 +220,7 @@ and freeing the list.</p>
 </table></div>
 </div>
 <div class="refsect3">
-<a name="id-1.3.5.9.4.6"></a><h4>Returns</h4>
+<a name="ges-container-get-children.returns"></a><h4>Returns</h4>
 <p> The list of
 timeline element contained in <em class="parameter"><code>container</code></em>
 . </p>
@@ -230,12 +230,12 @@ timeline element contained in <em class="parameter"><code>container</code></em>
 <hr>
 <div class="refsect2">
 <a name="ges-container-add"></a><h3>ges_container_add ()</h3>
-<pre class="programlisting"><a href="https://developer.gnome.org/glib/unstable/glib-Basic-Types.html#gboolean"><span class="returnvalue">gboolean</span></a>
+<pre class="programlisting"><a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gboolean"><span class="returnvalue">gboolean</span></a>
 ges_container_add (<em class="parameter"><code><a class="link" href="GESContainer.html" title="GESContainer"><span class="type">GESContainer</span></a> *container</code></em>,
                    <em class="parameter"><code><a class="link" href="GESTimelineElement.html" title="GESTimelineElement"><span class="type">GESTimelineElement</span></a> *child</code></em>);</pre>
 <p>Add the <a class="link" href="GESTimelineElement.html" title="GESTimelineElement"><span class="type">GESTimelineElement</span></a> to the container.</p>
 <div class="refsect3">
-<a name="id-1.3.5.9.5.5"></a><h4>Parameters</h4>
+<a name="ges-container-add.parameters"></a><h4>Parameters</h4>
 <div class="informaltable"><table class="informaltable" width="100%" border="0">
 <colgroup>
 <col width="150px" class="parameters_name">
@@ -257,21 +257,21 @@ ges_container_add (<em class="parameter"><code><a class="link" href="GESContaine
 </table></div>
 </div>
 <div class="refsect3">
-<a name="id-1.3.5.9.5.6"></a><h4>Returns</h4>
-<p> <a href="https://developer.gnome.org/glib/unstable/glib-Standard-Macros.html#TRUE:CAPS"><code class="literal">TRUE</code></a> on success, <a href="https://developer.gnome.org/glib/unstable/glib-Standard-Macros.html#FALSE:CAPS"><code class="literal">FALSE</code></a> on failure.</p>
+<a name="ges-container-add.returns"></a><h4>Returns</h4>
+<p> <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#TRUE:CAPS"><code class="literal">TRUE</code></a> on success, <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#FALSE:CAPS"><code class="literal">FALSE</code></a> on failure.</p>
 </div>
 </div>
 <hr>
 <div class="refsect2">
 <a name="ges-container-remove"></a><h3>ges_container_remove ()</h3>
-<pre class="programlisting"><a href="https://developer.gnome.org/glib/unstable/glib-Basic-Types.html#gboolean"><span class="returnvalue">gboolean</span></a>
+<pre class="programlisting"><a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gboolean"><span class="returnvalue">gboolean</span></a>
 ges_container_remove (<em class="parameter"><code><a class="link" href="GESContainer.html" title="GESContainer"><span class="type">GESContainer</span></a> *container</code></em>,
                       <em class="parameter"><code><a class="link" href="GESTimelineElement.html" title="GESTimelineElement"><span class="type">GESTimelineElement</span></a> *child</code></em>);</pre>
 <p>Release the <em class="parameter"><code>child</code></em>
  from the control of <em class="parameter"><code>container</code></em>
 .</p>
 <div class="refsect3">
-<a name="id-1.3.5.9.6.5"></a><h4>Parameters</h4>
+<a name="ges-container-remove.parameters"></a><h4>Parameters</h4>
 <div class="informaltable"><table class="informaltable" width="100%" border="0">
 <colgroup>
 <col width="150px" class="parameters_name">
@@ -293,22 +293,22 @@ ges_container_remove (<em class="parameter"><code><a class="link" href="GESConta
 </table></div>
 </div>
 <div class="refsect3">
-<a name="id-1.3.5.9.6.6"></a><h4>Returns</h4>
-<p> <a href="https://developer.gnome.org/glib/unstable/glib-Standard-Macros.html#TRUE:CAPS"><code class="literal">TRUE</code></a> if the <em class="parameter"><code>child</code></em>
-was properly released, else <a href="https://developer.gnome.org/glib/unstable/glib-Standard-Macros.html#FALSE:CAPS"><code class="literal">FALSE</code></a>.</p>
+<a name="ges-container-remove.returns"></a><h4>Returns</h4>
+<p> <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#TRUE:CAPS"><code class="literal">TRUE</code></a> if the <em class="parameter"><code>child</code></em>
+was properly released, else <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#FALSE:CAPS"><code class="literal">FALSE</code></a>.</p>
 </div>
 </div>
 <hr>
 <div class="refsect2">
 <a name="ges-container-ungroup"></a><h3>ges_container_ungroup ()</h3>
-<pre class="programlisting"><a href="https://developer.gnome.org/glib/unstable/glib-Doubly-Linked-Lists.html#GList"><span class="returnvalue">GList</span></a> *
+<pre class="programlisting"><a href="/usr/share/gtk-doc/html/glibglib-Doubly-Linked-Lists.html#GList"><span class="returnvalue">GList</span></a> *
 ges_container_ungroup (<em class="parameter"><code><a class="link" href="GESContainer.html" title="GESContainer"><span class="type">GESContainer</span></a> *container</code></em>,
-                       <em class="parameter"><code><a href="https://developer.gnome.org/glib/unstable/glib-Basic-Types.html#gboolean"><span class="type">gboolean</span></a> recursive</code></em>);</pre>
+                       <em class="parameter"><code><a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gboolean"><span class="type">gboolean</span></a> recursive</code></em>);</pre>
 <p>Ungroups the <a class="link" href="GESTimelineElement.html" title="GESTimelineElement"><span class="type">GESTimelineElement</span></a> contained in this GESContainer,
 creating new <a class="link" href="GESContainer.html" title="GESContainer"><span class="type">GESContainer</span></a> containing those <a class="link" href="GESTimelineElement.html" title="GESTimelineElement"><span class="type">GESTimelineElement</span></a>
 apropriately.</p>
 <div class="refsect3">
-<a name="id-1.3.5.9.7.5"></a><h4>Parameters</h4>
+<a name="ges-container-ungroup.parameters"></a><h4>Parameters</h4>
 <div class="informaltable"><table class="informaltable" width="100%" border="0">
 <colgroup>
 <col width="150px" class="parameters_name">
@@ -331,7 +331,7 @@ apropriately.</p>
 </table></div>
 </div>
 <div class="refsect3">
-<a name="id-1.3.5.9.7.6"></a><h4>Returns</h4>
+<a name="ges-container-ungroup.returns"></a><h4>Returns</h4>
 <p> The list of
 <a class="link" href="GESContainer.html" title="GESContainer"><span class="type">GESContainer</span></a> resulting from the ungrouping operation
 The user is responsible for unreffing the contained objects
@@ -343,7 +343,7 @@ and freeing the list. </p>
 <div class="refsect2">
 <a name="ges-container-group"></a><h3>ges_container_group ()</h3>
 <pre class="programlisting"><a class="link" href="GESContainer.html" title="GESContainer"><span class="returnvalue">GESContainer</span></a> *
-ges_container_group (<em class="parameter"><code><a href="https://developer.gnome.org/glib/unstable/glib-Doubly-Linked-Lists.html#GList"><span class="type">GList</span></a> *containers</code></em>);</pre>
+ges_container_group (<em class="parameter"><code><a href="/usr/share/gtk-doc/html/glibglib-Doubly-Linked-Lists.html#GList"><span class="type">GList</span></a> *containers</code></em>);</pre>
 <p>Groups the <span class="type">GESContainer-s</span> provided in <em class="parameter"><code>containers</code></em>
 . It creates a subclass
 of <a class="link" href="GESContainer.html" title="GESContainer"><span class="type">GESContainer</span></a>, depending on the containers provided in <em class="parameter"><code>containers</code></em>
@@ -354,7 +354,7 @@ clip (all the <a class="link" href="GESTrackElement.html" title="GESTrackElement
 start/inpoint/duration and are in the same layer), it will create a <a class="link" href="GESClip.html" title="GESClip"><span class="type">GESClip</span></a>
 otherwise a <a class="link" href="GESGroup.html" title="GESGroup"><span class="type">GESGroup</span></a> will be created</p>
 <div class="refsect3">
-<a name="id-1.3.5.9.8.5"></a><h4>Parameters</h4>
+<a name="ges-container-group.parameters"></a><h4>Parameters</h4>
 <div class="informaltable"><table class="informaltable" width="100%" border="0">
 <colgroup>
 <col width="150px" class="parameters_name">
@@ -370,7 +370,7 @@ otherwise a <a class="link" href="GESGroup.html" title="GESGroup"><span class="t
 </table></div>
 </div>
 <div class="refsect3">
-<a name="id-1.3.5.9.8.6"></a><h4>Returns</h4>
+<a name="ges-container-group.returns"></a><h4>Returns</h4>
 <p> The <a class="link" href="GESContainer.html" title="GESContainer"><span class="type">GESContainer</span></a> (subclass) resulting of the
 grouping. </p>
 <p><span class="annotation">[<acronym title="Don't free data after the code is done."><span class="acronym">transfer none</span></acronym>]</span></p>
@@ -392,7 +392,7 @@ grouping. </p>
 </pre>
 <p>The <a class="link" href="GESContainer.html" title="GESContainer"><span class="type">GESContainer</span></a> base class.</p>
 <div class="refsect3">
-<a name="id-1.3.5.10.2.5"></a><h4>Members</h4>
+<a name="GESContainer.members"></a><h4>Members</h4>
 <div class="informaltable"><table class="informaltable" width="100%" border="0">
 <colgroup>
 <col width="300px" class="struct_members_name">
@@ -401,13 +401,13 @@ grouping. </p>
 </colgroup>
 <tbody>
 <tr>
-<td class="struct_member_name"><p><a href="https://developer.gnome.org/glib/unstable/glib-Doubly-Linked-Lists.html#GList"><span class="type">GList</span></a> *<em class="structfield"><code><a name="GESContainer-struct.children"></a>children</code></em>;</p></td>
+<td class="struct_member_name"><p><a href="/usr/share/gtk-doc/html/glibglib-Doubly-Linked-Lists.html#GList"><span class="type">GList</span></a> *<em class="structfield"><code><a name="GESContainer-struct.children"></a>children</code></em>;</p></td>
 <td class="struct_member_description"><p> A list of TimelineElement
 controlled by this Container. NOTE: Do not modify. </p></td>
 <td class="struct_member_annotations"><span class="annotation">[<acronym title="Generics and defining elements of containers and arrays."><span class="acronym">element-type</span></acronym> GES.TimelineElement]</span></td>
 </tr>
 <tr>
-<td class="struct_member_name"><p><a href="https://developer.gnome.org/glib/unstable/glib-Basic-Types.html#guint32"><span class="type">guint32</span></a> <em class="structfield"><code><a name="GESContainer-struct.height"></a>height</code></em>;</p></td>
+<td class="struct_member_name"><p><a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#guint32"><span class="type">guint32</span></a> <em class="structfield"><code><a name="GESContainer-struct.height"></a>height</code></em>;</p></td>
 <td class="struct_member_description"><p>The span of priorities this container occupies</p></td>
 <td class="struct_member_annotations"> </td>
 </tr>
@@ -434,7 +434,7 @@ controlled by this Container. NOTE: Do not modify. </p></td>
 } GESContainerClass;
 </pre>
 <div class="refsect3">
-<a name="id-1.3.5.10.3.4"></a><h4>Members</h4>
+<a name="GESContainerClass.members"></a><h4>Members</h4>
 <div class="informaltable"><table class="informaltable" width="100%" border="0">
 <colgroup>
 <col width="300px" class="struct_members_name">
@@ -469,7 +469,7 @@ controlled by this Container. NOTE: Do not modify. </p></td>
 </tr>
 <tr>
 <td class="struct_member_name"><p><em class="structfield"><code><a name="GESContainerClass.group"></a>group</code></em> ()</p></td>
-<td class="struct_member_description"><p>Groups the <a href="/usr/share/gtk-doc/html/ges-1.0/GESContainer.html"><span class="type">GESContainers</span></a> together
+<td class="struct_member_description"><p>Groups the <a href="GESContainer.html#GESContainer-struct"><span class="type">GESContainers</span></a> together
 <a class="link" href="GESContainer.html" title="GESContainer"><span class="type">GESContainer</span></a> containing those <a class="link" href="GESTimelineElement.html" title="GESTimelineElement"><span class="type">GESTimelineElement</span></a> apropriately.</p></td>
 <td class="struct_member_annotations"> </td>
 </tr>
@@ -485,6 +485,6 @@ controlled by this Container. NOTE: Do not modify. </p></td>
 </div>
 </div>
 <div class="footer">
-<hr>Generated by GTK-Doc V1.24</div>
+<hr>Generated by GTK-Doc V1.25</div>
 </body>
 </html>
