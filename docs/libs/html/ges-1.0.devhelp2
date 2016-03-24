@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8" standalone="no"?>
-<book xmlns="http://www.devhelp.net/book" title="GStreamer Editing Services 1.7.91 Reference Manual" link="index.html" author="" name="ges-1.0" version="2" language="c">
+<book xmlns="http://www.devhelp.net/book" title="GStreamer Editing Services 1.8.0 Reference Manual" link="index.html" author="" name="ges-1.0" version="2" language="c">
   <chapters>
     <sub name="GStreamer Editing Services Overview" link="ch01.html">
       <sub name="Overview and architecture" link="ges-architecture.html"/>
@@ -721,5 +721,56 @@
     <keyword type="constant" name="GES_ERROR_ASSET_WRONG_ID" link="ges-GES-GErrors.html#GES-ERROR-ASSET-WRONG-ID:CAPS"/>
     <keyword type="constant" name="GES_ERROR_ASSET_LOADING" link="ges-GES-GErrors.html#GES-ERROR-ASSET-LOADING:CAPS"/>
     <keyword type="constant" name="GES_ERROR_FORMATTER_MALFORMED_INPUT_FILE" link="ges-GES-GErrors.html#GES-ERROR-FORMATTER-MALFORMED-INPUT-FILE:CAPS"/>
+    <keyword type="member" name="GESTimeline-struct.layers" link="GESTimeline.html#GESTimeline-struct.layers"/>
+    <keyword type="member" name="GESTimeline-struct.tracks" link="GESTimeline.html#GESTimeline-struct.tracks"/>
+    <keyword type="member" name="GESLayer-struct.timeline" link="GESLayer.html#GESLayer-struct.timeline"/>
+    <keyword type="member" name="GESLayerClass.get-objects" link="GESLayer.html#GESLayerClass.get-objects"/>
+    <keyword type="member" name="GESTimelineElement-struct.parent" link="GESTimelineElement.html#GESTimelineElement-struct.parent"/>
+    <keyword type="member" name="GESTimelineElement-struct.asset" link="GESTimelineElement.html#GESTimelineElement-struct.asset"/>
+    <keyword type="member" name="GESTimelineElement-struct.start" link="GESTimelineElement.html#GESTimelineElement-struct.start"/>
+    <keyword type="member" name="GESTimelineElement-struct.inpoint" link="GESTimelineElement.html#GESTimelineElement-struct.inpoint"/>
+    <keyword type="member" name="GESTimelineElement-struct.duration" link="GESTimelineElement.html#GESTimelineElement-struct.duration"/>
+    <keyword type="member" name="GESTimelineElement-struct.maxduration" link="GESTimelineElement.html#GESTimelineElement-struct.maxduration"/>
+    <keyword type="member" name="GESTimelineElement-struct.priority" link="GESTimelineElement.html#GESTimelineElement-struct.priority"/>
+    <keyword type="member" name="GESTimelineElement-struct.timeline" link="GESTimelineElement.html#GESTimelineElement-struct.timeline"/>
+    <keyword type="member" name="GESTimelineElement-struct.name" link="GESTimelineElement.html#GESTimelineElement-struct.name"/>
+    <keyword type="member" name="GESTimelineElementClass.set-parent" link="GESTimelineElement.html#GESTimelineElementClass.set-parent"/>
+    <keyword type="member" name="GESTimelineElementClass.set-start" link="GESTimelineElement.html#GESTimelineElementClass.set-start"/>
+    <keyword type="member" name="GESTimelineElementClass.set-inpoint" link="GESTimelineElement.html#GESTimelineElementClass.set-inpoint"/>
+    <keyword type="member" name="GESTimelineElementClass.set-duration" link="GESTimelineElement.html#GESTimelineElementClass.set-duration"/>
+    <keyword type="member" name="GESTimelineElementClass.set-max-duration" link="GESTimelineElement.html#GESTimelineElementClass.set-max-duration"/>
+    <keyword type="member" name="GESTimelineElementClass.set-priority" link="GESTimelineElement.html#GESTimelineElementClass.set-priority"/>
+    <keyword type="member" name="GESTimelineElementClass.ripple" link="GESTimelineElement.html#GESTimelineElementClass.ripple"/>
+    <keyword type="member" name="GESTimelineElementClass.ripple-end" link="GESTimelineElement.html#GESTimelineElementClass.ripple-end"/>
+    <keyword type="member" name="GESTimelineElementClass.roll-start" link="GESTimelineElement.html#GESTimelineElementClass.roll-start"/>
+    <keyword type="member" name="GESTimelineElementClass.roll-end" link="GESTimelineElement.html#GESTimelineElementClass.roll-end"/>
+    <keyword type="member" name="GESTimelineElementClass.trim" link="GESTimelineElement.html#GESTimelineElementClass.trim"/>
+    <keyword type="member" name="GESTimelineElementClass.deep-copy" link="GESTimelineElement.html#GESTimelineElementClass.deep-copy"/>
+    <keyword type="member" name="GESTimelineElementClass.paste" link="GESTimelineElement.html#GESTimelineElementClass.paste"/>
+    <keyword type="member" name="GESTimelineElementClass.list-children-properties" link="GESTimelineElement.html#GESTimelineElementClass.list-children-properties"/>
+    <keyword type="member" name="GESTimelineElementClass.lookup-child" link="GESTimelineElement.html#GESTimelineElementClass.lookup-child"/>
+    <keyword type="member" name="GESTimelineElementClass.get-track-types" link="GESTimelineElement.html#GESTimelineElementClass.get-track-types"/>
+    <keyword type="member" name="GESContainer-struct.children" link="GESContainer.html#GESContainer-struct.children"/>
+    <keyword type="member" name="GESContainer-struct.height" link="GESContainer.html#GESContainer-struct.height"/>
+    <keyword type="member" name="GESContainerClass.child-added" link="GESContainer.html#GESContainerClass.child-added"/>
+    <keyword type="member" name="GESContainerClass.child-removed" link="GESContainer.html#GESContainerClass.child-removed"/>
+    <keyword type="member" name="GESContainerClass.add-child" link="GESContainer.html#GESContainerClass.add-child"/>
+    <keyword type="member" name="GESContainerClass.remove-child" link="GESContainer.html#GESContainerClass.remove-child"/>
+    <keyword type="member" name="GESContainerClass.ungroup" link="GESContainer.html#GESContainerClass.ungroup"/>
+    <keyword type="member" name="GESContainerClass.group" link="GESContainer.html#GESContainerClass.group"/>
+    <keyword type="member" name="GESContainerClass.edit" link="GESContainer.html#GESContainerClass.edit"/>
+    <keyword type="member" name="GESClipClass.create-track-element" link="GESClip.html#GESClipClass.create-track-element"/>
+    <keyword type="member" name="GESClipClass.create-track-elements" link="GESClip.html#GESClipClass.create-track-elements"/>
+    <keyword type="member" name="GESTrack-struct.type" link="GESTrack.html#GESTrack-struct.type"/>
+    <keyword type="member" name="GESTrackElementClass.nleobject-factorytype" link="GESTrackElement.html#GESTrackElementClass.nleobject-factorytype"/>
+    <keyword type="member" name="GESTrackElementClass.create-gnl-object" link="GESTrackElement.html#GESTrackElementClass.create-gnl-object"/>
+    <keyword type="member" name="GESTrackElementClass.create-element" link="GESTrackElement.html#GESTrackElementClass.create-element"/>
+    <keyword type="member" name="GESTrackElementClass.active-changed" link="GESTrackElement.html#GESTrackElementClass.active-changed"/>
+    <keyword type="member" name="GESTrackElementClass.list-children-properties" link="GESTrackElement.html#GESTrackElementClass.list-children-properties"/>
+    <keyword type="member" name="GESTrackElementClass.lookup-child" link="GESTrackElement.html#GESTrackElementClass.lookup-child"/>
+    <keyword type="member" name="GESTransitionClip-struct.vtype" link="GESTransitionClip.html#GESTransitionClip-struct.vtype"/>
+    <keyword type="member" name="GESFormatterClass.can-load-uri" link="GESFormatter.html#GESFormatterClass.can-load-uri"/>
+    <keyword type="member" name="GESFormatterClass.load-from-uri" link="GESFormatter.html#GESFormatterClass.load-from-uri"/>
+    <keyword type="member" name="GESFormatterClass.save-to-uri" link="GESFormatter.html#GESFormatterClass.save-to-uri"/>
   </functions>
 </book>

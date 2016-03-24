@@ -2,13 +2,13 @@
 <html>
 <head>
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-<title>GESTransitionClip: GStreamer Editing Services 1.7.91 Reference Manual</title>
+<title>GESTransitionClip: GStreamer Editing Services 1.8.0 Reference Manual</title>
 <meta name="generator" content="DocBook XSL Stylesheets V1.79.1">
-<link rel="home" href="index.html" title="GStreamer Editing Services 1.7.91 Reference Manual">
+<link rel="home" href="index.html" title="GStreamer Editing Services 1.8.0 Reference Manual">
 <link rel="up" href="ch03.html" title="Timeline objects">
 <link rel="prev" href="GESTextOverlayClip.html" title="GESTextOverlayClip">
 <link rel="next" href="GESEffectClip.html" title="GESEffectClip">
-<meta name="generator" content="GTK-Doc V1.24 (XML mode)">
+<meta name="generator" content="GTK-Doc V1.25 (XML mode)">
 <link rel="stylesheet" href="style.css" type="text/css">
 </head>
 <body bgcolor="white" text="black" link="#0000FF" vlink="#840084" alink="#0000FF">
@@ -91,8 +91,8 @@
 </div>
 <div class="refsect1">
 <a name="GESTransitionClip.object-hierarchy"></a><h2>Object Hierarchy</h2>
-<pre class="screen">    <a href="https://developer.gnome.org/gobject/unstable/gobject-The-Base-Object-Type.html#GObject">GObject</a>
-    <span class="lineart">╰──</span> <a href="https://developer.gnome.org/gobject/unstable/gobject-The-Base-Object-Type.html#GInitiallyUnowned">GInitiallyUnowned</a>
+<pre class="screen">    <a href="/usr/share/gtk-doc/html/gobjectgobject-The-Base-Object-Type.html#GObject-struct">GObject</a>
+    <span class="lineart">╰──</span> <a href="/usr/share/gtk-doc/html/gobjectgobject-The-Base-Object-Type.html#GInitiallyUnowned">GInitiallyUnowned</a>
         <span class="lineart">╰──</span> <a class="link" href="GESTimelineElement.html" title="GESTimelineElement">GESTimelineElement</a>
             <span class="lineart">╰──</span> <a class="link" href="GESContainer.html" title="GESContainer">GESContainer</a>
                 <span class="lineart">╰──</span> <a class="link" href="GESClip.html" title="GESClip">GESClip</a>
@@ -133,7 +133,7 @@ will be updated when needed.</p>
 ges_transition_clip_new (<em class="parameter"><code><a class="link" href="ges-GES-Enums.html#GESVideoStandardTransitionType" title="enum GESVideoStandardTransitionType"><span class="type">GESVideoStandardTransitionType</span></a> vtype</code></em>);</pre>
 <p>Creates a new <a class="link" href="GESTransitionClip.html" title="GESTransitionClip"><span class="type">GESTransitionClip</span></a>.</p>
 <div class="refsect3">
-<a name="id-1.4.6.10.2.5"></a><h4>Parameters</h4>
+<a name="ges-transition-clip-new.parameters"></a><h4>Parameters</h4>
 <div class="informaltable"><table class="informaltable" width="100%" border="0">
 <colgroup>
 <col width="150px" class="parameters_name">
@@ -148,8 +148,8 @@ ges_transition_clip_new (<em class="parameter"><code><a class="link" href="ges-G
 </table></div>
 </div>
 <div class="refsect3">
-<a name="id-1.4.6.10.2.6"></a><h4>Returns</h4>
-<p> a newly created <a class="link" href="GESTransitionClip.html" title="GESTransitionClip"><span class="type">GESTransitionClip</span></a>, or <a href="https://developer.gnome.org/glib/unstable/glib-Standard-Macros.html#NULL:CAPS"><code class="literal">NULL</code></a> if something
+<a name="ges-transition-clip-new.returns"></a><h4>Returns</h4>
+<p> a newly created <a class="link" href="GESTransitionClip.html" title="GESTransitionClip"><span class="type">GESTransitionClip</span></a>, or <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#NULL:CAPS"><code class="literal">NULL</code></a> if something
 went wrong.</p>
 </div>
 </div>
@@ -161,7 +161,7 @@ ges_transition_clip_new_for_nick (<em class="parameter"><code><span class="type"
 <p>Creates a new <a class="link" href="GESTransitionClip.html" title="GESTransitionClip"><span class="type">GESTransitionClip</span></a> for the provided <em class="parameter"><code>nick</code></em>
 .</p>
 <div class="refsect3">
-<a name="id-1.4.6.10.3.5"></a><h4>Parameters</h4>
+<a name="ges-transition-clip-new-for-nick.parameters"></a><h4>Parameters</h4>
 <div class="informaltable"><table class="informaltable" width="100%" border="0">
 <colgroup>
 <col width="150px" class="parameters_name">
@@ -176,8 +176,8 @@ ges_transition_clip_new_for_nick (<em class="parameter"><code><span class="type"
 </table></div>
 </div>
 <div class="refsect3">
-<a name="id-1.4.6.10.3.6"></a><h4>Returns</h4>
-<p> The newly created <a class="link" href="GESTransitionClip.html" title="GESTransitionClip"><span class="type">GESTransitionClip</span></a>, or <a href="https://developer.gnome.org/glib/unstable/glib-Standard-Macros.html#NULL:CAPS"><code class="literal">NULL</code></a> if something
+<a name="ges-transition-clip-new-for-nick.returns"></a><h4>Returns</h4>
+<p> The newly created <a class="link" href="GESTransitionClip.html" title="GESTransitionClip"><span class="type">GESTransitionClip</span></a>, or <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#NULL:CAPS"><code class="literal">NULL</code></a> if something
 went wrong</p>
 </div>
 </div>
@@ -191,7 +191,7 @@ went wrong</p>
 } GESTransitionClip;
 </pre>
 <div class="refsect3">
-<a name="id-1.4.6.11.2.4"></a><h4>Members</h4>
+<a name="GESTransitionClip.members"></a><h4>Members</h4>
 <div class="informaltable"><table class="informaltable" width="100%" border="0">
 <colgroup>
 <col width="300px" class="struct_members_name">
@@ -220,6 +220,6 @@ to apply.</p></td>
 </div>
 </div>
 <div class="footer">
-<hr>Generated by GTK-Doc V1.24</div>
+<hr>Generated by GTK-Doc V1.25</div>
 </body>
 </html>
