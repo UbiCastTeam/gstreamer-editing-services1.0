@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8" standalone="no"?>
-<book xmlns="http://www.devhelp.net/book" title="GStreamer Editing Services 1.8.0 Reference Manual" link="index.html" author="" name="ges-1.0" version="2" language="c">
+<book xmlns="http://www.devhelp.net/book" title="GStreamer Editing Services 1.8.1 Reference Manual" link="index.html" author="" name="ges-1.0" version="2" language="c">
   <chapters>
     <sub name="GStreamer Editing Services Overview" link="ch01.html">
       <sub name="Overview and architecture" link="ges-architecture.html"/>
@@ -679,10 +679,12 @@
     <keyword type="constant" name="GES_TEXT_HALIGN_CENTER" link="ges-GES-Enums.html#GES-TEXT-HALIGN-CENTER:CAPS"/>
     <keyword type="constant" name="GES_TEXT_HALIGN_RIGHT" link="ges-GES-Enums.html#GES-TEXT-HALIGN-RIGHT:CAPS"/>
     <keyword type="constant" name="GES_TEXT_HALIGN_POSITION" link="ges-GES-Enums.html#GES-TEXT-HALIGN-POSITION:CAPS"/>
+    <keyword type="constant" name="GES_TEXT_HALIGN_ABSOLUTE" link="ges-GES-Enums.html#GES-TEXT-HALIGN-ABSOLUTE:CAPS"/>
     <keyword type="constant" name="GES_TEXT_VALIGN_BASELINE" link="ges-GES-Enums.html#GES-TEXT-VALIGN-BASELINE:CAPS"/>
     <keyword type="constant" name="GES_TEXT_VALIGN_BOTTOM" link="ges-GES-Enums.html#GES-TEXT-VALIGN-BOTTOM:CAPS"/>
     <keyword type="constant" name="GES_TEXT_VALIGN_TOP" link="ges-GES-Enums.html#GES-TEXT-VALIGN-TOP:CAPS"/>
     <keyword type="constant" name="GES_TEXT_VALIGN_POSITION" link="ges-GES-Enums.html#GES-TEXT-VALIGN-POSITION:CAPS"/>
+    <keyword type="constant" name="GES_TEXT_VALIGN_ABSOLUTE" link="ges-GES-Enums.html#GES-TEXT-VALIGN-ABSOLUTE:CAPS"/>
     <keyword type="constant" name="GES_TEXT_VALIGN_CENTER" link="ges-GES-Enums.html#GES-TEXT-VALIGN-CENTER:CAPS"/>
     <keyword type="constant" name="GES_VIDEO_TEST_PATTERN_SMPTE" link="ges-GES-Enums.html#GES-VIDEO-TEST-PATTERN-SMPTE:CAPS"/>
     <keyword type="constant" name="GES_VIDEO_TEST_PATTERN_SNOW" link="ges-GES-Enums.html#GES-VIDEO-TEST-PATTERN-SNOW:CAPS"/>
