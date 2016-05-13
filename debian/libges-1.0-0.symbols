@@ -89,7 +89,7 @@ libges-1.0.so.0 libges-1.0-0 #MINVER#
  ges_layer_add_clip@Base 1.2.0
  ges_layer_get_auto_transition@Base 1.2.0
  ges_layer_get_clips@Base 1.2.0
- ges_layer_get_duration@Base 1.2.0-1
+ ges_layer_get_duration@Base 1.2.0
  ges_layer_get_priority@Base 1.2.0
  ges_layer_get_timeline@Base 1.2.0
  ges_layer_get_type@Base 1.2.0
@@ -157,7 +157,7 @@ libges-1.0.so.0 libges-1.0-0 #MINVER#
  ges_pipeline_save_thumbnail@Base 1.2.0
  ges_pipeline_set_mode@Base 1.2.0
  ges_pipeline_set_render_settings@Base 1.2.0
- ges_pipeline_set_timeline@Base 1.2.0-1
+ ges_pipeline_set_timeline@Base 1.2.0
  ges_pitivi_formatter_get_type@Base 1.2.0
  ges_pitivi_formatter_new@Base 1.2.0
  ges_play_sink_convert_frame@Base 1.2.0
@@ -175,8 +175,8 @@ libges-1.0.so.0 libges-1.0-0 #MINVER#
  ges_project_new@Base 1.2.0
  ges_project_remove_asset@Base 1.2.0
  ges_project_save@Base 1.2.0
- ges_pspec_equal@Base 1.2.0-1
- ges_pspec_hash@Base 1.2.0-1
+ ges_pspec_equal@Base 1.2.0
+ ges_pspec_hash@Base 1.2.0
  ges_smart_adder_get_type@Base 1.2.0
  ges_smart_adder_new@Base 1.2.0
  ges_smart_mixer_get_mixer_pad@Base 1.6.0
@@ -320,7 +320,7 @@ libges-1.0.so.0 libges-1.0-0 #MINVER#
  ges_title_source_get_valignment@Base 1.2.0
  ges_title_source_get_xpos@Base 1.2.0
  ges_title_source_get_ypos@Base 1.2.0
- ges_title_source_set_background_color@Base 1.2.0-1
+ ges_title_source_set_background_color@Base 1.2.0
  ges_title_source_set_font_desc@Base 1.2.0
  ges_title_source_set_halignment@Base 1.2.0
  ges_title_source_set_text@Base 1.2.0
@@ -416,5 +416,3 @@ libges-1.0.so.0 libges-1.0-0 #MINVER#
  ges_video_transition_set_transition_type@Base 1.2.0
  ges_video_uri_source_get_type@Base 1.2.0
  ges_xml_formatter_get_type@Base 1.2.0
-libgstnle.so libges-1.0-0 #MINVER#
- gst_plugin_desc@Base 1.6.0
