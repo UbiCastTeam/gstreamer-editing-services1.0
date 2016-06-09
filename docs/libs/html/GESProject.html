@@ -2,9 +2,9 @@
 <html>
 <head>
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-<title>GESProject: GStreamer Editing Services 1.8.1 Reference Manual</title>
+<title>GESProject: GStreamer Editing Services 1.8.2 Reference Manual</title>
 <meta name="generator" content="DocBook XSL Stylesheets V1.79.1">
-<link rel="home" href="index.html" title="GStreamer Editing Services 1.8.1 Reference Manual">
+<link rel="home" href="index.html" title="GStreamer Editing Services 1.8.2 Reference Manual">
 <link rel="up" href="ch08.html" title="Assets">
 <link rel="prev" href="GESUriSourceAsset.html" title="GESUriSourceAsset">
 <link rel="next" href="ch09.html" title="Tracks">
@@ -97,6 +97,14 @@
 </td>
 <td class="function_name">
 <a class="link" href="GESProject.html#ges-project-create-asset" title="ges_project_create_asset ()">ges_project_create_asset</a> <span class="c_punctuation">()</span>
+</td>
+</tr>
+<tr>
+<td class="function_type">
+<a class="link" href="GESAsset.html" title="GESAsset"><span class="returnvalue">GESAsset</span></a> *
+</td>
+<td class="function_name">
+<a class="link" href="GESProject.html#ges-project-create-asset-sync" title="ges_project_create_asset_sync ()">ges_project_create_asset_sync</a> <span class="c_punctuation">()</span>
 </td>
 </tr>
 <tr>
@@ -602,6 +610,58 @@ ges_project_create_asset (<em class="parameter"><code><a class="link" href="GESP
 <a name="ges-project-create-asset.returns"></a><h4>Returns</h4>
 <p> <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#TRUE:CAPS"><code class="literal">TRUE</code></a> if the asset started to be added <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#FALSE:CAPS"><code class="literal">FALSE</code></a> it was already
 in the project</p>
+</div>
+</div>
+<hr>
+<div class="refsect2">
+<a name="ges-project-create-asset-sync"></a><h3>ges_project_create_asset_sync ()</h3>
+<pre class="programlisting"><a class="link" href="GESAsset.html" title="GESAsset"><span class="returnvalue">GESAsset</span></a> *
+ges_project_create_asset_sync (<em class="parameter"><code><a class="link" href="GESProject.html" title="GESProject"><span class="type">GESProject</span></a> *project</code></em>,
+                               <em class="parameter"><code>const <a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gchar"><span class="type">gchar</span></a> *id</code></em>,
+                               <em class="parameter"><code><a href="/usr/share/gtk-doc/html/gobjectgobject-Type-Information.html#GType"><span class="type">GType</span></a> extractable_type</code></em>,
+                               <em class="parameter"><code><a href="/usr/share/gtk-doc/html/glibglib-Error-Reporting.html#GError"><span class="type">GError</span></a> **error</code></em>);</pre>
+<p>Create and add a <a class="link" href="GESAsset.html" title="GESAsset"><span class="type">GESAsset</span></a> to <em class="parameter"><code>project</code></em>
+. You should connect to the
+"asset-added" signal to get the asset when it finally gets added to
+<em class="parameter"><code>project</code></em>
+</p>
+<div class="refsect3">
+<a name="ges-project-create-asset-sync.parameters"></a><h4>Parameters</h4>
+<div class="informaltable"><table class="informaltable" width="100%" border="0">
+<colgroup>
+<col width="150px" class="parameters_name">
+<col class="parameters_description">
+<col width="200px" class="parameters_annotations">
+</colgroup>
+<tbody>
+<tr>
+<td class="parameter_name"><p>project</p></td>
+<td class="parameter_description"><p>A <a class="link" href="GESProject.html" title="GESProject"><span class="type">GESProject</span></a></p></td>
+<td class="parameter_annotations"> </td>
+</tr>
+<tr>
+<td class="parameter_name"><p>id</p></td>
+<td class="parameter_description"><p> The id of the asset to create and add to <em class="parameter"><code>project</code></em>
+. </p></td>
+<td class="parameter_annotations"><span class="annotation">[<acronym title="NULL is OK, both for passing and for returning."><span class="acronym">allow-none</span></acronym>]</span></td>
+</tr>
+<tr>
+<td class="parameter_name"><p>extractable_type</p></td>
+<td class="parameter_description"><p>The <a href="/usr/share/gtk-doc/html/gobjectgobject-Type-Information.html#GType"><span class="type">GType</span></a> of the asset to create</p></td>
+<td class="parameter_annotations"> </td>
+</tr>
+<tr>
+<td class="parameter_name"><p>error</p></td>
+<td class="parameter_description"><p>A <a href="/usr/share/gtk-doc/html/glibglib-Error-Reporting.html#GError"><span class="type">GError</span></a> to be set in case of error</p></td>
+<td class="parameter_annotations"> </td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<div class="refsect3">
+<a name="ges-project-create-asset-sync.returns"></a><h4>Returns</h4>
+<p> The newly created <a class="link" href="GESAsset.html" title="GESAsset"><span class="type">GESAsset</span></a> or <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#NULL:CAPS"><code class="literal">NULL</code></a>. </p>
+<p><span class="annotation">[<acronym title="Free data after the code is done."><span class="acronym">transfer full</span></acronym>][<acronym title="NULL may be passed as the value in, out, in-out; or as a return value."><span class="acronym">nullable</span></acronym>]</span></p>
 </div>
 </div>
 <hr>

@@ -124,6 +124,8 @@ _lookup_child (GESTimelineElement * self, const gchar * prop_name,
       ChildPropHandler *handler = (ChildPropHandler *) value;
       if (classename == NULL ||
           g_strcmp0 (G_OBJECT_TYPE_NAME (G_OBJECT (handler->child)),
+              classename) == 0 ||
+          g_strcmp0 (g_type_name (G_PARAM_SPEC (key)->owner_type),
               classename) == 0) {
         GST_DEBUG_OBJECT (self, "The %s property from %s has been found", name,
             classename);
@@ -551,8 +553,8 @@ had_parent:
  * Returns the parent of @self. This function increases the refcount
  * of the parent object so you should gst_object_unref() it after usage.
  *
- * Returns: (transfer full): parent of @self, this can be %NULL if @self
- *   has no parent. unref after usage.
+ * Returns: (transfer full) (nullable): parent of @self, this can be %NULL if
+ * @self has no parent. unref after usage.
  */
 GESTimelineElement *
 ges_timeline_element_get_parent (GESTimelineElement * self)
@@ -627,8 +629,8 @@ had_timeline:
  * Returns the timeline of @self. This function increases the refcount
  * of the timeline so you should gst_object_unref() it after usage.
  *
- * Returns: (transfer full): timeline of @self, this can be %NULL if @self
- *   has no timeline. unref after usage.
+ * Returns: (transfer full) (nullable): timeline of @self, this can be %NULL if
+ * @self has no timeline. unref after usage.
  */
 GESTimeline *
 ges_timeline_element_get_timeline (GESTimelineElement * self)
@@ -726,7 +728,7 @@ ges_timeline_element_set_inpoint (GESTimelineElement * self,
     return;
   }
 
-  GST_WARNING_OBJECT (self, "No set_inpoint virtual method implementation"
+  GST_DEBUG_OBJECT (self, "No set_inpoint virtual method implementation"
       " on class %s. Can not set inpoint %" GST_TIME_FORMAT,
       G_OBJECT_CLASS_NAME (klass), GST_TIME_ARGS (inpoint));
 }

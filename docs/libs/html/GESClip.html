@@ -2,9 +2,9 @@
 <html>
 <head>
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-<title>GESClip: GStreamer Editing Services 1.8.1 Reference Manual</title>
+<title>GESClip: GStreamer Editing Services 1.8.2 Reference Manual</title>
 <meta name="generator" content="DocBook XSL Stylesheets V1.79.1">
-<link rel="home" href="index.html" title="GStreamer Editing Services 1.8.1 Reference Manual">
+<link rel="home" href="index.html" title="GStreamer Editing Services 1.8.2 Reference Manual">
 <link rel="up" href="ch02.html" title="Base Classes">
 <link rel="prev" href="GESContainer.html" title="GESContainer">
 <link rel="next" href="GESSourceClip.html" title="GESSourceClip">
@@ -119,7 +119,15 @@
 <a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gboolean"><span class="returnvalue">gboolean</span></a>
 </td>
 <td class="function_name">
-<a class="link" href="GESClip.html#ges-clip-move-to-layer" title="ges_clip_move_to_layer ()">ges_clip_move_to_layer</a> <span class="c_punctuation">()</span>
+<a class="link" href="GESClip.html#ges-clip-set-top-effect-index" title="ges_clip_set_top_effect_index ()">ges_clip_set_top_effect_index</a> <span class="c_punctuation">()</span>
+</td>
+</tr>
+<tr>
+<td class="function_type">
+<a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gint"><span class="returnvalue">gint</span></a>
+</td>
+<td class="function_name">
+<a class="link" href="GESClip.html#ges-clip-get-top-effect-position" title="ges_clip_get_top_effect_position ()">ges_clip_get_top_effect_position</a> <span class="c_punctuation">()</span>
 </td>
 </tr>
 <tr>
@@ -127,7 +135,15 @@
 <a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gboolean"><span class="returnvalue">gboolean</span></a>
 </td>
 <td class="function_name">
-<a class="link" href="GESClip.html#ges-clip-set-top-effect-index" title="ges_clip_set_top_effect_index ()">ges_clip_set_top_effect_index</a> <span class="c_punctuation">()</span>
+<a class="link" href="GESClip.html#ges-clip-set-top-effect-priority" title="ges_clip_set_top_effect_priority ()">ges_clip_set_top_effect_priority</a> <span class="c_punctuation">()</span>
+</td>
+</tr>
+<tr>
+<td class="function_type">
+<a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gboolean"><span class="returnvalue">gboolean</span></a>
+</td>
+<td class="function_name">
+<a class="link" href="GESClip.html#ges-clip-move-to-layer" title="ges_clip_move_to_layer ()">ges_clip_move_to_layer</a> <span class="c_punctuation">()</span>
 </td>
 </tr>
 <tr>
@@ -385,7 +401,7 @@ ges_clip_get_layer (<em class="parameter"><code><a class="link" href="GESClip.ht
 is being
 used, or <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#NULL:CAPS"><code class="literal">NULL</code></a> if it is not used on any layer. The caller should unref it
 usage. </p>
-<p><span class="annotation">[<acronym title="Free data after the code is done."><span class="acronym">transfer full</span></acronym>]</span></p>
+<p><span class="annotation">[<acronym title="Free data after the code is done."><span class="acronym">transfer full</span></acronym>][<acronym title="NULL may be passed as the value in, out, in-out; or as a return value."><span class="acronym">nullable</span></acronym>]</span></p>
 </div>
 </div>
 <hr>
@@ -432,9 +448,9 @@ for or <a href="/usr/share/gtk-doc/html/gobjectgobject-Type-Information.html#G-T
 <div class="refsect3">
 <a name="ges-clip-find-track-element.returns"></a><h4>Returns</h4>
 <p> The <a class="link" href="GESTrackElement.html" title="GESTrackElement"><span class="type">GESTrackElement</span></a> used by <em class="parameter"><code>track</code></em>
-, else <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#NULL:CAPS"><code class="literal">NULL</code></a>,
-Unref after usage. </p>
-<p><span class="annotation">[<acronym title="Free data after the code is done."><span class="acronym">transfer full</span></acronym>]</span></p>
+,
+else <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#NULL:CAPS"><code class="literal">NULL</code></a>. Unref after usage. </p>
+<p><span class="annotation">[<acronym title="Free data after the code is done."><span class="acronym">transfer full</span></acronym>][<acronym title="NULL may be passed as the value in, out, in-out; or as a return value."><span class="acronym">nullable</span></acronym>]</span></p>
 </div>
 </div>
 <hr>
@@ -604,47 +620,6 @@ ges_clip_get_top_effect_index (<em class="parameter"><code><a class="link" href=
 </div>
 <hr>
 <div class="refsect2">
-<a name="ges-clip-move-to-layer"></a><h3>ges_clip_move_to_layer ()</h3>
-<pre class="programlisting"><a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gboolean"><span class="returnvalue">gboolean</span></a>
-ges_clip_move_to_layer (<em class="parameter"><code><a class="link" href="GESClip.html" title="GESClip"><span class="type">GESClip</span></a> *clip</code></em>,
-                        <em class="parameter"><code><a class="link" href="GESLayer.html" title="GESLayer"><span class="type">GESLayer</span></a> *layer</code></em>);</pre>
-<p>Moves <em class="parameter"><code>clip</code></em>
- to <em class="parameter"><code>layer</code></em>
-. If <em class="parameter"><code>clip</code></em>
- is not in any layer, it adds it to
-<em class="parameter"><code>layer</code></em>
-, else, it removes it from its current layer, and adds it to <em class="parameter"><code>layer</code></em>
-.</p>
-<div class="refsect3">
-<a name="ges-clip-move-to-layer.parameters"></a><h4>Parameters</h4>
-<div class="informaltable"><table class="informaltable" width="100%" border="0">
-<colgroup>
-<col width="150px" class="parameters_name">
-<col class="parameters_description">
-<col width="200px" class="parameters_annotations">
-</colgroup>
-<tbody>
-<tr>
-<td class="parameter_name"><p>clip</p></td>
-<td class="parameter_description"><p>a <a class="link" href="GESClip.html" title="GESClip"><span class="type">GESClip</span></a></p></td>
-<td class="parameter_annotations"> </td>
-</tr>
-<tr>
-<td class="parameter_name"><p>layer</p></td>
-<td class="parameter_description"><p>the new <a class="link" href="GESLayer.html" title="GESLayer"><span class="type">GESLayer</span></a></p></td>
-<td class="parameter_annotations"> </td>
-</tr>
-</tbody>
-</table></div>
-</div>
-<div class="refsect3">
-<a name="ges-clip-move-to-layer.returns"></a><h4>Returns</h4>
-<p> <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#TRUE:CAPS"><code class="literal">TRUE</code></a> if <em class="parameter"><code>clip</code></em>
-could be moved <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#FALSE:CAPS"><code class="literal">FALSE</code></a> otherwize</p>
-</div>
-</div>
-<hr>
-<div class="refsect2">
 <a name="ges-clip-set-top-effect-index"></a><h3>ges_clip_set_top_effect_index ()</h3>
 <pre class="programlisting"><a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gboolean"><span class="returnvalue">gboolean</span></a>
 ges_clip_set_top_effect_index (<em class="parameter"><code><a class="link" href="GESClip.html" title="GESClip"><span class="type">GESClip</span></a> *clip</code></em>,
@@ -684,6 +659,62 @@ inside this
 <a name="ges-clip-set-top-effect-index.returns"></a><h4>Returns</h4>
 <p> <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#TRUE:CAPS"><code class="literal">TRUE</code></a> if <em class="parameter"><code>effect</code></em>
 was successfuly moved, <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#FALSE:CAPS"><code class="literal">FALSE</code></a> otherwise.</p>
+</div>
+</div>
+<hr>
+<div class="refsect2">
+<a name="ges-clip-get-top-effect-position"></a><h3>ges_clip_get_top_effect_position ()</h3>
+<pre class="programlisting"><a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gint"><span class="returnvalue">gint</span></a>
+ges_clip_get_top_effect_position (<em class="parameter"><code><a class="link" href="GESClip.html" title="GESClip"><span class="type">GESClip</span></a> *clip</code></em>,
+                                  <em class="parameter"><code><a class="link" href="GESBaseEffect.html" title="GESBaseEffect"><span class="type">GESBaseEffect</span></a> *effect</code></em>);</pre>
+</div>
+<hr>
+<div class="refsect2">
+<a name="ges-clip-set-top-effect-priority"></a><h3>ges_clip_set_top_effect_priority ()</h3>
+<pre class="programlisting"><a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gboolean"><span class="returnvalue">gboolean</span></a>
+ges_clip_set_top_effect_priority (<em class="parameter"><code><a class="link" href="GESClip.html" title="GESClip"><span class="type">GESClip</span></a> *clip</code></em>,
+                                  <em class="parameter"><code><a class="link" href="GESBaseEffect.html" title="GESBaseEffect"><span class="type">GESBaseEffect</span></a> *effect</code></em>,
+                                  <em class="parameter"><code><a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#guint"><span class="type">guint</span></a> newpriority</code></em>);</pre>
+</div>
+<hr>
+<div class="refsect2">
+<a name="ges-clip-move-to-layer"></a><h3>ges_clip_move_to_layer ()</h3>
+<pre class="programlisting"><a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gboolean"><span class="returnvalue">gboolean</span></a>
+ges_clip_move_to_layer (<em class="parameter"><code><a class="link" href="GESClip.html" title="GESClip"><span class="type">GESClip</span></a> *clip</code></em>,
+                        <em class="parameter"><code><a class="link" href="GESLayer.html" title="GESLayer"><span class="type">GESLayer</span></a> *layer</code></em>);</pre>
+<p>Moves <em class="parameter"><code>clip</code></em>
+ to <em class="parameter"><code>layer</code></em>
+. If <em class="parameter"><code>clip</code></em>
+ is not in any layer, it adds it to
+<em class="parameter"><code>layer</code></em>
+, else, it removes it from its current layer, and adds it to <em class="parameter"><code>layer</code></em>
+.</p>
+<div class="refsect3">
+<a name="ges-clip-move-to-layer.parameters"></a><h4>Parameters</h4>
+<div class="informaltable"><table class="informaltable" width="100%" border="0">
+<colgroup>
+<col width="150px" class="parameters_name">
+<col class="parameters_description">
+<col width="200px" class="parameters_annotations">
+</colgroup>
+<tbody>
+<tr>
+<td class="parameter_name"><p>clip</p></td>
+<td class="parameter_description"><p>a <a class="link" href="GESClip.html" title="GESClip"><span class="type">GESClip</span></a></p></td>
+<td class="parameter_annotations"> </td>
+</tr>
+<tr>
+<td class="parameter_name"><p>layer</p></td>
+<td class="parameter_description"><p>the new <a class="link" href="GESLayer.html" title="GESLayer"><span class="type">GESLayer</span></a></p></td>
+<td class="parameter_annotations"> </td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<div class="refsect3">
+<a name="ges-clip-move-to-layer.returns"></a><h4>Returns</h4>
+<p> <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#TRUE:CAPS"><code class="literal">TRUE</code></a> if <em class="parameter"><code>clip</code></em>
+could be moved <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#FALSE:CAPS"><code class="literal">FALSE</code></a> otherwize</p>
 </div>
 </div>
 <hr>
@@ -794,9 +825,9 @@ for the 'pitch' plugin, this is already done.</p>
 </div>
 <div class="refsect3">
 <a name="ges-clip-split.returns"></a><h4>Returns</h4>
-<p> The newly created <a class="link" href="GESClip.html" title="GESClip"><span class="type">GESClip</span></a> resulting from the
-splitting. </p>
-<p><span class="annotation">[<acronym title="Don't free data after the code is done."><span class="acronym">transfer none</span></acronym>]</span></p>
+<p> The newly created <a class="link" href="GESClip.html" title="GESClip"><span class="type">GESClip</span></a> resulting
+from the splitting or <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#NULL:CAPS"><code class="literal">NULL</code></a> if the clip can't be split. </p>
+<p><span class="annotation">[<acronym title="Don't free data after the code is done."><span class="acronym">transfer none</span></acronym>][<acronym title="NULL may be passed as the value in, out, in-out; or as a return value."><span class="acronym">nullable</span></acronym>]</span></p>
 </div>
 </div>
 </div>

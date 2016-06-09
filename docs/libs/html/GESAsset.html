@@ -2,9 +2,9 @@
 <html>
 <head>
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-<title>GESAsset: GStreamer Editing Services 1.8.1 Reference Manual</title>
+<title>GESAsset: GStreamer Editing Services 1.8.2 Reference Manual</title>
 <meta name="generator" content="DocBook XSL Stylesheets V1.79.1">
-<link rel="home" href="index.html" title="GStreamer Editing Services 1.8.1 Reference Manual">
+<link rel="home" href="index.html" title="GStreamer Editing Services 1.8.2 Reference Manual">
 <link rel="up" href="ch02.html" title="Base Classes">
 <link rel="prev" href="GESBaseTransitionClip.html" title="GESBaseTransitionClip">
 <link rel="next" href="ch03.html" title="Timeline objects">
@@ -593,9 +593,9 @@ ges_asset_get_error (<em class="parameter"><code><a class="link" href="GESAsset.
 </div>
 <div class="refsect3">
 <a name="ges-asset-get-error.returns"></a><h4>Returns</h4>
-<p> The <a href="/usr/share/gtk-doc/html/glibglib-Error-Reporting.html#GError"><span class="type">GError</span></a> of the asset or <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#NULL:CAPS"><code class="literal">NULL</code></a> if the asset was
-loaded without issue. </p>
-<p><span class="annotation">[<acronym title="Don't free data after the code is done."><span class="acronym">transfer none</span></acronym>]</span></p>
+<p> The <a href="/usr/share/gtk-doc/html/glibglib-Error-Reporting.html#GError"><span class="type">GError</span></a> of the asset or <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#NULL:CAPS"><code class="literal">NULL</code></a> if
+the asset was loaded without issue. </p>
+<p><span class="annotation">[<acronym title="Don't free data after the code is done."><span class="acronym">transfer none</span></acronym>][<acronym title="NULL may be passed as the value in, out, in-out; or as a return value."><span class="acronym">nullable</span></acronym>]</span></p>
 </div>
 <p class="since">Since: 1.8</p>
 </div>
@@ -669,9 +669,9 @@ one other asset. </p></td>
 </div>
 <div class="refsect3">
 <a name="ges-asset-set-proxy.returns"></a><h4>Returns</h4>
-<p> The list of proxies <em class="parameter"><code>asset</code></em>
-has. Note that the default asset to be
-used is always the first in that list.</p>
+<p> <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#TRUE:CAPS"><code class="literal">TRUE</code></a> if <em class="parameter"><code>proxy</code></em>
+has been set on <em class="parameter"><code>asset</code></em>
+, <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#FALSE:CAPS"><code class="literal">FALSE</code></a> otherwise.</p>
 </div>
 </div>
 <hr>
@@ -726,7 +726,7 @@ ges_asset_get_proxy_target (<em class="parameter"><code><a class="link" href="GE
 <a name="ges-asset-get-proxy-target.returns"></a><h4>Returns</h4>
 <p> The <a class="link" href="GESAsset.html" title="GESAsset"><span class="type">GESAsset</span></a> that is proxied by <em class="parameter"><code>proxy</code></em>
 . </p>
-<p><span class="annotation">[<acronym title="Don't free data after the code is done."><span class="acronym">transfer none</span></acronym>]</span></p>
+<p><span class="annotation">[<acronym title="Don't free data after the code is done."><span class="acronym">transfer none</span></acronym>][<acronym title="NULL may be passed as the value in, out, in-out; or as a return value."><span class="acronym">nullable</span></acronym>]</span></p>
 </div>
 </div>
 <hr>
@@ -753,7 +753,7 @@ ges_asset_get_proxy (<em class="parameter"><code><a class="link" href="GESAsset.
 <a name="ges-asset-get-proxy.returns"></a><h4>Returns</h4>
 <p> The proxy in use for <em class="parameter"><code>asset</code></em>
 . </p>
-<p><span class="annotation">[<acronym title="Don't free data after the code is done."><span class="acronym">transfer none</span></acronym>]</span></p>
+<p><span class="annotation">[<acronym title="Don't free data after the code is done."><span class="acronym">transfer none</span></acronym>][<acronym title="NULL may be passed as the value in, out, in-out; or as a return value."><span class="acronym">nullable</span></acronym>]</span></p>
 </div>
 </div>
 <hr>

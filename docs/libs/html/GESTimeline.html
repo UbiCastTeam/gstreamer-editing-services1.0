@@ -2,9 +2,9 @@
 <html>
 <head>
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-<title>GESTimeline: GStreamer Editing Services 1.8.1 Reference Manual</title>
+<title>GESTimeline: GStreamer Editing Services 1.8.2 Reference Manual</title>
 <meta name="generator" content="DocBook XSL Stylesheets V1.79.1">
-<link rel="home" href="index.html" title="GStreamer Editing Services 1.8.1 Reference Manual">
+<link rel="home" href="index.html" title="GStreamer Editing Services 1.8.2 Reference Manual">
 <link rel="up" href="ch02.html" title="Base Classes">
 <link rel="prev" href="ch02.html" title="Base Classes">
 <link rel="next" href="GESLayer.html" title="GESLayer">
@@ -389,7 +389,8 @@ ges_timeline_new (<em class="parameter"><code><span class="type">void</span></co
 <p>Creates a new empty <a class="link" href="GESTimeline.html" title="GESTimeline"><span class="type">GESTimeline</span></a>.</p>
 <div class="refsect3">
 <a name="ges-timeline-new.returns"></a><h4>Returns</h4>
-<p> The new timeline.</p>
+<p> The new timeline. </p>
+<p><span class="annotation">[<acronym title="Alias for transfer none, used for objects with floating refs."><span class="acronym">transfer floating</span></acronym>]</span></p>
 </div>
 </div>
 <hr>
@@ -401,7 +402,8 @@ ges_timeline_new_audio_video (<em class="parameter"><code><span class="type">voi
 raw video track.</p>
 <div class="refsect3">
 <a name="ges-timeline-new-audio-video.returns"></a><h4>Returns</h4>
-<p> The newly created <a class="link" href="GESTimeline.html" title="GESTimeline"><span class="type">GESTimeline</span></a>.</p>
+<p> The newly created <a class="link" href="GESTimeline.html" title="GESTimeline"><span class="type">GESTimeline</span></a>. </p>
+<p><span class="annotation">[<acronym title="Alias for transfer none, used for objects with floating refs."><span class="acronym">transfer floating</span></acronym>]</span></p>
 </div>
 </div>
 <hr>
@@ -411,6 +413,8 @@ raw video track.</p>
 ges_timeline_new_from_uri (<em class="parameter"><code>const <a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gchar"><span class="type">gchar</span></a> *uri</code></em>,
                            <em class="parameter"><code><a href="/usr/share/gtk-doc/html/glibglib-Error-Reporting.html#GError"><span class="type">GError</span></a> **error</code></em>);</pre>
 <p>Creates a timeline from the given URI.</p>
+<p>Returns (transfer floating) (nullable): A new timeline if the uri was loaded
+successfully, or NULL if the uri could not be loaded.</p>
 <div class="refsect3">
 <a name="ges-timeline-new-from-uri.parameters"></a><h4>Parameters</h4>
 <div class="informaltable"><table class="informaltable" width="100%" border="0">
@@ -432,11 +436,6 @@ ges_timeline_new_from_uri (<em class="parameter"><code>const <a href="/usr/share
 </tr>
 </tbody>
 </table></div>
-</div>
-<div class="refsect3">
-<a name="ges-timeline-new-from-uri.returns"></a><h4>Returns</h4>
-<p> A new timeline if the uri was loaded successfully, or NULL if the
-uri could not be loaded</p>
 </div>
 </div>
 <hr>
@@ -465,15 +464,15 @@ by the <em class="parameter"><code>timeline</code></em>
 </tr>
 <tr>
 <td class="parameter_name"><p>layer</p></td>
-<td class="parameter_description"><p>the <a class="link" href="GESLayer.html" title="GESLayer"><span class="type">GESLayer</span></a> to add</p></td>
-<td class="parameter_annotations"> </td>
+<td class="parameter_description"><p> the <a class="link" href="GESLayer.html" title="GESLayer"><span class="type">GESLayer</span></a> to add. </p></td>
+<td class="parameter_annotations"><span class="annotation">[<acronym title="Free data after the code is done."><span class="acronym">transfer full</span></acronym>]</span></td>
 </tr>
 </tbody>
 </table></div>
 </div>
 <div class="refsect3">
 <a name="ges-timeline-add-layer.returns"></a><h4>Returns</h4>
-<p> TRUE if the layer was properly added, else FALSE.</p>
+<p> <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#TRUE:CAPS"><code class="literal">TRUE</code></a> if the layer was properly added, else <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#FALSE:CAPS"><code class="literal">FALSE</code></a>.</p>
 </div>
 </div>
 <hr>
@@ -542,7 +541,7 @@ method, you need to take a reference before calling.</p>
 </div>
 <div class="refsect3">
 <a name="ges-timeline-remove-layer.returns"></a><h4>Returns</h4>
-<p> TRUE if the layer was properly removed, else FALSE.</p>
+<p> <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#TRUE:CAPS"><code class="literal">TRUE</code></a> if the layer was properly removed, else <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#FALSE:CAPS"><code class="literal">FALSE</code></a>.</p>
 </div>
 </div>
 <hr>
@@ -569,15 +568,15 @@ pipeline.</p>
 </tr>
 <tr>
 <td class="parameter_name"><p>track</p></td>
-<td class="parameter_description"><p>the <a class="link" href="GESTrack.html" title="GESTrack"><span class="type">GESTrack</span></a> to add</p></td>
-<td class="parameter_annotations"> </td>
+<td class="parameter_description"><p> the <a class="link" href="GESTrack.html" title="GESTrack"><span class="type">GESTrack</span></a> to add. </p></td>
+<td class="parameter_annotations"><span class="annotation">[<acronym title="Free data after the code is done."><span class="acronym">transfer full</span></acronym>]</span></td>
 </tr>
 </tbody>
 </table></div>
 </div>
 <div class="refsect3">
 <a name="ges-timeline-add-track.returns"></a><h4>Returns</h4>
-<p> TRUE if the track was properly added, else FALSE.</p>
+<p> <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#TRUE:CAPS"><code class="literal">TRUE</code></a> if the track was properly added, else <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#FALSE:CAPS"><code class="literal">FALSE</code></a>.</p>
 </div>
 </div>
 <hr>
@@ -617,8 +616,8 @@ function you must ensure that you have a reference to it.</p>
 </div>
 <div class="refsect3">
 <a name="ges-timeline-remove-track.returns"></a><h4>Returns</h4>
-<p> TRUE if the <em class="parameter"><code>track</code></em>
-was properly removed, else FALSE.</p>
+<p> <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#TRUE:CAPS"><code class="literal">TRUE</code></a> if the <em class="parameter"><code>track</code></em>
+was properly removed, else <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#FALSE:CAPS"><code class="literal">FALSE</code></a>.</p>
 </div>
 </div>
 <hr>
@@ -658,7 +657,7 @@ ges_timeline_load_from_uri (<em class="parameter"><code><a class="link" href="GE
 </div>
 <div class="refsect3">
 <a name="ges-timeline-load-from-uri.returns"></a><h4>Returns</h4>
-<p> TRUE if the timeline was loaded successfully, or FALSE if the uri
+<p> <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#TRUE:CAPS"><code class="literal">TRUE</code></a> if the timeline was loaded successfully, or <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#FALSE:CAPS"><code class="literal">FALSE</code></a> if the uri
 could not be loaded.</p>
 </div>
 </div>
@@ -713,8 +712,8 @@ or default to the formatter with highest rank. </p></td>
 </div>
 <div class="refsect3">
 <a name="ges-timeline-save-to-uri.returns"></a><h4>Returns</h4>
-<p> TRUE if the timeline was successfully saved to the given location,
-else FALSE.</p>
+<p> <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#TRUE:CAPS"><code class="literal">TRUE</code></a> if the timeline was successfully saved to the given location,
+else <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#FALSE:CAPS"><code class="literal">FALSE</code></a>.</p>
 </div>
 </div>
 <hr>
@@ -857,10 +856,11 @@ ges_timeline_get_layer (<em class="parameter"><code><a class="link" href="GESTim
 </div>
 <div class="refsect3">
 <a name="ges-timeline-get-layer.returns"></a><h4>Returns</h4>
-<p> A <a class="link" href="GESLayer.html" title="GESLayer"><span class="type">GESLayer</span></a> or <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#NULL:CAPS"><code class="literal">NULL</code></a> if no layer with <em class="parameter"><code>priority</code></em>
+<p> A <a class="link" href="GESLayer.html" title="GESLayer"><span class="type">GESLayer</span></a> or <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#NULL:CAPS"><code class="literal">NULL</code></a> if no layer with
+<em class="parameter"><code>priority</code></em>
 was found</p>
 <p>Since 1.6. </p>
-<p><span class="annotation">[<acronym title="Free data after the code is done."><span class="acronym">transfer full</span></acronym>]</span></p>
+<p><span class="annotation">[<acronym title="Free data after the code is done."><span class="acronym">transfer full</span></acronym>][<acronym title="NULL may be passed as the value in, out, in-out; or as a return value."><span class="acronym">nullable</span></acronym>]</span></p>
 </div>
 </div>
 <hr>
@@ -925,9 +925,9 @@ ges_timeline_get_track_for_pad (<em class="parameter"><code><a class="link" href
 </div>
 <div class="refsect3">
 <a name="ges-timeline-get-track-for-pad.returns"></a><h4>Returns</h4>
-<p> The corresponding <a class="link" href="GESTrack.html" title="GESTrack"><span class="type">GESTrack</span></a> if it is found,
-or <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#NULL:CAPS"><code class="literal">NULL</code></a> if there is an error. </p>
-<p><span class="annotation">[<acronym title="Don't free data after the code is done."><span class="acronym">transfer none</span></acronym>]</span></p>
+<p> The corresponding <a class="link" href="GESTrack.html" title="GESTrack"><span class="type">GESTrack</span></a> if it is
+found, or <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#NULL:CAPS"><code class="literal">NULL</code></a> if there is an error. </p>
+<p><span class="annotation">[<acronym title="Don't free data after the code is done."><span class="acronym">transfer none</span></acronym>][<acronym title="NULL may be passed as the value in, out, in-out; or as a return value."><span class="acronym">nullable</span></acronym>]</span></p>
 </div>
 </div>
 <hr>
@@ -963,9 +963,9 @@ ges_timeline_get_pad_for_track (<em class="parameter"><code><a class="link" href
 </div>
 <div class="refsect3">
 <a name="ges-timeline-get-pad-for-track.returns"></a><h4>Returns</h4>
-<p> The corresponding <a href="/usr/share/gtk-doc/html/gstreamer-1.0GstPad.html#GstPad-struct"><span class="type">GstPad</span></a> if it is found,
-or <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#NULL:CAPS"><code class="literal">NULL</code></a> if there is an error. </p>
-<p><span class="annotation">[<acronym title="Don't free data after the code is done."><span class="acronym">transfer none</span></acronym>]</span></p>
+<p> The corresponding <a href="/usr/share/gtk-doc/html/gstreamer-1.0GstPad.html#GstPad-struct"><span class="type">GstPad</span></a> if it is
+found, or <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#NULL:CAPS"><code class="literal">NULL</code></a> if there is an error. </p>
+<p><span class="annotation">[<acronym title="Don't free data after the code is done."><span class="acronym">transfer none</span></acronym>][<acronym title="NULL may be passed as the value in, out, in-out; or as a return value."><span class="acronym">nullable</span></acronym>]</span></p>
 </div>
 </div>
 <hr>
@@ -1164,7 +1164,7 @@ ges_timeline_get_element (<em class="parameter"><code><a class="link" href="GEST
 <a name="ges-timeline-get-element.returns"></a><h4>Returns</h4>
 <p> The <a class="link" href="GESTimelineElement.html" title="GESTimelineElement"><span class="type">GESTimelineElement</span></a> or <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#NULL:CAPS"><code class="literal">NULL</code></a> if
 not found. </p>
-<p><span class="annotation">[<acronym title="Free data after the code is done."><span class="acronym">transfer full</span></acronym>]</span></p>
+<p><span class="annotation">[<acronym title="Free data after the code is done."><span class="acronym">transfer full</span></acronym>][<acronym title="NULL may be passed as the value in, out, in-out; or as a return value."><span class="acronym">nullable</span></acronym>]</span></p>
 </div>
 </div>
 <hr>
@@ -1449,7 +1449,7 @@ user_function (<a class="link" href="GESTimeline.html" title="GESTimeline"><span
 <pre class="programlisting"><a href="/usr/share/gtk-doc/html/glibglib-Pointer-Arrays.html#GPtrArray"><span class="returnvalue">GPtrArray</span></a>*
 user_function (<a class="link" href="GESTimeline.html" title="GESTimeline"><span class="type">GESTimeline</span></a>     *timeline,
                <a class="link" href="GESClip.html" title="GESClip"><span class="type">GESClip</span></a>         *clip,
-               <a class="link" href="GESTrackElement.html" title="GESTrackElement"><span class="type">GESTrackElement</span></a> *track-element,
+               <a class="link" href="GESTrackElement.html" title="GESTrackElement"><span class="type">GESTrackElement</span></a> *track_element,
                <a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gpointer"><span class="type">gpointer</span></a>         user_data)</pre>
 <div class="refsect3">
 <a name="GESTimeline-select-tracks-for-object.parameters"></a><h4>Parameters</h4>
@@ -1467,12 +1467,12 @@ user_function (<a class="link" href="GESTimeline.html" title="GESTimeline"><span
 </tr>
 <tr>
 <td class="parameter_name"><p>clip</p></td>
-<td class="parameter_description"><p>The <a class="link" href="GESClip.html" title="GESClip"><span class="type">GESClip</span></a> on which <em class="parameter"><code>track</code></em>
--element will land</p></td>
+<td class="parameter_description"><p>The <a class="link" href="GESClip.html" title="GESClip"><span class="type">GESClip</span></a> on which <em class="parameter"><code>track_element</code></em>
+will land</p></td>
 <td class="parameter_annotations"> </td>
 </tr>
 <tr>
-<td class="parameter_name"><p>track-element</p></td>
+<td class="parameter_name"><p>track_element</p></td>
 <td class="parameter_description"><p>The <a class="link" href="GESTrackElement.html" title="GESTrackElement"><span class="type">GESTrackElement</span></a> for which to choose the tracks it should land into</p></td>
 <td class="parameter_annotations"> </td>
 </tr>

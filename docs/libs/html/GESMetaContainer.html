@@ -2,9 +2,9 @@
 <html>
 <head>
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-<title>GESMetaContainer: GStreamer Editing Services 1.8.1 Reference Manual</title>
+<title>GESMetaContainer: GStreamer Editing Services 1.8.2 Reference Manual</title>
 <meta name="generator" content="DocBook XSL Stylesheets V1.79.1">
-<link rel="home" href="index.html" title="GStreamer Editing Services 1.8.1 Reference Manual">
+<link rel="home" href="index.html" title="GStreamer Editing Services 1.8.2 Reference Manual">
 <link rel="up" href="ch07.html" title="Interfaces">
 <link rel="prev" href="ch07.html" title="Interfaces">
 <link rel="next" href="ges-GESExtractableInterface.html" title="GESExtractableInterface">
@@ -918,8 +918,8 @@ ges_meta_container_set_boolean (<em class="parameter"><code><a class="link" href
 </tr>
 <tr>
 <td class="parameter_name"><p>value</p></td>
-<td class="parameter_description"><p> Value to set. </p></td>
-<td class="parameter_annotations"><span class="annotation">[<acronym title="NULL is OK, both for passing and for returning."><span class="acronym">allow-none</span></acronym>]</span></td>
+<td class="parameter_description"><p>Value to set</p></td>
+<td class="parameter_annotations"> </td>
 </tr>
 </tbody>
 </table></div>
@@ -1287,9 +1287,9 @@ ges_meta_container_set_meta (<em class="parameter"><code><a class="link" href="G
 </tr>
 <tr>
 <td class="parameter_name"><p>value</p></td>
-<td class="parameter_description"><p>Value to set
-Sets the value of a given meta item</p></td>
-<td class="parameter_annotations"> </td>
+<td class="parameter_description"><p> Value to set
+Sets the value of a given meta item. </p></td>
+<td class="parameter_annotations"><span class="annotation">[<acronym title="NULL is OK, both for passing and for returning."><span class="acronym">allow-none</span></acronym>]</span></td>
 </tr>
 </tbody>
 </table></div>
@@ -1345,8 +1345,8 @@ type accepted for this meta on that particular <em class="parameter"><code>conta
 </tr>
 <tr>
 <td class="parameter_name"><p>value</p></td>
-<td class="parameter_description"><p> Value to set. </p></td>
-<td class="parameter_annotations"><span class="annotation">[<acronym title="NULL is OK, both for passing and for returning."><span class="acronym">allow-none</span></acronym>]</span></td>
+<td class="parameter_description"><p>Value to set</p></td>
+<td class="parameter_annotations"> </td>
 </tr>
 </tbody>
 </table></div>
@@ -1392,8 +1392,8 @@ type accepted for this meta on that particular <em class="parameter"><code>conta
 </tr>
 <tr>
 <td class="parameter_name"><p>value</p></td>
-<td class="parameter_description"><p> Value to set. </p></td>
-<td class="parameter_annotations"><span class="annotation">[<acronym title="NULL is OK, both for passing and for returning."><span class="acronym">allow-none</span></acronym>]</span></td>
+<td class="parameter_description"><p>Value to set</p></td>
+<td class="parameter_annotations"> </td>
 </tr>
 </tbody>
 </table></div>
@@ -1440,8 +1440,8 @@ type accepted for this meta on that particular <em class="parameter"><code>conta
 </tr>
 <tr>
 <td class="parameter_name"><p>value</p></td>
-<td class="parameter_description"><p> Value to set. </p></td>
-<td class="parameter_annotations"><span class="annotation">[<acronym title="NULL is OK, both for passing and for returning."><span class="acronym">allow-none</span></acronym>]</span></td>
+<td class="parameter_description"><p>Value to set</p></td>
+<td class="parameter_annotations"> </td>
 </tr>
 </tbody>
 </table></div>
@@ -1488,8 +1488,8 @@ type accepted for this meta on that particular <em class="parameter"><code>conta
 </tr>
 <tr>
 <td class="parameter_name"><p>value</p></td>
-<td class="parameter_description"><p> Value to set. </p></td>
-<td class="parameter_annotations"><span class="annotation">[<acronym title="NULL is OK, both for passing and for returning."><span class="acronym">allow-none</span></acronym>]</span></td>
+<td class="parameter_description"><p>Value to set</p></td>
+<td class="parameter_annotations"> </td>
 </tr>
 </tbody>
 </table></div>
@@ -1536,8 +1536,8 @@ type accepted for this meta on that particular <em class="parameter"><code>conta
 </tr>
 <tr>
 <td class="parameter_name"><p>value</p></td>
-<td class="parameter_description"><p> Value to set. </p></td>
-<td class="parameter_annotations"><span class="annotation">[<acronym title="NULL is OK, both for passing and for returning."><span class="acronym">allow-none</span></acronym>]</span></td>
+<td class="parameter_description"><p>Value to set</p></td>
+<td class="parameter_annotations"> </td>
 </tr>
 </tbody>
 </table></div>
@@ -1584,8 +1584,8 @@ type accepted for this meta on that particular <em class="parameter"><code>conta
 </tr>
 <tr>
 <td class="parameter_name"><p>value</p></td>
-<td class="parameter_description"><p> Value to set. </p></td>
-<td class="parameter_annotations"><span class="annotation">[<acronym title="NULL is OK, both for passing and for returning."><span class="acronym">allow-none</span></acronym>]</span></td>
+<td class="parameter_description"><p>Value to set</p></td>
+<td class="parameter_annotations"> </td>
 </tr>
 </tbody>
 </table></div>
@@ -1804,8 +1804,9 @@ ges_meta_container_metas_to_string (<em class="parameter"><code><a class="link" 
 </div>
 <div class="refsect3">
 <a name="ges-meta-container-metas-to-string.returns"></a><h4>Returns</h4>
-<p> a newly-allocated string, or NULL in case of an error. The
-string must be freed with <a href="/usr/share/gtk-doc/html/glibglib-Memory-Allocation.html#g-free"><code class="function">g_free()</code></a> when no longer needed.</p>
+<p> a newly-allocated string, or NULL in case of an error.
+The string must be freed with <a href="/usr/share/gtk-doc/html/glibglib-Memory-Allocation.html#g-free"><code class="function">g_free()</code></a> when no longer needed. </p>
+<p><span class="annotation">[<acronym title="NULL may be passed as the value in, out, in-out; or as a return value."><span class="acronym">nullable</span></acronym>]</span></p>
 </div>
 </div>
 <hr>
@@ -1826,13 +1827,13 @@ ges_meta_container_add_metas_from_string
 </colgroup>
 <tbody>
 <tr>
-<td class="parameter_name"><p>str</p></td>
-<td class="parameter_description"><p>a string created with <a class="link" href="GESMetaContainer.html#ges-meta-container-metas-to-string" title="ges_meta_container_metas_to_string ()"><code class="function">ges_meta_container_metas_to_string()</code></a></p></td>
+<td class="parameter_name"><p>container</p></td>
+<td class="parameter_description"><p>Target container</p></td>
 <td class="parameter_annotations"> </td>
 </tr>
 <tr>
-<td class="parameter_name"><p>container</p></td>
-<td class="parameter_description"><p>Target container</p></td>
+<td class="parameter_name"><p>str</p></td>
+<td class="parameter_description"><p>a string created with <a class="link" href="GESMetaContainer.html#ges-meta-container-metas-to-string" title="ges_meta_container_metas_to_string ()"><code class="function">ges_meta_container_metas_to_string()</code></a></p></td>
 <td class="parameter_annotations"> </td>
 </tr>
 </tbody>
@@ -1840,9 +1841,7 @@ ges_meta_container_add_metas_from_string
 </div>
 <div class="refsect3">
 <a name="ges-meta-container-add-metas-from-string.returns"></a><h4>Returns</h4>
-<p> a new <a class="link" href="GESMetaContainer.html" title="GESMetaContainer"><span class="type">GESMetaContainer</span></a>, or NULL in case of an
-error. </p>
-<p><span class="annotation">[<acronym title="Free data after the code is done."><span class="acronym">transfer full</span></acronym>]</span></p>
+<p> TRUE on success, FALSE if there was an error.</p>
 </div>
 </div>
 <hr>

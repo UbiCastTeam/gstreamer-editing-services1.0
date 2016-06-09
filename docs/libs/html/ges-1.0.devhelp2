@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8" standalone="no"?>
-<book xmlns="http://www.devhelp.net/book" title="GStreamer Editing Services 1.8.1 Reference Manual" link="index.html" author="" name="ges-1.0" version="2" language="c">
+<book xmlns="http://www.devhelp.net/book" title="GStreamer Editing Services 1.8.2 Reference Manual" link="index.html" author="" name="ges-1.0" version="2" language="c">
   <chapters>
     <sub name="GStreamer Editing Services Overview" link="ch01.html">
       <sub name="Overview and architecture" link="ges-architecture.html"/>
@@ -214,6 +214,7 @@
     <keyword type="function" name="ges_container_remove ()" link="GESContainer.html#ges-container-remove"/>
     <keyword type="function" name="ges_container_ungroup ()" link="GESContainer.html#ges-container-ungroup"/>
     <keyword type="function" name="ges_container_group ()" link="GESContainer.html#ges-container-group"/>
+    <keyword type="function" name="ges_container_edit ()" link="GESContainer.html#ges-container-edit"/>
     <keyword type="struct" name="GESContainer" link="GESContainer.html#GESContainer-struct"/>
     <keyword type="struct" name="GESContainerClass" link="GESContainer.html#GESContainerClass"/>
     <keyword type="function" name="GESCreateTrackElementFunc ()" link="GESClip.html#GESCreateTrackElementFunc"/>
@@ -225,8 +226,10 @@
     <keyword type="function" name="ges_clip_add_asset ()" link="GESClip.html#ges-clip-add-asset"/>
     <keyword type="function" name="ges_clip_get_top_effects ()" link="GESClip.html#ges-clip-get-top-effects"/>
     <keyword type="function" name="ges_clip_get_top_effect_index ()" link="GESClip.html#ges-clip-get-top-effect-index"/>
-    <keyword type="function" name="ges_clip_move_to_layer ()" link="GESClip.html#ges-clip-move-to-layer"/>
     <keyword type="function" name="ges_clip_set_top_effect_index ()" link="GESClip.html#ges-clip-set-top-effect-index"/>
+    <keyword type="function" name="ges_clip_get_top_effect_position ()" link="GESClip.html#ges-clip-get-top-effect-position"/>
+    <keyword type="function" name="ges_clip_set_top_effect_priority ()" link="GESClip.html#ges-clip-set-top-effect-priority"/>
+    <keyword type="function" name="ges_clip_move_to_layer ()" link="GESClip.html#ges-clip-move-to-layer"/>
     <keyword type="function" name="ges_clip_set_supported_formats ()" link="GESClip.html#ges-clip-set-supported-formats"/>
     <keyword type="function" name="ges_clip_get_supported_formats ()" link="GESClip.html#ges-clip-get-supported-formats"/>
     <keyword type="function" name="ges_clip_split ()" link="GESClip.html#ges-clip-split"/>
@@ -248,6 +251,9 @@
     <keyword type="function" name="ges_track_remove_element ()" link="GESTrack.html#ges-track-remove-element"/>
     <keyword type="function" name="ges_track_get_caps ()" link="GESTrack.html#ges-track-get-caps"/>
     <keyword type="function" name="ges_track_get_elements ()" link="GESTrack.html#ges-track-get-elements"/>
+    <keyword type="function" name="ges_track_commit ()" link="GESTrack.html#ges-track-commit"/>
+    <keyword type="function" name="ges_track_get_mixing ()" link="GESTrack.html#ges-track-get-mixing"/>
+    <keyword type="function" name="ges_track_set_mixing ()" link="GESTrack.html#ges-track-set-mixing"/>
     <keyword type="struct" name="GESTrack" link="GESTrack.html#GESTrack-struct"/>
     <keyword type="property" name="The “caps” property" link="GESTrack.html#GESTrack--caps"/>
     <keyword type="property" name="The “duration” property" link="GESTrack.html#GESTrack--duration"/>
@@ -265,14 +271,14 @@
     <keyword type="function" name="ges_track_element_is_active ()" link="GESTrackElement.html#ges-track-element-is-active"/>
     <keyword type="function" name="ges_track_element_lookup_child ()" link="GESTrackElement.html#ges-track-element-lookup-child" deprecated="Use #ges_timeline_element_lookup_child"/>
     <keyword type="function" name="ges_track_element_list_children_properties ()" link="GESTrackElement.html#ges-track-element-list-children-properties" deprecated="Use #ges_timeline_element_list_children_properties"/>
-    <keyword type="function" name="ges_track_element_set_child_property ()" link="GESTrackElement.html#ges-track-element-set-child-property" deprecated="use #ges_timeline_element_set_child_property instead"/>
-    <keyword type="function" name="ges_track_element_set_child_properties ()" link="GESTrackElement.html#ges-track-element-set-child-properties" deprecated="Use #ges_timeline_element_set_child_properties"/>
-    <keyword type="function" name="ges_track_element_set_child_property_valist ()" link="GESTrackElement.html#ges-track-element-set-child-property-valist" deprecated="Use #ges_timeline_element_set_child_property_valist"/>
-    <keyword type="function" name="ges_track_element_set_child_property_by_pspec ()" link="GESTrackElement.html#ges-track-element-set-child-property-by-pspec" deprecated="Use #ges_timeline_element_set_child_property_by_spec"/>
-    <keyword type="function" name="ges_track_element_get_child_property ()" link="GESTrackElement.html#ges-track-element-get-child-property" deprecated="Use #ges_timeline_element_get_child_property"/>
-    <keyword type="function" name="ges_track_element_get_child_properties ()" link="GESTrackElement.html#ges-track-element-get-child-properties" deprecated="Use #ges_timeline_element_get_child_properties"/>
-    <keyword type="function" name="ges_track_element_get_child_property_valist ()" link="GESTrackElement.html#ges-track-element-get-child-property-valist" deprecated="Use #ges_timeline_element_get_child_property_valist"/>
-    <keyword type="function" name="ges_track_element_get_child_property_by_pspec ()" link="GESTrackElement.html#ges-track-element-get-child-property-by-pspec" deprecated="Use #ges_timeline_element_get_child_property_by_pspec"/>
+    <keyword type="function" name="ges_track_element_set_child_property ()" link="GESTrackElement.html#ges-track-element-set-child-property"/>
+    <keyword type="function" name="ges_track_element_set_child_properties ()" link="GESTrackElement.html#ges-track-element-set-child-properties"/>
+    <keyword type="function" name="ges_track_element_set_child_property_valist ()" link="GESTrackElement.html#ges-track-element-set-child-property-valist"/>
+    <keyword type="function" name="ges_track_element_set_child_property_by_pspec ()" link="GESTrackElement.html#ges-track-element-set-child-property-by-pspec"/>
+    <keyword type="function" name="ges_track_element_get_child_property ()" link="GESTrackElement.html#ges-track-element-get-child-property"/>
+    <keyword type="function" name="ges_track_element_get_child_properties ()" link="GESTrackElement.html#ges-track-element-get-child-properties"/>
+    <keyword type="function" name="ges_track_element_get_child_property_valist ()" link="GESTrackElement.html#ges-track-element-get-child-property-valist"/>
+    <keyword type="function" name="ges_track_element_get_child_property_by_pspec ()" link="GESTrackElement.html#ges-track-element-get-child-property-by-pspec"/>
     <keyword type="function" name="ges_track_element_edit ()" link="GESTrackElement.html#ges-track-element-edit"/>
     <keyword type="function" name="ges_track_element_set_control_source ()" link="GESTrackElement.html#ges-track-element-set-control-source"/>
     <keyword type="function" name="ges_track_element_get_control_binding ()" link="GESTrackElement.html#ges-track-element-get-control-binding"/>
@@ -580,6 +586,7 @@
     <keyword type="function" name="ges_project_get_asset ()" link="GESProject.html#ges-project-get-asset"/>
     <keyword type="function" name="ges_project_save ()" link="GESProject.html#ges-project-save"/>
     <keyword type="function" name="ges_project_create_asset ()" link="GESProject.html#ges-project-create-asset"/>
+    <keyword type="function" name="ges_project_create_asset_sync ()" link="GESProject.html#ges-project-create-asset-sync"/>
     <keyword type="function" name="ges_project_get_type ()" link="GESProject.html#ges-project-get-type"/>
     <keyword type="function" name="ges_project_get_uri ()" link="GESProject.html#ges-project-get-uri"/>
     <keyword type="function" name="ges_project_new ()" link="GESProject.html#ges-project-new"/>
