@@ -2,9 +2,9 @@
 <html>
 <head>
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-<title>GESUriClip: GStreamer Editing Services 1.8.1 Reference Manual</title>
+<title>GESUriClip: GStreamer Editing Services 1.8.2 Reference Manual</title>
 <meta name="generator" content="DocBook XSL Stylesheets V1.79.1">
-<link rel="home" href="index.html" title="GStreamer Editing Services 1.8.1 Reference Manual">
+<link rel="home" href="index.html" title="GStreamer Editing Services 1.8.2 Reference Manual">
 <link rel="up" href="ch03.html" title="Timeline objects">
 <link rel="prev" href="ch03.html" title="Timeline objects">
 <link rel="next" href="GESTitleClip.html" title="GESTitleClip">
@@ -170,7 +170,7 @@ the URI points to a file of some type.</p>
 <div class="refsect2">
 <a name="ges-uri-clip-new"></a><h3>ges_uri_clip_new ()</h3>
 <pre class="programlisting"><a class="link" href="GESUriClip.html" title="GESUriClip"><span class="returnvalue">GESUriClip</span></a> *
-ges_uri_clip_new (<em class="parameter"><code><a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gchar"><span class="type">gchar</span></a> *uri</code></em>);</pre>
+ges_uri_clip_new (<em class="parameter"><code>const <a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gchar"><span class="type">gchar</span></a> *uri</code></em>);</pre>
 <p>Creates a new <a class="link" href="GESUriClip.html" title="GESUriClip"><span class="type">GESUriClip</span></a> for the provided <em class="parameter"><code>uri</code></em>
 .</p>
 <div class="refsect3">
@@ -190,8 +190,9 @@ ges_uri_clip_new (<em class="parameter"><code><a href="/usr/share/gtk-doc/html/g
 </div>
 <div class="refsect3">
 <a name="ges-uri-clip-new.returns"></a><h4>Returns</h4>
-<p> The newly created <a class="link" href="GESUriClip.html" title="GESUriClip"><span class="type">GESUriClip</span></a>, or NULL if there was an
-error.</p>
+<p> The newly created <a class="link" href="GESUriClip.html" title="GESUriClip"><span class="type">GESUriClip</span></a>, or
+<a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#NULL:CAPS"><code class="literal">NULL</code></a> if there was an error. </p>
+<p><span class="annotation">[<acronym title="Alias for transfer none, used for objects with floating refs."><span class="acronym">transfer floating</span></acronym>][<acronym title="NULL may be passed as the value in, out, in-out; or as a return value."><span class="acronym">nullable</span></acronym>]</span></p>
 </div>
 </div>
 <hr>

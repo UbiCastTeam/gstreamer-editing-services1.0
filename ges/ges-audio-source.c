@@ -72,9 +72,9 @@ _sync_element_to_layer_property_float (GESTrackElement * trksrc,
 
   parent = ges_timeline_element_get_parent (GES_TIMELINE_ELEMENT (trksrc));
   if (!parent) {
-      GST_DEBUG_OBJECT (trksrc, "Not in a clip... doing nothing");
+    GST_DEBUG_OBJECT (trksrc, "Not in a clip... doing nothing");
 
-      return;
+    return;
   }
 
   layer = ges_clip_get_layer (GES_CLIP (parent));
@@ -167,13 +167,28 @@ ges_audio_source_create_element (GESTrackElement * trksrc)
 }
 
 static void
+ges_audio_source_dispose (GObject * object)
+{
+  GESAudioSource *self = GES_AUDIO_SOURCE (object);
+
+  if (self->priv->capsfilter) {
+    gst_object_unref (self->priv->capsfilter);
+    self->priv->capsfilter = NULL;
+  }
+
+  G_OBJECT_CLASS (ges_audio_source_parent_class)->dispose (object);
+}
+
+static void
 ges_audio_source_class_init (GESAudioSourceClass * klass)
 {
+  GObjectClass *gobject_class = G_OBJECT_CLASS (klass);
   GESTrackElementClass *track_class = GES_TRACK_ELEMENT_CLASS (klass);
   GESAudioSourceClass *audio_source_class = GES_AUDIO_SOURCE_CLASS (klass);
 
   g_type_class_add_private (klass, sizeof (GESAudioSourcePrivate));
 
+  gobject_class->dispose = ges_audio_source_dispose;
   track_class->nleobject_factorytype = "nlesource";
   track_class->create_element = ges_audio_source_create_element;
   audio_source_class->create_source = NULL;
