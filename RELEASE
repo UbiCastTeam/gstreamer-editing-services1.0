@@ -1,27 +1,24 @@
 
-Release notes for GStreamer Editing Services 1.8.2
+Release notes for GStreamer Editing Services 1.9.1
 
-The GStreamer team is proud to announce the second bugfix release in the stable
-1.8 release series of your favourite cross-platform multimedia framework!
+The GStreamer team is pleased to announce the first release of the unstable
+1.9 release series. The 1.9 release series is adding new features on top of
+the 1.0, 1.2, 1.4, 1.6 and 1.8 series and is part of the API and ABI-stable 1.x release
+series of the GStreamer multimedia framework. The unstable 1.9 release series
+will lead to the stable 1.10 release series in the next weeks. Any newly added
+API can still change until that point.
 
 
-This release only contains bugfixes and it is safe to update from 1.8.1. For a
-full list of bugfixes see Bugzilla.
-
-
-See /releases/1.8/ for the full release notes.
+Binaries for Android, iOS, Mac OS X and Windows will be provided in the next days.
 
   
 
 Bugs fixed in this release
      
-      * 765853 : timeline: rename " track-element " to " track_element " in select-tracks-for-object documentation
-      * 765856 : g-i: use only " ges/ges.h " as c-include for introspection
-      * 766455 : nlecomposition: ensure elements pending to be added are not leaked
-      * 766459 : ges: ges_asset_set_proxy documentation fix and add some g-i annotations
-      * 766524 : audio-source: unref private capsfilter reference on finalize
-      * 767053 : nlecomposition: Fix race condition in seek handling causing deadlocks
-      * 767293 : ges-uri-asset: GstDiscoverer can return a valid info but a non-OK result, consider this an error
+      * 763195 : editing-services: use new gst_element_class_add_static_pad_template()
+      * 764550 : examples/gitignore: ignore assets and play_timeline_with_one_clip binaries
+      * 766523 : uri-clip: make uri parameter of ges_uri_clip_new () const
+      * 766525 : framepositionner: add a weak ref on track element to know when it is finalized
 
 ==== Download ====
 
@@ -59,7 +56,12 @@ subscribe to the gstreamer-devel list.
 Contributors to this release
     
       * Aurélien Zanelli
+      * Edward Hervey
+      * Julien Isorce
+      * Justin Kim
+      * Nicolas Dufresne
       * Sebastian Dröge
       * Thibault Saunier
       * Tim-Philipp Müller
+      * Vineeth TM
  

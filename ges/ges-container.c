@@ -213,14 +213,17 @@ _ges_container_add_child_properties (GESContainer * container,
 
   for (i = 0; i < n_props; i++) {
     GObject *prop_child;
+    gchar *prop_name = g_strdup_printf ("%s::%s",
+        g_type_name (child_props[i]->owner_type),
+        child_props[i]->name);
 
-    if (ges_timeline_element_lookup_child (child, child_props[i]->name,
-            &prop_child, NULL)) {
+    if (ges_timeline_element_lookup_child (child, prop_name, &prop_child, NULL)) {
       ges_timeline_element_add_child_property (GES_TIMELINE_ELEMENT (container),
           child_props[i], prop_child);
+      gst_object_unref (prop_child);
 
     }
-
+    g_free (prop_name);
     g_param_spec_unref (child_props[i]);
   }
 
@@ -239,14 +242,18 @@ _ges_container_remove_child_properties (GESContainer * container,
 
   for (i = 0; i < n_props; i++) {
     GObject *prop_child;
+    gchar *prop_name = g_strdup_printf ("%s::%s",
+        g_type_name (child_props[i]->owner_type),
+        child_props[i]->name);
 
-    if (ges_timeline_element_lookup_child (child, child_props[i]->name,
-            &prop_child, NULL)) {
+    if (ges_timeline_element_lookup_child (child, prop_name, &prop_child, NULL)) {
       ges_timeline_element_remove_child_property (GES_TIMELINE_ELEMENT
           (container), child_props[i]);
+      gst_object_unref (prop_child);
 
     }
 
+    g_free (prop_name);
     g_param_spec_unref (child_props[i]);
   }
 
@@ -273,12 +280,14 @@ _lookup_child (GESTimelineElement * self, const gchar * prop_name,
 {
   GList *tmp;
 
-  for (tmp = GES_CONTAINER_CHILDREN (self); tmp; tmp = tmp->next)
-    _ges_container_add_child_properties (GES_CONTAINER (self), tmp->data);
+  /* FIXME Implement a synthax to precisely get properties by path */
+  for (tmp = GES_CONTAINER_CHILDREN (self); tmp; tmp = tmp->next) {
 
-  return
-      GES_TIMELINE_ELEMENT_CLASS (ges_container_parent_class)->lookup_child
-      (self, prop_name, child, pspec);
+    if (ges_timeline_element_lookup_child (tmp->data, prop_name, child, pspec))
+      return TRUE;
+  }
+
+  return FALSE;
 }
 
 static GESTrackType
@@ -355,9 +364,15 @@ _paste (GESTimelineElement * element, GESTimelineElement * ref,
 static void
 _dispose (GObject * object)
 {
+  GList *tmp;
   GESContainer *self = GES_CONTAINER (object);
+  GList *children = ges_container_get_children (self, FALSE);
 
-  g_hash_table_unref (self->priv->mappings);
+  for (tmp = children; tmp; tmp = tmp->next)
+    ges_container_remove (self, tmp->data);
+
+  g_list_free_full (children, gst_object_unref);
+  self->children = NULL;
 
   G_OBJECT_CLASS (ges_container_parent_class)->dispose (object);
 }

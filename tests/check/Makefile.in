@@ -1932,10 +1932,10 @@ coverage-report:
 	done
 
 check:
-@HAVE_NOSETESTS_TRUE@@WITH_PYTHON_TRUE@	${NOSETESTS} --verbose $(top_srcdir)/tests/check/python/test_*.py
+@HAVE_NOSETESTS_TRUE@@WITH_PYTHON_TRUE@	GI_TYPELIB_PATH=$(top_srcdir)/ges/:${GI_TYPELIB_PATH} LD_LIBRARY_PATH=$(top_srcdir)/ges/.libs:${LD_LIBRARY_PATH} ${NOSETESTS} --verbose $(top_srcdir)/tests/check/python/test_*.py
 
 @HAVE_NOSETESTS_TRUE@@WITH_PYTHON_TRUE@check-python:
-@HAVE_NOSETESTS_TRUE@@WITH_PYTHON_TRUE@	${NOSETESTS} --verbose $(top_srcdir)/tests/check/python/test_*.py
+@HAVE_NOSETESTS_TRUE@@WITH_PYTHON_TRUE@	GI_TYPELIB_PATH=$(top_srcdir)/ges/:${GI_TYPELIB_PATH} LD_LIBRARY_PATH=$(top_srcdir)/ges/.libs:${LD_LIBRARY_PATH} ${NOSETESTS} --verbose $(top_srcdir)/tests/check/python/test_*.py
 
 # Tell versions [3.59,3.63) of GNU make to not export all variables.
 # Otherwise a system limit (for SysV at least) may be exceeded.

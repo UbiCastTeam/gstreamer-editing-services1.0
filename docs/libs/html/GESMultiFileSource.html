@@ -2,9 +2,9 @@
 <html>
 <head>
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-<title>GESMultiFileSource: GStreamer Editing Services 1.8.2 Reference Manual</title>
+<title>GESMultiFileSource: GStreamer Editing Services 1.9.1 Reference Manual</title>
 <meta name="generator" content="DocBook XSL Stylesheets V1.79.1">
-<link rel="home" href="index.html" title="GStreamer Editing Services 1.8.2 Reference Manual">
+<link rel="home" href="index.html" title="GStreamer Editing Services 1.9.1 Reference Manual">
 <link rel="up" href="ch04.html" title="Track objects">
 <link rel="prev" href="GESImageSource.html" title="GESImageSource">
 <link rel="next" href="GESEffect.html" title="GESEffect">
@@ -30,7 +30,7 @@
 <div class="refnamediv"><table width="100%"><tr>
 <td valign="top">
 <h2><span class="refentrytitle"><a name="GESMultiFileSource.top_of_page"></a>GESMultiFileSource</span></h2>
-<p>GESMultiFileSource — outputs the video stream from a sequence of images.</p>
+<p>GESMultiFileSource</p>
 </td>
 <td class="gallery_image" valign="top" align="right"></td>
 </tr></table></div>
@@ -104,8 +104,6 @@ GESMultiFileSource implements
 </div>
 <div class="refsect1">
 <a name="GESMultiFileSource.description"></a><h2>Description</h2>
-<p>Outputs the video stream from a given image sequence. The start frame
-chosen will be determined by the in-point property on the track element.</p>
 </div>
 <div class="refsect1">
 <a name="GESMultiFileSource.functions_details"></a><h2>Functions</h2>
@@ -113,28 +111,6 @@ chosen will be determined by the in-point property on the track element.</p>
 <a name="ges-multi-file-source-new"></a><h3>ges_multi_file_source_new ()</h3>
 <pre class="programlisting"><a class="link" href="GESMultiFileSource.html" title="GESMultiFileSource"><span class="returnvalue">GESMultiFileSource</span></a> *
 ges_multi_file_source_new (<em class="parameter"><code><a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gchar"><span class="type">gchar</span></a> *uri</code></em>);</pre>
-<p>Creates a new <a class="link" href="GESMultiFileSource.html" title="GESMultiFileSource"><span class="type">GESMultiFileSource</span></a> for the provided <em class="parameter"><code>uri</code></em>
-.</p>
-<div class="refsect3">
-<a name="ges-multi-file-source-new.parameters"></a><h4>Parameters</h4>
-<div class="informaltable"><table class="informaltable" width="100%" border="0">
-<colgroup>
-<col width="150px" class="parameters_name">
-<col class="parameters_description">
-<col width="200px" class="parameters_annotations">
-</colgroup>
-<tbody><tr>
-<td class="parameter_name"><p>uri</p></td>
-<td class="parameter_description"><p>the URI the source should control</p></td>
-<td class="parameter_annotations"> </td>
-</tr></tbody>
-</table></div>
-</div>
-<div class="refsect3">
-<a name="ges-multi-file-source-new.returns"></a><h4>Returns</h4>
-<p> A new <a class="link" href="GESMultiFileSource.html" title="GESMultiFileSource"><span class="type">GESMultiFileSource</span></a>. </p>
-<p><span class="annotation">[<acronym title="Alias for transfer none, used for objects with floating refs."><span class="acronym">transfer floating</span></acronym>]</span></p>
-</div>
 </div>
 </div>
 <div class="refsect1">
@@ -149,13 +125,7 @@ ges_multi_file_source_new (<em class="parameter"><code><a href="/usr/share/gtk-d
 <div class="refsect2">
 <a name="GESMultiFileSource--uri"></a><h3>The <code class="literal">“uri”</code> property</h3>
 <pre class="programlisting">  “uri”                      <a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gchar"><span class="type">gchar</span></a> *</pre>
-<p>The uri of the file/resource to use. You can set a start index,
-a stop index and a sequence pattern.
-The format is &lt;multifile://start:stop@location-pattern&gt;.
-The pattern uses printf string formating.</p>
-<p>Example uris:</p>
-<p>multifile:///home/you/image%03d.jpg</p>
-<p>multifile://20:50@/home/you/sequence/%04d.png</p>
+<p>multifile uri.</p>
 <p>Flags: Read / Write / Construct Only</p>
 <p>Default value: NULL</p>
 </div>

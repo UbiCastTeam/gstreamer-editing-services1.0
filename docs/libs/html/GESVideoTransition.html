@@ -2,9 +2,9 @@
 <html>
 <head>
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-<title>GESVideoTransition: GStreamer Editing Services 1.8.2 Reference Manual</title>
+<title>GESVideoTransition: GStreamer Editing Services 1.9.1 Reference Manual</title>
 <meta name="generator" content="DocBook XSL Stylesheets V1.79.1">
-<link rel="home" href="index.html" title="GStreamer Editing Services 1.8.2 Reference Manual">
+<link rel="home" href="index.html" title="GStreamer Editing Services 1.9.1 Reference Manual">
 <link rel="up" href="ch04.html" title="Track objects">
 <link rel="prev" href="GESTransition.html" title="GESTransition">
 <link rel="next" href="GESAudioTransition.html" title="GESAudioTransition">
@@ -30,7 +30,7 @@
 <div class="refnamediv"><table width="100%"><tr>
 <td valign="top">
 <h2><span class="refentrytitle"><a name="GESVideoTransition.top_of_page"></a>GESVideoTransition</span></h2>
-<p>GESVideoTransition — implements video crossfade transition</p>
+<p>GESVideoTransition</p>
 </td>
 <td class="gallery_image" valign="top" align="right"></td>
 </tr></table></div>
@@ -172,13 +172,6 @@ GESVideoTransition implements
 <a name="ges-video-transition-new"></a><h3>ges_video_transition_new ()</h3>
 <pre class="programlisting"><a class="link" href="GESVideoTransition.html" title="GESVideoTransition"><span class="returnvalue">GESVideoTransition</span></a> *
 ges_video_transition_new (<em class="parameter"><code><span class="type">void</span></code></em>);</pre>
-<p>Creates a new <a class="link" href="GESVideoTransition.html" title="GESVideoTransition"><span class="type">GESVideoTransition</span></a>.</p>
-<div class="refsect3">
-<a name="ges-video-transition-new.returns"></a><h4>Returns</h4>
-<p> The newly created
-<a class="link" href="GESVideoTransition.html" title="GESVideoTransition"><span class="type">GESVideoTransition</span></a>, or <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#NULL:CAPS"><code class="literal">NULL</code></a> if there was an error. </p>
-<p><span class="annotation">[<acronym title="Alias for transfer none, used for objects with floating refs."><span class="acronym">transfer floating</span></acronym>][<acronym title="NULL may be passed as the value in, out, in-out; or as a return value."><span class="acronym">nullable</span></acronym>]</span></p>
-</div>
 </div>
 <hr>
 <div class="refsect2">
@@ -187,34 +180,6 @@ ges_video_transition_new (<em class="parameter"><code><span class="type">void</s
 ges_video_transition_set_transition_type
                                (<em class="parameter"><code><a class="link" href="GESVideoTransition.html" title="GESVideoTransition"><span class="type">GESVideoTransition</span></a> *self</code></em>,
                                 <em class="parameter"><code><a class="link" href="ges-GES-Enums.html#GESVideoStandardTransitionType" title="enum GESVideoStandardTransitionType"><span class="type">GESVideoStandardTransitionType</span></a> type</code></em>);</pre>
-<p>Sets the transition being used to <em class="parameter"><code>type</code></em>
-.</p>
-<div class="refsect3">
-<a name="ges-video-transition-set-transition-type.parameters"></a><h4>Parameters</h4>
-<div class="informaltable"><table class="informaltable" width="100%" border="0">
-<colgroup>
-<col width="150px" class="parameters_name">
-<col class="parameters_description">
-<col width="200px" class="parameters_annotations">
-</colgroup>
-<tbody>
-<tr>
-<td class="parameter_name"><p>self</p></td>
-<td class="parameter_description"><p>a <a class="link" href="GESVideoTransition.html" title="GESVideoTransition"><span class="type">GESVideoTransition</span></a></p></td>
-<td class="parameter_annotations"> </td>
-</tr>
-<tr>
-<td class="parameter_name"><p>type</p></td>
-<td class="parameter_description"><p>a <a class="link" href="ges-GES-Enums.html#GESVideoStandardTransitionType" title="enum GESVideoStandardTransitionType"><span class="type">GESVideoStandardTransitionType</span></a></p></td>
-<td class="parameter_annotations"> </td>
-</tr>
-</tbody>
-</table></div>
-</div>
-<div class="refsect3">
-<a name="ges-video-transition-set-transition-type.returns"></a><h4>Returns</h4>
-<p> <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#TRUE:CAPS"><code class="literal">TRUE</code></a> if the transition type was properly changed, else <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#FALSE:CAPS"><code class="literal">FALSE</code></a>.</p>
-</div>
 </div>
 <hr>
 <div class="refsect2">
@@ -222,28 +187,6 @@ ges_video_transition_set_transition_type
 <pre class="programlisting"><a class="link" href="ges-GES-Enums.html#GESVideoStandardTransitionType" title="enum GESVideoStandardTransitionType"><span class="returnvalue">GESVideoStandardTransitionType</span></a>
 ges_video_transition_get_transition_type
                                (<em class="parameter"><code><a class="link" href="GESVideoTransition.html" title="GESVideoTransition"><span class="type">GESVideoTransition</span></a> *trans</code></em>);</pre>
-<p>Get the transition type used by <em class="parameter"><code>trans</code></em>
-.</p>
-<div class="refsect3">
-<a name="ges-video-transition-get-transition-type.parameters"></a><h4>Parameters</h4>
-<div class="informaltable"><table class="informaltable" width="100%" border="0">
-<colgroup>
-<col width="150px" class="parameters_name">
-<col class="parameters_description">
-<col width="200px" class="parameters_annotations">
-</colgroup>
-<tbody><tr>
-<td class="parameter_name"><p>trans</p></td>
-<td class="parameter_description"><p>a <a class="link" href="GESVideoTransition.html" title="GESVideoTransition"><span class="type">GESVideoTransition</span></a></p></td>
-<td class="parameter_annotations"> </td>
-</tr></tbody>
-</table></div>
-</div>
-<div class="refsect3">
-<a name="ges-video-transition-get-transition-type.returns"></a><h4>Returns</h4>
-<p> The transition type used by <em class="parameter"><code>trans</code></em>
-.</p>
-</div>
 </div>
 <hr>
 <div class="refsect2">
@@ -251,64 +194,12 @@ ges_video_transition_get_transition_type
 <pre class="programlisting"><span class="returnvalue">void</span>
 ges_video_transition_set_border (<em class="parameter"><code><a class="link" href="GESVideoTransition.html" title="GESVideoTransition"><span class="type">GESVideoTransition</span></a> *self</code></em>,
                                  <em class="parameter"><code><a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#guint"><span class="type">guint</span></a> value</code></em>);</pre>
-<p>Set the border property of <em class="parameter"><code>self</code></em>
-, this value represents
-the border width of the transition. In case this value does
-not make sense for the current transition type, it is cached
-for later use.</p>
-<div class="refsect3">
-<a name="ges-video-transition-set-border.parameters"></a><h4>Parameters</h4>
-<div class="informaltable"><table class="informaltable" width="100%" border="0">
-<colgroup>
-<col width="150px" class="parameters_name">
-<col class="parameters_description">
-<col width="200px" class="parameters_annotations">
-</colgroup>
-<tbody>
-<tr>
-<td class="parameter_name"><p>self</p></td>
-<td class="parameter_description"><p>The <a class="link" href="GESVideoTransition.html" title="GESVideoTransition"><span class="type">GESVideoTransition</span></a> to set the border to</p></td>
-<td class="parameter_annotations"> </td>
-</tr>
-<tr>
-<td class="parameter_name"><p>value</p></td>
-<td class="parameter_description"><p>The value of the border to set on <em class="parameter"><code>object</code></em>
-</p></td>
-<td class="parameter_annotations"> </td>
-</tr>
-</tbody>
-</table></div>
-</div>
 </div>
 <hr>
 <div class="refsect2">
 <a name="ges-video-transition-get-border"></a><h3>ges_video_transition_get_border ()</h3>
 <pre class="programlisting"><a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gint"><span class="returnvalue">gint</span></a>
 ges_video_transition_get_border (<em class="parameter"><code><a class="link" href="GESVideoTransition.html" title="GESVideoTransition"><span class="type">GESVideoTransition</span></a> *self</code></em>);</pre>
-<p>Get the border property of <em class="parameter"><code>self</code></em>
-, this value represents
-the border width of the transition.</p>
-<div class="refsect3">
-<a name="ges-video-transition-get-border.parameters"></a><h4>Parameters</h4>
-<div class="informaltable"><table class="informaltable" width="100%" border="0">
-<colgroup>
-<col width="150px" class="parameters_name">
-<col class="parameters_description">
-<col width="200px" class="parameters_annotations">
-</colgroup>
-<tbody><tr>
-<td class="parameter_name"><p>self</p></td>
-<td class="parameter_description"><p>The <a class="link" href="GESVideoTransition.html" title="GESVideoTransition"><span class="type">GESVideoTransition</span></a> to get the border from</p></td>
-<td class="parameter_annotations"> </td>
-</tr></tbody>
-</table></div>
-</div>
-<div class="refsect3">
-<a name="ges-video-transition-get-border.returns"></a><h4>Returns</h4>
-<p> The border values of <em class="parameter"><code>self</code></em>
-or -1 if not meaningful
-(this will happen when not using a smpte transition).</p>
-</div>
 </div>
 <hr>
 <div class="refsect2">
@@ -316,62 +207,12 @@ or -1 if not meaningful
 <pre class="programlisting"><span class="returnvalue">void</span>
 ges_video_transition_set_inverted (<em class="parameter"><code><a class="link" href="GESVideoTransition.html" title="GESVideoTransition"><span class="type">GESVideoTransition</span></a> *self</code></em>,
                                    <em class="parameter"><code><a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gboolean"><span class="type">gboolean</span></a> inverted</code></em>);</pre>
-<p>Set the invert property of <em class="parameter"><code>self</code></em>
-, this value represents
-the direction of the transition. In case this value does
-not make sense for the current transition type, it is cached
-for later use.</p>
-<div class="refsect3">
-<a name="ges-video-transition-set-inverted.parameters"></a><h4>Parameters</h4>
-<div class="informaltable"><table class="informaltable" width="100%" border="0">
-<colgroup>
-<col width="150px" class="parameters_name">
-<col class="parameters_description">
-<col width="200px" class="parameters_annotations">
-</colgroup>
-<tbody>
-<tr>
-<td class="parameter_name"><p>self</p></td>
-<td class="parameter_description"><p>The <a class="link" href="GESVideoTransition.html" title="GESVideoTransition"><span class="type">GESVideoTransition</span></a> to set invert on</p></td>
-<td class="parameter_annotations"> </td>
-</tr>
-<tr>
-<td class="parameter_name"><p>inverted</p></td>
-<td class="parameter_description"><p><a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#TRUE:CAPS"><code class="literal">TRUE</code></a> if the transition should be inverted <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#FALSE:CAPS"><code class="literal">FALSE</code></a> otherwise</p></td>
-<td class="parameter_annotations"> </td>
-</tr>
-</tbody>
-</table></div>
-</div>
 </div>
 <hr>
 <div class="refsect2">
 <a name="ges-video-transition-is-inverted"></a><h3>ges_video_transition_is_inverted ()</h3>
 <pre class="programlisting"><a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gboolean"><span class="returnvalue">gboolean</span></a>
 ges_video_transition_is_inverted (<em class="parameter"><code><a class="link" href="GESVideoTransition.html" title="GESVideoTransition"><span class="type">GESVideoTransition</span></a> *self</code></em>);</pre>
-<p>Get the invert property of <em class="parameter"><code>self</code></em>
-, this value represents
-the direction of the transition.</p>
-<div class="refsect3">
-<a name="ges-video-transition-is-inverted.parameters"></a><h4>Parameters</h4>
-<div class="informaltable"><table class="informaltable" width="100%" border="0">
-<colgroup>
-<col width="150px" class="parameters_name">
-<col class="parameters_description">
-<col width="200px" class="parameters_annotations">
-</colgroup>
-<tbody><tr>
-<td class="parameter_name"><p>self</p></td>
-<td class="parameter_description"><p>The <a class="link" href="GESVideoTransition.html" title="GESVideoTransition"><span class="type">GESVideoTransition</span></a> to get the inversion from</p></td>
-<td class="parameter_annotations"> </td>
-</tr></tbody>
-</table></div>
-</div>
-<div class="refsect3">
-<a name="ges-video-transition-is-inverted.returns"></a><h4>Returns</h4>
-<p> The invert value of <em class="parameter"><code>self</code></em>
-</p>
-</div>
 </div>
 </div>
 <div class="refsect1">
@@ -386,7 +227,7 @@ the direction of the transition.</p>
 <div class="refsect2">
 <a name="GESVideoTransition--border"></a><h3>The <code class="literal">“border”</code> property</h3>
 <pre class="programlisting">  “border”                   <a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#guint"><span class="type">guint</span></a></pre>
-<p>This value represents the border width of the transition.</p>
+<p>The border width.</p>
 <p>Flags: Read / Write</p>
 <p>Default value: 0</p>
 </div>
@@ -394,7 +235,7 @@ the direction of the transition.</p>
 <div class="refsect2">
 <a name="GESVideoTransition--invert"></a><h3>The <code class="literal">“invert”</code> property</h3>
 <pre class="programlisting">  “invert”                   <a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gboolean"><span class="type">gboolean</span></a></pre>
-<p>This value represents the direction of the transition.</p>
+<p>Whether the transition is inverted.</p>
 <p>Flags: Read / Write</p>
 <p>Default value: FALSE</p>
 </div>
