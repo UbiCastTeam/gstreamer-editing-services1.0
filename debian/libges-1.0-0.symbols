@@ -272,7 +272,6 @@ libges-1.0.so.0 libges-1.0-0 #MINVER#
  ges_timeline_element_set_start@Base 1.2.0
  ges_timeline_element_set_timeline@Base 1.2.0
  ges_timeline_element_trim@Base 1.2.0
- ges_timeline_emit_group_removed@Base 1.8.0
  ges_timeline_get_auto_transition@Base 1.2.0
  ges_timeline_get_duration@Base 1.2.0
  ges_timeline_get_element@Base 1.4.0
