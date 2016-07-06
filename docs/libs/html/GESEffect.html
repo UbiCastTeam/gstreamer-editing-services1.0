@@ -2,9 +2,9 @@
 <html>
 <head>
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-<title>GESEffect: GStreamer Editing Services 1.8.2 Reference Manual</title>
+<title>GESEffect: GStreamer Editing Services 1.9.1 Reference Manual</title>
 <meta name="generator" content="DocBook XSL Stylesheets V1.79.1">
-<link rel="home" href="index.html" title="GStreamer Editing Services 1.8.2 Reference Manual">
+<link rel="home" href="index.html" title="GStreamer Editing Services 1.9.1 Reference Manual">
 <link rel="up" href="ch04.html" title="Track objects">
 <link rel="prev" href="GESMultiFileSource.html" title="GESMultiFileSource">
 <link rel="next" href="ch05.html" title="Convenience classes">
@@ -30,8 +30,7 @@
 <div class="refnamediv"><table width="100%"><tr>
 <td valign="top">
 <h2><span class="refentrytitle"><a name="GESEffect.top_of_page"></a>GESEffect</span></h2>
-<p>GESEffect — adds an effect build from a parse-launch style
-bin description to a stream in a GESSourceClip or a GESLayer</p>
+<p>GESEffect</p>
 </td>
 <td class="gallery_image" valign="top" align="right"></td>
 </tr></table></div>
@@ -112,33 +111,6 @@ GESEffect implements
 <a name="ges-effect-new"></a><h3>ges_effect_new ()</h3>
 <pre class="programlisting"><a class="link" href="GESEffect.html" title="GESEffect"><span class="returnvalue">GESEffect</span></a> *
 ges_effect_new (<em class="parameter"><code>const <a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gchar"><span class="type">gchar</span></a> *bin_description</code></em>);</pre>
-<p>Creates a new <a class="link" href="GESEffect.html" title="GESEffect"><span class="type">GESEffect</span></a> from the description of the bin. It should be
-possible to determine the type of the effect through the element
-'klass' metadata of the GstElements that will be created.
-In that corner case, you should use:
-<a class="link" href="GESAsset.html#ges-asset-request" title="ges_asset_request ()"><span class="type">ges_asset_request</span></a> (GES_TYPE_EFFECT, "audio your ! bin ! description", NULL);
-and extract that asset to be in full control.</p>
-<div class="refsect3">
-<a name="ges-effect-new.parameters"></a><h4>Parameters</h4>
-<div class="informaltable"><table class="informaltable" width="100%" border="0">
-<colgroup>
-<col width="150px" class="parameters_name">
-<col class="parameters_description">
-<col width="200px" class="parameters_annotations">
-</colgroup>
-<tbody><tr>
-<td class="parameter_name"><p>bin_description</p></td>
-<td class="parameter_description"><p>The gst-launch like bin description of the effect</p></td>
-<td class="parameter_annotations"> </td>
-</tr></tbody>
-</table></div>
-</div>
-<div class="refsect3">
-<a name="ges-effect-new.returns"></a><h4>Returns</h4>
-<p> a newly created <a class="link" href="GESEffect.html" title="GESEffect"><span class="type">GESEffect</span></a>, or <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#NULL:CAPS"><code class="literal">NULL</code></a> if something went
-wrong. </p>
-<p><span class="annotation">[<acronym title="NULL may be passed as the value in, out, in-out; or as a return value."><span class="acronym">nullable</span></acronym>]</span></p>
-</div>
 </div>
 </div>
 <div class="refsect1">
@@ -153,9 +125,7 @@ wrong. </p>
 <div class="refsect2">
 <a name="GESEffect--bin-description"></a><h3>The <code class="literal">“bin-description”</code> property</h3>
 <pre class="programlisting">  “bin-description”          <a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gchar"><span class="type">gchar</span></a> *</pre>
-<p>The description of the effect bin with a gst-launch-style
-pipeline description.</p>
-<p>Example: "videobalance saturation=1.5 hue=+0.5"</p>
+<p>Bin description of the effect.</p>
 <p>Flags: Read / Write / Construct Only</p>
 <p>Default value: NULL</p>
 </div>

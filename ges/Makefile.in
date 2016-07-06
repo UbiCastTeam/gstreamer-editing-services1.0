@@ -236,7 +236,7 @@ am_libges_@GST_API_VERSION@_la_OBJECTS = $(am__objects_1) \
 	libges_@GST_API_VERSION@_la-ges-validate.lo \
 	libges_@GST_API_VERSION@_la-ges-structured-interface.lo \
 	libges_@GST_API_VERSION@_la-ges-structure-parser.lo \
-	libges_@GST_API_VERSION@_la-gstframepositionner.lo
+	libges_@GST_API_VERSION@_la-gstframepositioner.lo
 nodist_libges_@GST_API_VERSION@_la_OBJECTS =  \
 	libges_@GST_API_VERSION@_la-lex.priv_ges_parse_yy.lo
 libges_@GST_API_VERSION@_la_OBJECTS =  \
@@ -659,7 +659,7 @@ libges_@GST_API_VERSION@_la_SOURCES = \
 	ges-validate.c \
 	ges-structured-interface.c \
 	ges-structure-parser.c \
-	gstframepositionner.c
+	gstframepositioner.c
 
 libges_@GST_API_VERSION@includedir = $(includedir)/gstreamer-@GST_API_VERSION@/ges/
 libges_@GST_API_VERSION@include_HEADERS = \
@@ -731,7 +731,7 @@ noinst_HEADERS = \
 	ges-structured-interface.h \
 	ges-structure-parser.h \
 	ges-smart-video-mixer.h \
-	gstframepositionner.h
+	gstframepositioner.h
 
 libges_@GST_API_VERSION@_la_CFLAGS = -I$(top_srcdir) $(GST_PBUTILS_CFLAGS) \
 		$(GST_VIDEO_CFLAGS) $(GST_CONTROLLER_CFLAGS) $(GST_PLUGINS_BASE_CFLAGS) \
@@ -908,7 +908,7 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/libges_@GST_API_VERSION@_la-ges-video-uri-source.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/libges_@GST_API_VERSION@_la-ges-xml-formatter.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/libges_@GST_API_VERSION@_la-ges.Plo@am__quote@
-@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/libges_@GST_API_VERSION@_la-gstframepositionner.Plo@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/libges_@GST_API_VERSION@_la-gstframepositioner.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/libges_@GST_API_VERSION@_la-lex.priv_ges_parse_yy.Plo@am__quote@
 
 .c.o:
@@ -1369,12 +1369,12 @@ libges_@GST_API_VERSION@_la-ges-structure-parser.lo: ges-structure-parser.c
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
 @am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(LIBTOOL) $(AM_V_lt) --tag=CC $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(libges_@GST_API_VERSION@_la_CFLAGS) $(CFLAGS) -c -o libges_@GST_API_VERSION@_la-ges-structure-parser.lo `test -f 'ges-structure-parser.c' || echo '$(srcdir)/'`ges-structure-parser.c
 
-libges_@GST_API_VERSION@_la-gstframepositionner.lo: gstframepositionner.c
-@am__fastdepCC_TRUE@	$(AM_V_CC)$(LIBTOOL) $(AM_V_lt) --tag=CC $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(libges_@GST_API_VERSION@_la_CFLAGS) $(CFLAGS) -MT libges_@GST_API_VERSION@_la-gstframepositionner.lo -MD -MP -MF $(DEPDIR)/libges_@GST_API_VERSION@_la-gstframepositionner.Tpo -c -o libges_@GST_API_VERSION@_la-gstframepositionner.lo `test -f 'gstframepositionner.c' || echo '$(srcdir)/'`gstframepositionner.c
-@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) $(DEPDIR)/libges_@GST_API_VERSION@_la-gstframepositionner.Tpo $(DEPDIR)/libges_@GST_API_VERSION@_la-gstframepositionner.Plo
-@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='gstframepositionner.c' object='libges_@GST_API_VERSION@_la-gstframepositionner.lo' libtool=yes @AMDEPBACKSLASH@
+libges_@GST_API_VERSION@_la-gstframepositioner.lo: gstframepositioner.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(LIBTOOL) $(AM_V_lt) --tag=CC $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(libges_@GST_API_VERSION@_la_CFLAGS) $(CFLAGS) -MT libges_@GST_API_VERSION@_la-gstframepositioner.lo -MD -MP -MF $(DEPDIR)/libges_@GST_API_VERSION@_la-gstframepositioner.Tpo -c -o libges_@GST_API_VERSION@_la-gstframepositioner.lo `test -f 'gstframepositioner.c' || echo '$(srcdir)/'`gstframepositioner.c
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) $(DEPDIR)/libges_@GST_API_VERSION@_la-gstframepositioner.Tpo $(DEPDIR)/libges_@GST_API_VERSION@_la-gstframepositioner.Plo
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='gstframepositioner.c' object='libges_@GST_API_VERSION@_la-gstframepositioner.lo' libtool=yes @AMDEPBACKSLASH@
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
-@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(LIBTOOL) $(AM_V_lt) --tag=CC $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(libges_@GST_API_VERSION@_la_CFLAGS) $(CFLAGS) -c -o libges_@GST_API_VERSION@_la-gstframepositionner.lo `test -f 'gstframepositionner.c' || echo '$(srcdir)/'`gstframepositionner.c
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(LIBTOOL) $(AM_V_lt) --tag=CC $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(libges_@GST_API_VERSION@_la_CFLAGS) $(CFLAGS) -c -o libges_@GST_API_VERSION@_la-gstframepositioner.lo `test -f 'gstframepositioner.c' || echo '$(srcdir)/'`gstframepositioner.c
 
 libges_@GST_API_VERSION@_la-lex.priv_ges_parse_yy.lo: lex.priv_ges_parse_yy.c
 @am__fastdepCC_TRUE@	$(AM_V_CC)$(LIBTOOL) $(AM_V_lt) --tag=CC $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(libges_@GST_API_VERSION@_la_CFLAGS) $(CFLAGS) -MT libges_@GST_API_VERSION@_la-lex.priv_ges_parse_yy.lo -MD -MP -MF $(DEPDIR)/libges_@GST_API_VERSION@_la-lex.priv_ges_parse_yy.Tpo -c -o libges_@GST_API_VERSION@_la-lex.priv_ges_parse_yy.lo `test -f 'lex.priv_ges_parse_yy.c' || echo '$(srcdir)/'`lex.priv_ges_parse_yy.c

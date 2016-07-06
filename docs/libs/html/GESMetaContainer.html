@@ -2,9 +2,9 @@
 <html>
 <head>
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-<title>GESMetaContainer: GStreamer Editing Services 1.8.2 Reference Manual</title>
+<title>GESMetaContainer: GStreamer Editing Services 1.9.1 Reference Manual</title>
 <meta name="generator" content="DocBook XSL Stylesheets V1.79.1">
-<link rel="home" href="index.html" title="GStreamer Editing Services 1.8.2 Reference Manual">
+<link rel="home" href="index.html" title="GStreamer Editing Services 1.9.1 Reference Manual">
 <link rel="up" href="ch07.html" title="Interfaces">
 <link rel="prev" href="ch07.html" title="Interfaces">
 <link rel="next" href="ges-GESExtractableInterface.html" title="GESExtractableInterface">
@@ -31,7 +31,7 @@
 <div class="refnamediv"><table width="100%"><tr>
 <td valign="top">
 <h2><span class="refentrytitle"><a name="GESMetaContainer.top_of_page"></a>GESMetaContainer</span></h2>
-<p>GESMetaContainer — An interface for storing meta</p>
+<p>GESMetaContainer</p>
 </td>
 <td class="gallery_image" valign="top" align="right"></td>
 </tr></table></div>
@@ -439,7 +439,6 @@ GESMetaContainer is implemented by
 </div>
 <div class="refsect1">
 <a name="GESMetaContainer.description"></a><h2>Description</h2>
-<p>Interface that allows reading and writing meta</p>
 </div>
 <div class="refsect1">
 <a name="GESMetaContainer.functions_details"></a><h2>Functions</h2>
@@ -458,35 +457,6 @@ GESMetaContainer is implemented by
 ges_meta_container_foreach (<em class="parameter"><code><a class="link" href="GESMetaContainer.html" title="GESMetaContainer"><span class="type">GESMetaContainer</span></a> *container</code></em>,
                             <em class="parameter"><code><a class="link" href="GESMetaContainer.html#GESMetaForeachFunc" title="GESMetaForeachFunc ()"><span class="type">GESMetaForeachFunc</span></a> func</code></em>,
                             <em class="parameter"><code><a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gpointer"><span class="type">gpointer</span></a> user_data</code></em>);</pre>
-<p>Calls the given function for each metadata inside the meta container. Note
-that if there is no metadata, the function won't be called at all.</p>
-<div class="refsect3">
-<a name="ges-meta-container-foreach.parameters"></a><h4>Parameters</h4>
-<div class="informaltable"><table class="informaltable" width="100%" border="0">
-<colgroup>
-<col width="150px" class="parameters_name">
-<col class="parameters_description">
-<col width="200px" class="parameters_annotations">
-</colgroup>
-<tbody>
-<tr>
-<td class="parameter_name"><p>container</p></td>
-<td class="parameter_description"><p>container to iterate over</p></td>
-<td class="parameter_annotations"> </td>
-</tr>
-<tr>
-<td class="parameter_name"><p>func</p></td>
-<td class="parameter_description"><p> function to be called for each metadata. </p></td>
-<td class="parameter_annotations"><span class="annotation">[<acronym title="The callback is valid only during the call to the method."><span class="acronym">scope call</span></acronym>]</span></td>
-</tr>
-<tr>
-<td class="parameter_name"><p>user_data</p></td>
-<td class="parameter_description"><p> user specified data. </p></td>
-<td class="parameter_annotations"><span class="annotation">[<acronym title="This parameter is a 'user_data', for callbacks; many bindings can pass NULL here."><span class="acronym">closure</span></acronym>]</span></td>
-</tr>
-</tbody>
-</table></div>
-</div>
 </div>
 <hr>
 <div class="refsect2">
@@ -494,35 +464,6 @@ that if there is no metadata, the function won't be called at all.</p>
 <pre class="programlisting">const <a href="/usr/share/gtk-doc/html/gobjectgobject-Generic-values.html#GValue"><span class="returnvalue">GValue</span></a> *
 ges_meta_container_get_meta (<em class="parameter"><code><a class="link" href="GESMetaContainer.html" title="GESMetaContainer"><span class="type">GESMetaContainer</span></a> *container</code></em>,
                              <em class="parameter"><code>const <a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gchar"><span class="type">gchar</span></a> *key</code></em>);</pre>
-<p>Gets the value of a given meta item, returns NULL if <em class="parameter"><code>meta_item</code></em>
-
-can not be found.</p>
-<div class="refsect3">
-<a name="ges-meta-container-get-meta.parameters"></a><h4>Parameters</h4>
-<div class="informaltable"><table class="informaltable" width="100%" border="0">
-<colgroup>
-<col width="150px" class="parameters_name">
-<col class="parameters_description">
-<col width="200px" class="parameters_annotations">
-</colgroup>
-<tbody>
-<tr>
-<td class="parameter_name"><p>container</p></td>
-<td class="parameter_description"><p>Target container</p></td>
-<td class="parameter_annotations"> </td>
-</tr>
-<tr>
-<td class="parameter_name"><p>key</p></td>
-<td class="parameter_description"><p>Get the key name of the meta to retrieve</p></td>
-<td class="parameter_annotations"> </td>
-</tr>
-</tbody>
-</table></div>
-</div>
-<div class="refsect3">
-<a name="ges-meta-container-get-meta.returns"></a><h4>Returns</h4>
-<p> <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#TRUE:CAPS"><code class="literal">TRUE</code></a> if the vale could be optained <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#FALSE:CAPS"><code class="literal">FALSE</code></a> otherwize</p>
-</div>
 </div>
 <hr>
 <div class="refsect2">
@@ -531,35 +472,6 @@ can not be found.</p>
 ges_meta_container_get_boolean (<em class="parameter"><code><a class="link" href="GESMetaContainer.html" title="GESMetaContainer"><span class="type">GESMetaContainer</span></a> *container</code></em>,
                                 <em class="parameter"><code>const <a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gchar"><span class="type">gchar</span></a> *meta_item</code></em>,
                                 <em class="parameter"><code><a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gboolean"><span class="type">gboolean</span></a> *dest</code></em>);</pre>
-<div class="refsect3">
-<a name="ges-meta-container-get-boolean.parameters"></a><h4>Parameters</h4>
-<div class="informaltable"><table class="informaltable" width="100%" border="0">
-<colgroup>
-<col width="150px" class="parameters_name">
-<col class="parameters_description">
-<col width="200px" class="parameters_annotations">
-</colgroup>
-<tbody>
-<tr>
-<td class="parameter_name"><p>container</p></td>
-<td class="parameter_description"><p>Target container</p></td>
-<td class="parameter_annotations"> </td>
-</tr>
-<tr>
-<td class="parameter_name"><p>meta_item</p></td>
-<td class="parameter_description"><p>Name of the meta item to get</p></td>
-<td class="parameter_annotations"> </td>
-</tr>
-<tr>
-<td class="parameter_name"><p>dest</p></td>
-<td class="parameter_description"><p> Destination to which value of meta item will be copied
-Gets the value of a given meta item, returns NULL if <em class="parameter"><code>meta_item</code></em>
-can not be found. </p></td>
-<td class="parameter_annotations"><span class="annotation">[<acronym title="Parameter for returning results. Default is transfer full."><span class="acronym">out</span></acronym>]</span></td>
-</tr>
-</tbody>
-</table></div>
-</div>
 </div>
 <hr>
 <div class="refsect2">
@@ -568,35 +480,6 @@ can not be found. </p></td>
 ges_meta_container_get_date (<em class="parameter"><code><a class="link" href="GESMetaContainer.html" title="GESMetaContainer"><span class="type">GESMetaContainer</span></a> *container</code></em>,
                              <em class="parameter"><code>const <a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gchar"><span class="type">gchar</span></a> *meta_item</code></em>,
                              <em class="parameter"><code><a href="/usr/share/gtk-doc/html/glibglib-Date-and-Time-Functions.html#GDate"><span class="type">GDate</span></a> **dest</code></em>);</pre>
-<div class="refsect3">
-<a name="ges-meta-container-get-date.parameters"></a><h4>Parameters</h4>
-<div class="informaltable"><table class="informaltable" width="100%" border="0">
-<colgroup>
-<col width="150px" class="parameters_name">
-<col class="parameters_description">
-<col width="200px" class="parameters_annotations">
-</colgroup>
-<tbody>
-<tr>
-<td class="parameter_name"><p>container</p></td>
-<td class="parameter_description"><p>Target container</p></td>
-<td class="parameter_annotations"> </td>
-</tr>
-<tr>
-<td class="parameter_name"><p>meta_item</p></td>
-<td class="parameter_description"><p>Name of the meta item to get</p></td>
-<td class="parameter_annotations"> </td>
-</tr>
-<tr>
-<td class="parameter_name"><p>dest</p></td>
-<td class="parameter_description"><p> Destination to which value of meta item will be copied
-Gets the value of a given meta item, returns NULL if <em class="parameter"><code>meta_item</code></em>
-can not be found. </p></td>
-<td class="parameter_annotations"><span class="annotation">[<acronym title="Parameter for returning results. Default is transfer full."><span class="acronym">out</span></acronym>]</span></td>
-</tr>
-</tbody>
-</table></div>
-</div>
 </div>
 <hr>
 <div class="refsect2">
@@ -605,35 +488,6 @@ can not be found. </p></td>
 ges_meta_container_get_date_time (<em class="parameter"><code><a class="link" href="GESMetaContainer.html" title="GESMetaContainer"><span class="type">GESMetaContainer</span></a> *container</code></em>,
                                   <em class="parameter"><code>const <a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gchar"><span class="type">gchar</span></a> *meta_item</code></em>,
                                   <em class="parameter"><code><a href="/usr/share/gtk-doc/html/gstreamer-1.0GstDateTime.html#GstDateTime-struct"><span class="type">GstDateTime</span></a> **dest</code></em>);</pre>
-<div class="refsect3">
-<a name="ges-meta-container-get-date-time.parameters"></a><h4>Parameters</h4>
-<div class="informaltable"><table class="informaltable" width="100%" border="0">
-<colgroup>
-<col width="150px" class="parameters_name">
-<col class="parameters_description">
-<col width="200px" class="parameters_annotations">
-</colgroup>
-<tbody>
-<tr>
-<td class="parameter_name"><p>container</p></td>
-<td class="parameter_description"><p>Target container</p></td>
-<td class="parameter_annotations"> </td>
-</tr>
-<tr>
-<td class="parameter_name"><p>meta_item</p></td>
-<td class="parameter_description"><p>Name of the meta item to get</p></td>
-<td class="parameter_annotations"> </td>
-</tr>
-<tr>
-<td class="parameter_name"><p>dest</p></td>
-<td class="parameter_description"><p> Destination to which value of meta item will be copied
-Gets the value of a given meta item, returns NULL if <em class="parameter"><code>meta_item</code></em>
-can not be found. </p></td>
-<td class="parameter_annotations"><span class="annotation">[<acronym title="Parameter for returning results. Default is transfer full."><span class="acronym">out</span></acronym>]</span></td>
-</tr>
-</tbody>
-</table></div>
-</div>
 </div>
 <hr>
 <div class="refsect2">
@@ -642,35 +496,6 @@ can not be found. </p></td>
 ges_meta_container_get_double (<em class="parameter"><code><a class="link" href="GESMetaContainer.html" title="GESMetaContainer"><span class="type">GESMetaContainer</span></a> *container</code></em>,
                                <em class="parameter"><code>const <a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gchar"><span class="type">gchar</span></a> *meta_item</code></em>,
                                <em class="parameter"><code><a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gdouble"><span class="type">gdouble</span></a> *dest</code></em>);</pre>
-<div class="refsect3">
-<a name="ges-meta-container-get-double.parameters"></a><h4>Parameters</h4>
-<div class="informaltable"><table class="informaltable" width="100%" border="0">
-<colgroup>
-<col width="150px" class="parameters_name">
-<col class="parameters_description">
-<col width="200px" class="parameters_annotations">
-</colgroup>
-<tbody>
-<tr>
-<td class="parameter_name"><p>container</p></td>
-<td class="parameter_description"><p>Target container</p></td>
-<td class="parameter_annotations"> </td>
-</tr>
-<tr>
-<td class="parameter_name"><p>meta_item</p></td>
-<td class="parameter_description"><p>Name of the meta item to get</p></td>
-<td class="parameter_annotations"> </td>
-</tr>
-<tr>
-<td class="parameter_name"><p>dest</p></td>
-<td class="parameter_description"><p> Destination to which value of meta item will be copied
-Gets the value of a given meta item, returns NULL if <em class="parameter"><code>meta_item</code></em>
-can not be found. </p></td>
-<td class="parameter_annotations"><span class="annotation">[<acronym title="Parameter for returning results. Default is transfer full."><span class="acronym">out</span></acronym>]</span></td>
-</tr>
-</tbody>
-</table></div>
-</div>
 </div>
 <hr>
 <div class="refsect2">
@@ -679,35 +504,6 @@ can not be found. </p></td>
 ges_meta_container_get_float (<em class="parameter"><code><a class="link" href="GESMetaContainer.html" title="GESMetaContainer"><span class="type">GESMetaContainer</span></a> *container</code></em>,
                               <em class="parameter"><code>const <a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gchar"><span class="type">gchar</span></a> *meta_item</code></em>,
                               <em class="parameter"><code><a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gfloat"><span class="type">gfloat</span></a> *dest</code></em>);</pre>
-<div class="refsect3">
-<a name="ges-meta-container-get-float.parameters"></a><h4>Parameters</h4>
-<div class="informaltable"><table class="informaltable" width="100%" border="0">
-<colgroup>
-<col width="150px" class="parameters_name">
-<col class="parameters_description">
-<col width="200px" class="parameters_annotations">
-</colgroup>
-<tbody>
-<tr>
-<td class="parameter_name"><p>container</p></td>
-<td class="parameter_description"><p>Target container</p></td>
-<td class="parameter_annotations"> </td>
-</tr>
-<tr>
-<td class="parameter_name"><p>meta_item</p></td>
-<td class="parameter_description"><p>Name of the meta item to get</p></td>
-<td class="parameter_annotations"> </td>
-</tr>
-<tr>
-<td class="parameter_name"><p>dest</p></td>
-<td class="parameter_description"><p> Destination to which value of meta item will be copied
-Gets the value of a given meta item, returns FALSE if <em class="parameter"><code>meta_item</code></em>
-can not be found. </p></td>
-<td class="parameter_annotations"><span class="annotation">[<acronym title="Parameter for returning results. Default is transfer full."><span class="acronym">out</span></acronym>]</span></td>
-</tr>
-</tbody>
-</table></div>
-</div>
 </div>
 <hr>
 <div class="refsect2">
@@ -716,35 +512,6 @@ can not be found. </p></td>
 ges_meta_container_get_int (<em class="parameter"><code><a class="link" href="GESMetaContainer.html" title="GESMetaContainer"><span class="type">GESMetaContainer</span></a> *container</code></em>,
                             <em class="parameter"><code>const <a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gchar"><span class="type">gchar</span></a> *meta_item</code></em>,
                             <em class="parameter"><code><a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gint"><span class="type">gint</span></a> *dest</code></em>);</pre>
-<div class="refsect3">
-<a name="ges-meta-container-get-int.parameters"></a><h4>Parameters</h4>
-<div class="informaltable"><table class="informaltable" width="100%" border="0">
-<colgroup>
-<col width="150px" class="parameters_name">
-<col class="parameters_description">
-<col width="200px" class="parameters_annotations">
-</colgroup>
-<tbody>
-<tr>
-<td class="parameter_name"><p>container</p></td>
-<td class="parameter_description"><p>Target container</p></td>
-<td class="parameter_annotations"> </td>
-</tr>
-<tr>
-<td class="parameter_name"><p>meta_item</p></td>
-<td class="parameter_description"><p>Name of the meta item to get</p></td>
-<td class="parameter_annotations"> </td>
-</tr>
-<tr>
-<td class="parameter_name"><p>dest</p></td>
-<td class="parameter_description"><p> Destination to which value of meta item will be copied
-Gets the value of a given meta item, returns NULL if <em class="parameter"><code>meta_item</code></em>
-can not be found. </p></td>
-<td class="parameter_annotations"><span class="annotation">[<acronym title="Parameter for returning results. Default is transfer full."><span class="acronym">out</span></acronym>]</span></td>
-</tr>
-</tbody>
-</table></div>
-</div>
 </div>
 <hr>
 <div class="refsect2">
@@ -753,35 +520,6 @@ can not be found. </p></td>
 ges_meta_container_get_int64 (<em class="parameter"><code><a class="link" href="GESMetaContainer.html" title="GESMetaContainer"><span class="type">GESMetaContainer</span></a> *container</code></em>,
                               <em class="parameter"><code>const <a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gchar"><span class="type">gchar</span></a> *meta_item</code></em>,
                               <em class="parameter"><code><a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gint64"><span class="type">gint64</span></a> *dest</code></em>);</pre>
-<div class="refsect3">
-<a name="ges-meta-container-get-int64.parameters"></a><h4>Parameters</h4>
-<div class="informaltable"><table class="informaltable" width="100%" border="0">
-<colgroup>
-<col width="150px" class="parameters_name">
-<col class="parameters_description">
-<col width="200px" class="parameters_annotations">
-</colgroup>
-<tbody>
-<tr>
-<td class="parameter_name"><p>container</p></td>
-<td class="parameter_description"><p>Target container</p></td>
-<td class="parameter_annotations"> </td>
-</tr>
-<tr>
-<td class="parameter_name"><p>meta_item</p></td>
-<td class="parameter_description"><p>Name of the meta item to get</p></td>
-<td class="parameter_annotations"> </td>
-</tr>
-<tr>
-<td class="parameter_name"><p>dest</p></td>
-<td class="parameter_description"><p> Destination to which value of meta item will be copied
-Gets the value of a given meta item, returns <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#FALSE:CAPS"><code class="literal">FALSE</code></a> if <em class="parameter"><code>meta_item</code></em>
-can not be found. </p></td>
-<td class="parameter_annotations"><span class="annotation">[<acronym title="Parameter for returning results. Default is transfer full."><span class="acronym">out</span></acronym>]</span></td>
-</tr>
-</tbody>
-</table></div>
-</div>
 </div>
 <hr>
 <div class="refsect2">
@@ -789,30 +527,6 @@ can not be found. </p></td>
 <pre class="programlisting">const <a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gchar"><span class="returnvalue">gchar</span></a> *
 ges_meta_container_get_string (<em class="parameter"><code><a class="link" href="GESMetaContainer.html" title="GESMetaContainer"><span class="type">GESMetaContainer</span></a> *container</code></em>,
                                <em class="parameter"><code>const <a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gchar"><span class="type">gchar</span></a> *meta_item</code></em>);</pre>
-<div class="refsect3">
-<a name="ges-meta-container-get-string.parameters"></a><h4>Parameters</h4>
-<div class="informaltable"><table class="informaltable" width="100%" border="0">
-<colgroup>
-<col width="150px" class="parameters_name">
-<col class="parameters_description">
-<col width="200px" class="parameters_annotations">
-</colgroup>
-<tbody>
-<tr>
-<td class="parameter_name"><p>container</p></td>
-<td class="parameter_description"><p>Target container</p></td>
-<td class="parameter_annotations"> </td>
-</tr>
-<tr>
-<td class="parameter_name"><p>meta_item</p></td>
-<td class="parameter_description"><p>Name of the meta item to get
-Gets the value of a given meta item, returns NULL if <em class="parameter"><code>meta_item</code></em>
-can not be found.</p></td>
-<td class="parameter_annotations"> </td>
-</tr>
-</tbody>
-</table></div>
-</div>
 </div>
 <hr>
 <div class="refsect2">
@@ -821,35 +535,6 @@ can not be found.</p></td>
 ges_meta_container_get_uint (<em class="parameter"><code><a class="link" href="GESMetaContainer.html" title="GESMetaContainer"><span class="type">GESMetaContainer</span></a> *container</code></em>,
                              <em class="parameter"><code>const <a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gchar"><span class="type">gchar</span></a> *meta_item</code></em>,
                              <em class="parameter"><code><a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#guint"><span class="type">guint</span></a> *dest</code></em>);</pre>
-<div class="refsect3">
-<a name="ges-meta-container-get-uint.parameters"></a><h4>Parameters</h4>
-<div class="informaltable"><table class="informaltable" width="100%" border="0">
-<colgroup>
-<col width="150px" class="parameters_name">
-<col class="parameters_description">
-<col width="200px" class="parameters_annotations">
-</colgroup>
-<tbody>
-<tr>
-<td class="parameter_name"><p>container</p></td>
-<td class="parameter_description"><p>Target container</p></td>
-<td class="parameter_annotations"> </td>
-</tr>
-<tr>
-<td class="parameter_name"><p>meta_item</p></td>
-<td class="parameter_description"><p>Name of the meta item to get</p></td>
-<td class="parameter_annotations"> </td>
-</tr>
-<tr>
-<td class="parameter_name"><p>dest</p></td>
-<td class="parameter_description"><p> Destination to which value of meta item will be copied
-Gets the value of a given meta item, returns NULL if <em class="parameter"><code>meta_item</code></em>
-can not be found. </p></td>
-<td class="parameter_annotations"><span class="annotation">[<acronym title="Parameter for returning results. Default is transfer full."><span class="acronym">out</span></acronym>]</span></td>
-</tr>
-</tbody>
-</table></div>
-</div>
 </div>
 <hr>
 <div class="refsect2">
@@ -858,35 +543,6 @@ can not be found. </p></td>
 ges_meta_container_get_uint64 (<em class="parameter"><code><a class="link" href="GESMetaContainer.html" title="GESMetaContainer"><span class="type">GESMetaContainer</span></a> *container</code></em>,
                                <em class="parameter"><code>const <a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gchar"><span class="type">gchar</span></a> *meta_item</code></em>,
                                <em class="parameter"><code><a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#guint64"><span class="type">guint64</span></a> *dest</code></em>);</pre>
-<div class="refsect3">
-<a name="ges-meta-container-get-uint64.parameters"></a><h4>Parameters</h4>
-<div class="informaltable"><table class="informaltable" width="100%" border="0">
-<colgroup>
-<col width="150px" class="parameters_name">
-<col class="parameters_description">
-<col width="200px" class="parameters_annotations">
-</colgroup>
-<tbody>
-<tr>
-<td class="parameter_name"><p>container</p></td>
-<td class="parameter_description"><p>Target container</p></td>
-<td class="parameter_annotations"> </td>
-</tr>
-<tr>
-<td class="parameter_name"><p>meta_item</p></td>
-<td class="parameter_description"><p>Name of the meta item to get</p></td>
-<td class="parameter_annotations"> </td>
-</tr>
-<tr>
-<td class="parameter_name"><p>dest</p></td>
-<td class="parameter_description"><p> Destination to which value of meta item will be copied
-Gets the value of a given meta item, returns NULL if <em class="parameter"><code>meta_item</code></em>
-can not be found. </p></td>
-<td class="parameter_annotations"><span class="annotation">[<acronym title="Parameter for returning results. Default is transfer full."><span class="acronym">out</span></acronym>]</span></td>
-</tr>
-</tbody>
-</table></div>
-</div>
 </div>
 <hr>
 <div class="refsect2">
@@ -895,35 +551,6 @@ can not be found. </p></td>
 ges_meta_container_set_boolean (<em class="parameter"><code><a class="link" href="GESMetaContainer.html" title="GESMetaContainer"><span class="type">GESMetaContainer</span></a> *container</code></em>,
                                 <em class="parameter"><code>const <a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gchar"><span class="type">gchar</span></a> *meta_item</code></em>,
                                 <em class="parameter"><code><a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gboolean"><span class="type">gboolean</span></a> value</code></em>);</pre>
-<p>Sets the value of a given meta item</p>
-<p>Return: <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#TRUE:CAPS"><code class="literal">TRUE</code></a> if the meta could be added, <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#FALSE:CAPS"><code class="literal">FALSE</code></a> otherwize</p>
-<div class="refsect3">
-<a name="ges-meta-container-set-boolean.parameters"></a><h4>Parameters</h4>
-<div class="informaltable"><table class="informaltable" width="100%" border="0">
-<colgroup>
-<col width="150px" class="parameters_name">
-<col class="parameters_description">
-<col width="200px" class="parameters_annotations">
-</colgroup>
-<tbody>
-<tr>
-<td class="parameter_name"><p>container</p></td>
-<td class="parameter_description"><p>Target container</p></td>
-<td class="parameter_annotations"> </td>
-</tr>
-<tr>
-<td class="parameter_name"><p>meta_item</p></td>
-<td class="parameter_description"><p>Name of the meta item to set</p></td>
-<td class="parameter_annotations"> </td>
-</tr>
-<tr>
-<td class="parameter_name"><p>value</p></td>
-<td class="parameter_description"><p>Value to set</p></td>
-<td class="parameter_annotations"> </td>
-</tr>
-</tbody>
-</table></div>
-</div>
 </div>
 <hr>
 <div class="refsect2">
@@ -932,35 +559,6 @@ ges_meta_container_set_boolean (<em class="parameter"><code><a class="link" href
 ges_meta_container_set_date (<em class="parameter"><code><a class="link" href="GESMetaContainer.html" title="GESMetaContainer"><span class="type">GESMetaContainer</span></a> *container</code></em>,
                              <em class="parameter"><code>const <a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gchar"><span class="type">gchar</span></a> *meta_item</code></em>,
                              <em class="parameter"><code>const <a href="/usr/share/gtk-doc/html/glibglib-Date-and-Time-Functions.html#GDate"><span class="type">GDate</span></a> *value</code></em>);</pre>
-<p>Sets the value of a given meta item</p>
-<p>Return: <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#TRUE:CAPS"><code class="literal">TRUE</code></a> if the meta could be added, <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#FALSE:CAPS"><code class="literal">FALSE</code></a> otherwize</p>
-<div class="refsect3">
-<a name="ges-meta-container-set-date.parameters"></a><h4>Parameters</h4>
-<div class="informaltable"><table class="informaltable" width="100%" border="0">
-<colgroup>
-<col width="150px" class="parameters_name">
-<col class="parameters_description">
-<col width="200px" class="parameters_annotations">
-</colgroup>
-<tbody>
-<tr>
-<td class="parameter_name"><p>container</p></td>
-<td class="parameter_description"><p>Target container</p></td>
-<td class="parameter_annotations"> </td>
-</tr>
-<tr>
-<td class="parameter_name"><p>meta_item</p></td>
-<td class="parameter_description"><p>Name of the meta item to set</p></td>
-<td class="parameter_annotations"> </td>
-</tr>
-<tr>
-<td class="parameter_name"><p>value</p></td>
-<td class="parameter_description"><p>Value to set</p></td>
-<td class="parameter_annotations"> </td>
-</tr>
-</tbody>
-</table></div>
-</div>
 </div>
 <hr>
 <div class="refsect2">
@@ -969,35 +567,6 @@ ges_meta_container_set_date (<em class="parameter"><code><a class="link" href="G
 ges_meta_container_set_date_time (<em class="parameter"><code><a class="link" href="GESMetaContainer.html" title="GESMetaContainer"><span class="type">GESMetaContainer</span></a> *container</code></em>,
                                   <em class="parameter"><code>const <a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gchar"><span class="type">gchar</span></a> *meta_item</code></em>,
                                   <em class="parameter"><code>const <a href="/usr/share/gtk-doc/html/gstreamer-1.0GstDateTime.html#GstDateTime-struct"><span class="type">GstDateTime</span></a> *value</code></em>);</pre>
-<p>Sets the value of a given meta item</p>
-<p>Return: <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#TRUE:CAPS"><code class="literal">TRUE</code></a> if the meta could be added, <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#FALSE:CAPS"><code class="literal">FALSE</code></a> otherwize</p>
-<div class="refsect3">
-<a name="ges-meta-container-set-date-time.parameters"></a><h4>Parameters</h4>
-<div class="informaltable"><table class="informaltable" width="100%" border="0">
-<colgroup>
-<col width="150px" class="parameters_name">
-<col class="parameters_description">
-<col width="200px" class="parameters_annotations">
-</colgroup>
-<tbody>
-<tr>
-<td class="parameter_name"><p>container</p></td>
-<td class="parameter_description"><p>Target container</p></td>
-<td class="parameter_annotations"> </td>
-</tr>
-<tr>
-<td class="parameter_name"><p>meta_item</p></td>
-<td class="parameter_description"><p>Name of the meta item to set</p></td>
-<td class="parameter_annotations"> </td>
-</tr>
-<tr>
-<td class="parameter_name"><p>value</p></td>
-<td class="parameter_description"><p>Value to set</p></td>
-<td class="parameter_annotations"> </td>
-</tr>
-</tbody>
-</table></div>
-</div>
 </div>
 <hr>
 <div class="refsect2">
@@ -1006,35 +575,6 @@ ges_meta_container_set_date_time (<em class="parameter"><code><a class="link" hr
 ges_meta_container_set_double (<em class="parameter"><code><a class="link" href="GESMetaContainer.html" title="GESMetaContainer"><span class="type">GESMetaContainer</span></a> *container</code></em>,
                                <em class="parameter"><code>const <a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gchar"><span class="type">gchar</span></a> *meta_item</code></em>,
                                <em class="parameter"><code><a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gdouble"><span class="type">gdouble</span></a> value</code></em>);</pre>
-<p>Sets the value of a given meta item</p>
-<p>Return: <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#TRUE:CAPS"><code class="literal">TRUE</code></a> if the meta could be added, <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#FALSE:CAPS"><code class="literal">FALSE</code></a> otherwize</p>
-<div class="refsect3">
-<a name="ges-meta-container-set-double.parameters"></a><h4>Parameters</h4>
-<div class="informaltable"><table class="informaltable" width="100%" border="0">
-<colgroup>
-<col width="150px" class="parameters_name">
-<col class="parameters_description">
-<col width="200px" class="parameters_annotations">
-</colgroup>
-<tbody>
-<tr>
-<td class="parameter_name"><p>container</p></td>
-<td class="parameter_description"><p>Target container</p></td>
-<td class="parameter_annotations"> </td>
-</tr>
-<tr>
-<td class="parameter_name"><p>meta_item</p></td>
-<td class="parameter_description"><p>Name of the meta item to set</p></td>
-<td class="parameter_annotations"> </td>
-</tr>
-<tr>
-<td class="parameter_name"><p>value</p></td>
-<td class="parameter_description"><p>Value to set</p></td>
-<td class="parameter_annotations"> </td>
-</tr>
-</tbody>
-</table></div>
-</div>
 </div>
 <hr>
 <div class="refsect2">
@@ -1043,35 +583,6 @@ ges_meta_container_set_double (<em class="parameter"><code><a class="link" href=
 ges_meta_container_set_float (<em class="parameter"><code><a class="link" href="GESMetaContainer.html" title="GESMetaContainer"><span class="type">GESMetaContainer</span></a> *container</code></em>,
                               <em class="parameter"><code>const <a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gchar"><span class="type">gchar</span></a> *meta_item</code></em>,
                               <em class="parameter"><code><a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gfloat"><span class="type">gfloat</span></a> value</code></em>);</pre>
-<p>Sets the value of a given meta item</p>
-<p>Return: <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#TRUE:CAPS"><code class="literal">TRUE</code></a> if the meta could be added, <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#FALSE:CAPS"><code class="literal">FALSE</code></a> otherwize</p>
-<div class="refsect3">
-<a name="ges-meta-container-set-float.parameters"></a><h4>Parameters</h4>
-<div class="informaltable"><table class="informaltable" width="100%" border="0">
-<colgroup>
-<col width="150px" class="parameters_name">
-<col class="parameters_description">
-<col width="200px" class="parameters_annotations">
-</colgroup>
-<tbody>
-<tr>
-<td class="parameter_name"><p>container</p></td>
-<td class="parameter_description"><p>Target container</p></td>
-<td class="parameter_annotations"> </td>
-</tr>
-<tr>
-<td class="parameter_name"><p>meta_item</p></td>
-<td class="parameter_description"><p>Name of the meta item to set</p></td>
-<td class="parameter_annotations"> </td>
-</tr>
-<tr>
-<td class="parameter_name"><p>value</p></td>
-<td class="parameter_description"><p>Value to set</p></td>
-<td class="parameter_annotations"> </td>
-</tr>
-</tbody>
-</table></div>
-</div>
 </div>
 <hr>
 <div class="refsect2">
@@ -1080,35 +591,6 @@ ges_meta_container_set_float (<em class="parameter"><code><a class="link" href="
 ges_meta_container_set_int (<em class="parameter"><code><a class="link" href="GESMetaContainer.html" title="GESMetaContainer"><span class="type">GESMetaContainer</span></a> *container</code></em>,
                             <em class="parameter"><code>const <a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gchar"><span class="type">gchar</span></a> *meta_item</code></em>,
                             <em class="parameter"><code><a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gint"><span class="type">gint</span></a> value</code></em>);</pre>
-<p>Sets the value of a given meta item</p>
-<p>Return: <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#TRUE:CAPS"><code class="literal">TRUE</code></a> if the meta could be added, <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#FALSE:CAPS"><code class="literal">FALSE</code></a> otherwize</p>
-<div class="refsect3">
-<a name="ges-meta-container-set-int.parameters"></a><h4>Parameters</h4>
-<div class="informaltable"><table class="informaltable" width="100%" border="0">
-<colgroup>
-<col width="150px" class="parameters_name">
-<col class="parameters_description">
-<col width="200px" class="parameters_annotations">
-</colgroup>
-<tbody>
-<tr>
-<td class="parameter_name"><p>container</p></td>
-<td class="parameter_description"><p>Target container</p></td>
-<td class="parameter_annotations"> </td>
-</tr>
-<tr>
-<td class="parameter_name"><p>meta_item</p></td>
-<td class="parameter_description"><p>Name of the meta item to set</p></td>
-<td class="parameter_annotations"> </td>
-</tr>
-<tr>
-<td class="parameter_name"><p>value</p></td>
-<td class="parameter_description"><p>Value to set</p></td>
-<td class="parameter_annotations"> </td>
-</tr>
-</tbody>
-</table></div>
-</div>
 </div>
 <hr>
 <div class="refsect2">
@@ -1117,35 +599,6 @@ ges_meta_container_set_int (<em class="parameter"><code><a class="link" href="GE
 ges_meta_container_set_int64 (<em class="parameter"><code><a class="link" href="GESMetaContainer.html" title="GESMetaContainer"><span class="type">GESMetaContainer</span></a> *container</code></em>,
                               <em class="parameter"><code>const <a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gchar"><span class="type">gchar</span></a> *meta_item</code></em>,
                               <em class="parameter"><code><a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gint64"><span class="type">gint64</span></a> value</code></em>);</pre>
-<p>Sets the value of a given meta item</p>
-<p>Return: <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#TRUE:CAPS"><code class="literal">TRUE</code></a> if the meta could be added, <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#FALSE:CAPS"><code class="literal">FALSE</code></a> otherwize</p>
-<div class="refsect3">
-<a name="ges-meta-container-set-int64.parameters"></a><h4>Parameters</h4>
-<div class="informaltable"><table class="informaltable" width="100%" border="0">
-<colgroup>
-<col width="150px" class="parameters_name">
-<col class="parameters_description">
-<col width="200px" class="parameters_annotations">
-</colgroup>
-<tbody>
-<tr>
-<td class="parameter_name"><p>container</p></td>
-<td class="parameter_description"><p>Target container</p></td>
-<td class="parameter_annotations"> </td>
-</tr>
-<tr>
-<td class="parameter_name"><p>meta_item</p></td>
-<td class="parameter_description"><p>Name of the meta item to set</p></td>
-<td class="parameter_annotations"> </td>
-</tr>
-<tr>
-<td class="parameter_name"><p>value</p></td>
-<td class="parameter_description"><p>Value to set</p></td>
-<td class="parameter_annotations"> </td>
-</tr>
-</tbody>
-</table></div>
-</div>
 </div>
 <hr>
 <div class="refsect2">
@@ -1154,35 +607,6 @@ ges_meta_container_set_int64 (<em class="parameter"><code><a class="link" href="
 ges_meta_container_set_string (<em class="parameter"><code><a class="link" href="GESMetaContainer.html" title="GESMetaContainer"><span class="type">GESMetaContainer</span></a> *container</code></em>,
                                <em class="parameter"><code>const <a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gchar"><span class="type">gchar</span></a> *meta_item</code></em>,
                                <em class="parameter"><code>const <a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gchar"><span class="type">gchar</span></a> *value</code></em>);</pre>
-<p>Sets the value of a given meta item</p>
-<p>Return: <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#TRUE:CAPS"><code class="literal">TRUE</code></a> if the meta could be added, <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#FALSE:CAPS"><code class="literal">FALSE</code></a> otherwize</p>
-<div class="refsect3">
-<a name="ges-meta-container-set-string.parameters"></a><h4>Parameters</h4>
-<div class="informaltable"><table class="informaltable" width="100%" border="0">
-<colgroup>
-<col width="150px" class="parameters_name">
-<col class="parameters_description">
-<col width="200px" class="parameters_annotations">
-</colgroup>
-<tbody>
-<tr>
-<td class="parameter_name"><p>container</p></td>
-<td class="parameter_description"><p>Target container</p></td>
-<td class="parameter_annotations"> </td>
-</tr>
-<tr>
-<td class="parameter_name"><p>meta_item</p></td>
-<td class="parameter_description"><p>Name of the meta item to set</p></td>
-<td class="parameter_annotations"> </td>
-</tr>
-<tr>
-<td class="parameter_name"><p>value</p></td>
-<td class="parameter_description"><p>Value to set</p></td>
-<td class="parameter_annotations"> </td>
-</tr>
-</tbody>
-</table></div>
-</div>
 </div>
 <hr>
 <div class="refsect2">
@@ -1191,35 +615,6 @@ ges_meta_container_set_string (<em class="parameter"><code><a class="link" href=
 ges_meta_container_set_uint (<em class="parameter"><code><a class="link" href="GESMetaContainer.html" title="GESMetaContainer"><span class="type">GESMetaContainer</span></a> *container</code></em>,
                              <em class="parameter"><code>const <a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gchar"><span class="type">gchar</span></a> *meta_item</code></em>,
                              <em class="parameter"><code><a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#guint"><span class="type">guint</span></a> value</code></em>);</pre>
-<p>Sets the value of a given meta item</p>
-<p>Return: <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#TRUE:CAPS"><code class="literal">TRUE</code></a> if the meta could be added, <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#FALSE:CAPS"><code class="literal">FALSE</code></a> otherwize</p>
-<div class="refsect3">
-<a name="ges-meta-container-set-uint.parameters"></a><h4>Parameters</h4>
-<div class="informaltable"><table class="informaltable" width="100%" border="0">
-<colgroup>
-<col width="150px" class="parameters_name">
-<col class="parameters_description">
-<col width="200px" class="parameters_annotations">
-</colgroup>
-<tbody>
-<tr>
-<td class="parameter_name"><p>container</p></td>
-<td class="parameter_description"><p>Target container</p></td>
-<td class="parameter_annotations"> </td>
-</tr>
-<tr>
-<td class="parameter_name"><p>meta_item</p></td>
-<td class="parameter_description"><p>Name of the meta item to set</p></td>
-<td class="parameter_annotations"> </td>
-</tr>
-<tr>
-<td class="parameter_name"><p>value</p></td>
-<td class="parameter_description"><p>Value to set</p></td>
-<td class="parameter_annotations"> </td>
-</tr>
-</tbody>
-</table></div>
-</div>
 </div>
 <hr>
 <div class="refsect2">
@@ -1228,35 +623,6 @@ ges_meta_container_set_uint (<em class="parameter"><code><a class="link" href="G
 ges_meta_container_set_uint64 (<em class="parameter"><code><a class="link" href="GESMetaContainer.html" title="GESMetaContainer"><span class="type">GESMetaContainer</span></a> *container</code></em>,
                                <em class="parameter"><code>const <a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gchar"><span class="type">gchar</span></a> *meta_item</code></em>,
                                <em class="parameter"><code><a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#guint64"><span class="type">guint64</span></a> value</code></em>);</pre>
-<p>Sets the value of a given meta item</p>
-<p>Return: <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#TRUE:CAPS"><code class="literal">TRUE</code></a> if the meta could be added, <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#FALSE:CAPS"><code class="literal">FALSE</code></a> otherwize</p>
-<div class="refsect3">
-<a name="ges-meta-container-set-uint64.parameters"></a><h4>Parameters</h4>
-<div class="informaltable"><table class="informaltable" width="100%" border="0">
-<colgroup>
-<col width="150px" class="parameters_name">
-<col class="parameters_description">
-<col width="200px" class="parameters_annotations">
-</colgroup>
-<tbody>
-<tr>
-<td class="parameter_name"><p>container</p></td>
-<td class="parameter_description"><p>Target container</p></td>
-<td class="parameter_annotations"> </td>
-</tr>
-<tr>
-<td class="parameter_name"><p>meta_item</p></td>
-<td class="parameter_description"><p>Name of the meta item to set</p></td>
-<td class="parameter_annotations"> </td>
-</tr>
-<tr>
-<td class="parameter_name"><p>value</p></td>
-<td class="parameter_description"><p>Value to set</p></td>
-<td class="parameter_annotations"> </td>
-</tr>
-</tbody>
-</table></div>
-</div>
 </div>
 <hr>
 <div class="refsect2">
@@ -1265,35 +631,6 @@ ges_meta_container_set_uint64 (<em class="parameter"><code><a class="link" href=
 ges_meta_container_set_meta (<em class="parameter"><code><a class="link" href="GESMetaContainer.html" title="GESMetaContainer"><span class="type">GESMetaContainer</span></a> *container</code></em>,
                              <em class="parameter"><code>const <a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gchar"><span class="type">gchar</span></a> *meta_item</code></em>,
                              <em class="parameter"><code>const <a href="/usr/share/gtk-doc/html/gobjectgobject-Generic-values.html#GValue"><span class="type">GValue</span></a> *value</code></em>);</pre>
-<p>Return: <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#TRUE:CAPS"><code class="literal">TRUE</code></a> if the meta could be added, <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#FALSE:CAPS"><code class="literal">FALSE</code></a> otherwize</p>
-<div class="refsect3">
-<a name="ges-meta-container-set-meta.parameters"></a><h4>Parameters</h4>
-<div class="informaltable"><table class="informaltable" width="100%" border="0">
-<colgroup>
-<col width="150px" class="parameters_name">
-<col class="parameters_description">
-<col width="200px" class="parameters_annotations">
-</colgroup>
-<tbody>
-<tr>
-<td class="parameter_name"><p>container</p></td>
-<td class="parameter_description"><p>Target container</p></td>
-<td class="parameter_annotations"> </td>
-</tr>
-<tr>
-<td class="parameter_name"><p>meta_item</p></td>
-<td class="parameter_description"><p>Name of the meta item to set</p></td>
-<td class="parameter_annotations"> </td>
-</tr>
-<tr>
-<td class="parameter_name"><p>value</p></td>
-<td class="parameter_description"><p> Value to set
-Sets the value of a given meta item. </p></td>
-<td class="parameter_annotations"><span class="annotation">[<acronym title="NULL is OK, both for passing and for returning."><span class="acronym">allow-none</span></acronym>]</span></td>
-</tr>
-</tbody>
-</table></div>
-</div>
 </div>
 <hr>
 <div class="refsect2">
@@ -1313,44 +650,6 @@ ges_meta_container_register_meta_int (<em class="parameter"><code><a class="link
                                       <em class="parameter"><code><a class="link" href="ges-GES-Enums.html#GESMetaFlag" title="enum GESMetaFlag"><span class="type">GESMetaFlag</span></a> flags</code></em>,
                                       <em class="parameter"><code>const <a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gchar"><span class="type">gchar</span></a> *meta_item</code></em>,
                                       <em class="parameter"><code><a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gint"><span class="type">gint</span></a> value</code></em>);</pre>
-<p>Sets a static meta on <em class="parameter"><code>container</code></em>
-. This method lets you define static
-metadatas, which means that the type of the registered will be the only
-type accepted for this meta on that particular <em class="parameter"><code>container</code></em>
-.</p>
-<p>Return: <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#TRUE:CAPS"><code class="literal">TRUE</code></a> if the meta could be register, <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#FALSE:CAPS"><code class="literal">FALSE</code></a> otherwize</p>
-<div class="refsect3">
-<a name="ges-meta-container-register-meta-int.parameters"></a><h4>Parameters</h4>
-<div class="informaltable"><table class="informaltable" width="100%" border="0">
-<colgroup>
-<col width="150px" class="parameters_name">
-<col class="parameters_description">
-<col width="200px" class="parameters_annotations">
-</colgroup>
-<tbody>
-<tr>
-<td class="parameter_name"><p>container</p></td>
-<td class="parameter_description"><p>Target container</p></td>
-<td class="parameter_annotations"> </td>
-</tr>
-<tr>
-<td class="parameter_name"><p>flags</p></td>
-<td class="parameter_description"><p>The <a class="link" href="ges-GES-Enums.html#GESMetaFlag" title="enum GESMetaFlag"><span class="type">GESMetaFlag</span></a> to be used</p></td>
-<td class="parameter_annotations"> </td>
-</tr>
-<tr>
-<td class="parameter_name"><p>meta_item</p></td>
-<td class="parameter_description"><p>Name of the meta item to set</p></td>
-<td class="parameter_annotations"> </td>
-</tr>
-<tr>
-<td class="parameter_name"><p>value</p></td>
-<td class="parameter_description"><p>Value to set</p></td>
-<td class="parameter_annotations"> </td>
-</tr>
-</tbody>
-</table></div>
-</div>
 </div>
 <hr>
 <div class="refsect2">
@@ -1360,44 +659,6 @@ ges_meta_container_register_meta_uint (<em class="parameter"><code><a class="lin
                                        <em class="parameter"><code><a class="link" href="ges-GES-Enums.html#GESMetaFlag" title="enum GESMetaFlag"><span class="type">GESMetaFlag</span></a> flags</code></em>,
                                        <em class="parameter"><code>const <a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gchar"><span class="type">gchar</span></a> *meta_item</code></em>,
                                        <em class="parameter"><code><a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#guint"><span class="type">guint</span></a> value</code></em>);</pre>
-<p>Sets a static meta on <em class="parameter"><code>container</code></em>
-. This method lets you define static
-metadatas, which means that the type of the registered will be the only
-type accepted for this meta on that particular <em class="parameter"><code>container</code></em>
-.</p>
-<p>Return: <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#TRUE:CAPS"><code class="literal">TRUE</code></a> if the meta could be register, <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#FALSE:CAPS"><code class="literal">FALSE</code></a> otherwize</p>
-<div class="refsect3">
-<a name="ges-meta-container-register-meta-uint.parameters"></a><h4>Parameters</h4>
-<div class="informaltable"><table class="informaltable" width="100%" border="0">
-<colgroup>
-<col width="150px" class="parameters_name">
-<col class="parameters_description">
-<col width="200px" class="parameters_annotations">
-</colgroup>
-<tbody>
-<tr>
-<td class="parameter_name"><p>container</p></td>
-<td class="parameter_description"><p>Target container</p></td>
-<td class="parameter_annotations"> </td>
-</tr>
-<tr>
-<td class="parameter_name"><p>flags</p></td>
-<td class="parameter_description"><p>The <a class="link" href="ges-GES-Enums.html#GESMetaFlag" title="enum GESMetaFlag"><span class="type">GESMetaFlag</span></a> to be used</p></td>
-<td class="parameter_annotations"> </td>
-</tr>
-<tr>
-<td class="parameter_name"><p>meta_item</p></td>
-<td class="parameter_description"><p>Name of the meta item to set</p></td>
-<td class="parameter_annotations"> </td>
-</tr>
-<tr>
-<td class="parameter_name"><p>value</p></td>
-<td class="parameter_description"><p>Value to set</p></td>
-<td class="parameter_annotations"> </td>
-</tr>
-</tbody>
-</table></div>
-</div>
 </div>
 <hr>
 <div class="refsect2">
@@ -1408,44 +669,6 @@ ges_meta_container_register_meta_int64
                                 <em class="parameter"><code><a class="link" href="ges-GES-Enums.html#GESMetaFlag" title="enum GESMetaFlag"><span class="type">GESMetaFlag</span></a> flags</code></em>,
                                 <em class="parameter"><code>const <a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gchar"><span class="type">gchar</span></a> *meta_item</code></em>,
                                 <em class="parameter"><code><a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gint64"><span class="type">gint64</span></a> value</code></em>);</pre>
-<p>Sets a static meta on <em class="parameter"><code>container</code></em>
-. This method lets you define static
-metadatas, which means that the type of the registered will be the only
-type accepted for this meta on that particular <em class="parameter"><code>container</code></em>
-.</p>
-<p>Return: <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#TRUE:CAPS"><code class="literal">TRUE</code></a> if the meta could be register, <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#FALSE:CAPS"><code class="literal">FALSE</code></a> otherwize</p>
-<div class="refsect3">
-<a name="ges-meta-container-register-meta-int64.parameters"></a><h4>Parameters</h4>
-<div class="informaltable"><table class="informaltable" width="100%" border="0">
-<colgroup>
-<col width="150px" class="parameters_name">
-<col class="parameters_description">
-<col width="200px" class="parameters_annotations">
-</colgroup>
-<tbody>
-<tr>
-<td class="parameter_name"><p>container</p></td>
-<td class="parameter_description"><p>Target container</p></td>
-<td class="parameter_annotations"> </td>
-</tr>
-<tr>
-<td class="parameter_name"><p>flags</p></td>
-<td class="parameter_description"><p>The <a class="link" href="ges-GES-Enums.html#GESMetaFlag" title="enum GESMetaFlag"><span class="type">GESMetaFlag</span></a> to be used</p></td>
-<td class="parameter_annotations"> </td>
-</tr>
-<tr>
-<td class="parameter_name"><p>meta_item</p></td>
-<td class="parameter_description"><p>Name of the meta item to set</p></td>
-<td class="parameter_annotations"> </td>
-</tr>
-<tr>
-<td class="parameter_name"><p>value</p></td>
-<td class="parameter_description"><p>Value to set</p></td>
-<td class="parameter_annotations"> </td>
-</tr>
-</tbody>
-</table></div>
-</div>
 </div>
 <hr>
 <div class="refsect2">
@@ -1456,44 +679,6 @@ ges_meta_container_register_meta_uint64
                                 <em class="parameter"><code><a class="link" href="ges-GES-Enums.html#GESMetaFlag" title="enum GESMetaFlag"><span class="type">GESMetaFlag</span></a> flags</code></em>,
                                 <em class="parameter"><code>const <a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gchar"><span class="type">gchar</span></a> *meta_item</code></em>,
                                 <em class="parameter"><code><a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#guint64"><span class="type">guint64</span></a> value</code></em>);</pre>
-<p>Sets a static meta on <em class="parameter"><code>container</code></em>
-. This method lets you define static
-metadatas, which means that the type of the registered will be the only
-type accepted for this meta on that particular <em class="parameter"><code>container</code></em>
-.</p>
-<p>Return: <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#TRUE:CAPS"><code class="literal">TRUE</code></a> if the meta could be register, <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#FALSE:CAPS"><code class="literal">FALSE</code></a> otherwize</p>
-<div class="refsect3">
-<a name="ges-meta-container-register-meta-uint64.parameters"></a><h4>Parameters</h4>
-<div class="informaltable"><table class="informaltable" width="100%" border="0">
-<colgroup>
-<col width="150px" class="parameters_name">
-<col class="parameters_description">
-<col width="200px" class="parameters_annotations">
-</colgroup>
-<tbody>
-<tr>
-<td class="parameter_name"><p>container</p></td>
-<td class="parameter_description"><p>Target container</p></td>
-<td class="parameter_annotations"> </td>
-</tr>
-<tr>
-<td class="parameter_name"><p>flags</p></td>
-<td class="parameter_description"><p>The <a class="link" href="ges-GES-Enums.html#GESMetaFlag" title="enum GESMetaFlag"><span class="type">GESMetaFlag</span></a> to be used</p></td>
-<td class="parameter_annotations"> </td>
-</tr>
-<tr>
-<td class="parameter_name"><p>meta_item</p></td>
-<td class="parameter_description"><p>Name of the meta item to set</p></td>
-<td class="parameter_annotations"> </td>
-</tr>
-<tr>
-<td class="parameter_name"><p>value</p></td>
-<td class="parameter_description"><p>Value to set</p></td>
-<td class="parameter_annotations"> </td>
-</tr>
-</tbody>
-</table></div>
-</div>
 </div>
 <hr>
 <div class="refsect2">
@@ -1504,44 +689,6 @@ ges_meta_container_register_meta_float
                                 <em class="parameter"><code><a class="link" href="ges-GES-Enums.html#GESMetaFlag" title="enum GESMetaFlag"><span class="type">GESMetaFlag</span></a> flags</code></em>,
                                 <em class="parameter"><code>const <a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gchar"><span class="type">gchar</span></a> *meta_item</code></em>,
                                 <em class="parameter"><code><a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gfloat"><span class="type">gfloat</span></a> value</code></em>);</pre>
-<p>Sets a static meta on <em class="parameter"><code>container</code></em>
-. This method lets you define static
-metadatas, which means that the type of the registered will be the only
-type accepted for this meta on that particular <em class="parameter"><code>container</code></em>
-.</p>
-<p>Return: <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#TRUE:CAPS"><code class="literal">TRUE</code></a> if the meta could be register, <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#FALSE:CAPS"><code class="literal">FALSE</code></a> otherwize</p>
-<div class="refsect3">
-<a name="ges-meta-container-register-meta-float.parameters"></a><h4>Parameters</h4>
-<div class="informaltable"><table class="informaltable" width="100%" border="0">
-<colgroup>
-<col width="150px" class="parameters_name">
-<col class="parameters_description">
-<col width="200px" class="parameters_annotations">
-</colgroup>
-<tbody>
-<tr>
-<td class="parameter_name"><p>container</p></td>
-<td class="parameter_description"><p>Target container</p></td>
-<td class="parameter_annotations"> </td>
-</tr>
-<tr>
-<td class="parameter_name"><p>flags</p></td>
-<td class="parameter_description"><p>The <a class="link" href="ges-GES-Enums.html#GESMetaFlag" title="enum GESMetaFlag"><span class="type">GESMetaFlag</span></a> to be used</p></td>
-<td class="parameter_annotations"> </td>
-</tr>
-<tr>
-<td class="parameter_name"><p>meta_item</p></td>
-<td class="parameter_description"><p>Name of the meta item to set</p></td>
-<td class="parameter_annotations"> </td>
-</tr>
-<tr>
-<td class="parameter_name"><p>value</p></td>
-<td class="parameter_description"><p>Value to set</p></td>
-<td class="parameter_annotations"> </td>
-</tr>
-</tbody>
-</table></div>
-</div>
 </div>
 <hr>
 <div class="refsect2">
@@ -1552,44 +699,6 @@ ges_meta_container_register_meta_double
                                 <em class="parameter"><code><a class="link" href="ges-GES-Enums.html#GESMetaFlag" title="enum GESMetaFlag"><span class="type">GESMetaFlag</span></a> flags</code></em>,
                                 <em class="parameter"><code>const <a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gchar"><span class="type">gchar</span></a> *meta_item</code></em>,
                                 <em class="parameter"><code><a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gdouble"><span class="type">gdouble</span></a> value</code></em>);</pre>
-<p>Sets a static meta on <em class="parameter"><code>container</code></em>
-. This method lets you define static
-metadatas, which means that the type of the registered will be the only
-type accepted for this meta on that particular <em class="parameter"><code>container</code></em>
-.</p>
-<p>Return: <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#TRUE:CAPS"><code class="literal">TRUE</code></a> if the meta could be register, <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#FALSE:CAPS"><code class="literal">FALSE</code></a> otherwize</p>
-<div class="refsect3">
-<a name="ges-meta-container-register-meta-double.parameters"></a><h4>Parameters</h4>
-<div class="informaltable"><table class="informaltable" width="100%" border="0">
-<colgroup>
-<col width="150px" class="parameters_name">
-<col class="parameters_description">
-<col width="200px" class="parameters_annotations">
-</colgroup>
-<tbody>
-<tr>
-<td class="parameter_name"><p>container</p></td>
-<td class="parameter_description"><p>Target container</p></td>
-<td class="parameter_annotations"> </td>
-</tr>
-<tr>
-<td class="parameter_name"><p>flags</p></td>
-<td class="parameter_description"><p>The <a class="link" href="ges-GES-Enums.html#GESMetaFlag" title="enum GESMetaFlag"><span class="type">GESMetaFlag</span></a> to be used</p></td>
-<td class="parameter_annotations"> </td>
-</tr>
-<tr>
-<td class="parameter_name"><p>meta_item</p></td>
-<td class="parameter_description"><p>Name of the meta item to set</p></td>
-<td class="parameter_annotations"> </td>
-</tr>
-<tr>
-<td class="parameter_name"><p>value</p></td>
-<td class="parameter_description"><p>Value to set</p></td>
-<td class="parameter_annotations"> </td>
-</tr>
-</tbody>
-</table></div>
-</div>
 </div>
 <hr>
 <div class="refsect2">
@@ -1599,44 +708,6 @@ ges_meta_container_register_meta_date (<em class="parameter"><code><a class="lin
                                        <em class="parameter"><code><a class="link" href="ges-GES-Enums.html#GESMetaFlag" title="enum GESMetaFlag"><span class="type">GESMetaFlag</span></a> flags</code></em>,
                                        <em class="parameter"><code>const <a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gchar"><span class="type">gchar</span></a> *meta_item</code></em>,
                                        <em class="parameter"><code>const <a href="/usr/share/gtk-doc/html/glibglib-Date-and-Time-Functions.html#GDate"><span class="type">GDate</span></a> *value</code></em>);</pre>
-<p>Sets a static meta on <em class="parameter"><code>container</code></em>
-. This method lets you define static
-metadatas, which means that the type of the registered will be the only
-type accepted for this meta on that particular <em class="parameter"><code>container</code></em>
-.</p>
-<p>Return: <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#TRUE:CAPS"><code class="literal">TRUE</code></a> if the meta could be register, <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#FALSE:CAPS"><code class="literal">FALSE</code></a> otherwize</p>
-<div class="refsect3">
-<a name="ges-meta-container-register-meta-date.parameters"></a><h4>Parameters</h4>
-<div class="informaltable"><table class="informaltable" width="100%" border="0">
-<colgroup>
-<col width="150px" class="parameters_name">
-<col class="parameters_description">
-<col width="200px" class="parameters_annotations">
-</colgroup>
-<tbody>
-<tr>
-<td class="parameter_name"><p>container</p></td>
-<td class="parameter_description"><p>Target container</p></td>
-<td class="parameter_annotations"> </td>
-</tr>
-<tr>
-<td class="parameter_name"><p>flags</p></td>
-<td class="parameter_description"><p>The <a class="link" href="ges-GES-Enums.html#GESMetaFlag" title="enum GESMetaFlag"><span class="type">GESMetaFlag</span></a> to be used</p></td>
-<td class="parameter_annotations"> </td>
-</tr>
-<tr>
-<td class="parameter_name"><p>meta_item</p></td>
-<td class="parameter_description"><p>Name of the meta item to set</p></td>
-<td class="parameter_annotations"> </td>
-</tr>
-<tr>
-<td class="parameter_name"><p>value</p></td>
-<td class="parameter_description"><p> Value to set. </p></td>
-<td class="parameter_annotations"><span class="annotation">[<acronym title="NULL is OK, both for passing and for returning."><span class="acronym">allow-none</span></acronym>]</span></td>
-</tr>
-</tbody>
-</table></div>
-</div>
 </div>
 <hr>
 <div class="refsect2">
@@ -1647,44 +718,6 @@ ges_meta_container_register_meta_date_time
                                 <em class="parameter"><code><a class="link" href="ges-GES-Enums.html#GESMetaFlag" title="enum GESMetaFlag"><span class="type">GESMetaFlag</span></a> flags</code></em>,
                                 <em class="parameter"><code>const <a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gchar"><span class="type">gchar</span></a> *meta_item</code></em>,
                                 <em class="parameter"><code>const <a href="/usr/share/gtk-doc/html/gstreamer-1.0GstDateTime.html#GstDateTime-struct"><span class="type">GstDateTime</span></a> *value</code></em>);</pre>
-<p>Sets a static meta on <em class="parameter"><code>container</code></em>
-. This method lets you define static
-metadatas, which means that the type of the registered will be the only
-type accepted for this meta on that particular <em class="parameter"><code>container</code></em>
-.</p>
-<p>Return: <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#TRUE:CAPS"><code class="literal">TRUE</code></a> if the meta could be register, <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#FALSE:CAPS"><code class="literal">FALSE</code></a> otherwize</p>
-<div class="refsect3">
-<a name="ges-meta-container-register-meta-date-time.parameters"></a><h4>Parameters</h4>
-<div class="informaltable"><table class="informaltable" width="100%" border="0">
-<colgroup>
-<col width="150px" class="parameters_name">
-<col class="parameters_description">
-<col width="200px" class="parameters_annotations">
-</colgroup>
-<tbody>
-<tr>
-<td class="parameter_name"><p>container</p></td>
-<td class="parameter_description"><p>Target container</p></td>
-<td class="parameter_annotations"> </td>
-</tr>
-<tr>
-<td class="parameter_name"><p>flags</p></td>
-<td class="parameter_description"><p>The <a class="link" href="ges-GES-Enums.html#GESMetaFlag" title="enum GESMetaFlag"><span class="type">GESMetaFlag</span></a> to be used</p></td>
-<td class="parameter_annotations"> </td>
-</tr>
-<tr>
-<td class="parameter_name"><p>meta_item</p></td>
-<td class="parameter_description"><p>Name of the meta item to set</p></td>
-<td class="parameter_annotations"> </td>
-</tr>
-<tr>
-<td class="parameter_name"><p>value</p></td>
-<td class="parameter_description"><p> Value to set. </p></td>
-<td class="parameter_annotations"><span class="annotation">[<acronym title="NULL is OK, both for passing and for returning."><span class="acronym">allow-none</span></acronym>]</span></td>
-</tr>
-</tbody>
-</table></div>
-</div>
 </div>
 <hr>
 <div class="refsect2">
@@ -1695,44 +728,6 @@ ges_meta_container_register_meta_string
                                 <em class="parameter"><code><a class="link" href="ges-GES-Enums.html#GESMetaFlag" title="enum GESMetaFlag"><span class="type">GESMetaFlag</span></a> flags</code></em>,
                                 <em class="parameter"><code>const <a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gchar"><span class="type">gchar</span></a> *meta_item</code></em>,
                                 <em class="parameter"><code>const <a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gchar"><span class="type">gchar</span></a> *value</code></em>);</pre>
-<p>Sets a static meta on <em class="parameter"><code>container</code></em>
-. This method lets you define static
-metadatas, which means that the type of the registered will be the only
-type accepted for this meta on that particular <em class="parameter"><code>container</code></em>
-.</p>
-<p>Return: <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#TRUE:CAPS"><code class="literal">TRUE</code></a> if the meta could be register, <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#FALSE:CAPS"><code class="literal">FALSE</code></a> otherwize</p>
-<div class="refsect3">
-<a name="ges-meta-container-register-meta-string.parameters"></a><h4>Parameters</h4>
-<div class="informaltable"><table class="informaltable" width="100%" border="0">
-<colgroup>
-<col width="150px" class="parameters_name">
-<col class="parameters_description">
-<col width="200px" class="parameters_annotations">
-</colgroup>
-<tbody>
-<tr>
-<td class="parameter_name"><p>container</p></td>
-<td class="parameter_description"><p>Target container</p></td>
-<td class="parameter_annotations"> </td>
-</tr>
-<tr>
-<td class="parameter_name"><p>flags</p></td>
-<td class="parameter_description"><p>The <a class="link" href="ges-GES-Enums.html#GESMetaFlag" title="enum GESMetaFlag"><span class="type">GESMetaFlag</span></a> to be used</p></td>
-<td class="parameter_annotations"> </td>
-</tr>
-<tr>
-<td class="parameter_name"><p>meta_item</p></td>
-<td class="parameter_description"><p>Name of the meta item to set</p></td>
-<td class="parameter_annotations"> </td>
-</tr>
-<tr>
-<td class="parameter_name"><p>value</p></td>
-<td class="parameter_description"><p> Value to set. </p></td>
-<td class="parameter_annotations"><span class="annotation">[<acronym title="NULL is OK, both for passing and for returning."><span class="acronym">allow-none</span></acronym>]</span></td>
-</tr>
-</tbody>
-</table></div>
-</div>
 </div>
 <hr>
 <div class="refsect2">
@@ -1742,72 +737,12 @@ ges_meta_container_register_meta (<em class="parameter"><code><a class="link" hr
                                   <em class="parameter"><code><a class="link" href="ges-GES-Enums.html#GESMetaFlag" title="enum GESMetaFlag"><span class="type">GESMetaFlag</span></a> flags</code></em>,
                                   <em class="parameter"><code>const <a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gchar"><span class="type">gchar</span></a> *meta_item</code></em>,
                                   <em class="parameter"><code>const <a href="/usr/share/gtk-doc/html/gobjectgobject-Generic-values.html#GValue"><span class="type">GValue</span></a> *value</code></em>);</pre>
-<p>Sets a static meta on <em class="parameter"><code>container</code></em>
-. This method lets you define static
-metadatas, which means that the type of the registered will be the only
-type accepted for this meta on that particular <em class="parameter"><code>container</code></em>
-.</p>
-<p>Return: <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#TRUE:CAPS"><code class="literal">TRUE</code></a> if the static meta could be added, <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#FALSE:CAPS"><code class="literal">FALSE</code></a> otherwize</p>
-<div class="refsect3">
-<a name="ges-meta-container-register-meta.parameters"></a><h4>Parameters</h4>
-<div class="informaltable"><table class="informaltable" width="100%" border="0">
-<colgroup>
-<col width="150px" class="parameters_name">
-<col class="parameters_description">
-<col width="200px" class="parameters_annotations">
-</colgroup>
-<tbody>
-<tr>
-<td class="parameter_name"><p>container</p></td>
-<td class="parameter_description"><p>Target container</p></td>
-<td class="parameter_annotations"> </td>
-</tr>
-<tr>
-<td class="parameter_name"><p>flags</p></td>
-<td class="parameter_description"><p>The <a class="link" href="ges-GES-Enums.html#GESMetaFlag" title="enum GESMetaFlag"><span class="type">GESMetaFlag</span></a> to be used</p></td>
-<td class="parameter_annotations"> </td>
-</tr>
-<tr>
-<td class="parameter_name"><p>meta_item</p></td>
-<td class="parameter_description"><p>Name of the meta item to set</p></td>
-<td class="parameter_annotations"> </td>
-</tr>
-<tr>
-<td class="parameter_name"><p>value</p></td>
-<td class="parameter_description"><p>Value to set</p></td>
-<td class="parameter_annotations"> </td>
-</tr>
-</tbody>
-</table></div>
-</div>
 </div>
 <hr>
 <div class="refsect2">
 <a name="ges-meta-container-metas-to-string"></a><h3>ges_meta_container_metas_to_string ()</h3>
 <pre class="programlisting"><a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gchar"><span class="returnvalue">gchar</span></a> *
 ges_meta_container_metas_to_string (<em class="parameter"><code><a class="link" href="GESMetaContainer.html" title="GESMetaContainer"><span class="type">GESMetaContainer</span></a> *container</code></em>);</pre>
-<p>Serializes a meta container to a string.</p>
-<div class="refsect3">
-<a name="ges-meta-container-metas-to-string.parameters"></a><h4>Parameters</h4>
-<div class="informaltable"><table class="informaltable" width="100%" border="0">
-<colgroup>
-<col width="150px" class="parameters_name">
-<col class="parameters_description">
-<col width="200px" class="parameters_annotations">
-</colgroup>
-<tbody><tr>
-<td class="parameter_name"><p>container</p></td>
-<td class="parameter_description"><p>a <a class="link" href="GESMetaContainer.html" title="GESMetaContainer"><span class="type">GESMetaContainer</span></a></p></td>
-<td class="parameter_annotations"> </td>
-</tr></tbody>
-</table></div>
-</div>
-<div class="refsect3">
-<a name="ges-meta-container-metas-to-string.returns"></a><h4>Returns</h4>
-<p> a newly-allocated string, or NULL in case of an error.
-The string must be freed with <a href="/usr/share/gtk-doc/html/glibglib-Memory-Allocation.html#g-free"><code class="function">g_free()</code></a> when no longer needed. </p>
-<p><span class="annotation">[<acronym title="NULL may be passed as the value in, out, in-out; or as a return value."><span class="acronym">nullable</span></acronym>]</span></p>
-</div>
 </div>
 <hr>
 <div class="refsect2">
@@ -1816,33 +751,6 @@ The string must be freed with <a href="/usr/share/gtk-doc/html/glibglib-Memory-A
 ges_meta_container_add_metas_from_string
                                (<em class="parameter"><code><a class="link" href="GESMetaContainer.html" title="GESMetaContainer"><span class="type">GESMetaContainer</span></a> *container</code></em>,
                                 <em class="parameter"><code>const <a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gchar"><span class="type">gchar</span></a> *str</code></em>);</pre>
-<p>Deserializes a meta container.</p>
-<div class="refsect3">
-<a name="ges-meta-container-add-metas-from-string.parameters"></a><h4>Parameters</h4>
-<div class="informaltable"><table class="informaltable" width="100%" border="0">
-<colgroup>
-<col width="150px" class="parameters_name">
-<col class="parameters_description">
-<col width="200px" class="parameters_annotations">
-</colgroup>
-<tbody>
-<tr>
-<td class="parameter_name"><p>container</p></td>
-<td class="parameter_description"><p>Target container</p></td>
-<td class="parameter_annotations"> </td>
-</tr>
-<tr>
-<td class="parameter_name"><p>str</p></td>
-<td class="parameter_description"><p>a string created with <a class="link" href="GESMetaContainer.html#ges-meta-container-metas-to-string" title="ges_meta_container_metas_to_string ()"><code class="function">ges_meta_container_metas_to_string()</code></a></p></td>
-<td class="parameter_annotations"> </td>
-</tr>
-</tbody>
-</table></div>
-</div>
-<div class="refsect3">
-<a name="ges-meta-container-add-metas-from-string.returns"></a><h4>Returns</h4>
-<p> TRUE on success, FALSE if there was an error.</p>
-</div>
 </div>
 <hr>
 <div class="refsect2">
@@ -1872,54 +780,42 @@ ges_meta_container_check_meta_registered
 <a name="GES-META-FORMATTER-NAME:CAPS"></a><h3>GES_META_FORMATTER_NAME</h3>
 <pre class="programlisting">#define GES_META_FORMATTER_NAME                       "name"
 </pre>
-<p>Name of a formatter it is used as ID of Formater assets (string)</p>
-<p>The name of the formatter</p>
 </div>
 <hr>
 <div class="refsect2">
 <a name="GES-META-FORMATTER-MIMETYPE:CAPS"></a><h3>GES_META_FORMATTER_MIMETYPE</h3>
 <pre class="programlisting">#define GES_META_FORMATTER_MIMETYPE                   "mimetype"
 </pre>
-<p>Mimetype used for the file produced by a  formatter (string)</p>
-<p>The mime type</p>
 </div>
 <hr>
 <div class="refsect2">
 <a name="GES-META-FORMATTER-EXTENSION:CAPS"></a><h3>GES_META_FORMATTER_EXTENSION</h3>
 <pre class="programlisting">#define GES_META_FORMATTER_EXTENSION                  "extension"
 </pre>
-<p>The extension of the files produced by a formatter (string)</p>
 </div>
 <hr>
 <div class="refsect2">
 <a name="GES-META-FORMATTER-VERSION:CAPS"></a><h3>GES_META_FORMATTER_VERSION</h3>
 <pre class="programlisting">#define GES_META_FORMATTER_VERSION                    "version"
 </pre>
-<p>The version of a formatter (double)</p>
-<p>The formatter version</p>
 </div>
 <hr>
 <div class="refsect2">
 <a name="GES-META-FORMATTER-RANK:CAPS"></a><h3>GES_META_FORMATTER_RANK</h3>
 <pre class="programlisting">#define GES_META_FORMATTER_RANK                       "rank"
 </pre>
-<p>The rank of a formatter (GstRank)</p>
-<p>The rank of a formatter</p>
 </div>
 <hr>
 <div class="refsect2">
 <a name="GES-META-DESCRIPTION:CAPS"></a><h3>GES_META_DESCRIPTION</h3>
 <pre class="programlisting">#define GES_META_DESCRIPTION                         "description"
 </pre>
-<p>The description of an object, can be used in various context (string)</p>
-<p>The description</p>
 </div>
 <hr>
 <div class="refsect2">
 <a name="GES-META-FORMAT-VERSION:CAPS"></a><h3>GES_META_FORMAT_VERSION</h3>
 <pre class="programlisting">#define GES_META_FORMAT_VERSION                       "format-version"
 </pre>
-<p>The version of the format in which a project is serialized</p>
 </div>
 </div>
 <div class="refsect1">

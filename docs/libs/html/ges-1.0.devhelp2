@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8" standalone="no"?>
-<book xmlns="http://www.devhelp.net/book" title="GStreamer Editing Services 1.8.2 Reference Manual" link="index.html" author="" name="ges-1.0" version="2" language="c">
+<book xmlns="http://www.devhelp.net/book" title="GStreamer Editing Services 1.9.1 Reference Manual" link="index.html" author="" name="ges-1.0" version="2" language="c">
   <chapters>
     <sub name="GStreamer Editing Services Overview" link="ch01.html">
       <sub name="Overview and architecture" link="ges-architecture.html"/>
@@ -76,7 +76,6 @@
     </sub>
     <sub name="Object Hierarchy" link="ges-hierarchy.html"/>
     <sub name="API Index" link="api-index-full.html"/>
-    <sub name="Annotation Glossary" link="annotation-glossary.html"/>
   </chapters>
   <functions>
     <keyword type="function" name="ges_init ()" link="ges-Initialization.html#ges-init"/>
@@ -180,7 +179,7 @@
     <keyword type="function" name="ges_timeline_element_trim ()" link="GESTimelineElement.html#ges-timeline-element-trim"/>
     <keyword type="function" name="ges_timeline_element_get_toplevel_parent ()" link="GESTimelineElement.html#ges-timeline-element-get-toplevel-parent"/>
     <keyword type="function" name="ges_timeline_element_copy ()" link="GESTimelineElement.html#ges-timeline-element-copy"/>
-    <keyword type="function" name="ges_timeline_element_paste ()" link="GESTimelineElement.html#ges-timeline-element-paste" since="1.6.0"/>
+    <keyword type="function" name="ges_timeline_element_paste ()" link="GESTimelineElement.html#ges-timeline-element-paste"/>
     <keyword type="function" name="ges_timeline_element_get_name ()" link="GESTimelineElement.html#ges-timeline-element-get-name"/>
     <keyword type="function" name="ges_timeline_element_set_name ()" link="GESTimelineElement.html#ges-timeline-element-set-name"/>
     <keyword type="function" name="ges_timeline_element_list_children_properties ()" link="GESTimelineElement.html#ges-timeline-element-list-children-properties"/>
@@ -195,7 +194,7 @@
     <keyword type="function" name="ges_timeline_element_get_child_property ()" link="GESTimelineElement.html#ges-timeline-element-get-child-property"/>
     <keyword type="function" name="ges_timeline_element_add_child_property ()" link="GESTimelineElement.html#ges-timeline-element-add-child-property"/>
     <keyword type="function" name="ges_timeline_element_remove_child_property ()" link="GESTimelineElement.html#ges-timeline-element-remove-child-property"/>
-    <keyword type="function" name="ges_timeline_element_get_track_types ()" link="GESTimelineElement.html#ges-timeline-element-get-track-types" since="1.6.0"/>
+    <keyword type="function" name="ges_timeline_element_get_track_types ()" link="GESTimelineElement.html#ges-timeline-element-get-track-types"/>
     <keyword type="macro" name="GES_TIMELINE_ELEMENT_PARENT()" link="GESTimelineElement.html#GES-TIMELINE-ELEMENT-PARENT:CAPS"/>
     <keyword type="macro" name="GES_TIMELINE_ELEMENT_TIMELINE()" link="GESTimelineElement.html#GES-TIMELINE-ELEMENT-TIMELINE:CAPS"/>
     <keyword type="macro" name="GES_TIMELINE_ELEMENT_START()" link="GESTimelineElement.html#GES-TIMELINE-ELEMENT-START:CAPS"/>
@@ -265,12 +264,12 @@
     <keyword type="signal" name="The “track-element-removed” signal" link="GESTrack.html#GESTrack-track-element-removed"/>
     <keyword type="function" name="ges_track_element_set_active ()" link="GESTrackElement.html#ges-track-element-set-active"/>
     <keyword type="function" name="ges_track_element_get_track ()" link="GESTrackElement.html#ges-track-element-get-track"/>
-    <keyword type="function" name="ges_track_element_get_nleobject ()" link="GESTrackElement.html#ges-track-element-get-nleobject" since="1.6"/>
-    <keyword type="function" name="ges_track_element_get_gnlobject ()" link="GESTrackElement.html#ges-track-element-get-gnlobject" deprecated="use #ges_track_element_get_nleobject instead."/>
+    <keyword type="function" name="ges_track_element_get_nleobject ()" link="GESTrackElement.html#ges-track-element-get-nleobject"/>
+    <keyword type="function" name="ges_track_element_get_gnlobject ()" link="GESTrackElement.html#ges-track-element-get-gnlobject"/>
     <keyword type="function" name="ges_track_element_get_element ()" link="GESTrackElement.html#ges-track-element-get-element"/>
     <keyword type="function" name="ges_track_element_is_active ()" link="GESTrackElement.html#ges-track-element-is-active"/>
-    <keyword type="function" name="ges_track_element_lookup_child ()" link="GESTrackElement.html#ges-track-element-lookup-child" deprecated="Use #ges_timeline_element_lookup_child"/>
-    <keyword type="function" name="ges_track_element_list_children_properties ()" link="GESTrackElement.html#ges-track-element-list-children-properties" deprecated="Use #ges_timeline_element_list_children_properties"/>
+    <keyword type="function" name="ges_track_element_lookup_child ()" link="GESTrackElement.html#ges-track-element-lookup-child"/>
+    <keyword type="function" name="ges_track_element_list_children_properties ()" link="GESTrackElement.html#ges-track-element-list-children-properties"/>
     <keyword type="function" name="ges_track_element_set_child_property ()" link="GESTrackElement.html#ges-track-element-set-child-property"/>
     <keyword type="function" name="ges_track_element_set_child_properties ()" link="GESTrackElement.html#ges-track-element-set-child-properties"/>
     <keyword type="function" name="ges_track_element_set_child_property_valist ()" link="GESTrackElement.html#ges-track-element-set-child-property-valist"/>
@@ -305,7 +304,7 @@
     <keyword type="function" name="ges_asset_request_async ()" link="GESAsset.html#ges-asset-request-async"/>
     <keyword type="function" name="ges_asset_request_finish ()" link="GESAsset.html#ges-asset-request-finish"/>
     <keyword type="function" name="ges_asset_extract ()" link="GESAsset.html#ges-asset-extract"/>
-    <keyword type="function" name="ges_asset_get_error ()" link="GESAsset.html#ges-asset-get-error" since="1.8"/>
+    <keyword type="function" name="ges_asset_get_error ()" link="GESAsset.html#ges-asset-get-error"/>
     <keyword type="function" name="ges_list_assets ()" link="GESAsset.html#ges-list-assets"/>
     <keyword type="function" name="ges_asset_set_proxy ()" link="GESAsset.html#ges-asset-set-proxy"/>
     <keyword type="function" name="ges_asset_list_proxies ()" link="GESAsset.html#ges-asset-list-proxies"/>
@@ -325,22 +324,22 @@
     <keyword type="property" name="The “supported-formats” property" link="GESUriClip.html#GESUriClip--supported-formats"/>
     <keyword type="property" name="The “uri” property" link="GESUriClip.html#GESUriClip--uri"/>
     <keyword type="function" name="ges_title_clip_new ()" link="GESTitleClip.html#ges-title-clip-new"/>
-    <keyword type="function" name="ges_title_clip_set_text ()" link="GESTitleClip.html#ges-title-clip-set-text" deprecated=""/>
-    <keyword type="function" name="ges_title_clip_set_font_desc ()" link="GESTitleClip.html#ges-title-clip-set-font-desc" deprecated=""/>
-    <keyword type="function" name="ges_title_clip_set_halignment ()" link="GESTitleClip.html#ges-title-clip-set-halignment" deprecated=""/>
-    <keyword type="function" name="ges_title_clip_set_valignment ()" link="GESTitleClip.html#ges-title-clip-set-valignment" deprecated=""/>
-    <keyword type="function" name="ges_title_clip_set_color ()" link="GESTitleClip.html#ges-title-clip-set-color" deprecated=""/>
-    <keyword type="function" name="ges_title_clip_set_background ()" link="GESTitleClip.html#ges-title-clip-set-background" deprecated=""/>
-    <keyword type="function" name="ges_title_clip_set_xpos ()" link="GESTitleClip.html#ges-title-clip-set-xpos" deprecated=""/>
-    <keyword type="function" name="ges_title_clip_set_ypos ()" link="GESTitleClip.html#ges-title-clip-set-ypos" deprecated=""/>
-    <keyword type="function" name="ges_title_clip_get_text ()" link="GESTitleClip.html#ges-title-clip-get-text" deprecated=""/>
-    <keyword type="function" name="ges_title_clip_get_font_desc ()" link="GESTitleClip.html#ges-title-clip-get-font-desc" deprecated=""/>
-    <keyword type="function" name="ges_title_clip_get_valignment ()" link="GESTitleClip.html#ges-title-clip-get-valignment" deprecated=""/>
-    <keyword type="function" name="ges_title_clip_get_halignment ()" link="GESTitleClip.html#ges-title-clip-get-halignment" deprecated=""/>
-    <keyword type="function" name="ges_title_clip_get_text_color ()" link="GESTitleClip.html#ges-title-clip-get-text-color" deprecated=""/>
-    <keyword type="function" name="ges_title_clip_get_background_color ()" link="GESTitleClip.html#ges-title-clip-get-background-color" deprecated=""/>
-    <keyword type="function" name="ges_title_clip_get_xpos ()" link="GESTitleClip.html#ges-title-clip-get-xpos" deprecated=""/>
-    <keyword type="function" name="ges_title_clip_get_ypos ()" link="GESTitleClip.html#ges-title-clip-get-ypos" deprecated=""/>
+    <keyword type="function" name="ges_title_clip_set_text ()" link="GESTitleClip.html#ges-title-clip-set-text"/>
+    <keyword type="function" name="ges_title_clip_set_font_desc ()" link="GESTitleClip.html#ges-title-clip-set-font-desc"/>
+    <keyword type="function" name="ges_title_clip_set_halignment ()" link="GESTitleClip.html#ges-title-clip-set-halignment"/>
+    <keyword type="function" name="ges_title_clip_set_valignment ()" link="GESTitleClip.html#ges-title-clip-set-valignment"/>
+    <keyword type="function" name="ges_title_clip_set_color ()" link="GESTitleClip.html#ges-title-clip-set-color"/>
+    <keyword type="function" name="ges_title_clip_set_background ()" link="GESTitleClip.html#ges-title-clip-set-background"/>
+    <keyword type="function" name="ges_title_clip_set_xpos ()" link="GESTitleClip.html#ges-title-clip-set-xpos"/>
+    <keyword type="function" name="ges_title_clip_set_ypos ()" link="GESTitleClip.html#ges-title-clip-set-ypos"/>
+    <keyword type="function" name="ges_title_clip_get_text ()" link="GESTitleClip.html#ges-title-clip-get-text"/>
+    <keyword type="function" name="ges_title_clip_get_font_desc ()" link="GESTitleClip.html#ges-title-clip-get-font-desc"/>
+    <keyword type="function" name="ges_title_clip_get_valignment ()" link="GESTitleClip.html#ges-title-clip-get-valignment"/>
+    <keyword type="function" name="ges_title_clip_get_halignment ()" link="GESTitleClip.html#ges-title-clip-get-halignment"/>
+    <keyword type="function" name="ges_title_clip_get_text_color ()" link="GESTitleClip.html#ges-title-clip-get-text-color"/>
+    <keyword type="function" name="ges_title_clip_get_background_color ()" link="GESTitleClip.html#ges-title-clip-get-background-color"/>
+    <keyword type="function" name="ges_title_clip_get_xpos ()" link="GESTitleClip.html#ges-title-clip-get-xpos"/>
+    <keyword type="function" name="ges_title_clip_get_ypos ()" link="GESTitleClip.html#ges-title-clip-get-ypos"/>
     <keyword type="struct" name="GESTitleClip" link="GESTitleClip.html#GESTitleClip-struct"/>
     <keyword type="property" name="The “background” property" link="GESTitleClip.html#GESTitleClip--background"/>
     <keyword type="property" name="The “color” property" link="GESTitleClip.html#GESTitleClip--color"/>
@@ -403,7 +402,7 @@
     <keyword type="property" name="The “uri” property" link="GESAudioUriSource.html#GESAudioUriSource--uri"/>
     <keyword type="struct" name="GESVideoUriSource" link="GESVideoUriSource.html#GESVideoUriSource-struct"/>
     <keyword type="property" name="The “uri” property" link="GESVideoUriSource.html#GESVideoUriSource--uri"/>
-    <keyword type="function" name="ges_title_source_set_text ()" link="GESTitleSource.html#ges-title-source-set-text" deprecated=""/>
+    <keyword type="function" name="ges_title_source_set_text ()" link="GESTitleSource.html#ges-title-source-set-text"/>
     <keyword type="function" name="ges_title_source_set_font_desc ()" link="GESTitleSource.html#ges-title-source-set-font-desc"/>
     <keyword type="function" name="ges_title_source_set_halignment ()" link="GESTitleSource.html#ges-title-source-set-halignment"/>
     <keyword type="function" name="ges_title_source_set_valignment ()" link="GESTitleSource.html#ges-title-source-set-valignment"/>
@@ -730,56 +729,5 @@
     <keyword type="constant" name="GES_ERROR_ASSET_WRONG_ID" link="ges-GES-GErrors.html#GES-ERROR-ASSET-WRONG-ID:CAPS"/>
     <keyword type="constant" name="GES_ERROR_ASSET_LOADING" link="ges-GES-GErrors.html#GES-ERROR-ASSET-LOADING:CAPS"/>
     <keyword type="constant" name="GES_ERROR_FORMATTER_MALFORMED_INPUT_FILE" link="ges-GES-GErrors.html#GES-ERROR-FORMATTER-MALFORMED-INPUT-FILE:CAPS"/>
-    <keyword type="member" name="GESTimeline-struct.layers" link="GESTimeline.html#GESTimeline-struct.layers"/>
-    <keyword type="member" name="GESTimeline-struct.tracks" link="GESTimeline.html#GESTimeline-struct.tracks"/>
-    <keyword type="member" name="GESLayer-struct.timeline" link="GESLayer.html#GESLayer-struct.timeline"/>
-    <keyword type="member" name="GESLayerClass.get-objects" link="GESLayer.html#GESLayerClass.get-objects"/>
-    <keyword type="member" name="GESTimelineElement-struct.parent" link="GESTimelineElement.html#GESTimelineElement-struct.parent"/>
-    <keyword type="member" name="GESTimelineElement-struct.asset" link="GESTimelineElement.html#GESTimelineElement-struct.asset"/>
-    <keyword type="member" name="GESTimelineElement-struct.start" link="GESTimelineElement.html#GESTimelineElement-struct.start"/>
-    <keyword type="member" name="GESTimelineElement-struct.inpoint" link="GESTimelineElement.html#GESTimelineElement-struct.inpoint"/>
-    <keyword type="member" name="GESTimelineElement-struct.duration" link="GESTimelineElement.html#GESTimelineElement-struct.duration"/>
-    <keyword type="member" name="GESTimelineElement-struct.maxduration" link="GESTimelineElement.html#GESTimelineElement-struct.maxduration"/>
-    <keyword type="member" name="GESTimelineElement-struct.priority" link="GESTimelineElement.html#GESTimelineElement-struct.priority"/>
-    <keyword type="member" name="GESTimelineElement-struct.timeline" link="GESTimelineElement.html#GESTimelineElement-struct.timeline"/>
-    <keyword type="member" name="GESTimelineElement-struct.name" link="GESTimelineElement.html#GESTimelineElement-struct.name"/>
-    <keyword type="member" name="GESTimelineElementClass.set-parent" link="GESTimelineElement.html#GESTimelineElementClass.set-parent"/>
-    <keyword type="member" name="GESTimelineElementClass.set-start" link="GESTimelineElement.html#GESTimelineElementClass.set-start"/>
-    <keyword type="member" name="GESTimelineElementClass.set-inpoint" link="GESTimelineElement.html#GESTimelineElementClass.set-inpoint"/>
-    <keyword type="member" name="GESTimelineElementClass.set-duration" link="GESTimelineElement.html#GESTimelineElementClass.set-duration"/>
-    <keyword type="member" name="GESTimelineElementClass.set-max-duration" link="GESTimelineElement.html#GESTimelineElementClass.set-max-duration"/>
-    <keyword type="member" name="GESTimelineElementClass.set-priority" link="GESTimelineElement.html#GESTimelineElementClass.set-priority"/>
-    <keyword type="member" name="GESTimelineElementClass.ripple" link="GESTimelineElement.html#GESTimelineElementClass.ripple"/>
-    <keyword type="member" name="GESTimelineElementClass.ripple-end" link="GESTimelineElement.html#GESTimelineElementClass.ripple-end"/>
-    <keyword type="member" name="GESTimelineElementClass.roll-start" link="GESTimelineElement.html#GESTimelineElementClass.roll-start"/>
-    <keyword type="member" name="GESTimelineElementClass.roll-end" link="GESTimelineElement.html#GESTimelineElementClass.roll-end"/>
-    <keyword type="member" name="GESTimelineElementClass.trim" link="GESTimelineElement.html#GESTimelineElementClass.trim"/>
-    <keyword type="member" name="GESTimelineElementClass.deep-copy" link="GESTimelineElement.html#GESTimelineElementClass.deep-copy"/>
-    <keyword type="member" name="GESTimelineElementClass.paste" link="GESTimelineElement.html#GESTimelineElementClass.paste"/>
-    <keyword type="member" name="GESTimelineElementClass.list-children-properties" link="GESTimelineElement.html#GESTimelineElementClass.list-children-properties"/>
-    <keyword type="member" name="GESTimelineElementClass.lookup-child" link="GESTimelineElement.html#GESTimelineElementClass.lookup-child"/>
-    <keyword type="member" name="GESTimelineElementClass.get-track-types" link="GESTimelineElement.html#GESTimelineElementClass.get-track-types"/>
-    <keyword type="member" name="GESContainer-struct.children" link="GESContainer.html#GESContainer-struct.children"/>
-    <keyword type="member" name="GESContainer-struct.height" link="GESContainer.html#GESContainer-struct.height"/>
-    <keyword type="member" name="GESContainerClass.child-added" link="GESContainer.html#GESContainerClass.child-added"/>
-    <keyword type="member" name="GESContainerClass.child-removed" link="GESContainer.html#GESContainerClass.child-removed"/>
-    <keyword type="member" name="GESContainerClass.add-child" link="GESContainer.html#GESContainerClass.add-child"/>
-    <keyword type="member" name="GESContainerClass.remove-child" link="GESContainer.html#GESContainerClass.remove-child"/>
-    <keyword type="member" name="GESContainerClass.ungroup" link="GESContainer.html#GESContainerClass.ungroup"/>
-    <keyword type="member" name="GESContainerClass.group" link="GESContainer.html#GESContainerClass.group"/>
-    <keyword type="member" name="GESContainerClass.edit" link="GESContainer.html#GESContainerClass.edit"/>
-    <keyword type="member" name="GESClipClass.create-track-element" link="GESClip.html#GESClipClass.create-track-element"/>
-    <keyword type="member" name="GESClipClass.create-track-elements" link="GESClip.html#GESClipClass.create-track-elements"/>
-    <keyword type="member" name="GESTrack-struct.type" link="GESTrack.html#GESTrack-struct.type"/>
-    <keyword type="member" name="GESTrackElementClass.nleobject-factorytype" link="GESTrackElement.html#GESTrackElementClass.nleobject-factorytype"/>
-    <keyword type="member" name="GESTrackElementClass.create-gnl-object" link="GESTrackElement.html#GESTrackElementClass.create-gnl-object"/>
-    <keyword type="member" name="GESTrackElementClass.create-element" link="GESTrackElement.html#GESTrackElementClass.create-element"/>
-    <keyword type="member" name="GESTrackElementClass.active-changed" link="GESTrackElement.html#GESTrackElementClass.active-changed"/>
-    <keyword type="member" name="GESTrackElementClass.list-children-properties" link="GESTrackElement.html#GESTrackElementClass.list-children-properties"/>
-    <keyword type="member" name="GESTrackElementClass.lookup-child" link="GESTrackElement.html#GESTrackElementClass.lookup-child"/>
-    <keyword type="member" name="GESTransitionClip-struct.vtype" link="GESTransitionClip.html#GESTransitionClip-struct.vtype"/>
-    <keyword type="member" name="GESFormatterClass.can-load-uri" link="GESFormatter.html#GESFormatterClass.can-load-uri"/>
-    <keyword type="member" name="GESFormatterClass.load-from-uri" link="GESFormatter.html#GESFormatterClass.load-from-uri"/>
-    <keyword type="member" name="GESFormatterClass.save-to-uri" link="GESFormatter.html#GESFormatterClass.save-to-uri"/>
   </functions>
 </book>
