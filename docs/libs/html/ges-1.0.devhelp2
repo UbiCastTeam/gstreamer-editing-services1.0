@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8" standalone="no"?>
-<book xmlns="http://www.devhelp.net/book" title="GStreamer Editing Services 1.8.2 Reference Manual" link="index.html" author="" name="ges-1.0" version="2" language="c">
+<book xmlns="http://www.devhelp.net/book" title="GStreamer Editing Services 1.8.3 Reference Manual" link="index.html" author="" name="ges-1.0" version="2" language="c">
   <chapters>
     <sub name="GStreamer Editing Services Overview" link="ch01.html">
       <sub name="Overview and architecture" link="ges-architecture.html"/>
@@ -290,7 +290,7 @@
     <keyword type="property" name="The “track” property" link="GESTrackElement.html#GESTrackElement--track"/>
     <keyword type="property" name="The “track-type” property" link="GESTrackElement.html#GESTrackElement--track-type"/>
     <keyword type="signal" name="The “control-binding-added” signal" link="GESTrackElement.html#GESTrackElement-control-binding-added"/>
-    <keyword type="signal" name="The “control-binding-reomved” signal" link="GESTrackElement.html#GESTrackElement-control-binding-reomved"/>
+    <keyword type="signal" name="The “control-binding-removed” signal" link="GESTrackElement.html#GESTrackElement-control-binding-removed"/>
     <keyword type="struct" name="GESSource" link="GESSource.html#GESSource-struct"/>
     <keyword type="struct" name="GESSourceClass" link="GESSource.html#GESSourceClass"/>
     <keyword type="struct" name="GESVideoSource" link="GESVideoSource.html#GESVideoSource-struct"/>
@@ -691,8 +691,8 @@
     <keyword type="constant" name="GES_TEXT_VALIGN_BOTTOM" link="ges-GES-Enums.html#GES-TEXT-VALIGN-BOTTOM:CAPS"/>
     <keyword type="constant" name="GES_TEXT_VALIGN_TOP" link="ges-GES-Enums.html#GES-TEXT-VALIGN-TOP:CAPS"/>
     <keyword type="constant" name="GES_TEXT_VALIGN_POSITION" link="ges-GES-Enums.html#GES-TEXT-VALIGN-POSITION:CAPS"/>
-    <keyword type="constant" name="GES_TEXT_VALIGN_ABSOLUTE" link="ges-GES-Enums.html#GES-TEXT-VALIGN-ABSOLUTE:CAPS"/>
     <keyword type="constant" name="GES_TEXT_VALIGN_CENTER" link="ges-GES-Enums.html#GES-TEXT-VALIGN-CENTER:CAPS"/>
+    <keyword type="constant" name="GES_TEXT_VALIGN_ABSOLUTE" link="ges-GES-Enums.html#GES-TEXT-VALIGN-ABSOLUTE:CAPS"/>
     <keyword type="constant" name="GES_VIDEO_TEST_PATTERN_SMPTE" link="ges-GES-Enums.html#GES-VIDEO-TEST-PATTERN-SMPTE:CAPS"/>
     <keyword type="constant" name="GES_VIDEO_TEST_PATTERN_SNOW" link="ges-GES-Enums.html#GES-VIDEO-TEST-PATTERN-SNOW:CAPS"/>
     <keyword type="constant" name="GES_VIDEO_TEST_PATTERN_BLACK" link="ges-GES-Enums.html#GES-VIDEO-TEST-PATTERN-BLACK:CAPS"/>
