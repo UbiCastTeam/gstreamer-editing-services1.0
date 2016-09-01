@@ -52,6 +52,7 @@ libges-1.0.so.0 libges-1.0-0 #MINVER#
  ges_clip_set_top_effect_index@Base 1.4.0
  ges_clip_set_top_effect_priority@Base 1.2.0
  ges_clip_split@Base 1.2.0
+ ges_command_line_formatter_get_help@Base 1.9.2
  ges_command_line_formatter_get_type@Base 1.6.0
  ges_container_add@Base 1.2.0
  ges_container_edit@Base 1.2.0
