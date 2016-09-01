@@ -2,9 +2,9 @@
 <html>
 <head>
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-<title>GESOverlayClip: GStreamer Editing Services 1.9.1 Reference Manual</title>
+<title>GESOverlayClip: GStreamer Editing Services 1.9.2 Reference Manual</title>
 <meta name="generator" content="DocBook XSL Stylesheets V1.79.1">
-<link rel="home" href="index.html" title="GStreamer Editing Services 1.9.1 Reference Manual">
+<link rel="home" href="index.html" title="GStreamer Editing Services 1.9.2 Reference Manual">
 <link rel="up" href="ch02.html" title="Base Classes">
 <link rel="prev" href="GESOperationClip.html" title="GESOperationClip">
 <link rel="next" href="GESBaseEffectClip.html" title="GESBaseEffectClip">
@@ -29,7 +29,7 @@
 <div class="refnamediv"><table width="100%"><tr>
 <td valign="top">
 <h2><span class="refentrytitle"><a name="GESOverlayClip.top_of_page"></a>GESOverlayClip</span></h2>
-<p>GESOverlayClip</p>
+<p>GESOverlayClip — Base Class for overlays in a GESLayer</p>
 </td>
 <td class="gallery_image" valign="top" align="right"></td>
 </tr></table></div>
@@ -77,6 +77,10 @@ GESOverlayClip implements
 </div>
 <div class="refsect1">
 <a name="GESOverlayClip.description"></a><h2>Description</h2>
+<p>Overlays are objects which modify the underlying layer(s).</p>
+<p>Examples of overlays include text, image watermarks, or audio dubbing.</p>
+<p>Transitions, which change from one source to another over time, are
+not considered overlays.</p>
 </div>
 <div class="refsect1">
 <a name="GESOverlayClip.functions_details"></a><h2>Functions</h2>
@@ -95,6 +99,17 @@ GESOverlayClip implements
   GESOperationClipClass parent_class;
 } GESOverlayClipClass;
 </pre>
+<div class="refsect3">
+<a name="GESOverlayClipClass.members"></a><h4>Members</h4>
+<div class="informaltable"><table class="informaltable" width="100%" border="0">
+<colgroup>
+<col width="300px" class="struct_members_name">
+<col class="struct_members_description">
+<col width="200px" class="struct_members_annotations">
+</colgroup>
+<tbody></tbody>
+</table></div>
+</div>
 </div>
 </div>
 </div>

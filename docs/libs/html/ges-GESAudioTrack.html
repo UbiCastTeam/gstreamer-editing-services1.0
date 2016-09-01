@@ -2,9 +2,9 @@
 <html>
 <head>
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-<title>GESAudioTrack: GStreamer Editing Services 1.9.1 Reference Manual</title>
+<title>GESAudioTrack: GStreamer Editing Services 1.9.2 Reference Manual</title>
 <meta name="generator" content="DocBook XSL Stylesheets V1.79.1">
-<link rel="home" href="index.html" title="GStreamer Editing Services 1.9.1 Reference Manual">
+<link rel="home" href="index.html" title="GStreamer Editing Services 1.9.2 Reference Manual">
 <link rel="up" href="ch09.html" title="Tracks">
 <link rel="prev" href="ges-GESVideoTrack.html" title="GESVideoTrack">
 <link rel="next" href="ges-hierarchy.html" title="Object Hierarchy">
@@ -27,7 +27,7 @@
 <div class="refnamediv"><table width="100%"><tr>
 <td valign="top">
 <h2><span class="refentrytitle"><a name="ges-GESAudioTrack.top_of_page"></a>GESAudioTrack</span></h2>
-<p>GESAudioTrack</p>
+<p>GESAudioTrack — A standard GESTrack for raw audio</p>
 </td>
 <td class="gallery_image" valign="top" align="right"></td>
 </tr></table></div>
@@ -68,6 +68,20 @@
 </div>
 <div class="refsect1">
 <a name="ges-GESAudioTrack.description"></a><h2>Description</h2>
+<p>Sane default properties to specify and fixate the output stream are
+set as restriction-caps.
+It is advised, to modify these properties, to use
+<a class="link" href="GESTrack.html#ges-track-update-restriction-caps" title="ges_track_update_restriction_caps ()"><span class="type">ges_track_update_restriction_caps</span></a>, setting them directly is
+possible through <a class="link" href="GESTrack.html#ges-track-set-restriction-caps" title="ges_track_set_restriction_caps ()"><span class="type">ges_track_set_restriction_caps</span></a>, but not specifying
+one of them can lead to negotiation issues, only use that function
+if you actually know what you're doing :)</p>
+<p>The default properties are:</p>
+<div class="itemizedlist"><ul class="itemizedlist" style="list-style-type: disc; ">
+<li class="listitem"><p>format: S32LE</p></li>
+<li class="listitem"><p>channels: 2</p></li>
+<li class="listitem"><p>rate: 44100</p></li>
+<li class="listitem"><p>layout: interleaved</p></li>
+</ul></div>
 </div>
 <div class="refsect1">
 <a name="ges-GESAudioTrack.functions_details"></a><h2>Functions</h2>
@@ -75,6 +89,13 @@
 <a name="ges-audio-track-new"></a><h3>ges_audio_track_new ()</h3>
 <pre class="programlisting"><a class="link" href="ges-GESAudioTrack.html#GESAudioTrack" title="GESAudioTrack"><span class="returnvalue">GESAudioTrack</span></a> *
 ges_audio_track_new (<em class="parameter"><code><span class="type">void</span></code></em>);</pre>
+<p>Creates a new <a class="link" href="ges-GESAudioTrack.html#GESAudioTrack" title="GESAudioTrack"><span class="type">GESAudioTrack</span></a> of type <a class="link" href="ges-GES-Enums.html#GES-TRACK-TYPE-AUDIO:CAPS"><span class="type">GES_TRACK_TYPE_AUDIO</span></a> and with generic
+raw audio caps ("audio/x-raw");</p>
+<div class="refsect3">
+<a name="ges-audio-track-new.returns"></a><h4>Returns</h4>
+<p> A new <a class="link" href="GESTrack.html" title="GESTrack"><span class="type">GESTrack</span></a>. </p>
+<p><span class="annotation">[<acronym title="Alias for transfer none, used for objects with floating refs."><span class="acronym">transfer floating</span></acronym>]</span></p>
+</div>
 </div>
 </div>
 <div class="refsect1">

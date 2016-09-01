@@ -2,9 +2,9 @@
 <html>
 <head>
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-<title>GESClipAsset: GStreamer Editing Services 1.9.1 Reference Manual</title>
+<title>GESClipAsset: GStreamer Editing Services 1.9.2 Reference Manual</title>
 <meta name="generator" content="DocBook XSL Stylesheets V1.79.1">
-<link rel="home" href="index.html" title="GStreamer Editing Services 1.9.1 Reference Manual">
+<link rel="home" href="index.html" title="GStreamer Editing Services 1.9.2 Reference Manual">
 <link rel="up" href="ch08.html" title="Assets">
 <link rel="prev" href="ch08.html" title="Assets">
 <link rel="next" href="GESTrackElementAsset.html" title="GESTrackElementAsset">
@@ -29,7 +29,7 @@
 <div class="refnamediv"><table width="100%"><tr>
 <td valign="top">
 <h2><span class="refentrytitle"><a name="GESClipAsset.top_of_page"></a>GESClipAsset</span></h2>
-<p>GESClipAsset</p>
+<p>GESClipAsset — A GESAsset subclass specialized in GESClip extraction</p>
 </td>
 <td class="gallery_image" valign="top" align="right"></td>
 </tr></table></div>
@@ -102,6 +102,9 @@ GESClipAsset implements
 </div>
 <div class="refsect1">
 <a name="GESClipAsset.description"></a><h2>Description</h2>
+<p>The <a class="link" href="GESUriClipAsset.html" title="GESUriClipAsset"><span class="type">GESUriClipAsset</span></a> is a special <a class="link" href="GESAsset.html" title="GESAsset"><span class="type">GESAsset</span></a> specilized in <a class="link" href="GESClip.html" title="GESClip"><span class="type">GESClip</span></a>.
+it is mostly used to get information about the <span class="type">GESTrackType-s</span> the objects extracted
+from it can potentialy create <a class="link" href="GESTrackElement.html" title="GESTrackElement"><span class="type">GESTrackElement</span></a> for.</p>
 </div>
 <div class="refsect1">
 <a name="GESClipAsset.functions_details"></a><h2>Functions</h2>
@@ -116,12 +119,59 @@ ges_clip_asset_get_type (<em class="parameter"><code><span class="type">void</sp
 <pre class="programlisting"><span class="returnvalue">void</span>
 ges_clip_asset_set_supported_formats (<em class="parameter"><code><a class="link" href="GESClipAsset.html" title="GESClipAsset"><span class="type">GESClipAsset</span></a> *self</code></em>,
                                       <em class="parameter"><code><a class="link" href="ges-GES-Enums.html#GESTrackType" title="enum GESTrackType"><span class="type">GESTrackType</span></a> supportedformats</code></em>);</pre>
+<p>Sets track types for which objects extracted from <em class="parameter"><code>self</code></em>
+ can create <a class="link" href="GESTrackElement.html" title="GESTrackElement"><span class="type">GESTrackElement</span></a></p>
+<div class="refsect3">
+<a name="ges-clip-asset-set-supported-formats.parameters"></a><h4>Parameters</h4>
+<div class="informaltable"><table class="informaltable" width="100%" border="0">
+<colgroup>
+<col width="150px" class="parameters_name">
+<col class="parameters_description">
+<col width="200px" class="parameters_annotations">
+</colgroup>
+<tbody>
+<tr>
+<td class="parameter_name"><p>self</p></td>
+<td class="parameter_description"><p>a <a class="link" href="GESClipAsset.html" title="GESClipAsset"><span class="type">GESClipAsset</span></a></p></td>
+<td class="parameter_annotations"> </td>
+</tr>
+<tr>
+<td class="parameter_name"><p>supportedformats</p></td>
+<td class="parameter_description"><p>The track types supported by the GESClipAsset</p></td>
+<td class="parameter_annotations"> </td>
+</tr>
+</tbody>
+</table></div>
+</div>
 </div>
 <hr>
 <div class="refsect2">
 <a name="ges-clip-asset-get-supported-formats"></a><h3>ges_clip_asset_get_supported_formats ()</h3>
 <pre class="programlisting"><a class="link" href="ges-GES-Enums.html#GESTrackType" title="enum GESTrackType"><span class="returnvalue">GESTrackType</span></a>
 ges_clip_asset_get_supported_formats (<em class="parameter"><code><a class="link" href="GESClipAsset.html" title="GESClipAsset"><span class="type">GESClipAsset</span></a> *self</code></em>);</pre>
+<p>Gets track types for which objects extracted from <em class="parameter"><code>self</code></em>
+ can create <a class="link" href="GESTrackElement.html" title="GESTrackElement"><span class="type">GESTrackElement</span></a></p>
+<div class="refsect3">
+<a name="ges-clip-asset-get-supported-formats.parameters"></a><h4>Parameters</h4>
+<div class="informaltable"><table class="informaltable" width="100%" border="0">
+<colgroup>
+<col width="150px" class="parameters_name">
+<col class="parameters_description">
+<col width="200px" class="parameters_annotations">
+</colgroup>
+<tbody><tr>
+<td class="parameter_name"><p>self</p></td>
+<td class="parameter_description"><p>a <a class="link" href="GESClipAsset.html" title="GESClipAsset"><span class="type">GESClipAsset</span></a></p></td>
+<td class="parameter_annotations"> </td>
+</tr></tbody>
+</table></div>
+</div>
+<div class="refsect3">
+<a name="ges-clip-asset-get-supported-formats.returns"></a><h4>Returns</h4>
+<p> The track types on which <em class="parameter"><code>self</code></em>
+will create TrackElement when added to
+a layer</p>
+</div>
 </div>
 </div>
 <div class="refsect1">

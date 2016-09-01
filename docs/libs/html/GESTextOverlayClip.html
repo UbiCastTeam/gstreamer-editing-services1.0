@@ -2,9 +2,9 @@
 <html>
 <head>
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-<title>GESTextOverlayClip: GStreamer Editing Services 1.9.1 Reference Manual</title>
+<title>GESTextOverlayClip: GStreamer Editing Services 1.9.2 Reference Manual</title>
 <meta name="generator" content="DocBook XSL Stylesheets V1.79.1">
-<link rel="home" href="index.html" title="GStreamer Editing Services 1.9.1 Reference Manual">
+<link rel="home" href="index.html" title="GStreamer Editing Services 1.9.2 Reference Manual">
 <link rel="up" href="ch03.html" title="Timeline objects">
 <link rel="prev" href="GESTestClip.html" title="GESTestClip">
 <link rel="next" href="GESTransitionClip.html" title="GESTransitionClip">
@@ -30,7 +30,7 @@
 <div class="refnamediv"><table width="100%"><tr>
 <td valign="top">
 <h2><span class="refentrytitle"><a name="GESTextOverlayClip.top_of_page"></a>GESTextOverlayClip</span></h2>
-<p>GESTextOverlayClip</p>
+<p>GESTextOverlayClip — Render text onto another stream in a GESLayer</p>
 </td>
 <td class="gallery_image" valign="top" align="right"></td>
 </tr></table></div>
@@ -247,6 +247,7 @@ GESTextOverlayClip implements
 </div>
 <div class="refsect1">
 <a name="GESTextOverlayClip.description"></a><h2>Description</h2>
+<p>Renders text onto the next lower priority stream using textrender.</p>
 </div>
 <div class="refsect1">
 <a name="GESTextOverlayClip.functions_details"></a><h2>Functions</h2>
@@ -254,6 +255,13 @@ GESTextOverlayClip implements
 <a name="ges-text-overlay-clip-new"></a><h3>ges_text_overlay_clip_new ()</h3>
 <pre class="programlisting"><a class="link" href="GESTextOverlayClip.html" title="GESTextOverlayClip"><span class="returnvalue">GESTextOverlayClip</span></a> *
 ges_text_overlay_clip_new (<em class="parameter"><code><span class="type">void</span></code></em>);</pre>
+<p>Creates a new <a class="link" href="GESTextOverlayClip.html" title="GESTextOverlayClip"><span class="type">GESTextOverlayClip</span></a></p>
+<div class="refsect3">
+<a name="ges-text-overlay-clip-new.returns"></a><h4>Returns</h4>
+<p> The newly created
+<a class="link" href="GESTextOverlayClip.html" title="GESTextOverlayClip"><span class="type">GESTextOverlayClip</span></a>, or <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#NULL:CAPS"><code class="literal">NULL</code></a> if there was an error. </p>
+<p><span class="annotation">[<acronym title="Alias for transfer none, used for objects with floating refs."><span class="acronym">transfer floating</span></acronym>][<acronym title="NULL may be passed as the value in, out, in-out; or as a return value."><span class="acronym">nullable</span></acronym>]</span></p>
+</div>
 </div>
 <hr>
 <div class="refsect2">
@@ -261,6 +269,30 @@ ges_text_overlay_clip_new (<em class="parameter"><code><span class="type">void</
 <pre class="programlisting"><span class="returnvalue">void</span>
 ges_text_overlay_clip_set_text (<em class="parameter"><code><a class="link" href="GESTextOverlayClip.html" title="GESTextOverlayClip"><span class="type">GESTextOverlayClip</span></a> *self</code></em>,
                                 <em class="parameter"><code>const <a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gchar"><span class="type">gchar</span></a> *text</code></em>);</pre>
+<p>Sets the text this clip will render.</p>
+<div class="refsect3">
+<a name="ges-text-overlay-clip-set-text.parameters"></a><h4>Parameters</h4>
+<div class="informaltable"><table class="informaltable" width="100%" border="0">
+<colgroup>
+<col width="150px" class="parameters_name">
+<col class="parameters_description">
+<col width="200px" class="parameters_annotations">
+</colgroup>
+<tbody>
+<tr>
+<td class="parameter_name"><p>self</p></td>
+<td class="parameter_description"><p>the <a class="link" href="GESTextOverlayClip.html" title="GESTextOverlayClip"><span class="type">GESTextOverlayClip</span></a>* to set text on</p></td>
+<td class="parameter_annotations"> </td>
+</tr>
+<tr>
+<td class="parameter_name"><p>text</p></td>
+<td class="parameter_description"><p>the text to render. an internal copy of this text will be
+made.</p></td>
+<td class="parameter_annotations"> </td>
+</tr>
+</tbody>
+</table></div>
+</div>
 </div>
 <hr>
 <div class="refsect2">
@@ -268,6 +300,29 @@ ges_text_overlay_clip_set_text (<em class="parameter"><code><a class="link" href
 <pre class="programlisting"><span class="returnvalue">void</span>
 ges_text_overlay_clip_set_font_desc (<em class="parameter"><code><a class="link" href="GESTextOverlayClip.html" title="GESTextOverlayClip"><span class="type">GESTextOverlayClip</span></a> *self</code></em>,
                                      <em class="parameter"><code>const <a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gchar"><span class="type">gchar</span></a> *font_desc</code></em>);</pre>
+<p>Sets the pango font description of the text</p>
+<div class="refsect3">
+<a name="ges-text-overlay-clip-set-font-desc.parameters"></a><h4>Parameters</h4>
+<div class="informaltable"><table class="informaltable" width="100%" border="0">
+<colgroup>
+<col width="150px" class="parameters_name">
+<col class="parameters_description">
+<col width="200px" class="parameters_annotations">
+</colgroup>
+<tbody>
+<tr>
+<td class="parameter_name"><p>self</p></td>
+<td class="parameter_description"><p>the <a class="link" href="GESTextOverlayClip.html" title="GESTextOverlayClip"><span class="type">GESTextOverlayClip</span></a>*</p></td>
+<td class="parameter_annotations"> </td>
+</tr>
+<tr>
+<td class="parameter_name"><p>font_desc</p></td>
+<td class="parameter_description"><p>the pango font description</p></td>
+<td class="parameter_annotations"> </td>
+</tr>
+</tbody>
+</table></div>
+</div>
 </div>
 <hr>
 <div class="refsect2">
@@ -275,6 +330,29 @@ ges_text_overlay_clip_set_font_desc (<em class="parameter"><code><a class="link"
 <pre class="programlisting"><span class="returnvalue">void</span>
 ges_text_overlay_clip_set_valign (<em class="parameter"><code><a class="link" href="GESTextOverlayClip.html" title="GESTextOverlayClip"><span class="type">GESTextOverlayClip</span></a> *self</code></em>,
                                   <em class="parameter"><code><a class="link" href="ges-GES-Enums.html#GESTextVAlign" title="enum GESTextVAlign"><span class="type">GESTextVAlign</span></a> valign</code></em>);</pre>
+<p>Sets the vertical aligment of the text.</p>
+<div class="refsect3">
+<a name="ges-text-overlay-clip-set-valign.parameters"></a><h4>Parameters</h4>
+<div class="informaltable"><table class="informaltable" width="100%" border="0">
+<colgroup>
+<col width="150px" class="parameters_name">
+<col class="parameters_description">
+<col width="200px" class="parameters_annotations">
+</colgroup>
+<tbody>
+<tr>
+<td class="parameter_name"><p>self</p></td>
+<td class="parameter_description"><p>the <a class="link" href="GESTextOverlayClip.html" title="GESTextOverlayClip"><span class="type">GESTextOverlayClip</span></a>* to set vertical alignement of text on</p></td>
+<td class="parameter_annotations"> </td>
+</tr>
+<tr>
+<td class="parameter_name"><p>valign</p></td>
+<td class="parameter_description"><p><a class="link" href="ges-GES-Enums.html#GESTextVAlign" title="enum GESTextVAlign"><span class="type">GESTextVAlign</span></a></p></td>
+<td class="parameter_annotations"> </td>
+</tr>
+</tbody>
+</table></div>
+</div>
 </div>
 <hr>
 <div class="refsect2">
@@ -282,6 +360,29 @@ ges_text_overlay_clip_set_valign (<em class="parameter"><code><a class="link" hr
 <pre class="programlisting"><span class="returnvalue">void</span>
 ges_text_overlay_clip_set_halign (<em class="parameter"><code><a class="link" href="GESTextOverlayClip.html" title="GESTextOverlayClip"><span class="type">GESTextOverlayClip</span></a> *self</code></em>,
                                   <em class="parameter"><code><a class="link" href="ges-GES-Enums.html#GESTextHAlign" title="enum GESTextHAlign"><span class="type">GESTextHAlign</span></a> halign</code></em>);</pre>
+<p>Sets the horizontal aligment of the text.</p>
+<div class="refsect3">
+<a name="ges-text-overlay-clip-set-halign.parameters"></a><h4>Parameters</h4>
+<div class="informaltable"><table class="informaltable" width="100%" border="0">
+<colgroup>
+<col width="150px" class="parameters_name">
+<col class="parameters_description">
+<col width="200px" class="parameters_annotations">
+</colgroup>
+<tbody>
+<tr>
+<td class="parameter_name"><p>self</p></td>
+<td class="parameter_description"><p>the <a class="link" href="GESTextOverlayClip.html" title="GESTextOverlayClip"><span class="type">GESTextOverlayClip</span></a>* to set horizontal alignement of text on</p></td>
+<td class="parameter_annotations"> </td>
+</tr>
+<tr>
+<td class="parameter_name"><p>halign</p></td>
+<td class="parameter_description"><p><a class="link" href="ges-GES-Enums.html#GESTextHAlign" title="enum GESTextHAlign"><span class="type">GESTextHAlign</span></a></p></td>
+<td class="parameter_annotations"> </td>
+</tr>
+</tbody>
+</table></div>
+</div>
 </div>
 <hr>
 <div class="refsect2">
@@ -289,6 +390,30 @@ ges_text_overlay_clip_set_halign (<em class="parameter"><code><a class="link" hr
 <pre class="programlisting"><span class="returnvalue">void</span>
 ges_text_overlay_clip_set_color (<em class="parameter"><code><a class="link" href="GESTextOverlayClip.html" title="GESTextOverlayClip"><span class="type">GESTextOverlayClip</span></a> *self</code></em>,
                                  <em class="parameter"><code><a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#guint32"><span class="type">guint32</span></a> color</code></em>);</pre>
+<p>Sets the color of the text.</p>
+<div class="refsect3">
+<a name="ges-text-overlay-clip-set-color.parameters"></a><h4>Parameters</h4>
+<div class="informaltable"><table class="informaltable" width="100%" border="0">
+<colgroup>
+<col width="150px" class="parameters_name">
+<col class="parameters_description">
+<col width="200px" class="parameters_annotations">
+</colgroup>
+<tbody>
+<tr>
+<td class="parameter_name"><p>self</p></td>
+<td class="parameter_description"><p>the <a class="link" href="GESTextOverlayClip.html" title="GESTextOverlayClip"><span class="type">GESTextOverlayClip</span></a>* to set</p></td>
+<td class="parameter_annotations"> </td>
+</tr>
+<tr>
+<td class="parameter_name"><p>color</p></td>
+<td class="parameter_description"><p>The color <em class="parameter"><code>self</code></em>
+is being set to</p></td>
+<td class="parameter_annotations"> </td>
+</tr>
+</tbody>
+</table></div>
+</div>
 </div>
 <hr>
 <div class="refsect2">
@@ -296,6 +421,30 @@ ges_text_overlay_clip_set_color (<em class="parameter"><code><a class="link" hre
 <pre class="programlisting"><span class="returnvalue">void</span>
 ges_text_overlay_clip_set_xpos (<em class="parameter"><code><a class="link" href="GESTextOverlayClip.html" title="GESTextOverlayClip"><span class="type">GESTextOverlayClip</span></a> *self</code></em>,
                                 <em class="parameter"><code><a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gdouble"><span class="type">gdouble</span></a> position</code></em>);</pre>
+<p>Sets the horizontal position of the text.</p>
+<div class="refsect3">
+<a name="ges-text-overlay-clip-set-xpos.parameters"></a><h4>Parameters</h4>
+<div class="informaltable"><table class="informaltable" width="100%" border="0">
+<colgroup>
+<col width="150px" class="parameters_name">
+<col class="parameters_description">
+<col width="200px" class="parameters_annotations">
+</colgroup>
+<tbody>
+<tr>
+<td class="parameter_name"><p>self</p></td>
+<td class="parameter_description"><p>the <a class="link" href="GESTextOverlayClip.html" title="GESTextOverlayClip"><span class="type">GESTextOverlayClip</span></a>* to set</p></td>
+<td class="parameter_annotations"> </td>
+</tr>
+<tr>
+<td class="parameter_name"><p>position</p></td>
+<td class="parameter_description"><p>The horizontal position <em class="parameter"><code>self</code></em>
+is being set to</p></td>
+<td class="parameter_annotations"> </td>
+</tr>
+</tbody>
+</table></div>
+</div>
 </div>
 <hr>
 <div class="refsect2">
@@ -303,48 +452,226 @@ ges_text_overlay_clip_set_xpos (<em class="parameter"><code><a class="link" href
 <pre class="programlisting"><span class="returnvalue">void</span>
 ges_text_overlay_clip_set_ypos (<em class="parameter"><code><a class="link" href="GESTextOverlayClip.html" title="GESTextOverlayClip"><span class="type">GESTextOverlayClip</span></a> *self</code></em>,
                                 <em class="parameter"><code><a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gdouble"><span class="type">gdouble</span></a> position</code></em>);</pre>
+<p>Sets the vertical position of the text.</p>
+<div class="refsect3">
+<a name="ges-text-overlay-clip-set-ypos.parameters"></a><h4>Parameters</h4>
+<div class="informaltable"><table class="informaltable" width="100%" border="0">
+<colgroup>
+<col width="150px" class="parameters_name">
+<col class="parameters_description">
+<col width="200px" class="parameters_annotations">
+</colgroup>
+<tbody>
+<tr>
+<td class="parameter_name"><p>self</p></td>
+<td class="parameter_description"><p>the <a class="link" href="GESTextOverlayClip.html" title="GESTextOverlayClip"><span class="type">GESTextOverlayClip</span></a>* to set</p></td>
+<td class="parameter_annotations"> </td>
+</tr>
+<tr>
+<td class="parameter_name"><p>position</p></td>
+<td class="parameter_description"><p>The vertical position <em class="parameter"><code>self</code></em>
+is being set to</p></td>
+<td class="parameter_annotations"> </td>
+</tr>
+</tbody>
+</table></div>
+</div>
 </div>
 <hr>
 <div class="refsect2">
 <a name="ges-text-overlay-clip-get-text"></a><h3>ges_text_overlay_clip_get_text ()</h3>
 <pre class="programlisting">const <a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gchar"><span class="returnvalue">gchar</span></a> *
 ges_text_overlay_clip_get_text (<em class="parameter"><code><a class="link" href="GESTextOverlayClip.html" title="GESTextOverlayClip"><span class="type">GESTextOverlayClip</span></a> *self</code></em>);</pre>
+<p>Get the text currently set on <em class="parameter"><code>self</code></em>
+.</p>
+<div class="refsect3">
+<a name="ges-text-overlay-clip-get-text.parameters"></a><h4>Parameters</h4>
+<div class="informaltable"><table class="informaltable" width="100%" border="0">
+<colgroup>
+<col width="150px" class="parameters_name">
+<col class="parameters_description">
+<col width="200px" class="parameters_annotations">
+</colgroup>
+<tbody><tr>
+<td class="parameter_name"><p>self</p></td>
+<td class="parameter_description"><p>a <a class="link" href="GESTextOverlayClip.html" title="GESTextOverlayClip"><span class="type">GESTextOverlayClip</span></a></p></td>
+<td class="parameter_annotations"> </td>
+</tr></tbody>
+</table></div>
+</div>
+<div class="refsect3">
+<a name="ges-text-overlay-clip-get-text.returns"></a><h4>Returns</h4>
+<p> The text currently set on <em class="parameter"><code>self</code></em>
+.</p>
+</div>
 </div>
 <hr>
 <div class="refsect2">
 <a name="ges-text-overlay-clip-get-font-desc"></a><h3>ges_text_overlay_clip_get_font_desc ()</h3>
 <pre class="programlisting">const <a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gchar"><span class="returnvalue">gchar</span></a> *
 ges_text_overlay_clip_get_font_desc (<em class="parameter"><code><a class="link" href="GESTextOverlayClip.html" title="GESTextOverlayClip"><span class="type">GESTextOverlayClip</span></a> *self</code></em>);</pre>
+<p>Get the pango font description used by <em class="parameter"><code>self</code></em>
+.</p>
+<div class="refsect3">
+<a name="ges-text-overlay-clip-get-font-desc.parameters"></a><h4>Parameters</h4>
+<div class="informaltable"><table class="informaltable" width="100%" border="0">
+<colgroup>
+<col width="150px" class="parameters_name">
+<col class="parameters_description">
+<col width="200px" class="parameters_annotations">
+</colgroup>
+<tbody><tr>
+<td class="parameter_name"><p>self</p></td>
+<td class="parameter_description"><p>a <a class="link" href="GESTextOverlayClip.html" title="GESTextOverlayClip"><span class="type">GESTextOverlayClip</span></a></p></td>
+<td class="parameter_annotations"> </td>
+</tr></tbody>
+</table></div>
+</div>
+<div class="refsect3">
+<a name="ges-text-overlay-clip-get-font-desc.returns"></a><h4>Returns</h4>
+<p> The pango font description used by <em class="parameter"><code>self</code></em>
+.</p>
+</div>
 </div>
 <hr>
 <div class="refsect2">
 <a name="ges-text-overlay-clip-get-valignment"></a><h3>ges_text_overlay_clip_get_valignment ()</h3>
 <pre class="programlisting"><a class="link" href="ges-GES-Enums.html#GESTextVAlign" title="enum GESTextVAlign"><span class="returnvalue">GESTextVAlign</span></a>
 ges_text_overlay_clip_get_valignment (<em class="parameter"><code><a class="link" href="GESTextOverlayClip.html" title="GESTextOverlayClip"><span class="type">GESTextOverlayClip</span></a> *self</code></em>);</pre>
+<p>Get the vertical aligment used by <em class="parameter"><code>self</code></em>
+.</p>
+<div class="refsect3">
+<a name="ges-text-overlay-clip-get-valignment.parameters"></a><h4>Parameters</h4>
+<div class="informaltable"><table class="informaltable" width="100%" border="0">
+<colgroup>
+<col width="150px" class="parameters_name">
+<col class="parameters_description">
+<col width="200px" class="parameters_annotations">
+</colgroup>
+<tbody><tr>
+<td class="parameter_name"><p>self</p></td>
+<td class="parameter_description"><p>a <a class="link" href="GESTextOverlayClip.html" title="GESTextOverlayClip"><span class="type">GESTextOverlayClip</span></a></p></td>
+<td class="parameter_annotations"> </td>
+</tr></tbody>
+</table></div>
+</div>
+<div class="refsect3">
+<a name="ges-text-overlay-clip-get-valignment.returns"></a><h4>Returns</h4>
+<p> The vertical aligment used by <em class="parameter"><code>self</code></em>
+.</p>
+</div>
 </div>
 <hr>
 <div class="refsect2">
 <a name="ges-text-overlay-clip-get-halignment"></a><h3>ges_text_overlay_clip_get_halignment ()</h3>
 <pre class="programlisting"><a class="link" href="ges-GES-Enums.html#GESTextHAlign" title="enum GESTextHAlign"><span class="returnvalue">GESTextHAlign</span></a>
 ges_text_overlay_clip_get_halignment (<em class="parameter"><code><a class="link" href="GESTextOverlayClip.html" title="GESTextOverlayClip"><span class="type">GESTextOverlayClip</span></a> *self</code></em>);</pre>
+<p>Get the horizontal aligment used by <em class="parameter"><code>self</code></em>
+.</p>
+<div class="refsect3">
+<a name="ges-text-overlay-clip-get-halignment.parameters"></a><h4>Parameters</h4>
+<div class="informaltable"><table class="informaltable" width="100%" border="0">
+<colgroup>
+<col width="150px" class="parameters_name">
+<col class="parameters_description">
+<col width="200px" class="parameters_annotations">
+</colgroup>
+<tbody><tr>
+<td class="parameter_name"><p>self</p></td>
+<td class="parameter_description"><p>a <a class="link" href="GESTextOverlayClip.html" title="GESTextOverlayClip"><span class="type">GESTextOverlayClip</span></a></p></td>
+<td class="parameter_annotations"> </td>
+</tr></tbody>
+</table></div>
+</div>
+<div class="refsect3">
+<a name="ges-text-overlay-clip-get-halignment.returns"></a><h4>Returns</h4>
+<p> The horizontal aligment used by <em class="parameter"><code>self</code></em>
+.</p>
+</div>
 </div>
 <hr>
 <div class="refsect2">
 <a name="ges-text-overlay-clip-get-color"></a><h3>ges_text_overlay_clip_get_color ()</h3>
 <pre class="programlisting">const <a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#guint32"><span class="returnvalue">guint32</span></a>
 ges_text_overlay_clip_get_color (<em class="parameter"><code><a class="link" href="GESTextOverlayClip.html" title="GESTextOverlayClip"><span class="type">GESTextOverlayClip</span></a> *self</code></em>);</pre>
+<p>Get the color used by <em class="parameter"><code>source</code></em>
+.</p>
+<div class="refsect3">
+<a name="ges-text-overlay-clip-get-color.parameters"></a><h4>Parameters</h4>
+<div class="informaltable"><table class="informaltable" width="100%" border="0">
+<colgroup>
+<col width="150px" class="parameters_name">
+<col class="parameters_description">
+<col width="200px" class="parameters_annotations">
+</colgroup>
+<tbody><tr>
+<td class="parameter_name"><p>self</p></td>
+<td class="parameter_description"><p>a <a class="link" href="GESTextOverlayClip.html" title="GESTextOverlayClip"><span class="type">GESTextOverlayClip</span></a></p></td>
+<td class="parameter_annotations"> </td>
+</tr></tbody>
+</table></div>
+</div>
+<div class="refsect3">
+<a name="ges-text-overlay-clip-get-color.returns"></a><h4>Returns</h4>
+<p> The color used by <em class="parameter"><code>source</code></em>
+.</p>
+</div>
 </div>
 <hr>
 <div class="refsect2">
 <a name="ges-text-overlay-clip-get-xpos"></a><h3>ges_text_overlay_clip_get_xpos ()</h3>
 <pre class="programlisting">const <a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gdouble"><span class="returnvalue">gdouble</span></a>
 ges_text_overlay_clip_get_xpos (<em class="parameter"><code><a class="link" href="GESTextOverlayClip.html" title="GESTextOverlayClip"><span class="type">GESTextOverlayClip</span></a> *self</code></em>);</pre>
+<p>Get the horizontal position used by <em class="parameter"><code>source</code></em>
+.</p>
+<div class="refsect3">
+<a name="ges-text-overlay-clip-get-xpos.parameters"></a><h4>Parameters</h4>
+<div class="informaltable"><table class="informaltable" width="100%" border="0">
+<colgroup>
+<col width="150px" class="parameters_name">
+<col class="parameters_description">
+<col width="200px" class="parameters_annotations">
+</colgroup>
+<tbody><tr>
+<td class="parameter_name"><p>self</p></td>
+<td class="parameter_description"><p>a <a class="link" href="GESTextOverlayClip.html" title="GESTextOverlayClip"><span class="type">GESTextOverlayClip</span></a></p></td>
+<td class="parameter_annotations"> </td>
+</tr></tbody>
+</table></div>
+</div>
+<div class="refsect3">
+<a name="ges-text-overlay-clip-get-xpos.returns"></a><h4>Returns</h4>
+<p> The horizontal position used by <em class="parameter"><code>source</code></em>
+.</p>
+</div>
 </div>
 <hr>
 <div class="refsect2">
 <a name="ges-text-overlay-clip-get-ypos"></a><h3>ges_text_overlay_clip_get_ypos ()</h3>
 <pre class="programlisting">const <a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gdouble"><span class="returnvalue">gdouble</span></a>
 ges_text_overlay_clip_get_ypos (<em class="parameter"><code><a class="link" href="GESTextOverlayClip.html" title="GESTextOverlayClip"><span class="type">GESTextOverlayClip</span></a> *self</code></em>);</pre>
+<p>Get the vertical position used by <em class="parameter"><code>source</code></em>
+.</p>
+<div class="refsect3">
+<a name="ges-text-overlay-clip-get-ypos.parameters"></a><h4>Parameters</h4>
+<div class="informaltable"><table class="informaltable" width="100%" border="0">
+<colgroup>
+<col width="150px" class="parameters_name">
+<col class="parameters_description">
+<col width="200px" class="parameters_annotations">
+</colgroup>
+<tbody><tr>
+<td class="parameter_name"><p>self</p></td>
+<td class="parameter_description"><p>a <a class="link" href="GESTextOverlayClip.html" title="GESTextOverlayClip"><span class="type">GESTextOverlayClip</span></a></p></td>
+<td class="parameter_annotations"> </td>
+</tr></tbody>
+</table></div>
+</div>
+<div class="refsect3">
+<a name="ges-text-overlay-clip-get-ypos.returns"></a><h4>Returns</h4>
+<p> The vertical position used by <em class="parameter"><code>source</code></em>
+.</p>
+</div>
 </div>
 </div>
 <div class="refsect1">
@@ -359,7 +686,7 @@ ges_text_overlay_clip_get_ypos (<em class="parameter"><code><a class="link" href
 <div class="refsect2">
 <a name="GESTextOverlayClip--color"></a><h3>The <code class="literal">“color”</code> property</h3>
 <pre class="programlisting">  “color”                    <a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#guint"><span class="type">guint</span></a></pre>
-<p>The color of the text.</p>
+<p>The color of the text</p>
 <p>Flags: Read / Write / Construct</p>
 <p>Default value: 4294967295</p>
 </div>
@@ -367,7 +694,7 @@ ges_text_overlay_clip_get_ypos (<em class="parameter"><code><a class="link" href
 <div class="refsect2">
 <a name="GESTextOverlayClip--font-desc"></a><h3>The <code class="literal">“font-desc”</code> property</h3>
 <pre class="programlisting">  “font-desc”                <a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gchar"><span class="type">gchar</span></a> *</pre>
-<p>Pango font description of font to be used for rendering. See documentation of pango_font_description_from_string for syntax.</p>
+<p>Pango font description string</p>
 <p>Flags: Read / Write / Construct</p>
 <p>Default value: "Serif 36"</p>
 </div>
@@ -375,7 +702,7 @@ ges_text_overlay_clip_get_ypos (<em class="parameter"><code><a class="link" href
 <div class="refsect2">
 <a name="GESTextOverlayClip--halignment"></a><h3>The <code class="literal">“halignment”</code> property</h3>
 <pre class="programlisting">  “halignment”               <a class="link" href="ges-GES-Enums.html#GESTextHAlign" title="enum GESTextHAlign"><span class="type">GESTextHAlign</span></a></pre>
-<p>Horizontal alignment of the text.</p>
+<p>Horizontal alignment of the text</p>
 <p>Flags: Read / Write / Construct</p>
 <p>Default value: GES_TEXT_HALIGN_CENTER</p>
 </div>
@@ -383,7 +710,7 @@ ges_text_overlay_clip_get_ypos (<em class="parameter"><code><a class="link" href
 <div class="refsect2">
 <a name="GESTextOverlayClip--text"></a><h3>The <code class="literal">“text”</code> property</h3>
 <pre class="programlisting">  “text”                     <a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gchar"><span class="type">gchar</span></a> *</pre>
-<p>The text to display.</p>
+<p>The text to diplay</p>
 <p>Flags: Read / Write / Construct</p>
 <p>Default value: ""</p>
 </div>
@@ -391,7 +718,7 @@ ges_text_overlay_clip_get_ypos (<em class="parameter"><code><a class="link" href
 <div class="refsect2">
 <a name="GESTextOverlayClip--valignment"></a><h3>The <code class="literal">“valignment”</code> property</h3>
 <pre class="programlisting">  “valignment”               <a class="link" href="ges-GES-Enums.html#GESTextVAlign" title="enum GESTextVAlign"><span class="type">GESTextVAlign</span></a></pre>
-<p>Vertical alignment of the text.</p>
+<p>Vertical alignent of the text</p>
 <p>Flags: Read / Write / Construct</p>
 <p>Default value: GES_TEXT_VALIGN_BASELINE</p>
 </div>
@@ -399,7 +726,7 @@ ges_text_overlay_clip_get_ypos (<em class="parameter"><code><a class="link" href
 <div class="refsect2">
 <a name="GESTextOverlayClip--xpos"></a><h3>The <code class="literal">“xpos”</code> property</h3>
 <pre class="programlisting">  “xpos”                     <a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gdouble"><span class="type">gdouble</span></a></pre>
-<p>The horizontal position.</p>
+<p>The horizontal position of the text</p>
 <p>Flags: Read / Write / Construct</p>
 <p>Allowed values: [0,1]</p>
 <p>Default value: 0.5</p>
@@ -408,7 +735,7 @@ ges_text_overlay_clip_get_ypos (<em class="parameter"><code><a class="link" href
 <div class="refsect2">
 <a name="GESTextOverlayClip--ypos"></a><h3>The <code class="literal">“ypos”</code> property</h3>
 <pre class="programlisting">  “ypos”                     <a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gdouble"><span class="type">gdouble</span></a></pre>
-<p>The vertical position.</p>
+<p>The vertical position of the text</p>
 <p>Flags: Read / Write / Construct</p>
 <p>Allowed values: [0,1]</p>
 <p>Default value: 0.5</p>

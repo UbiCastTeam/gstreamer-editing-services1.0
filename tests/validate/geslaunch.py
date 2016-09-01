@@ -36,9 +36,17 @@ if "win32" in sys.platform:
 
 GES_ENCODING_TARGET_COMBINATIONS = [
     MediaFormatCombination("ogg", "vorbis", "theora"),
+    MediaFormatCombination("ogg", "opus", "theora"),
     MediaFormatCombination("webm", "vorbis", "vp8"),
-    MediaFormatCombination("mp4", "mp3", "h264"),
-    MediaFormatCombination("mkv", "vorbis", "h264")]
+    MediaFormatCombination("webm", "opus", "vp8"),
+    MediaFormatCombination("mp4", "aac", "h264"),
+    MediaFormatCombination("mp4", "ac3", "h264"),
+    MediaFormatCombination("quicktime", "aac", "jpeg"),
+    MediaFormatCombination("mkv", "opus", "h264"),
+    MediaFormatCombination("mkv", "vorbis", "h264"),
+    MediaFormatCombination("mkv", "opus", "jpeg"),
+    MediaFormatCombination("mkv", "vorbis", "jpeg")
+]
 
 
 def quote_uri(uri):
@@ -256,6 +264,14 @@ Available options:""")
         return self.tests
 
     def register_defaults(self, project_paths=None):
+        # Blacklist cases
+        self.set_default_blacklist(
+            [
+                # Race in validate checking for proper seek execution with GES
+                ("ges.playback.scrub",
+                 "https://bugzilla.gnome.org/show_bug.cgi?id=769894")
+            ]
+        )
         projects = list()
         if not self.args:
             if project_paths == None:
