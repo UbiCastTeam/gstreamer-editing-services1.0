@@ -2,9 +2,9 @@
 <html>
 <head>
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-<title>GESProject: GStreamer Editing Services 1.9.1 Reference Manual</title>
+<title>GESProject: GStreamer Editing Services 1.9.2 Reference Manual</title>
 <meta name="generator" content="DocBook XSL Stylesheets V1.79.1">
-<link rel="home" href="index.html" title="GStreamer Editing Services 1.9.1 Reference Manual">
+<link rel="home" href="index.html" title="GStreamer Editing Services 1.9.2 Reference Manual">
 <link rel="up" href="ch08.html" title="Assets">
 <link rel="prev" href="GESUriSourceAsset.html" title="GESUriSourceAsset">
 <link rel="next" href="ch09.html" title="Tracks">
@@ -31,7 +31,7 @@
 <div class="refnamediv"><table width="100%"><tr>
 <td valign="top">
 <h2><span class="refentrytitle"><a name="GESProject.top_of_page"></a>GESProject</span></h2>
-<p>GESProject</p>
+<p>GESProject — A GESAsset that is used to manage projects</p>
 </td>
 <td class="gallery_image" valign="top" align="right"></td>
 </tr></table></div>
@@ -249,6 +249,44 @@ GESProject implements
 </div>
 <div class="refsect1">
 <a name="GESProject.description"></a><h2>Description</h2>
+<p>The <a class="link" href="GESProject.html" title="GESProject"><span class="type">GESProject</span></a> is used to control a set of <a class="link" href="GESAsset.html" title="GESAsset"><span class="type">GESAsset</span></a> and is a
+<a class="link" href="GESAsset.html" title="GESAsset"><span class="type">GESAsset</span></a> with <span class="type">GES_TYPE_TIMELINE</span> as <em class="parameter"><code>extractable_type</code></em>
+ itself. That
+means that you can extract <a class="link" href="GESTimeline.html" title="GESTimeline"><span class="type">GESTimeline</span></a> from a project as followed:</p>
+<div class="informalexample">
+  <table class="listing_frame" border="0" cellpadding="0" cellspacing="0">
+    <tbody>
+      <tr>
+        <td class="listing_lines" align="right"><pre>1
+2
+3
+4
+5
+6
+7
+8
+9
+10</pre></td>
+        <td class="listing_code"><pre class="programlisting">GESProject <span class="gtkdoc opt">*</span>project<span class="gtkdoc opt">;</span>
+GESTimeline <span class="gtkdoc opt">*</span>timeline<span class="gtkdoc opt">;</span>
+
+project <span class="gtkdoc opt">=</span> <span class="function"><a href="GESProject.html#ges-project-new">ges_project_new</a></span> <span class="gtkdoc opt">(</span><span class="string">&quot;file:///path/to/a/valid/project/uri&quot;</span><span class="gtkdoc opt">);</span>
+
+<span class="gtkdoc slc">// Here you can connect to the various signal to get more infos about</span>
+<span class="gtkdoc slc">// what is happening and recover from errors if possible</span>
+<span class="gtkdoc opt">...</span>
+
+timeline <span class="gtkdoc opt">=</span> <span class="function"><a href="GESAsset.html#ges-asset-extract">ges_asset_extract</a></span> <span class="gtkdoc opt">(</span><span class="function">GES_ASSET</span> <span class="gtkdoc opt">(</span>project<span class="gtkdoc opt">));</span></pre></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<p></p>
+<p>The <a class="link" href="GESProject.html" title="GESProject"><span class="type">GESProject</span></a> class offers a higher level API to handle <span class="type">GESAsset-s</span>.
+It lets you request new asset, and it informs you about new assets through
+a set of signals. Also it handles problem such as missing files/missing
+<a href="/usr/share/gtk-doc/html/gstreamer-1.0GstElement.html#GstElement-struct"><span class="type">GstElement</span></a> and lets you try to recover from those.</p>
 </div>
 <div class="refsect1">
 <a name="GESProject.functions_details"></a><h2>Functions</h2>
@@ -258,6 +296,42 @@ GESProject implements
 ges_project_load (<em class="parameter"><code><a class="link" href="GESProject.html" title="GESProject"><span class="type">GESProject</span></a> *project</code></em>,
                   <em class="parameter"><code><a class="link" href="GESTimeline.html" title="GESTimeline"><span class="type">GESTimeline</span></a> *timeline</code></em>,
                   <em class="parameter"><code><a href="/usr/share/gtk-doc/html/glibglib-Error-Reporting.html#GError"><span class="type">GError</span></a> **error</code></em>);</pre>
+<p>Loads <em class="parameter"><code>project</code></em>
+ into <em class="parameter"><code>timeline</code></em>
+</p>
+<div class="refsect3">
+<a name="ges-project-load.parameters"></a><h4>Parameters</h4>
+<div class="informaltable"><table class="informaltable" width="100%" border="0">
+<colgroup>
+<col width="150px" class="parameters_name">
+<col class="parameters_description">
+<col width="200px" class="parameters_annotations">
+</colgroup>
+<tbody>
+<tr>
+<td class="parameter_name"><p>project</p></td>
+<td class="parameter_description"><p>A <a class="link" href="GESProject.html" title="GESProject"><span class="type">GESProject</span></a> that has an <em class="parameter"><code>uri</code></em>
+set already</p></td>
+<td class="parameter_annotations"> </td>
+</tr>
+<tr>
+<td class="parameter_name"><p>timeline</p></td>
+<td class="parameter_description"><p>A blank timeline to load <em class="parameter"><code>project</code></em>
+into</p></td>
+<td class="parameter_annotations"> </td>
+</tr>
+<tr>
+<td class="parameter_name"><p>error</p></td>
+<td class="parameter_description"><p> An error to be set in case something wrong happens or <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#NULL:CAPS"><code class="literal">NULL</code></a>. </p></td>
+<td class="parameter_annotations"><span class="annotation">[<acronym title="Parameter for returning results. Default is transfer full."><span class="acronym">out</span></acronym>][<acronym title="NULL is OK, both for passing and for returning."><span class="acronym">allow-none</span></acronym>]</span></td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<div class="refsect3">
+<a name="ges-project-load.returns"></a><h4>Returns</h4>
+<p> <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#TRUE:CAPS"><code class="literal">TRUE</code></a> if the project could be loaded <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#FALSE:CAPS"><code class="literal">FALSE</code></a> otherwize.</p>
+</div>
 </div>
 <hr>
 <div class="refsect2">
@@ -265,6 +339,38 @@ ges_project_load (<em class="parameter"><code><a class="link" href="GESProject.h
 <pre class="programlisting"><a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gboolean"><span class="returnvalue">gboolean</span></a>
 ges_project_add_asset (<em class="parameter"><code><a class="link" href="GESProject.html" title="GESProject"><span class="type">GESProject</span></a> *project</code></em>,
                        <em class="parameter"><code><a class="link" href="GESAsset.html" title="GESAsset"><span class="type">GESAsset</span></a> *asset</code></em>);</pre>
+<p>Adds a <span class="type">Asset</span> to <em class="parameter"><code>project</code></em>
+, the project will keep a reference on
+<em class="parameter"><code>asset</code></em>
+.</p>
+<div class="refsect3">
+<a name="ges-project-add-asset.parameters"></a><h4>Parameters</h4>
+<div class="informaltable"><table class="informaltable" width="100%" border="0">
+<colgroup>
+<col width="150px" class="parameters_name">
+<col class="parameters_description">
+<col width="200px" class="parameters_annotations">
+</colgroup>
+<tbody>
+<tr>
+<td class="parameter_name"><p>project</p></td>
+<td class="parameter_description"><p>A <a class="link" href="GESProject.html" title="GESProject"><span class="type">GESProject</span></a></p></td>
+<td class="parameter_annotations"> </td>
+</tr>
+<tr>
+<td class="parameter_name"><p>asset</p></td>
+<td class="parameter_description"><p> A <a class="link" href="GESAsset.html" title="GESAsset"><span class="type">GESAsset</span></a> to add to <em class="parameter"><code>project</code></em>
+. </p></td>
+<td class="parameter_annotations"><span class="annotation">[<acronym title="Don't free data after the code is done."><span class="acronym">transfer none</span></acronym>]</span></td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<div class="refsect3">
+<a name="ges-project-add-asset.returns"></a><h4>Returns</h4>
+<p> <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#TRUE:CAPS"><code class="literal">TRUE</code></a> if the asset could be added <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#FALSE:CAPS"><code class="literal">FALSE</code></a> it was already
+in the project</p>
+</div>
 </div>
 <hr>
 <div class="refsect2">
@@ -272,6 +378,36 @@ ges_project_add_asset (<em class="parameter"><code><a class="link" href="GESProj
 <pre class="programlisting"><a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gboolean"><span class="returnvalue">gboolean</span></a>
 ges_project_remove_asset (<em class="parameter"><code><a class="link" href="GESProject.html" title="GESProject"><span class="type">GESProject</span></a> *project</code></em>,
                           <em class="parameter"><code><a class="link" href="GESAsset.html" title="GESAsset"><span class="type">GESAsset</span></a> *asset</code></em>);</pre>
+<p>remove a <em class="parameter"><code>asset</code></em>
+ to from <em class="parameter"><code>project</code></em>
+.</p>
+<div class="refsect3">
+<a name="ges-project-remove-asset.parameters"></a><h4>Parameters</h4>
+<div class="informaltable"><table class="informaltable" width="100%" border="0">
+<colgroup>
+<col width="150px" class="parameters_name">
+<col class="parameters_description">
+<col width="200px" class="parameters_annotations">
+</colgroup>
+<tbody>
+<tr>
+<td class="parameter_name"><p>project</p></td>
+<td class="parameter_description"><p>A <a class="link" href="GESProject.html" title="GESProject"><span class="type">GESProject</span></a></p></td>
+<td class="parameter_annotations"> </td>
+</tr>
+<tr>
+<td class="parameter_name"><p>asset</p></td>
+<td class="parameter_description"><p> A <a class="link" href="GESAsset.html" title="GESAsset"><span class="type">GESAsset</span></a> to remove from <em class="parameter"><code>project</code></em>
+. </p></td>
+<td class="parameter_annotations"><span class="annotation">[<acronym title="Don't free data after the code is done."><span class="acronym">transfer none</span></acronym>]</span></td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<div class="refsect3">
+<a name="ges-project-remove-asset.returns"></a><h4>Returns</h4>
+<p> <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#TRUE:CAPS"><code class="literal">TRUE</code></a> if the asset could be removed <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#FALSE:CAPS"><code class="literal">FALSE</code></a> otherwise</p>
+</div>
 </div>
 <hr>
 <div class="refsect2">
@@ -279,6 +415,41 @@ ges_project_remove_asset (<em class="parameter"><code><a class="link" href="GESP
 <pre class="programlisting"><a href="/usr/share/gtk-doc/html/glibglib-Doubly-Linked-Lists.html#GList"><span class="returnvalue">GList</span></a> *
 ges_project_list_assets (<em class="parameter"><code><a class="link" href="GESProject.html" title="GESProject"><span class="type">GESProject</span></a> *project</code></em>,
                          <em class="parameter"><code><a href="/usr/share/gtk-doc/html/gobjectgobject-Type-Information.html#GType"><span class="type">GType</span></a> filter</code></em>);</pre>
+<p>List all <em class="parameter"><code>asset</code></em>
+ contained in <em class="parameter"><code>project</code></em>
+ filtering per extractable_type
+as defined by <em class="parameter"><code>filter</code></em>
+. It copies the asset and thus will not be updated
+in time.</p>
+<div class="refsect3">
+<a name="ges-project-list-assets.parameters"></a><h4>Parameters</h4>
+<div class="informaltable"><table class="informaltable" width="100%" border="0">
+<colgroup>
+<col width="150px" class="parameters_name">
+<col class="parameters_description">
+<col width="200px" class="parameters_annotations">
+</colgroup>
+<tbody>
+<tr>
+<td class="parameter_name"><p>project</p></td>
+<td class="parameter_description"><p>A <a class="link" href="GESProject.html" title="GESProject"><span class="type">GESProject</span></a></p></td>
+<td class="parameter_annotations"> </td>
+</tr>
+<tr>
+<td class="parameter_name"><p>filter</p></td>
+<td class="parameter_description"><p>Type of assets to list, <span class="type">GES_TYPE_EXTRACTABLE</span> will list
+all assets</p></td>
+<td class="parameter_annotations"> </td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<div class="refsect3">
+<a name="ges-project-list-assets.returns"></a><h4>Returns</h4>
+<p> The list of
+<a class="link" href="GESAsset.html" title="GESAsset"><span class="type">GESAsset</span></a> the object contains. </p>
+<p><span class="annotation">[<acronym title="Free data after the code is done."><span class="acronym">transfer full</span></acronym>][<acronym title="Generics and defining elements of containers and arrays."><span class="acronym">element-type</span></acronym> GESAsset]</span></p>
+</div>
 </div>
 <hr>
 <div class="refsect2">
@@ -287,6 +458,43 @@ ges_project_list_assets (<em class="parameter"><code><a class="link" href="GESPr
 ges_project_get_asset (<em class="parameter"><code><a class="link" href="GESProject.html" title="GESProject"><span class="type">GESProject</span></a> *project</code></em>,
                        <em class="parameter"><code>const <a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gchar"><span class="type">gchar</span></a> *id</code></em>,
                        <em class="parameter"><code><a href="/usr/share/gtk-doc/html/gobjectgobject-Type-Information.html#GType"><span class="type">GType</span></a> extractable_type</code></em>);</pre>
+<div class="refsect3">
+<a name="ges-project-get-asset.parameters"></a><h4>Parameters</h4>
+<div class="informaltable"><table class="informaltable" width="100%" border="0">
+<colgroup>
+<col width="150px" class="parameters_name">
+<col class="parameters_description">
+<col width="200px" class="parameters_annotations">
+</colgroup>
+<tbody>
+<tr>
+<td class="parameter_name"><p>project</p></td>
+<td class="parameter_description"><p>A <a class="link" href="GESProject.html" title="GESProject"><span class="type">GESProject</span></a></p></td>
+<td class="parameter_annotations"> </td>
+</tr>
+<tr>
+<td class="parameter_name"><p>id</p></td>
+<td class="parameter_description"><p>The id of the asset to retrieve</p></td>
+<td class="parameter_annotations"> </td>
+</tr>
+<tr>
+<td class="parameter_name"><p>extractable_type</p></td>
+<td class="parameter_description"><p>The extractable_type of the asset
+to retrieve from <em class="parameter"><code>object</code></em>
+</p></td>
+<td class="parameter_annotations"> </td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<div class="refsect3">
+<a name="ges-project-get-asset.returns"></a><h4>Returns</h4>
+<p> The <a class="link" href="GESAsset.html" title="GESAsset"><span class="type">GESAsset</span></a> with
+<em class="parameter"><code>id</code></em>
+or <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#NULL:CAPS"><code class="literal">NULL</code></a> if no asset with <em class="parameter"><code>id</code></em>
+as an ID. </p>
+<p><span class="annotation">[<acronym title="Free data after the code is done."><span class="acronym">transfer full</span></acronym>][<acronym title="NULL is OK, both for passing and for returning."><span class="acronym">allow-none</span></acronym>]</span></p>
+</div>
 </div>
 <hr>
 <div class="refsect2">
@@ -298,6 +506,65 @@ ges_project_save (<em class="parameter"><code><a class="link" href="GESProject.h
                   <em class="parameter"><code><a class="link" href="GESAsset.html" title="GESAsset"><span class="type">GESAsset</span></a> *formatter_asset</code></em>,
                   <em class="parameter"><code><a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gboolean"><span class="type">gboolean</span></a> overwrite</code></em>,
                   <em class="parameter"><code><a href="/usr/share/gtk-doc/html/glibglib-Error-Reporting.html#GError"><span class="type">GError</span></a> **error</code></em>);</pre>
+<p>Save the timeline of <em class="parameter"><code>project</code></em>
+ to <em class="parameter"><code>uri</code></em>
+. You should make sure that <em class="parameter"><code>timeline</code></em>
+
+is one of the timelines that have been extracted from <em class="parameter"><code>project</code></em>
+
+(using ges_asset_extract (<em class="parameter"><code>project</code></em>
+);)</p>
+<div class="refsect3">
+<a name="ges-project-save.parameters"></a><h4>Parameters</h4>
+<div class="informaltable"><table class="informaltable" width="100%" border="0">
+<colgroup>
+<col width="150px" class="parameters_name">
+<col class="parameters_description">
+<col width="200px" class="parameters_annotations">
+</colgroup>
+<tbody>
+<tr>
+<td class="parameter_name"><p>project</p></td>
+<td class="parameter_description"><p>A <a class="link" href="GESProject.html" title="GESProject"><span class="type">GESProject</span></a> to save</p></td>
+<td class="parameter_annotations"> </td>
+</tr>
+<tr>
+<td class="parameter_name"><p>timeline</p></td>
+<td class="parameter_description"><p>The <a class="link" href="GESTimeline.html" title="GESTimeline"><span class="type">GESTimeline</span></a> to save, it must have been extracted from <em class="parameter"><code>project</code></em>
+</p></td>
+<td class="parameter_annotations"> </td>
+</tr>
+<tr>
+<td class="parameter_name"><p>uri</p></td>
+<td class="parameter_description"><p>The uri where to save <em class="parameter"><code>project</code></em>
+and <em class="parameter"><code>timeline</code></em>
+</p></td>
+<td class="parameter_annotations"> </td>
+</tr>
+<tr>
+<td class="parameter_name"><p>formatter_asset</p></td>
+<td class="parameter_description"><p> The formatter asset to use or <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#NULL:CAPS"><code class="literal">NULL</code></a>. If <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#NULL:CAPS"><code class="literal">NULL</code></a>,
+will try to save in the same format as the one from which the timeline as been loaded
+or default to the formatter with highest rank. </p></td>
+<td class="parameter_annotations"><span class="annotation">[<acronym title="NULL is OK, both for passing and for returning."><span class="acronym">allow-none</span></acronym>]</span></td>
+</tr>
+<tr>
+<td class="parameter_name"><p>overwrite</p></td>
+<td class="parameter_description"><p><a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#TRUE:CAPS"><code class="literal">TRUE</code></a> to overwrite file if it exists</p></td>
+<td class="parameter_annotations"> </td>
+</tr>
+<tr>
+<td class="parameter_name"><p>error</p></td>
+<td class="parameter_description"><p> An error to be set in case something wrong happens or <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#NULL:CAPS"><code class="literal">NULL</code></a>. </p></td>
+<td class="parameter_annotations"><span class="annotation">[<acronym title="Parameter for returning results. Default is transfer full."><span class="acronym">out</span></acronym>][<acronym title="NULL is OK, both for passing and for returning."><span class="acronym">allow-none</span></acronym>]</span></td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<div class="refsect3">
+<a name="ges-project-save.returns"></a><h4>Returns</h4>
+<p> <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#TRUE:CAPS"><code class="literal">TRUE</code></a> if the project could be save, <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#FALSE:CAPS"><code class="literal">FALSE</code></a> otherwize</p>
+</div>
 </div>
 <hr>
 <div class="refsect2">
@@ -306,6 +573,44 @@ ges_project_save (<em class="parameter"><code><a class="link" href="GESProject.h
 ges_project_create_asset (<em class="parameter"><code><a class="link" href="GESProject.html" title="GESProject"><span class="type">GESProject</span></a> *project</code></em>,
                           <em class="parameter"><code>const <a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gchar"><span class="type">gchar</span></a> *id</code></em>,
                           <em class="parameter"><code><a href="/usr/share/gtk-doc/html/gobjectgobject-Type-Information.html#GType"><span class="type">GType</span></a> extractable_type</code></em>);</pre>
+<p>Create and add a <a class="link" href="GESAsset.html" title="GESAsset"><span class="type">GESAsset</span></a> to <em class="parameter"><code>project</code></em>
+. You should connect to the
+"asset-added" signal to get the asset when it finally gets added to
+<em class="parameter"><code>project</code></em>
+</p>
+<div class="refsect3">
+<a name="ges-project-create-asset.parameters"></a><h4>Parameters</h4>
+<div class="informaltable"><table class="informaltable" width="100%" border="0">
+<colgroup>
+<col width="150px" class="parameters_name">
+<col class="parameters_description">
+<col width="200px" class="parameters_annotations">
+</colgroup>
+<tbody>
+<tr>
+<td class="parameter_name"><p>project</p></td>
+<td class="parameter_description"><p>A <a class="link" href="GESProject.html" title="GESProject"><span class="type">GESProject</span></a></p></td>
+<td class="parameter_annotations"> </td>
+</tr>
+<tr>
+<td class="parameter_name"><p>id</p></td>
+<td class="parameter_description"><p> The id of the asset to create and add to <em class="parameter"><code>project</code></em>
+. </p></td>
+<td class="parameter_annotations"><span class="annotation">[<acronym title="NULL is OK, both for passing and for returning."><span class="acronym">allow-none</span></acronym>]</span></td>
+</tr>
+<tr>
+<td class="parameter_name"><p>extractable_type</p></td>
+<td class="parameter_description"><p>The <a href="/usr/share/gtk-doc/html/gobjectgobject-Type-Information.html#GType"><span class="type">GType</span></a> of the asset to create</p></td>
+<td class="parameter_annotations"> </td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<div class="refsect3">
+<a name="ges-project-create-asset.returns"></a><h4>Returns</h4>
+<p> <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#TRUE:CAPS"><code class="literal">TRUE</code></a> if the asset started to be added <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#FALSE:CAPS"><code class="literal">FALSE</code></a> it was already
+in the project</p>
+</div>
 </div>
 <hr>
 <div class="refsect2">
@@ -315,6 +620,49 @@ ges_project_create_asset_sync (<em class="parameter"><code><a class="link" href=
                                <em class="parameter"><code>const <a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gchar"><span class="type">gchar</span></a> *id</code></em>,
                                <em class="parameter"><code><a href="/usr/share/gtk-doc/html/gobjectgobject-Type-Information.html#GType"><span class="type">GType</span></a> extractable_type</code></em>,
                                <em class="parameter"><code><a href="/usr/share/gtk-doc/html/glibglib-Error-Reporting.html#GError"><span class="type">GError</span></a> **error</code></em>);</pre>
+<p>Create and add a <a class="link" href="GESAsset.html" title="GESAsset"><span class="type">GESAsset</span></a> to <em class="parameter"><code>project</code></em>
+. You should connect to the
+"asset-added" signal to get the asset when it finally gets added to
+<em class="parameter"><code>project</code></em>
+</p>
+<div class="refsect3">
+<a name="ges-project-create-asset-sync.parameters"></a><h4>Parameters</h4>
+<div class="informaltable"><table class="informaltable" width="100%" border="0">
+<colgroup>
+<col width="150px" class="parameters_name">
+<col class="parameters_description">
+<col width="200px" class="parameters_annotations">
+</colgroup>
+<tbody>
+<tr>
+<td class="parameter_name"><p>project</p></td>
+<td class="parameter_description"><p>A <a class="link" href="GESProject.html" title="GESProject"><span class="type">GESProject</span></a></p></td>
+<td class="parameter_annotations"> </td>
+</tr>
+<tr>
+<td class="parameter_name"><p>id</p></td>
+<td class="parameter_description"><p> The id of the asset to create and add to <em class="parameter"><code>project</code></em>
+. </p></td>
+<td class="parameter_annotations"><span class="annotation">[<acronym title="NULL is OK, both for passing and for returning."><span class="acronym">allow-none</span></acronym>]</span></td>
+</tr>
+<tr>
+<td class="parameter_name"><p>extractable_type</p></td>
+<td class="parameter_description"><p>The <a href="/usr/share/gtk-doc/html/gobjectgobject-Type-Information.html#GType"><span class="type">GType</span></a> of the asset to create</p></td>
+<td class="parameter_annotations"> </td>
+</tr>
+<tr>
+<td class="parameter_name"><p>error</p></td>
+<td class="parameter_description"><p>A <a href="/usr/share/gtk-doc/html/glibglib-Error-Reporting.html#GError"><span class="type">GError</span></a> to be set in case of error</p></td>
+<td class="parameter_annotations"> </td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<div class="refsect3">
+<a name="ges-project-create-asset-sync.returns"></a><h4>Returns</h4>
+<p> The newly created <a class="link" href="GESAsset.html" title="GESAsset"><span class="type">GESAsset</span></a> or <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#NULL:CAPS"><code class="literal">NULL</code></a>. </p>
+<p><span class="annotation">[<acronym title="Free data after the code is done."><span class="acronym">transfer full</span></acronym>][<acronym title="NULL may be passed as the value in, out, in-out; or as a return value."><span class="acronym">nullable</span></acronym>]</span></p>
+</div>
 </div>
 <hr>
 <div class="refsect2">
@@ -327,12 +675,60 @@ ges_project_get_type (<em class="parameter"><code><span class="type">void</span>
 <a name="ges-project-get-uri"></a><h3>ges_project_get_uri ()</h3>
 <pre class="programlisting"><a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gchar"><span class="returnvalue">gchar</span></a> *
 ges_project_get_uri (<em class="parameter"><code><a class="link" href="GESProject.html" title="GESProject"><span class="type">GESProject</span></a> *project</code></em>);</pre>
+<p>Retrieve the uri that is currently set on <em class="parameter"><code>project</code></em>
+</p>
+<div class="refsect3">
+<a name="ges-project-get-uri.parameters"></a><h4>Parameters</h4>
+<div class="informaltable"><table class="informaltable" width="100%" border="0">
+<colgroup>
+<col width="150px" class="parameters_name">
+<col class="parameters_description">
+<col width="200px" class="parameters_annotations">
+</colgroup>
+<tbody><tr>
+<td class="parameter_name"><p>project</p></td>
+<td class="parameter_description"><p>A <a class="link" href="GESProject.html" title="GESProject"><span class="type">GESProject</span></a></p></td>
+<td class="parameter_annotations"> </td>
+</tr></tbody>
+</table></div>
+</div>
+<div class="refsect3">
+<a name="ges-project-get-uri.returns"></a><h4>Returns</h4>
+<p> a newly allocated string representing uri. </p>
+<p><span class="annotation">[<acronym title="Free data after the code is done."><span class="acronym">transfer full</span></acronym>][<acronym title="NULL may be passed as the value in, out, in-out; or as a return value."><span class="acronym">nullable</span></acronym>]</span></p>
+</div>
 </div>
 <hr>
 <div class="refsect2">
 <a name="ges-project-new"></a><h3>ges_project_new ()</h3>
 <pre class="programlisting"><a class="link" href="GESProject.html" title="GESProject"><span class="returnvalue">GESProject</span></a> *
 ges_project_new (<em class="parameter"><code>const <a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gchar"><span class="type">gchar</span></a> *uri</code></em>);</pre>
+<p>Creates a new <a class="link" href="GESProject.html" title="GESProject"><span class="type">GESProject</span></a> and sets its uri to <em class="parameter"><code>uri</code></em>
+ if provided. Note that
+if <em class="parameter"><code>uri</code></em>
+ is not valid or <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#NULL:CAPS"><code class="literal">NULL</code></a>, the uri of the project will then be set
+the first time you save the project. If you then save the project to
+other locations, it will never be updated again and the first valid URI is
+the URI it will keep refering to.</p>
+<div class="refsect3">
+<a name="ges-project-new.parameters"></a><h4>Parameters</h4>
+<div class="informaltable"><table class="informaltable" width="100%" border="0">
+<colgroup>
+<col width="150px" class="parameters_name">
+<col class="parameters_description">
+<col width="200px" class="parameters_annotations">
+</colgroup>
+<tbody><tr>
+<td class="parameter_name"><p>uri</p></td>
+<td class="parameter_description"><p> The uri to be set after creating the project. </p></td>
+<td class="parameter_annotations"><span class="annotation">[<acronym title="NULL is OK, both for passing and for returning."><span class="acronym">allow-none</span></acronym>]</span></td>
+</tr></tbody>
+</table></div>
+</div>
+<div class="refsect3">
+<a name="ges-project-new.returns"></a><h4>Returns</h4>
+<p> A newly created <a class="link" href="GESProject.html" title="GESProject"><span class="type">GESProject</span></a></p>
+</div>
 </div>
 <hr>
 <div class="refsect2">
@@ -340,18 +736,99 @@ ges_project_new (<em class="parameter"><code>const <a href="/usr/share/gtk-doc/h
 <pre class="programlisting"><a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gboolean"><span class="returnvalue">gboolean</span></a>
 ges_project_add_encoding_profile (<em class="parameter"><code><a class="link" href="GESProject.html" title="GESProject"><span class="type">GESProject</span></a> *project</code></em>,
                                   <em class="parameter"><code><a href="/usr/share/gtk-doc/html/gst-plugins-base-libs-1.0gst-plugins-base-libs-encoding-profile.html#GstEncodingProfile-struct"><span class="type">GstEncodingProfile</span></a> *profile</code></em>);</pre>
+<p>Adds <em class="parameter"><code>profile</code></em>
+ to the project. It lets you save in what format
+the project has been renders and keep a reference to those formats.
+Also, those formats will be saves to the project file when possible.</p>
+<div class="refsect3">
+<a name="ges-project-add-encoding-profile.parameters"></a><h4>Parameters</h4>
+<div class="informaltable"><table class="informaltable" width="100%" border="0">
+<colgroup>
+<col width="150px" class="parameters_name">
+<col class="parameters_description">
+<col width="200px" class="parameters_annotations">
+</colgroup>
+<tbody>
+<tr>
+<td class="parameter_name"><p>project</p></td>
+<td class="parameter_description"><p>A <a class="link" href="GESProject.html" title="GESProject"><span class="type">GESProject</span></a></p></td>
+<td class="parameter_annotations"> </td>
+</tr>
+<tr>
+<td class="parameter_name"><p>profile</p></td>
+<td class="parameter_description"><p>A <a href="/usr/share/gtk-doc/html/gst-plugins-base-libs-1.0gst-plugins-base-libs-encoding-profile.html#GstEncodingProfile-struct"><span class="type">GstEncodingProfile</span></a> to add to the project. If a profile with
+the same name already exists, it will be replaced</p></td>
+<td class="parameter_annotations"> </td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<div class="refsect3">
+<a name="ges-project-add-encoding-profile.returns"></a><h4>Returns</h4>
+<p> <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#TRUE:CAPS"><code class="literal">TRUE</code></a> if <em class="parameter"><code>profile</code></em>
+could be added, <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#FALSE:CAPS"><code class="literal">FALSE</code></a> otherwize</p>
+</div>
 </div>
 <hr>
 <div class="refsect2">
 <a name="ges-project-list-encoding-profiles"></a><h3>ges_project_list_encoding_profiles ()</h3>
 <pre class="programlisting">const <a href="/usr/share/gtk-doc/html/glibglib-Doubly-Linked-Lists.html#GList"><span class="returnvalue">GList</span></a> *
 ges_project_list_encoding_profiles (<em class="parameter"><code><a class="link" href="GESProject.html" title="GESProject"><span class="type">GESProject</span></a> *project</code></em>);</pre>
+<p>Lists the encoding profile that have been set to <em class="parameter"><code>project</code></em>
+. The first one
+is the latest added.</p>
+<div class="refsect3">
+<a name="ges-project-list-encoding-profiles.parameters"></a><h4>Parameters</h4>
+<div class="informaltable"><table class="informaltable" width="100%" border="0">
+<colgroup>
+<col width="150px" class="parameters_name">
+<col class="parameters_description">
+<col width="200px" class="parameters_annotations">
+</colgroup>
+<tbody><tr>
+<td class="parameter_name"><p>project</p></td>
+<td class="parameter_description"><p>A <a class="link" href="GESProject.html" title="GESProject"><span class="type">GESProject</span></a></p></td>
+<td class="parameter_annotations"> </td>
+</tr></tbody>
+</table></div>
+</div>
+<div class="refsect3">
+<a name="ges-project-list-encoding-profiles.returns"></a><h4>Returns</h4>
+<p> The
+list of <a href="/usr/share/gtk-doc/html/gst-plugins-base-libs-1.0gst-plugins-base-libs-encoding-profile.html#GstEncodingProfile-struct"><span class="type">GstEncodingProfile</span></a> used in <em class="parameter"><code>project</code></em>
+. </p>
+<p><span class="annotation">[<acronym title="Don't free data after the code is done."><span class="acronym">transfer none</span></acronym>][<acronym title="Generics and defining elements of containers and arrays."><span class="acronym">element-type</span></acronym> GstPbutils.EncodingProfile][<acronym title="NULL is OK, both for passing and for returning."><span class="acronym">allow-none</span></acronym>]</span></p>
+</div>
 </div>
 <hr>
 <div class="refsect2">
 <a name="ges-project-get-loading-assets"></a><h3>ges_project_get_loading_assets ()</h3>
 <pre class="programlisting"><a href="/usr/share/gtk-doc/html/glibglib-Doubly-Linked-Lists.html#GList"><span class="returnvalue">GList</span></a> *
 ges_project_get_loading_assets (<em class="parameter"><code><a class="link" href="GESProject.html" title="GESProject"><span class="type">GESProject</span></a> *project</code></em>);</pre>
+<p>Get the assets that are being loaded</p>
+<div class="refsect3">
+<a name="ges-project-get-loading-assets.parameters"></a><h4>Parameters</h4>
+<div class="informaltable"><table class="informaltable" width="100%" border="0">
+<colgroup>
+<col width="150px" class="parameters_name">
+<col class="parameters_description">
+<col width="200px" class="parameters_annotations">
+</colgroup>
+<tbody><tr>
+<td class="parameter_name"><p>project</p></td>
+<td class="parameter_description"><p>A <a class="link" href="GESProject.html" title="GESProject"><span class="type">GESProject</span></a></p></td>
+<td class="parameter_annotations"> </td>
+</tr></tbody>
+</table></div>
+</div>
+<div class="refsect3">
+<a name="ges-project-get-loading-assets.returns"></a><h4>Returns</h4>
+<p> A set of loading asset
+that will be added to <em class="parameter"><code>project</code></em>
+. Note that those Asset are *not* loaded yet,
+and thus can not be used. </p>
+<p><span class="annotation">[<acronym title="Free data after the code is done."><span class="acronym">transfer full</span></acronym>][<acronym title="Generics and defining elements of containers and arrays."><span class="acronym">element-type</span></acronym> GES.Asset]</span></p>
+</div>
 </div>
 </div>
 <div class="refsect1">
@@ -376,57 +853,290 @@ ges_project_get_loading_assets (<em class="parameter"><code><a class="link" href
 <div class="refsect2">
 <a name="GESProject-asset-added"></a><h3>The <code class="literal">“asset-added”</code> signal</h3>
 <pre class="programlisting"><span class="returnvalue">void</span>
-user_function (<a class="link" href="GESProject.html" title="GESProject"><span class="type">GESProject</span></a> *gesproject,
-               <a class="link" href="GESAsset.html" title="GESAsset"><span class="type">GESAsset</span></a>   *arg1,
+user_function (<a class="link" href="GESProject.html" title="GESProject"><span class="type">GESProject</span></a> *project,
+               <a class="link" href="GESAsset.html" title="GESAsset"><span class="type">GESAsset</span></a>   *asset,
                <a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gpointer"><span class="type">gpointer</span></a>    user_data)</pre>
+<div class="refsect3">
+<a name="GESProject-asset-added.parameters"></a><h4>Parameters</h4>
+<div class="informaltable"><table class="informaltable" width="100%" border="0">
+<colgroup>
+<col width="150px" class="parameters_name">
+<col class="parameters_description">
+<col width="200px" class="parameters_annotations">
+</colgroup>
+<tbody>
+<tr>
+<td class="parameter_name"><p>project</p></td>
+<td class="parameter_description"><p>the <a class="link" href="GESProject.html" title="GESProject"><span class="type">GESProject</span></a></p></td>
+<td class="parameter_annotations"> </td>
+</tr>
+<tr>
+<td class="parameter_name"><p>asset</p></td>
+<td class="parameter_description"><p>The <a class="link" href="GESAsset.html" title="GESAsset"><span class="type">GESAsset</span></a> that has been added to <em class="parameter"><code>project</code></em>
+</p></td>
+<td class="parameter_annotations"> </td>
+</tr>
+<tr>
+<td class="parameter_name"><p>user_data</p></td>
+<td class="parameter_description"><p>user data set when the signal handler was connected.</p></td>
+<td class="parameter_annotations"> </td>
+</tr>
+</tbody>
+</table></div>
+</div>
 <p>Flags: <a href="/usr/share/gtk-doc/html/gobjectgobject-Signals.html#G-SIGNAL-RUN-LAST:CAPS">Run Last</a></p>
 </div>
 <hr>
 <div class="refsect2">
 <a name="GESProject-asset-loading"></a><h3>The <code class="literal">“asset-loading”</code> signal</h3>
 <pre class="programlisting"><span class="returnvalue">void</span>
-user_function (<a class="link" href="GESProject.html" title="GESProject"><span class="type">GESProject</span></a> *gesproject,
-               <a class="link" href="GESAsset.html" title="GESAsset"><span class="type">GESAsset</span></a>   *arg1,
+user_function (<a class="link" href="GESProject.html" title="GESProject"><span class="type">GESProject</span></a> *project,
+               <a class="link" href="GESAsset.html" title="GESAsset"><span class="type">GESAsset</span></a>   *asset,
                <a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gpointer"><span class="type">gpointer</span></a>    user_data)</pre>
+<div class="refsect3">
+<a name="GESProject-asset-loading.parameters"></a><h4>Parameters</h4>
+<div class="informaltable"><table class="informaltable" width="100%" border="0">
+<colgroup>
+<col width="150px" class="parameters_name">
+<col class="parameters_description">
+<col width="200px" class="parameters_annotations">
+</colgroup>
+<tbody>
+<tr>
+<td class="parameter_name"><p>project</p></td>
+<td class="parameter_description"><p>the <a class="link" href="GESProject.html" title="GESProject"><span class="type">GESProject</span></a></p></td>
+<td class="parameter_annotations"> </td>
+</tr>
+<tr>
+<td class="parameter_name"><p>asset</p></td>
+<td class="parameter_description"><p>The <a class="link" href="GESAsset.html" title="GESAsset"><span class="type">GESAsset</span></a> that started loading</p></td>
+<td class="parameter_annotations"> </td>
+</tr>
+<tr>
+<td class="parameter_name"><p>user_data</p></td>
+<td class="parameter_description"><p>user data set when the signal handler was connected.</p></td>
+<td class="parameter_annotations"> </td>
+</tr>
+</tbody>
+</table></div>
+</div>
 <p>Flags: <a href="/usr/share/gtk-doc/html/gobjectgobject-Signals.html#G-SIGNAL-RUN-LAST:CAPS">Run Last</a></p>
+<p class="since">Since: 1.8</p>
 </div>
 <hr>
 <div class="refsect2">
 <a name="GESProject-asset-removed"></a><h3>The <code class="literal">“asset-removed”</code> signal</h3>
 <pre class="programlisting"><span class="returnvalue">void</span>
-user_function (<a class="link" href="GESProject.html" title="GESProject"><span class="type">GESProject</span></a> *gesproject,
-               <a class="link" href="GESAsset.html" title="GESAsset"><span class="type">GESAsset</span></a>   *arg1,
+user_function (<a class="link" href="GESProject.html" title="GESProject"><span class="type">GESProject</span></a> *project,
+               <a class="link" href="GESAsset.html" title="GESAsset"><span class="type">GESAsset</span></a>   *asset,
                <a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gpointer"><span class="type">gpointer</span></a>    user_data)</pre>
+<div class="refsect3">
+<a name="GESProject-asset-removed.parameters"></a><h4>Parameters</h4>
+<div class="informaltable"><table class="informaltable" width="100%" border="0">
+<colgroup>
+<col width="150px" class="parameters_name">
+<col class="parameters_description">
+<col width="200px" class="parameters_annotations">
+</colgroup>
+<tbody>
+<tr>
+<td class="parameter_name"><p>project</p></td>
+<td class="parameter_description"><p>the <a class="link" href="GESProject.html" title="GESProject"><span class="type">GESProject</span></a></p></td>
+<td class="parameter_annotations"> </td>
+</tr>
+<tr>
+<td class="parameter_name"><p>asset</p></td>
+<td class="parameter_description"><p>The <a class="link" href="GESAsset.html" title="GESAsset"><span class="type">GESAsset</span></a> that has been removed from <em class="parameter"><code>project</code></em>
+</p></td>
+<td class="parameter_annotations"> </td>
+</tr>
+<tr>
+<td class="parameter_name"><p>user_data</p></td>
+<td class="parameter_description"><p>user data set when the signal handler was connected.</p></td>
+<td class="parameter_annotations"> </td>
+</tr>
+</tbody>
+</table></div>
+</div>
 <p>Flags: <a href="/usr/share/gtk-doc/html/gobjectgobject-Signals.html#G-SIGNAL-RUN-LAST:CAPS">Run Last</a></p>
 </div>
 <hr>
 <div class="refsect2">
 <a name="GESProject-error-loading-asset"></a><h3>The <code class="literal">“error-loading-asset”</code> signal</h3>
 <pre class="programlisting"><span class="returnvalue">void</span>
-user_function (<a class="link" href="GESProject.html" title="GESProject"><span class="type">GESProject</span></a> *gesproject,
-               <a href="/usr/share/gtk-doc/html/glibglib-Error-Reporting.html#GError"><span class="type">GError</span></a>     *arg1,
-               <a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gchar"><span class="type">gchar</span></a>      *arg2,
-               <a href="/usr/share/gtk-doc/html/gobjectgobject-Type-Information.html#GType"><span class="type">GType</span></a>      *arg3,
+user_function (<a class="link" href="GESProject.html" title="GESProject"><span class="type">GESProject</span></a> *project,
+               <a href="/usr/share/gtk-doc/html/glibglib-Error-Reporting.html#GError"><span class="type">GError</span></a>     *error,
+               <a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gchar"><span class="type">gchar</span></a>      *id,
+               <a href="/usr/share/gtk-doc/html/gobjectgobject-Type-Information.html#GType"><span class="type">GType</span></a>      *extractable_type,
                <a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gpointer"><span class="type">gpointer</span></a>    user_data)</pre>
+<p>Informs you that a <a class="link" href="GESAsset.html" title="GESAsset"><span class="type">GESAsset</span></a> could not be created. In case of
+missing GStreamer plugins, the error will be set to <a href="/usr/share/gtk-doc/html/gstreamer-1.0gstreamer-GstGError.html#GST-CORE-ERROR:CAPS"><span class="type">GST_CORE_ERROR</span></a>
+<a href="/usr/share/gtk-doc/html/gstreamer-1.0gstreamer-GstGError.html#GST-CORE-ERROR-MISSING-PLUGIN:CAPS"><span class="type">GST_CORE_ERROR_MISSING_PLUGIN</span></a></p>
+<div class="refsect3">
+<a name="GESProject-error-loading-asset.parameters"></a><h4>Parameters</h4>
+<div class="informaltable"><table class="informaltable" width="100%" border="0">
+<colgroup>
+<col width="150px" class="parameters_name">
+<col class="parameters_description">
+<col width="200px" class="parameters_annotations">
+</colgroup>
+<tbody>
+<tr>
+<td class="parameter_name"><p>project</p></td>
+<td class="parameter_description"><p>the <a class="link" href="GESProject.html" title="GESProject"><span class="type">GESProject</span></a> on which a problem happend when creted a <a class="link" href="GESAsset.html" title="GESAsset"><span class="type">GESAsset</span></a></p></td>
+<td class="parameter_annotations"> </td>
+</tr>
+<tr>
+<td class="parameter_name"><p>error</p></td>
+<td class="parameter_description"><p>The <a href="/usr/share/gtk-doc/html/glibglib-Error-Reporting.html#GError"><span class="type">GError</span></a> defining the error that accured, might be <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#NULL:CAPS"><code class="literal">NULL</code></a></p></td>
+<td class="parameter_annotations"> </td>
+</tr>
+<tr>
+<td class="parameter_name"><p>id</p></td>
+<td class="parameter_description"><p>The <em class="parameter"><code>id</code></em>
+of the asset that failed loading</p></td>
+<td class="parameter_annotations"> </td>
+</tr>
+<tr>
+<td class="parameter_name"><p>extractable_type</p></td>
+<td class="parameter_description"><p>The <em class="parameter"><code>extractable_type</code></em>
+of the asset that
+failed loading</p></td>
+<td class="parameter_annotations"> </td>
+</tr>
+<tr>
+<td class="parameter_name"><p>user_data</p></td>
+<td class="parameter_description"><p>user data set when the signal handler was connected.</p></td>
+<td class="parameter_annotations"> </td>
+</tr>
+</tbody>
+</table></div>
+</div>
 <p>Flags: <a href="/usr/share/gtk-doc/html/gobjectgobject-Signals.html#G-SIGNAL-RUN-LAST:CAPS">Run Last</a></p>
 </div>
 <hr>
 <div class="refsect2">
 <a name="GESProject-loaded"></a><h3>The <code class="literal">“loaded”</code> signal</h3>
 <pre class="programlisting"><span class="returnvalue">void</span>
-user_function (<a class="link" href="GESProject.html" title="GESProject"><span class="type">GESProject</span></a>  *gesproject,
-               <a class="link" href="GESTimeline.html" title="GESTimeline"><span class="type">GESTimeline</span></a> *arg1,
+user_function (<a class="link" href="GESProject.html" title="GESProject"><span class="type">GESProject</span></a>  *project,
+               <a class="link" href="GESTimeline.html" title="GESTimeline"><span class="type">GESTimeline</span></a> *timeline,
                <a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gpointer"><span class="type">gpointer</span></a>     user_data)</pre>
+<div class="refsect3">
+<a name="GESProject-loaded.parameters"></a><h4>Parameters</h4>
+<div class="informaltable"><table class="informaltable" width="100%" border="0">
+<colgroup>
+<col width="150px" class="parameters_name">
+<col class="parameters_description">
+<col width="200px" class="parameters_annotations">
+</colgroup>
+<tbody>
+<tr>
+<td class="parameter_name"><p>project</p></td>
+<td class="parameter_description"><p>the <a class="link" href="GESProject.html" title="GESProject"><span class="type">GESProject</span></a> that is done loading a project.</p></td>
+<td class="parameter_annotations"> </td>
+</tr>
+<tr>
+<td class="parameter_name"><p>timeline</p></td>
+<td class="parameter_description"><p>The <a class="link" href="GESTimeline.html" title="GESTimeline"><span class="type">GESTimeline</span></a> that complete loading</p></td>
+<td class="parameter_annotations"> </td>
+</tr>
+<tr>
+<td class="parameter_name"><p>user_data</p></td>
+<td class="parameter_description"><p>user data set when the signal handler was connected.</p></td>
+<td class="parameter_annotations"> </td>
+</tr>
+</tbody>
+</table></div>
+</div>
 <p>Flags: <a href="/usr/share/gtk-doc/html/gobjectgobject-Signals.html#G-SIGNAL-RUN-FIRST:CAPS">Run First</a></p>
 </div>
 <hr>
 <div class="refsect2">
 <a name="GESProject-missing-uri"></a><h3>The <code class="literal">“missing-uri”</code> signal</h3>
 <pre class="programlisting"><a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gchar"><span class="returnvalue">gchar</span></a>*
-user_function (<a class="link" href="GESProject.html" title="GESProject"><span class="type">GESProject</span></a> *gesproject,
-               <a href="/usr/share/gtk-doc/html/glibglib-Error-Reporting.html#GError"><span class="type">GError</span></a>     *arg1,
-               <a class="link" href="GESAsset.html" title="GESAsset"><span class="type">GESAsset</span></a>   *arg2,
+user_function (<a class="link" href="GESProject.html" title="GESProject"><span class="type">GESProject</span></a> *project,
+               <a href="/usr/share/gtk-doc/html/glibglib-Error-Reporting.html#GError"><span class="type">GError</span></a>     *error,
+               <a class="link" href="GESAsset.html" title="GESAsset"><span class="type">GESAsset</span></a>   *wrong_asset,
                <a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gpointer"><span class="type">gpointer</span></a>    user_data)</pre>
+<div class="informalexample">
+  <table class="listing_frame" border="0" cellpadding="0" cellspacing="0">
+    <tbody>
+      <tr>
+        <td class="listing_lines" align="right"><pre>1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15</pre></td>
+        <td class="listing_code"><pre class="programlisting"><span class="gtkdoc kwb">static</span> gchar
+<span class="function">source_moved_cb</span> <span class="gtkdoc opt">(</span>GESProject <span class="gtkdoc opt">*</span>project<span class="gtkdoc opt">,</span> GError <span class="gtkdoc opt">*</span>error<span class="gtkdoc opt">,</span> GESAsset <span class="gtkdoc opt">*</span>asset_with_error<span class="gtkdoc opt">)</span>
+<span class="gtkdoc opt">{</span>
+  <span class="keyword">return</span> <span class="function"><a href="/usr/share/gtk-doc/html/glibglib-String-Utility-Functions.html#g-strdup">g_strdup</a></span> <span class="gtkdoc opt">(</span><span class="string">&quot;file:///the/new/uri.ogg&quot;</span><span class="gtkdoc opt">);</span>
+<span class="gtkdoc opt">}</span>
+
+<span class="gtkdoc kwb">static int</span>
+<span class="function">main</span> <span class="gtkdoc opt">(</span><span class="gtkdoc kwb">int</span> argc<span class="gtkdoc opt">,</span> gchar <span class="gtkdoc opt">**</span> argv<span class="gtkdoc opt">)</span>
+<span class="gtkdoc opt">{</span>
+  GESTimeline <span class="gtkdoc opt">*</span>timeline<span class="gtkdoc opt">;</span>
+  GESProject <span class="gtkdoc opt">*</span>project <span class="gtkdoc opt">=</span> <span class="function"><a href="GESProject.html#ges-project-new">ges_project_new</a></span> <span class="gtkdoc opt">(</span><span class="string">&quot;file:///some/uri.xges&quot;</span><span class="gtkdoc opt">);</span>
+
+  <span class="function"><a href="/usr/share/gtk-doc/html/gobjectgobject-Signals.html#g-signal-connect">g_signal_connect</a></span> <span class="gtkdoc opt">(</span>project<span class="gtkdoc opt">,</span> <span class="string">&quot;missing-uri&quot;</span><span class="gtkdoc opt">,</span> source_moved_cb<span class="gtkdoc opt">,</span> NULL<span class="gtkdoc opt">);</span>
+  timeline <span class="gtkdoc opt">=</span> <span class="function"><a href="GESAsset.html#ges-asset-extract">ges_asset_extract</a></span> <span class="gtkdoc opt">(</span><span class="function">GES_ASSET</span> <span class="gtkdoc opt">(</span>project<span class="gtkdoc opt">));</span>
+<span class="gtkdoc opt">}</span></pre></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<p></p>
+<div class="refsect3">
+<a name="GESProject-missing-uri.parameters"></a><h4>Parameters</h4>
+<div class="informaltable"><table class="informaltable" width="100%" border="0">
+<colgroup>
+<col width="150px" class="parameters_name">
+<col class="parameters_description">
+<col width="200px" class="parameters_annotations">
+</colgroup>
+<tbody>
+<tr>
+<td class="parameter_name"><p>project</p></td>
+<td class="parameter_description"><p>the <a class="link" href="GESProject.html" title="GESProject"><span class="type">GESProject</span></a> reporting that a file has moved</p></td>
+<td class="parameter_annotations"> </td>
+</tr>
+<tr>
+<td class="parameter_name"><p>error</p></td>
+<td class="parameter_description"><p>The error that happened</p></td>
+<td class="parameter_annotations"> </td>
+</tr>
+<tr>
+<td class="parameter_name"><p>wrong_asset</p></td>
+<td class="parameter_description"><p>The asset with the wrong ID, you should us it and its content
+only to find out what the new location is.</p></td>
+<td class="parameter_annotations"> </td>
+</tr>
+<tr>
+<td class="parameter_name"><p>user_data</p></td>
+<td class="parameter_description"><p>user data set when the signal handler was connected.</p></td>
+<td class="parameter_annotations"> </td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<div class="refsect3">
+<a name="GESProject-missing-uri.returns"></a><h4>Returns</h4>
+<p> The new URI of <em class="parameter"><code>wrong_asset</code></em>
+. </p>
+<p><span class="annotation">[<acronym title="Free data after the code is done."><span class="acronym">transfer full</span></acronym>][<acronym title="NULL is OK, both for passing and for returning."><span class="acronym">allow-none</span></acronym>]</span></p>
+</div>
 <p>Flags: <a href="/usr/share/gtk-doc/html/gobjectgobject-Signals.html#G-SIGNAL-RUN-LAST:CAPS">Run Last</a></p>
 </div>
 </div>

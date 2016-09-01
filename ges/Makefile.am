@@ -10,7 +10,7 @@ EXTRA_DIST=parse.l
 
 CLEANFILES = $(BUILT_SOURCES) $(built_header_make) $(built_source_make) *.gcno *.gcda *.gcov *.gcov.out
 
-nodist_libges_@GST_API_VERSION@_la_SOURCES = lex.priv_ges_parse_yy.c parse_lex.h
+nodist_libges_@GST_API_VERSION@_la_SOURCES = lex.priv_ges_parse_yy.c ges-parse-lex.h
 
 
 libges_@GST_API_VERSION@_la_SOURCES = 		\
@@ -167,14 +167,15 @@ BUILT_SOURCES =			\
 	$(built_header_make)	\
 	$(built_source_make)    \
 	lex.priv_ges_parse_yy.c \
-	parse_lex.h
+	ges-parse-lex.h
 
 include $(top_srcdir)/common/gst-glib-gen.mak
 
 if HAVE_INTROSPECTION
 BUILT_GIRSOURCES = GES-@GST_API_VERSION@.gir
 
-gir_headers=$(patsubst %,$(srcdir)/%, $(libges_@GST_API_VERSION@include_HEADERS))
+gir_headers_temp=$(patsubst %,$(srcdir)/%, $(libges_@GST_API_VERSION@include_HEADERS))
+gir_headers=$(subst $(srcdir)/ges-version.h,$(builddir)/ges-version.h,$(gir_headers_temp))
 gir_sources=$(patsubst %,$(srcdir)/%, $(libges_@GST_API_VERSION@_la_SOURCES))
 
 GES-@GST_API_VERSION@.gir: $(INTROSPECTION_SCANNER) libges-@GST_API_VERSION@.la
@@ -245,5 +246,5 @@ endif
 
 gcov: $(libges_@GST_API_VERSION@_la_SOURCES:=.gcov)
 
-lex.priv_ges_parse_yy.c parse_lex.h: parse.l
-	$(AM_V_GEN)$(FLEX_PATH) --header-file=parse_lex.h -Ppriv_ges_parse_yy $^
+lex.priv_ges_parse_yy.c ges-parse-lex.h: parse.l
+	$(AM_V_GEN)$(FLEX_PATH) --header-file=ges-parse-lex.h -Ppriv_ges_parse_yy $^

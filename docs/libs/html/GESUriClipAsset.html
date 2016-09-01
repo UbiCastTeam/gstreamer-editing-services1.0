@@ -2,9 +2,9 @@
 <html>
 <head>
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-<title>GESUriClipAsset: GStreamer Editing Services 1.9.1 Reference Manual</title>
+<title>GESUriClipAsset: GStreamer Editing Services 1.9.2 Reference Manual</title>
 <meta name="generator" content="DocBook XSL Stylesheets V1.79.1">
-<link rel="home" href="index.html" title="GStreamer Editing Services 1.9.1 Reference Manual">
+<link rel="home" href="index.html" title="GStreamer Editing Services 1.9.2 Reference Manual">
 <link rel="up" href="ch08.html" title="Assets">
 <link rel="prev" href="GESTrackElementAsset.html" title="GESTrackElementAsset">
 <link rel="next" href="GESUriSourceAsset.html" title="GESUriSourceAsset">
@@ -29,7 +29,7 @@
 <div class="refnamediv"><table width="100%"><tr>
 <td valign="top">
 <h2><span class="refentrytitle"><a name="GESUriClipAsset.top_of_page"></a>GESUriClipAsset</span></h2>
-<p>GESUriClipAsset</p>
+<p>GESUriClipAsset — A GESAsset subclass specialized in GESUriClip extraction</p>
 </td>
 <td class="gallery_image" valign="top" align="right"></td>
 </tr></table></div>
@@ -141,6 +141,10 @@ GESUriClipAsset implements
 </div>
 <div class="refsect1">
 <a name="GESUriClipAsset.description"></a><h2>Description</h2>
+<p>The <a class="link" href="GESUriClipAsset.html" title="GESUriClipAsset"><span class="type">GESUriClipAsset</span></a> is a special <a class="link" href="GESAsset.html" title="GESAsset"><span class="type">GESAsset</span></a> that lets you handle
+the media file to use inside the GStreamer Editing Services. It has APIs that
+let you get information about the medias. Also, the tags found in the media file are
+set as Metadatas of the Asser.</p>
 </div>
 <div class="refsect1">
 <a name="GESUriClipAsset.functions_details"></a><h2>Functions</h2>
@@ -154,18 +158,84 @@ ges_uri_clip_asset_get_type (<em class="parameter"><code><span class="type">void
 <a name="ges-uri-clip-asset-get-duration"></a><h3>ges_uri_clip_asset_get_duration ()</h3>
 <pre class="programlisting"><a href="/usr/share/gtk-doc/html/gstreamer-1.0GstClock.html#GstClockTime"><span class="returnvalue">GstClockTime</span></a>
 ges_uri_clip_asset_get_duration (<em class="parameter"><code><a class="link" href="GESUriClipAsset.html" title="GESUriClipAsset"><span class="type">GESUriClipAsset</span></a> *self</code></em>);</pre>
+<p>Gets duration of the file represented by <em class="parameter"><code>self</code></em>
+</p>
+<div class="refsect3">
+<a name="ges-uri-clip-asset-get-duration.parameters"></a><h4>Parameters</h4>
+<div class="informaltable"><table class="informaltable" width="100%" border="0">
+<colgroup>
+<col width="150px" class="parameters_name">
+<col class="parameters_description">
+<col width="200px" class="parameters_annotations">
+</colgroup>
+<tbody><tr>
+<td class="parameter_name"><p>self</p></td>
+<td class="parameter_description"><p>a <a class="link" href="GESUriClipAsset.html" title="GESUriClipAsset"><span class="type">GESUriClipAsset</span></a></p></td>
+<td class="parameter_annotations"> </td>
+</tr></tbody>
+</table></div>
+</div>
+<div class="refsect3">
+<a name="ges-uri-clip-asset-get-duration.returns"></a><h4>Returns</h4>
+<p> The duration of <em class="parameter"><code>self</code></em>
+</p>
+</div>
 </div>
 <hr>
 <div class="refsect2">
 <a name="ges-uri-clip-asset-is-image"></a><h3>ges_uri_clip_asset_is_image ()</h3>
 <pre class="programlisting"><a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gboolean"><span class="returnvalue">gboolean</span></a>
 ges_uri_clip_asset_is_image (<em class="parameter"><code><a class="link" href="GESUriClipAsset.html" title="GESUriClipAsset"><span class="type">GESUriClipAsset</span></a> *self</code></em>);</pre>
+<p>Gets Whether the file represented by <em class="parameter"><code>self</code></em>
+ is an image or not</p>
+<div class="refsect3">
+<a name="ges-uri-clip-asset-is-image.parameters"></a><h4>Parameters</h4>
+<div class="informaltable"><table class="informaltable" width="100%" border="0">
+<colgroup>
+<col width="150px" class="parameters_name">
+<col class="parameters_description">
+<col width="200px" class="parameters_annotations">
+</colgroup>
+<tbody><tr>
+<td class="parameter_name"><p>self</p></td>
+<td class="parameter_description"><p>a <span class="type">indent</span>: Standard input:311: Error:Unexpected end of file
+GESUriClipAsset</p></td>
+<td class="parameter_annotations"> </td>
+</tr></tbody>
+</table></div>
+</div>
+<div class="refsect3">
+<a name="ges-uri-clip-asset-is-image.returns"></a><h4>Returns</h4>
+<p> Whether the file represented by <em class="parameter"><code>self</code></em>
+is an image or not</p>
+</div>
 </div>
 <hr>
 <div class="refsect2">
 <a name="ges-uri-clip-asset-get-info"></a><h3>ges_uri_clip_asset_get_info ()</h3>
 <pre class="programlisting"><a href="/usr/share/gtk-doc/html/gst-plugins-base-libs-1.0gst-plugins-base-libs-gstdiscoverer.html#GstDiscovererInfo-struct"><span class="returnvalue">GstDiscovererInfo</span></a> *
 ges_uri_clip_asset_get_info (<em class="parameter"><code>const <a class="link" href="GESUriClipAsset.html" title="GESUriClipAsset"><span class="type">GESUriClipAsset</span></a> *self</code></em>);</pre>
+<p>Gets <a href="/usr/share/gtk-doc/html/gst-plugins-base-libs-1.0gst-plugins-base-libs-gstdiscoverer.html#GstDiscovererInfo-struct"><span class="type">GstDiscovererInfo</span></a> about the file</p>
+<div class="refsect3">
+<a name="ges-uri-clip-asset-get-info.parameters"></a><h4>Parameters</h4>
+<div class="informaltable"><table class="informaltable" width="100%" border="0">
+<colgroup>
+<col width="150px" class="parameters_name">
+<col class="parameters_description">
+<col width="200px" class="parameters_annotations">
+</colgroup>
+<tbody><tr>
+<td class="parameter_name"><p>self</p></td>
+<td class="parameter_description"><p>Target asset</p></td>
+<td class="parameter_annotations"> </td>
+</tr></tbody>
+</table></div>
+</div>
+<div class="refsect3">
+<a name="ges-uri-clip-asset-get-info.returns"></a><h4>Returns</h4>
+<p> <a href="/usr/share/gtk-doc/html/gst-plugins-base-libs-1.0gst-plugins-base-libs-gstdiscoverer.html#GstDiscovererInfo-struct"><span class="type">GstDiscovererInfo</span></a> of specified asset. </p>
+<p><span class="annotation">[<acronym title="Don't free data after the code is done."><span class="acronym">transfer none</span></acronym>]</span></p>
+</div>
 </div>
 <hr>
 <div class="refsect2">
@@ -175,6 +245,98 @@ ges_uri_clip_asset_new (<em class="parameter"><code>const <a href="/usr/share/gt
                         <em class="parameter"><code><a href="/usr/share/gtk-doc/html/gioGCancellable.html#GCancellable-struct"><span class="type">GCancellable</span></a> *cancellable</code></em>,
                         <em class="parameter"><code><a href="/usr/share/gtk-doc/html/gioGAsyncResult.html#GAsyncReadyCallback"><span class="type">GAsyncReadyCallback</span></a> callback</code></em>,
                         <em class="parameter"><code><a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gpointer"><span class="type">gpointer</span></a> user_data</code></em>);</pre>
+<p>Creates a <a class="link" href="GESUriClipAsset.html" title="GESUriClipAsset"><span class="type">GESUriClipAsset</span></a> for <em class="parameter"><code>uri</code></em>
+</p>
+<p>Example of request of a GESUriClipAsset:</p>
+<div class="informalexample">
+  <table class="listing_frame" border="0" cellpadding="0" cellspacing="0">
+    <tbody>
+      <tr>
+        <td class="listing_lines" align="right"><pre>1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23</pre></td>
+        <td class="listing_code"><pre class="programlisting"><span class="gtkdoc slc">// The request callback</span>
+<span class="gtkdoc kwb">static void</span>
+<span class="function">filesource_asset_loaded_cb</span> <span class="gtkdoc opt">(</span>GESAsset <span class="gtkdoc opt">*</span> source<span class="gtkdoc opt">,</span> GAsyncResult <span class="gtkdoc opt">*</span> res<span class="gtkdoc opt">,</span> gpointer user_data<span class="gtkdoc opt">)</span>
+<span class="gtkdoc opt">{</span>
+  GError <span class="gtkdoc opt">*</span>error <span class="gtkdoc opt">=</span> NULL<span class="gtkdoc opt">;</span>
+  GESUriClipAsset <span class="gtkdoc opt">*</span>filesource_asset<span class="gtkdoc opt">;</span>
+
+  filesource_asset <span class="gtkdoc opt">=</span> <span class="function">GES_URI_CLIP_ASSET</span> <span class="gtkdoc opt">(</span><span class="function"><a href="GESAsset.html#ges-asset-request-finish">ges_asset_request_finish</a></span> <span class="gtkdoc opt">(</span>res<span class="gtkdoc opt">, &amp;</span>error<span class="gtkdoc opt">));</span>
+  <span class="keyword">if</span> <span class="gtkdoc opt">(</span>filesource_asset<span class="gtkdoc opt">) {</span>
+   <span class="function"><a href="/usr/share/gtk-doc/html/glibglib-Warnings-and-Assertions.html#g-print">g_print</a></span> <span class="gtkdoc opt">(</span><span class="string">&quot;The file: %s is usable as a FileSource, it is%s an image and lasts %&quot;</span> GST_TIME_FORMAT<span class="gtkdoc opt">,</span>
+       <span class="function"><a href="GESAsset.html#ges-asset-get-id">ges_asset_get_id</a></span> <span class="gtkdoc opt">(</span><span class="function">GES_ASSET</span> <span class="gtkdoc opt">(</span>filesource_asset<span class="gtkdoc opt">))</span>
+       <span class="function"><a href="GESUriClipAsset.html#ges-uri-clip-asset-is-image">ges_uri_clip_asset_is_image</a></span> <span class="gtkdoc opt">(</span>filesource_asset<span class="gtkdoc opt">)</span> ? <span class="string">&quot;&quot;</span> <span class="gtkdoc opt">:</span> <span class="string">&quot; not&quot;</span><span class="gtkdoc opt">,</span>
+       <span class="function"><a href="/usr/share/gtk-doc/html/gstreamer-1.0gstreamer-GstInfo.html#GST-TIME-ARGS:CAPS">GST_TIME_ARGS</a></span> <span class="gtkdoc opt">(</span><span class="function"><a href="GESUriClipAsset.html#ges-uri-clip-asset-get-duration">ges_uri_clip_asset_get_duration</a></span> <span class="gtkdoc opt">(</span>filesource_asset<span class="gtkdoc opt">));</span>
+  <span class="gtkdoc opt">}</span> <span class="keyword">else</span> <span class="gtkdoc opt">{</span>
+   <span class="function"><a href="/usr/share/gtk-doc/html/glibglib-Warnings-and-Assertions.html#g-print">g_print</a></span> <span class="gtkdoc opt">(</span><span class="string">&quot;The file: %s is *not* usable as a FileSource because: %s&quot;</span><span class="gtkdoc opt">,</span>
+       <span class="function"><a href="GESAsset.html#ges-asset-get-id">ges_asset_get_id</a></span> <span class="gtkdoc opt">(</span>source<span class="gtkdoc opt">),</span> error<span class="gtkdoc opt">-&gt;</span>message<span class="gtkdoc opt">);</span>
+  <span class="gtkdoc opt">}</span>
+
+  <span class="function"><a href="/usr/share/gtk-doc/html/gstreamer-1.0GstObject.html#gst-object-unref">gst_object_unref</a></span> <span class="gtkdoc opt">(</span>mfs<span class="gtkdoc opt">);</span>
+<span class="gtkdoc opt">}</span>
+
+<span class="gtkdoc slc">// The request:</span>
+<span class="function"><a href="GESUriClipAsset.html#ges-uri-clip-asset-new">ges_uri_clip_asset_new</a></span> <span class="gtkdoc opt">(</span>uri<span class="gtkdoc opt">, (</span>GAsyncReadyCallback<span class="gtkdoc opt">)</span> filesource_asset_loaded_cb<span class="gtkdoc opt">,</span> user_data<span class="gtkdoc opt">);</span></pre></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<p></p>
+<div class="refsect3">
+<a name="ges-uri-clip-asset-new.parameters"></a><h4>Parameters</h4>
+<div class="informaltable"><table class="informaltable" width="100%" border="0">
+<colgroup>
+<col width="150px" class="parameters_name">
+<col class="parameters_description">
+<col width="200px" class="parameters_annotations">
+</colgroup>
+<tbody>
+<tr>
+<td class="parameter_name"><p>uri</p></td>
+<td class="parameter_description"><p>The URI of the file for which to create a <a class="link" href="GESUriClipAsset.html" title="GESUriClipAsset"><span class="type">GESUriClipAsset</span></a></p></td>
+<td class="parameter_annotations"> </td>
+</tr>
+<tr>
+<td class="parameter_name"><p>cancellable</p></td>
+<td class="parameter_description"><p>optional <a href="/usr/share/gtk-doc/html/gioGCancellable.html#GCancellable-struct"><code class="literal">GCancellable</code></a> object, <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#NULL:CAPS"><code class="literal">NULL</code></a> to ignore.</p></td>
+<td class="parameter_annotations"> </td>
+</tr>
+<tr>
+<td class="parameter_name"><p>callback</p></td>
+<td class="parameter_description"><p> a <a href="/usr/share/gtk-doc/html/gioGAsyncResult.html#GAsyncReadyCallback"><span class="type">GAsyncReadyCallback</span></a> to call when the initialization is finished. </p></td>
+<td class="parameter_annotations"><span class="annotation">[<acronym title="The callback is valid until first called."><span class="acronym">scope async</span></acronym>]</span></td>
+</tr>
+<tr>
+<td class="parameter_name"><p>user_data</p></td>
+<td class="parameter_description"><p>The user data to pass when <em class="parameter"><code>callback</code></em>
+is called</p></td>
+<td class="parameter_annotations"> </td>
+</tr>
+</tbody>
+</table></div>
+</div>
 </div>
 <hr>
 <div class="refsect2">
@@ -182,12 +344,67 @@ ges_uri_clip_asset_new (<em class="parameter"><code>const <a href="/usr/share/gt
 <pre class="programlisting"><a class="link" href="GESUriClipAsset.html" title="GESUriClipAsset"><span class="returnvalue">GESUriClipAsset</span></a> *
 ges_uri_clip_asset_request_sync (<em class="parameter"><code>const <a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gchar"><span class="type">gchar</span></a> *uri</code></em>,
                                  <em class="parameter"><code><a href="/usr/share/gtk-doc/html/glibglib-Error-Reporting.html#GError"><span class="type">GError</span></a> **error</code></em>);</pre>
+<p>Creates a <a class="link" href="GESUriClipAsset.html" title="GESUriClipAsset"><span class="type">GESUriClipAsset</span></a> for <em class="parameter"><code>uri</code></em>
+ syncronously. You should avoid
+to use it in application, and rather create <a class="link" href="GESUriClipAsset.html" title="GESUriClipAsset"><span class="type">GESUriClipAsset</span></a> asynchronously</p>
+<div class="refsect3">
+<a name="ges-uri-clip-asset-request-sync.parameters"></a><h4>Parameters</h4>
+<div class="informaltable"><table class="informaltable" width="100%" border="0">
+<colgroup>
+<col width="150px" class="parameters_name">
+<col class="parameters_description">
+<col width="200px" class="parameters_annotations">
+</colgroup>
+<tbody>
+<tr>
+<td class="parameter_name"><p>uri</p></td>
+<td class="parameter_description"><p>The URI of the file for which to create a <a class="link" href="GESUriClipAsset.html" title="GESUriClipAsset"><span class="type">GESUriClipAsset</span></a>.
+You can also use multi file uris for <a class="link" href="GESMultiFileSource.html" title="GESMultiFileSource"><span class="type">GESMultiFileSource</span></a>.</p></td>
+<td class="parameter_annotations"> </td>
+</tr>
+<tr>
+<td class="parameter_name"><p>error</p></td>
+<td class="parameter_description"><p> An error to be set in case something wrong happens or <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#NULL:CAPS"><code class="literal">NULL</code></a>. </p></td>
+<td class="parameter_annotations"><span class="annotation">[<acronym title="NULL is OK, both for passing and for returning."><span class="acronym">allow-none</span></acronym>]</span></td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<div class="refsect3">
+<a name="ges-uri-clip-asset-request-sync.returns"></a><h4>Returns</h4>
+<p> A reference to the requested asset or
+<a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#NULL:CAPS"><code class="literal">NULL</code></a> if an error happened. </p>
+<p><span class="annotation">[<acronym title="Don't free data after the code is done."><span class="acronym">transfer none</span></acronym>][<acronym title="NULL may be passed as the value in, out, in-out; or as a return value."><span class="acronym">nullable</span></acronym>]</span></p>
+</div>
 </div>
 <hr>
 <div class="refsect2">
 <a name="ges-uri-clip-asset-get-stream-assets"></a><h3>ges_uri_clip_asset_get_stream_assets ()</h3>
 <pre class="programlisting">const <a href="/usr/share/gtk-doc/html/glibglib-Doubly-Linked-Lists.html#GList"><span class="returnvalue">GList</span></a> *
 ges_uri_clip_asset_get_stream_assets (<em class="parameter"><code><a class="link" href="GESUriClipAsset.html" title="GESUriClipAsset"><span class="type">GESUriClipAsset</span></a> *self</code></em>);</pre>
+<p>Get the GESUriSourceAsset <em class="parameter"><code>self</code></em>
+ containes</p>
+<div class="refsect3">
+<a name="ges-uri-clip-asset-get-stream-assets.parameters"></a><h4>Parameters</h4>
+<div class="informaltable"><table class="informaltable" width="100%" border="0">
+<colgroup>
+<col width="150px" class="parameters_name">
+<col class="parameters_description">
+<col width="200px" class="parameters_annotations">
+</colgroup>
+<tbody><tr>
+<td class="parameter_name"><p>self</p></td>
+<td class="parameter_description"><p>A <a class="link" href="GESUriClipAsset.html" title="GESUriClipAsset"><span class="type">GESUriClipAsset</span></a></p></td>
+<td class="parameter_annotations"> </td>
+</tr></tbody>
+</table></div>
+</div>
+<div class="refsect3">
+<a name="ges-uri-clip-asset-get-stream-assets.returns"></a><h4>Returns</h4>
+<p> a
+<a href="/usr/share/gtk-doc/html/glibglib-Doubly-Linked-Lists.html#GList"><span class="type">GList</span></a> of <a class="link" href="GESUriSourceAsset.html" title="GESUriSourceAsset"><span class="type">GESUriSourceAsset</span></a>. </p>
+<p><span class="annotation">[<acronym title="Don't free data after the code is done."><span class="acronym">transfer none</span></acronym>][<acronym title="Generics and defining elements of containers and arrays."><span class="acronym">element-type</span></acronym> GESUriSourceAsset]</span></p>
+</div>
 </div>
 <hr>
 <div class="refsect2">
@@ -195,6 +412,29 @@ ges_uri_clip_asset_get_stream_assets (<em class="parameter"><code><a class="link
 <pre class="programlisting"><span class="returnvalue">void</span>
 ges_uri_clip_asset_class_set_timeout (<em class="parameter"><code><span class="type">GESUriClipAssetClass</span> *klass</code></em>,
                                       <em class="parameter"><code><a href="/usr/share/gtk-doc/html/gstreamer-1.0GstClock.html#GstClockTime"><span class="type">GstClockTime</span></a> timeout</code></em>);</pre>
+<p>Sets the timeout of <a class="link" href="GESUriClipAsset.html" title="GESUriClipAsset"><span class="type">GESUriClipAsset</span></a> loading</p>
+<div class="refsect3">
+<a name="ges-uri-clip-asset-class-set-timeout.parameters"></a><h4>Parameters</h4>
+<div class="informaltable"><table class="informaltable" width="100%" border="0">
+<colgroup>
+<col width="150px" class="parameters_name">
+<col class="parameters_description">
+<col width="200px" class="parameters_annotations">
+</colgroup>
+<tbody>
+<tr>
+<td class="parameter_name"><p>klass</p></td>
+<td class="parameter_description"><p>The <span class="type">GESUriClipAssetClass</span> on which to set the discoverer timeout</p></td>
+<td class="parameter_annotations"> </td>
+</tr>
+<tr>
+<td class="parameter_name"><p>timeout</p></td>
+<td class="parameter_description"><p>The timeout to set</p></td>
+<td class="parameter_annotations"> </td>
+</tr>
+</tbody>
+</table></div>
+</div>
 </div>
 </div>
 <div class="refsect1">

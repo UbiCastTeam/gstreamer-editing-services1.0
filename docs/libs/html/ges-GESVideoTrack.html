@@ -2,9 +2,9 @@
 <html>
 <head>
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-<title>GESVideoTrack: GStreamer Editing Services 1.9.1 Reference Manual</title>
+<title>GESVideoTrack: GStreamer Editing Services 1.9.2 Reference Manual</title>
 <meta name="generator" content="DocBook XSL Stylesheets V1.79.1">
-<link rel="home" href="index.html" title="GStreamer Editing Services 1.9.1 Reference Manual">
+<link rel="home" href="index.html" title="GStreamer Editing Services 1.9.2 Reference Manual">
 <link rel="up" href="ch09.html" title="Tracks">
 <link rel="prev" href="ch09.html" title="Tracks">
 <link rel="next" href="ges-GESAudioTrack.html" title="GESAudioTrack">
@@ -27,7 +27,7 @@
 <div class="refnamediv"><table width="100%"><tr>
 <td valign="top">
 <h2><span class="refentrytitle"><a name="ges-GESVideoTrack.top_of_page"></a>GESVideoTrack</span></h2>
-<p>GESVideoTrack</p>
+<p>GESVideoTrack — A standard GESTrack for raw video</p>
 </td>
 <td class="gallery_image" valign="top" align="right"></td>
 </tr></table></div>
@@ -75,6 +75,13 @@
 <a name="ges-video-track-new"></a><h3>ges_video_track_new ()</h3>
 <pre class="programlisting"><a class="link" href="ges-GESVideoTrack.html#GESVideoTrack" title="GESVideoTrack"><span class="returnvalue">GESVideoTrack</span></a> *
 ges_video_track_new (<em class="parameter"><code><span class="type">void</span></code></em>);</pre>
+<p>Creates a new <a class="link" href="ges-GESVideoTrack.html#GESVideoTrack" title="GESVideoTrack"><span class="type">GESVideoTrack</span></a> of type <a class="link" href="ges-GES-Enums.html#GES-TRACK-TYPE-VIDEO:CAPS"><span class="type">GES_TRACK_TYPE_VIDEO</span></a> and with generic
+raw video caps ("video/x-raw");</p>
+<div class="refsect3">
+<a name="ges-video-track-new.returns"></a><h4>Returns</h4>
+<p> A new <a class="link" href="GESTrack.html" title="GESTrack"><span class="type">GESTrack</span></a>. </p>
+<p><span class="annotation">[<acronym title="Alias for transfer none, used for objects with floating refs."><span class="acronym">transfer floating</span></acronym>]</span></p>
+</div>
 </div>
 </div>
 <div class="refsect1">

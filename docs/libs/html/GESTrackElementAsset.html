@@ -2,9 +2,9 @@
 <html>
 <head>
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-<title>GESTrackElementAsset: GStreamer Editing Services 1.9.1 Reference Manual</title>
+<title>GESTrackElementAsset: GStreamer Editing Services 1.9.2 Reference Manual</title>
 <meta name="generator" content="DocBook XSL Stylesheets V1.79.1">
-<link rel="home" href="index.html" title="GStreamer Editing Services 1.9.1 Reference Manual">
+<link rel="home" href="index.html" title="GStreamer Editing Services 1.9.2 Reference Manual">
 <link rel="up" href="ch08.html" title="Assets">
 <link rel="prev" href="GESClipAsset.html" title="GESClipAsset">
 <link rel="next" href="GESUriClipAsset.html" title="GESUriClipAsset">
@@ -29,7 +29,7 @@
 <div class="refnamediv"><table width="100%"><tr>
 <td valign="top">
 <h2><span class="refentrytitle"><a name="GESTrackElementAsset.top_of_page"></a>GESTrackElementAsset</span></h2>
-<p>GESTrackElementAsset</p>
+<p>GESTrackElementAsset — A GESAsset subclass specialized in GESTrackElement extraction</p>
 </td>
 <td class="gallery_image" valign="top" align="right"></td>
 </tr></table></div>
@@ -123,6 +123,28 @@ ges_track_element_asset_get_type (<em class="parameter"><code><span class="type"
 <pre class="programlisting">const <a class="link" href="ges-GES-Enums.html#GESTrackType" title="enum GESTrackType"><span class="returnvalue">GESTrackType</span></a>
 ges_track_element_asset_get_track_type
                                (<em class="parameter"><code><a class="link" href="GESTrackElementAsset.html" title="GESTrackElementAsset"><span class="type">GESTrackElementAsset</span></a> *asset</code></em>);</pre>
+<p>Get the GESAssetTrackType the <a class="link" href="GESTrackElement.html" title="GESTrackElement"><span class="type">GESTrackElement</span></a> extracted from <em class="parameter"><code>self</code></em>
+
+should get into</p>
+<div class="refsect3">
+<a name="ges-track-element-asset-get-track-type.parameters"></a><h4>Parameters</h4>
+<div class="informaltable"><table class="informaltable" width="100%" border="0">
+<colgroup>
+<col width="150px" class="parameters_name">
+<col class="parameters_description">
+<col width="200px" class="parameters_annotations">
+</colgroup>
+<tbody><tr>
+<td class="parameter_name"><p>asset</p></td>
+<td class="parameter_description"><p>A <span class="type">GESAssetObject</span></p></td>
+<td class="parameter_annotations"> </td>
+</tr></tbody>
+</table></div>
+</div>
+<div class="refsect3">
+<a name="ges-track-element-asset-get-track-type.returns"></a><h4>Returns</h4>
+<p> a <a class="link" href="ges-GES-Enums.html#GESTrackType" title="enum GESTrackType"><span class="type">GESTrackType</span></a></p>
+</div>
 </div>
 <hr>
 <div class="refsect2">
@@ -131,6 +153,31 @@ ges_track_element_asset_get_track_type
 ges_track_element_asset_set_track_type
                                (<em class="parameter"><code><a class="link" href="GESTrackElementAsset.html" title="GESTrackElementAsset"><span class="type">GESTrackElementAsset</span></a> *asset</code></em>,
                                 <em class="parameter"><code><a class="link" href="ges-GES-Enums.html#GESTrackType" title="enum GESTrackType"><span class="type">GESTrackType</span></a> type</code></em>);</pre>
+<p>Set the <span class="type">GESAssetTrackType</span> the <a class="link" href="GESTrackElement.html" title="GESTrackElement"><span class="type">GESTrackElement</span></a> extracted from <em class="parameter"><code>self</code></em>
+
+should get into</p>
+<div class="refsect3">
+<a name="ges-track-element-asset-set-track-type.parameters"></a><h4>Parameters</h4>
+<div class="informaltable"><table class="informaltable" width="100%" border="0">
+<colgroup>
+<col width="150px" class="parameters_name">
+<col class="parameters_description">
+<col width="200px" class="parameters_annotations">
+</colgroup>
+<tbody>
+<tr>
+<td class="parameter_name"><p>asset</p></td>
+<td class="parameter_description"><p>A <span class="type">GESAssetObject</span></p></td>
+<td class="parameter_annotations"> </td>
+</tr>
+<tr>
+<td class="parameter_name"><p>type</p></td>
+<td class="parameter_description"><p>A <a class="link" href="ges-GES-Enums.html#GESTrackType" title="enum GESTrackType"><span class="type">GESTrackType</span></a></p></td>
+<td class="parameter_annotations"> </td>
+</tr>
+</tbody>
+</table></div>
+</div>
 </div>
 <hr>
 <div class="refsect2">
@@ -141,6 +188,49 @@ ges_track_element_add_children_props (<em class="parameter"><code><a class="link
                                       <em class="parameter"><code>const <a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gchar"><span class="type">gchar</span></a> **wanted_categories</code></em>,
                                       <em class="parameter"><code>const <a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gchar"><span class="type">gchar</span></a> **blacklist</code></em>,
                                       <em class="parameter"><code>const <a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gchar"><span class="type">gchar</span></a> **whitelist</code></em>);</pre>
+<p>Looks for the properties defines with the various parametters and add
+them to the hashtable of children properties.</p>
+<p>To be used by subclasses only</p>
+<div class="refsect3">
+<a name="ges-track-element-add-children-props.parameters"></a><h4>Parameters</h4>
+<div class="informaltable"><table class="informaltable" width="100%" border="0">
+<colgroup>
+<col width="150px" class="parameters_name">
+<col class="parameters_description">
+<col width="200px" class="parameters_annotations">
+</colgroup>
+<tbody>
+<tr>
+<td class="parameter_name"><p>self</p></td>
+<td class="parameter_description"><p>The <a class="link" href="GESTrackElement.html" title="GESTrackElement"><span class="type">GESTrackElement</span></a> to set chidlren props on</p></td>
+<td class="parameter_annotations"> </td>
+</tr>
+<tr>
+<td class="parameter_name"><p>element</p></td>
+<td class="parameter_description"><p>The GstElement to retrieve properties from</p></td>
+<td class="parameter_annotations"> </td>
+</tr>
+<tr>
+<td class="parameter_name"><p>wanted_categories</p></td>
+<td class="parameter_description"><p>An array of categories of GstElement to
+take into account (as defined in the factory meta "klass" field). </p></td>
+<td class="parameter_annotations"><span class="annotation">[<acronym title="Parameter points to an array of items."><span class="acronym">array</span></acronym> zero-terminated=1][<acronym title="Don't free data after the code is done."><span class="acronym">transfer none</span></acronym>][<acronym title="NULL is OK, both for passing and for returning."><span class="acronym">allow-none</span></acronym>]</span></td>
+</tr>
+<tr>
+<td class="parameter_name"><p>blacklist</p></td>
+<td class="parameter_description"><p> A
+blacklist of elements factory names to not take into account. </p></td>
+<td class="parameter_annotations"><span class="annotation">[<acronym title="Parameter points to an array of items."><span class="acronym">array</span></acronym> zero-terminated=1][<acronym title="Don't free data after the code is done."><span class="acronym">transfer none</span></acronym>][<acronym title="NULL is OK, both for passing and for returning."><span class="acronym">allow-none</span></acronym>]</span></td>
+</tr>
+<tr>
+<td class="parameter_name"><p>whitelist</p></td>
+<td class="parameter_description"><p> A list
+of propery names to add as children properties. </p></td>
+<td class="parameter_annotations"><span class="annotation">[<acronym title="Parameter points to an array of items."><span class="acronym">array</span></acronym> zero-terminated=1][<acronym title="Don't free data after the code is done."><span class="acronym">transfer none</span></acronym>][<acronym title="NULL is OK, both for passing and for returning."><span class="acronym">allow-none</span></acronym>]</span></td>
+</tr>
+</tbody>
+</table></div>
+</div>
 </div>
 </div>
 <div class="refsect1">
