@@ -801,6 +801,7 @@ AM_TESTS_ENVIRONMENT = CK_DEFAULT_TIMEOUT=20 $(REGISTRY_ENVIRONMENT) \
 
 # inspect every plugin feature
 GST_INSPECT = $(GST_TOOLS_DIR)/gst-inspect-$(GST_API_VERSION)
+TEST_FILES_DIRECTORY = $(top_srcdir)/tests/check/ges
 REGISTRY_ENVIRONMENT = \
 	GST_REGISTRY_1_0=$(CHECK_REGISTRY)
 
@@ -808,6 +809,7 @@ REGISTRY_ENVIRONMENT = \
 # the core dumps of some machines have PIDs appended
 CLEANFILES = core.* test-registry.* *.gcno *.gcda
 common_cflags = -I$(top_srcdir) $(GST_PLUGINS_BASE_CFLAGS) $(GST_OBJ_CFLAGS) \
+	-DGES_TEST_FILES_PATH="\"$(TEST_FILES_DIRECTORY)\"" \
 	$(GST_CHECK_CFLAGS) $(GST_OPTION_CFLAGS) $(GST_CFLAGS)
 
 common_ldadd = $(top_builddir)/ges/libges-@GST_API_VERSION@.la \
