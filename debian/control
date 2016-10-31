@@ -27,6 +27,7 @@ Homepage: http://gstreamer.freedesktop.org
 
 Package: libges-1.0-doc
 Architecture: all
+Multi-Arch: foreign
 Section: doc
 Depends: ${misc:Depends},
          libglib2.0-doc,
