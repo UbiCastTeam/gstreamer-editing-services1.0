@@ -52,6 +52,7 @@ libges-1.0.so.0 libges-1.0-0 #MINVER#
  ges_clip_set_top_effect_index@Base 1.4.0
  ges_clip_set_top_effect_priority@Base 1.2.0
  ges_clip_split@Base 1.2.0
+ ges_command_line_formatter_get_help@Base 1.9.90
  ges_command_line_formatter_get_type@Base 1.6.0
  ges_container_add@Base 1.2.0
  ges_container_edit@Base 1.2.0
@@ -272,10 +273,10 @@ libges-1.0.so.0 libges-1.0-0 #MINVER#
  ges_timeline_element_set_start@Base 1.2.0
  ges_timeline_element_set_timeline@Base 1.2.0
  ges_timeline_element_trim@Base 1.2.0
- ges_timeline_emit_group_removed@Base 1.8.0
  ges_timeline_get_auto_transition@Base 1.2.0
  ges_timeline_get_duration@Base 1.2.0
  ges_timeline_get_element@Base 1.4.0
+ ges_timeline_get_groups@Base 1.9.90
  ges_timeline_get_layer@Base 1.6.0
  ges_timeline_get_layers@Base 1.2.0
  ges_timeline_get_pad_for_track@Base 1.6.0
