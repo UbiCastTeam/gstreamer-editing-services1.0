@@ -71,18 +71,18 @@ GST_DEBUG_CATEGORY_STATIC (ges_timeline_debug);
 /* lock to protect dynamic callbacks, like pad-added */
 #define DYN_LOCK(timeline) (&GES_TIMELINE (timeline)->priv->dyn_mutex)
 #define LOCK_DYN(timeline) G_STMT_START {                       \
-    GST_INFO_OBJECT (timeline, "Getting dynamic lock from %p", \
+    GST_LOG_OBJECT (timeline, "Getting dynamic lock from %p", \
         g_thread_self());                                       \
     g_rec_mutex_lock (DYN_LOCK (timeline));                     \
-    GST_INFO_OBJECT (timeline, "Got Dynamic lock from %p",     \
+    GST_LOG_OBJECT (timeline, "Got Dynamic lock from %p",     \
         g_thread_self());         \
   } G_STMT_END
 
 #define UNLOCK_DYN(timeline) G_STMT_START {                         \
-    GST_INFO_OBJECT (timeline, "Unlocking dynamic lock from %p", \
+    GST_LOG_OBJECT (timeline, "Unlocking dynamic lock from %p", \
         g_thread_self());                                         \
     g_rec_mutex_unlock (DYN_LOCK (timeline));                     \
-    GST_INFO_OBJECT (timeline, "Unlocked Dynamic lock from %p",  \
+    GST_LOG_OBJECT (timeline, "Unlocked Dynamic lock from %p",  \
         g_thread_self());         \
   } G_STMT_END
 
@@ -144,6 +144,9 @@ struct _MoveContext
   GESTrackElement *last_snaped1;
   GESTrackElement *last_snaped2;
   GstClockTime *last_snap_ts;
+
+  /* Moving elements of the context between layers */
+  gboolean moving_to_layer;
 };
 
 struct _GESTimelinePrivate
@@ -547,7 +550,7 @@ ges_timeline_class_init (GESTimelineClass * klass)
    * @timeline: the #GESTimeline
    * @layer: the #GESLayer that was added to the timeline
    *
-   * Will be emitted after the layer was added to the timeline.
+   * Will be emitted after a new layer is added to the timeline.
    */
   ges_timeline_signals[LAYER_ADDED] =
       g_signal_new ("layer-added", G_TYPE_FROM_CLASS (klass),
@@ -571,7 +574,7 @@ ges_timeline_class_init (GESTimelineClass * klass)
    * @timeline: the #GESTimeline
    * @group: the #GESGroup
    *
-   * Will be emitted after a group has been added to to the timeline.
+   * Will be emitted after a new group is added to to the timeline.
    */
   ges_timeline_signals[GROUP_ADDED] =
       g_signal_new ("group-added", G_TYPE_FROM_CLASS (klass),
@@ -829,6 +832,24 @@ _destroy_auto_transition_cb (GESAutoTransition * auto_transition,
   GESTimelinePrivate *priv = timeline->priv;
   GESClip *transition = auto_transition->transition_clip;
   GESLayer *layer = ges_clip_get_layer (transition);
+
+  if (timeline->priv->movecontext.moving_to_layer) {
+    GESLayer *nlayer, *transition_layer =
+        ges_clip_get_layer (auto_transition->transition_clip),
+        *prev_clip_layer =
+        ges_clip_get_layer (auto_transition->previous_clip), *next_clip_layer =
+        ges_clip_get_layer (auto_transition->next_clip);
+
+    nlayer =
+        next_clip_layer == transition_layer ? prev_clip_layer : next_clip_layer;
+
+    ges_clip_move_to_layer (auto_transition->transition_clip, nlayer);
+
+    g_object_unref (transition_layer);
+    g_object_unref (prev_clip_layer);
+    g_object_unref (next_clip_layer);
+    return;
+  }
 
   ges_layer_remove_clip (layer, transition);
   g_signal_handlers_disconnect_by_func (auto_transition,
@@ -1381,7 +1402,7 @@ ges_move_context_set_objects (GESTimeline * timeline, GESTrackElement * obj,
 {
   TrackObjIters *iters;
   GESTrackElement *tmptrackelement;
-  guint64 start, end, tmpend;
+  guint64 start, tmpend, moving_point = _START (obj);
   GSequenceIter *iter, *trackelement_iter;
 
   MoveContext *mv_ctx = &timeline->priv->movecontext;
@@ -1422,8 +1443,8 @@ ges_move_context_set_objects (GESTimeline * timeline, GESTrackElement * obj,
       break;
 
     case GES_EDGE_END:
+      moving_point = _START (obj) + _DURATION (obj);
     case GES_EDGE_NONE:        /* In this case only works for ripple */
-      end = _START (obj) + _DURATION (obj);
       mv_ctx->max_trim_pos = G_MAXUINT64;
 
       /* Look for folowing objects */
@@ -1432,7 +1453,7 @@ ges_move_context_set_objects (GESTimeline * timeline, GESTrackElement * obj,
           iter = g_sequence_iter_next (iter)) {
         tmptrackelement = GES_TRACK_ELEMENT (g_sequence_get (iter));
 
-        if (_START (tmptrackelement) >= end) {
+        if (_START (tmptrackelement) >= moving_point) {
           tmpend = _START (tmptrackelement) + _DURATION (tmptrackelement);
           mv_ctx->max_trim_pos = MIN (mv_ctx->max_trim_pos, tmpend);
           mv_ctx->moving_trackelements =
@@ -2023,8 +2044,9 @@ ges_timeline_move_object_simple (GESTimeline * timeline,
     guint64 position)
 {
   GstClockTime cpos = GES_TIMELINE_ELEMENT_START (element);
-  guint64 *snap_end, *snap_st, *cur, off1, off2, end;
+  guint64 *snap_end, *snap_st, *cur, position_offset, off1, off2, top_end;
   GESTrackElement *track_element;
+  GESContainer *toplevel;
 
   /* We only work with GESSource-s and we check that we are not already moving
    * element ourself*/
@@ -2034,17 +2056,20 @@ ges_timeline_move_object_simple (GESTimeline * timeline,
 
   timeline->priv->needs_rollback = FALSE;
   track_element = GES_TRACK_ELEMENT (element);
-  end = position + _DURATION (get_toplevel_container (track_element));
+  toplevel = get_toplevel_container (track_element);
+  position_offset = position - _START (track_element);
+
+  top_end = _START (toplevel) + _DURATION (toplevel) + position_offset;
   cur = g_hash_table_lookup (timeline->priv->by_end, track_element);
 
   GST_DEBUG_OBJECT (timeline, "Moving %" GST_PTR_FORMAT "to %"
       GST_TIME_FORMAT " (end %" GST_TIME_FORMAT ")", element,
-      GST_TIME_ARGS (position), GST_TIME_ARGS (end));
+      GST_TIME_ARGS (position), GST_TIME_ARGS (top_end));
 
-  snap_end = ges_timeline_snap_position (timeline, track_element, cur, end,
+  snap_end = ges_timeline_snap_position (timeline, track_element, cur, top_end,
       FALSE);
   if (snap_end)
-    off1 = end > *snap_end ? end - *snap_end : *snap_end - end;
+    off1 = top_end > *snap_end ? top_end - *snap_end : *snap_end - top_end;
   else
     off1 = G_MAXUINT64;
 
@@ -2059,7 +2084,7 @@ ges_timeline_move_object_simple (GESTimeline * timeline,
 
   /* In the case we could snap on both sides, we snap on the end */
   if (snap_end && off1 <= off2) {
-    position = position + *snap_end - end;
+    position = position + *snap_end - top_end;
     ges_timeline_emit_snappig (timeline, track_element, snap_end);
   } else if (snap_st) {
     position = position + *snap_st - position;
@@ -2087,68 +2112,69 @@ gboolean
 timeline_context_to_layer (GESTimeline * timeline, gint offset)
 {
   gboolean ret = TRUE;
+  GHashTableIter iter;
+  GESContainer *key, *value;
+  GESLayer *new_layer;
+  guint prio;
   MoveContext *mv_ctx = &timeline->priv->movecontext;
 
   /* Layer's priority is always positive */
-  if (offset != 0 && (offset > 0 || mv_ctx->min_move_layer >= -offset)) {
-    GHashTableIter iter;
-    GESContainer *key, *value;
-    GESLayer *new_layer;
-    guint prio;
+  if (offset == 0)
+    return ret;
 
-    mv_ctx->ignore_needs_ctx = TRUE;
+  if (offset < 0 && mv_ctx->min_move_layer < -offset)
+    return ret;
 
-    GST_DEBUG ("Moving %d object, offset %d",
-        g_hash_table_size (mv_ctx->toplevel_containers), offset);
+  GST_DEBUG ("Moving %d object, offset %d",
+      g_hash_table_size (mv_ctx->toplevel_containers), offset);
 
-    timeline->priv->needs_rollback = FALSE;
-    g_hash_table_iter_init (&iter, mv_ctx->toplevel_containers);
-    while (g_hash_table_iter_next (&iter, (gpointer *) & key,
-            (gpointer *) & value)) {
+  mv_ctx->ignore_needs_ctx = TRUE;
+  mv_ctx->moving_to_layer = TRUE;
+  timeline->priv->needs_rollback = FALSE;
+  g_hash_table_iter_init (&iter, mv_ctx->toplevel_containers);
+  while (g_hash_table_iter_next (&iter, (gpointer *) & key,
+          (gpointer *) & value)) {
 
-      if (GES_IS_CLIP (value)) {
-        prio = ges_clip_get_layer_priority (GES_CLIP (value));
+    if (GES_IS_CLIP (value)) {
+      prio = ges_clip_get_layer_priority (GES_CLIP (value));
 
-        /* We know that the layer exists as we created it */
-        new_layer =
-            GES_LAYER (g_list_nth_data (timeline->layers, prio + offset));
+      /* We know that the layer exists as we created it */
+      new_layer = GES_LAYER (g_list_nth_data (timeline->layers, prio + offset));
 
-        if (new_layer == NULL) {
-          do {
-            new_layer = ges_timeline_append_layer (timeline);
-          } while (ges_layer_get_priority (new_layer) < prio + offset);
-        }
-
-        ret &= ges_clip_move_to_layer (GES_CLIP (key), new_layer);
-      } else if (GES_IS_GROUP (value)) {
-        guint32 last_prio = _PRIORITY (value) + offset +
-            GES_CONTAINER_HEIGHT (value) - 1;
-
-        new_layer = GES_LAYER (g_list_nth_data (timeline->layers, last_prio));
-
-        if (new_layer == NULL) {
-          do {
-            new_layer = ges_timeline_append_layer (timeline);
-          } while (ges_layer_get_priority (new_layer) < last_prio);
-        }
-
-        _set_priority0 (GES_TIMELINE_ELEMENT (value),
-            _PRIORITY (value) + offset);
+      if (new_layer == NULL) {
+        do {
+          new_layer = ges_timeline_append_layer (timeline);
+        } while (ges_layer_get_priority (new_layer) < prio + offset);
       }
-    }
 
-    /* Readjust min_move_layer */
-    mv_ctx->min_move_layer = mv_ctx->min_move_layer + offset;
+      ret &= ges_clip_move_to_layer (GES_CLIP (key), new_layer);
+    } else if (GES_IS_GROUP (value)) {
+      guint32 last_prio = _PRIORITY (value) + offset +
+          GES_CONTAINER_HEIGHT (value) - 1;
 
-    mv_ctx->ignore_needs_ctx = FALSE;
+      new_layer = GES_LAYER (g_list_nth_data (timeline->layers, last_prio));
 
-    if (timeline->priv->needs_rollback && !timeline->priv->rolling_back) {
-      ret = FALSE;
-      timeline->priv->rolling_back = TRUE;
-      timeline_context_to_layer (timeline, -offset);
-      timeline->priv->rolling_back = FALSE;
+      if (new_layer == NULL) {
+        do {
+          new_layer = ges_timeline_append_layer (timeline);
+        } while (ges_layer_get_priority (new_layer) < last_prio);
+      }
+
+      _set_priority0 (GES_TIMELINE_ELEMENT (value), _PRIORITY (value) + offset);
     }
   }
+
+  /* Readjust min_move_layer */
+  mv_ctx->min_move_layer = mv_ctx->min_move_layer + offset;
+  mv_ctx->ignore_needs_ctx = FALSE;
+
+  if (timeline->priv->needs_rollback && !timeline->priv->rolling_back) {
+    ret = FALSE;
+    timeline->priv->rolling_back = TRUE;
+    timeline_context_to_layer (timeline, -offset);
+    timeline->priv->rolling_back = FALSE;
+  }
+  mv_ctx->moving_to_layer = FALSE;
 
   return ret;
 }
@@ -2163,12 +2189,23 @@ timeline_add_group (GESTimeline * timeline, GESGroup * group)
       gst_object_ref_sink (group));
 
   ges_timeline_element_set_timeline (GES_TIMELINE_ELEMENT (group), timeline);
+}
 
+/**
+ * timeline_emit_group_added:
+ * @timeline: a #GESTimeline
+ * @group: group that was added
+ *
+ * Emit group-added signal.
+ */
+void
+timeline_emit_group_added (GESTimeline * timeline, GESGroup * group)
+{
   g_signal_emit (timeline, ges_timeline_signals[GROUP_ADDED], 0, group);
 }
 
 /**
- * ges_timeline_emit_group_removed:
+ * timeline_emit_group_removed:
  * @timeline: a #GESTimeline
  * @group: group that was removed
  * @array: (element-type GESTimelineElement): children that were removed
@@ -2176,7 +2213,7 @@ timeline_add_group (GESTimeline * timeline, GESGroup * group)
  * Emit group-removed signal.
  */
 void
-ges_timeline_emit_group_removed (GESTimeline * timeline, GESGroup * group,
+timeline_emit_group_removed (GESTimeline * timeline, GESGroup * group,
     GPtrArray * array)
 {
   g_signal_emit (timeline, ges_timeline_signals[GROUP_REMOVED], 0, group,
@@ -2193,12 +2230,6 @@ timeline_remove_group (GESTimeline * timeline, GESGroup * group)
   timeline->priv->movecontext.needs_move_ctx = TRUE;
   ges_timeline_element_set_timeline (GES_TIMELINE_ELEMENT (group), NULL);
   gst_object_unref (group);
-}
-
-GList *
-timeline_get_groups (GESTimeline * timeline)
-{
-  return timeline->priv->groups;
 }
 
 static GPtrArray *
@@ -2896,6 +2927,22 @@ ges_timeline_save_to_uri (GESTimeline * timeline, const gchar * uri,
 }
 
 /**
+ * ges_timeline_get_groups:
+ * @timeline: a #GESTimeline
+ *
+ * Get the list of #GESGroup present in the Timeline.
+ *
+ * Returns: (transfer none) (element-type GESGroup): the list of
+ * #GESGroup that contain clips present in the timeline's layers.
+ * Must not be changed.
+ */
+GList *
+ges_timeline_get_groups (GESTimeline * timeline)
+{
+  return timeline->priv->groups;
+}
+
+/**
  * ges_timeline_append_layer:
  * @timeline: a #GESTimeline
  *
@@ -3345,8 +3392,13 @@ ges_timeline_commit_unlocked (GESTimeline * timeline)
   GST_DEBUG_OBJECT (timeline, "commiting changes");
 
   for (tmp = timeline->layers; tmp; tmp = tmp->next) {
-    _create_transitions_on_layer (timeline, GES_LAYER (tmp->data),
-        NULL, NULL, _find_transition_from_auto_transitions);
+    GESLayer *layer = tmp->data;
+
+    _create_transitions_on_layer (timeline, layer, NULL, NULL,
+        _find_transition_from_auto_transitions);
+
+    /* Ensure clip priorities are correct after an edit */
+    ges_layer_resync_priorities (layer);
   }
 
   timeline->priv->expected_commited =

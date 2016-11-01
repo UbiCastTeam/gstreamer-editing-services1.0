@@ -1,5 +1,6 @@
 include $(top_srcdir)/common/check.mak
 
+TEST_FILES_DIRECTORY = $(top_srcdir)/tests/check/ges
 REGISTRY_ENVIRONMENT = \
 	GST_REGISTRY_1_0=$(CHECK_REGISTRY)
 
@@ -18,6 +19,7 @@ install-pluginLTLIBRARIES:
 CLEANFILES = core.* test-registry.* *.gcno *.gcda
 
 common_cflags=-I$(top_srcdir) $(GST_PLUGINS_BASE_CFLAGS) $(GST_OBJ_CFLAGS) \
+	-DGES_TEST_FILES_PATH="\"$(TEST_FILES_DIRECTORY)\"" \
 	$(GST_CHECK_CFLAGS) $(GST_OPTION_CFLAGS) $(GST_CFLAGS)
 common_ldadd=$(top_builddir)/ges/libges-@GST_API_VERSION@.la \
 	$(GST_PLUGINS_BASE_LIBS) -lgstpbutils-$(GST_API_VERSION) \
@@ -128,9 +130,9 @@ coverage-report:
 check:
 if HAVE_NOSETESTS
 if WITH_PYTHON
-	${NOSETESTS} --verbose $(top_srcdir)/tests/check/python/test_*.py
+	GI_TYPELIB_PATH=$(top_srcdir)/ges/:${GI_TYPELIB_PATH} LD_LIBRARY_PATH=$(top_srcdir)/ges/.libs:${LD_LIBRARY_PATH} ${NOSETESTS} --verbose $(top_srcdir)/tests/check/python/test_*.py
 
 check-python:
-	${NOSETESTS} --verbose $(top_srcdir)/tests/check/python/test_*.py
+	GI_TYPELIB_PATH=$(top_srcdir)/ges/:${GI_TYPELIB_PATH} LD_LIBRARY_PATH=$(top_srcdir)/ges/.libs:${LD_LIBRARY_PATH} ${NOSETESTS} --verbose $(top_srcdir)/tests/check/python/test_*.py
 endif
 endif

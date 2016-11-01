@@ -801,6 +801,7 @@ AM_TESTS_ENVIRONMENT = CK_DEFAULT_TIMEOUT=20 $(REGISTRY_ENVIRONMENT) \
 
 # inspect every plugin feature
 GST_INSPECT = $(GST_TOOLS_DIR)/gst-inspect-$(GST_API_VERSION)
+TEST_FILES_DIRECTORY = $(top_srcdir)/tests/check/ges
 REGISTRY_ENVIRONMENT = \
 	GST_REGISTRY_1_0=$(CHECK_REGISTRY)
 
@@ -808,6 +809,7 @@ REGISTRY_ENVIRONMENT = \
 # the core dumps of some machines have PIDs appended
 CLEANFILES = core.* test-registry.* *.gcno *.gcda
 common_cflags = -I$(top_srcdir) $(GST_PLUGINS_BASE_CFLAGS) $(GST_OBJ_CFLAGS) \
+	-DGES_TEST_FILES_PATH="\"$(TEST_FILES_DIRECTORY)\"" \
 	$(GST_CHECK_CFLAGS) $(GST_OPTION_CFLAGS) $(GST_CFLAGS)
 
 common_ldadd = $(top_builddir)/ges/libges-@GST_API_VERSION@.la \
@@ -1932,10 +1934,10 @@ coverage-report:
 	done
 
 check:
-@HAVE_NOSETESTS_TRUE@@WITH_PYTHON_TRUE@	${NOSETESTS} --verbose $(top_srcdir)/tests/check/python/test_*.py
+@HAVE_NOSETESTS_TRUE@@WITH_PYTHON_TRUE@	GI_TYPELIB_PATH=$(top_srcdir)/ges/:${GI_TYPELIB_PATH} LD_LIBRARY_PATH=$(top_srcdir)/ges/.libs:${LD_LIBRARY_PATH} ${NOSETESTS} --verbose $(top_srcdir)/tests/check/python/test_*.py
 
 @HAVE_NOSETESTS_TRUE@@WITH_PYTHON_TRUE@check-python:
-@HAVE_NOSETESTS_TRUE@@WITH_PYTHON_TRUE@	${NOSETESTS} --verbose $(top_srcdir)/tests/check/python/test_*.py
+@HAVE_NOSETESTS_TRUE@@WITH_PYTHON_TRUE@	GI_TYPELIB_PATH=$(top_srcdir)/ges/:${GI_TYPELIB_PATH} LD_LIBRARY_PATH=$(top_srcdir)/ges/.libs:${LD_LIBRARY_PATH} ${NOSETESTS} --verbose $(top_srcdir)/tests/check/python/test_*.py
 
 # Tell versions [3.59,3.63) of GNU make to not export all variables.
 # Otherwise a system limit (for SysV at least) may be exceeded.
