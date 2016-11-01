@@ -2,9 +2,9 @@
 <html>
 <head>
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-<title>Initialization: GStreamer Editing Services 1.8.3 Reference Manual</title>
+<title>Initialization: GStreamer Editing Services 1.9.90 Reference Manual</title>
 <meta name="generator" content="DocBook XSL Stylesheets V1.79.1">
-<link rel="home" href="index.html" title="GStreamer Editing Services 1.8.3 Reference Manual">
+<link rel="home" href="index.html" title="GStreamer Editing Services 1.9.90 Reference Manual">
 <link rel="up" href="ch01.html" title="GStreamer Editing Services Overview">
 <link rel="prev" href="ges-architecture.html" title="Overview and architecture">
 <link rel="next" href="ges-GES-Enums.html" title="GES Enums">
@@ -216,7 +216,9 @@ and initialization is automated.</p>
 <p>This function is useful if you want to integrate GES with other
 libraries that use GOption (see <a href="/usr/share/gtk-doc/html/glibglib-Commandline-option-parser.html#g-option-context-add-group"><code class="function">g_option_context_add_group()</code></a> ).</p>
 <p>If you use this function, you should make sure you initialise the GStreamer
-as one of the very first things in your program.</p>
+as one of the very first things in your program. That means you need to
+use <a href="/usr/share/gtk-doc/html/gstreamer-1.0gstreamer-Gst.html#gst-init-get-option-group"><code class="function">gst_init_get_option_group()</code></a> and add it to the option context before
+using the <a class="link" href="ges-Initialization.html#ges-init-get-option-group" title="ges_init_get_option_group ()"><code class="function">ges_init_get_option_group()</code></a> result.</p>
 <p><span class="annotation">[<acronym title="Exposed in C code, not necessarily available in other languages."><span class="acronym">skip</span></acronym>]</span></p>
 <div class="refsect3">
 <a name="ges-init-get-option-group.returns"></a><h4>Returns</h4>
@@ -235,13 +237,13 @@ as one of the very first things in your program.</p>
 <hr>
 <div class="refsect2">
 <a name="GES-VERSION-MICRO:CAPS"></a><h3>GES_VERSION_MICRO</h3>
-<pre class="programlisting">#define GES_VERSION_MICRO (3)
+<pre class="programlisting">#define GES_VERSION_MICRO (90)
 </pre>
 </div>
 <hr>
 <div class="refsect2">
 <a name="GES-VERSION-MINOR:CAPS"></a><h3>GES_VERSION_MINOR</h3>
-<pre class="programlisting">#define GES_VERSION_MINOR (8)
+<pre class="programlisting">#define GES_VERSION_MINOR (9)
 </pre>
 </div>
 <hr>

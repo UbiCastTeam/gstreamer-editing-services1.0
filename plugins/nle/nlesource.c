@@ -106,8 +106,8 @@ nle_source_class_init (NleSourceClass * klass)
 
   gobject_class->dispose = GST_DEBUG_FUNCPTR (nle_source_dispose);
 
-  gst_element_class_add_pad_template (gstelement_class,
-      gst_static_pad_template_get (&nle_source_src_template));
+  gst_element_class_add_static_pad_template (gstelement_class,
+      &nle_source_src_template);
 
 }
 
@@ -488,6 +488,8 @@ nle_source_prepare (NleObject * object)
 
   if (!priv->staticpad && !(get_valid_src_pad (source, source->element, &pad))) {
     GST_DEBUG_OBJECT (source, "Couldn't find a valid source pad");
+    gst_object_unref (parent);
+    return FALSE;
   } else {
     if (priv->staticpad)
       pad = gst_object_ref (priv->staticpad);

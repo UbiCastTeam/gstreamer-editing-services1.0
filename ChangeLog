@@ -1,49 +1,342 @@
-2016-08-19 12:50:45 +0300  Sebastian Dröge <sebastian@centricular.com>
+=== release 1.9.90 ===
 
-	* ges/ges-video-source.c:
-	  Revert "video-source: Expose deinterlace-[fields, mode, tff] child properties"
-	  This reverts commit 816da56b93d5eba8394f22e58252dcc0c59f9003.
+2016-09-30  Sebastian Dröge <slomo@coaxion.net>
 
-2016-08-19 12:50:44 +0300  Sebastian Dröge <sebastian@centricular.com>
+	* configure.ac:
+	  releasing 1.9.90
 
-	* ges/ges-container.c:
-	  Revert "container: Handle setting children properties that need prefixing"
-	  This reverts commit cea51f1e5ae475fce220ff91dae078a32810a48f.
+2016-09-23 20:41:04 -0300  Thibault Saunier <thibault.saunier@osg.samsung.com>
 
-2016-08-19 12:50:42 +0300  Sebastian Dröge <sebastian@centricular.com>
+	* docs/libs/meson.build:
+	* docs/meson.build:
+	* ges/meson.build:
+	  meson: Fix gtkdoc using new meson features
 
+2016-09-21 16:41:31 -0300  Thibault Saunier <thibault.saunier@osg.samsung.com>
+
+	* ges/meson.build:
+	  meson: Fix installing configured files
+
+2016-08-13 19:54:22 -0400  Thibault Saunier <tsaunier@gnome.org>
+
+	* docs/libs/ges-docs.sgml:
+	* docs/libs/ges-sections.txt:
+	* ges/ges-uri-clip.c:
+	  uriclip: Remove some filesource leftovers
+	  Differential Revision: https://phabricator.freedesktop.org/D1329
+
+2016-08-13 21:09:53 -0400  Thibault Saunier <tsaunier@gnome.org>
+
+	* tests/check/python/__init__.py:
+	* tests/check/python/common.py:
+	* tests/check/python/test_clip.py:
+	* tests/check/python/test_group.py:
+	* tests/check/python/test_timeline.py:
+	  tests_:python: Factor out common code
+	  Differential Revision: https://phabricator.freedesktop.org/D1328
+
+2016-09-17 09:46:59 -0300  Thibault Saunier <thibault.saunier@osg.samsung.com>
+
+	* plugins/nle/nlecomposition.c:
+	  nle: Drop tags getting out of the composition
+	  Those tag are meaningless in for the new stream created by the composition
+	  First step toward fixing T3070
+	  Differential Revision: https://phabricator.freedesktop.org/D1327
+
+2016-08-11 15:12:07 -0400  Thibault Saunier <tsaunier@gnome.org>
+
+	* ges/ges-timeline.c:
+	* tests/check/python/test_group.py:
+	  timeline: Properly compute the end of groups when checking snapping
+	  Computation was not taking into account the fact that the start of
+	  the element being moved could be at the middle of a group and not
+	  necessarily at the start!
+	  Fixes T7544
+	  Reviewed-by: Alex Băluț <alexandru.balut@gmail.com>
+	  Differential Revision: https://phabricator.freedesktop.org/D1282
+
+2016-08-11 13:19:44 -0400  Thibault Saunier <tsaunier@gnome.org>
+
+	* ges/ges-auto-transition.c:
+	* tests/check/python/test_group.py:
+	  ges: Handle moving groups with effects inside
+	  We were only concidering that we should let the group handle moving
+	  transitions when changing transitions but in fact as soon as a
+	  transition is happenning between two clips that are in a same group
+	  the group properly handles moving the transition, so let the
+	  group do its job.
+	  Fixes T7543
+	  Differential Revision: https://phabricator.freedesktop.org/D1281
+
+2016-08-11 10:54:08 -0400  Thibault Saunier <tsaunier@gnome.org>
+
+	* ges/ges-timeline-element.c:
+	* ges/ges-timeline-element.h:
+	* tests/check/ges/clip.c:
+	* tests/check/ges/effects.c:
+	* tests/check/ges/layer.c:
+	  ges: Deprecate GESTimelineElement::priority writability
+	  GESLayer is now responsible for setting clips priorites. Also
+	  GESClip top effects priorities are now set by the
+	  ges_clip_set_top_effect_index method, the user should never call
+	  ges_timeline_element_set_priority as it will anyway be overriden
+	  by GES itself.
+	  Differential Revision: https://phabricator.freedesktop.org/D1280
+
+2016-08-11 10:36:44 -0400  Thibault Saunier <tsaunier@gnome.org>
+
+	* ges/ges-layer.c:
+	  layer: Handle operation priorities
+	  All operations should have higher priorites and sources should be
+	  on top of those. We now first set the operations priorities in
+	  a first pass and then stack sources on top of those.
+	  Differential Revision: https://phabricator.freedesktop.org/D1279
+
+2016-08-11 09:53:58 -0400  Thibault Saunier <tsaunier@gnome.org>
+
+	* ges/ges-video-transition.c:
+	  ges: transition: Make crossfade fade out at the same time as it fade in
+	  Until now fade out was just fading in the new clip, but this is not
+	  correct and crossfade should at the same time fade out while fading
+	  in.
+	  Fixes https://phabricator.freedesktop.org/T3451
+	  Differential Revision: https://phabricator.freedesktop.org/D1278
+
+2016-08-11 09:42:32 -0400  Thibault Saunier <tsaunier@gnome.org>
+
+	* ges/ges-internal.h:
+	* ges/ges-layer.c:
+	* ges/ges-timeline.c:
+	  layer: Make sure to resync priorities on commit
+	  In case effects have been added priorites might become wrong,
+	  but until the timeline is not commited, it does not matter.
+	  Make sure all priorities are correct before commiting compositions
+	  Differential Revision: https://phabricator.freedesktop.org/D1277
+
+2016-08-11 09:14:42 -0400  Thibault Saunier <tsaunier@gnome.org>
+
+	* ges/ges-auto-transition.c:
+	* ges/ges-layer.c:
+	* tests/check/ges/backgroundsource.c:
+	* tests/check/ges/clip.c:
+	* tests/check/ges/effects.c:
+	* tests/check/ges/layer.c:
+	* tests/check/ges/overlays.c:
+	* tests/check/ges/project.c:
+	* tests/check/ges/test-utils.h:
+	* tests/check/ges/titles.c:
+	* tests/check/ges/uriclip.c:
+	* tests/check/python/test_clip.py:
+	  Finally move clip priority handling to GESLayer.
+	  Fix all tests as we now have 1 priority inside the layer
+	  dedicated to transitions (basically no source clip will
+	  ever have a priority of 0 inside a layer).
+	  Differential Revision: https://phabricator.freedesktop.org/D1276
+
+2016-08-11 08:54:23 -0400  Thibault Saunier <tsaunier@gnome.org>
+
+	* ges/ges-clip.c:
+	* tests/check/ges/effects.c:
+	  clip: Make top effect priority inside the clip priority range
+	  And simplify the way we start computing children priority
+	  making min_priority already relative to the clip itself.
+	  Differential Revision: https://phabricator.freedesktop.org/D1275
+
+2016-08-11 07:54:42 -0400  Thibault Saunier <tsaunier@gnome.org>
+
+	* tests/check/ges/timelineedition.c:
+	  tests_: timelineedition: Fix test now that we ripple from start and not from end
+	  Differential Revision: https://phabricator.freedesktop.org/D1274
+
+2016-09-22 11:28:21 -0400  Sebastian Dröge <sebastian@centricular.com>
+
+	* plugins/nle/nlecomposition.c:
+	  nlecomposition: Don't try to seek on an empty stack
+	  We would seek on a NULL pad then, which gives ugly assertions.
+	  https://bugzilla.gnome.org/show_bug.cgi?id=771843
+
+2016-09-22 11:25:18 -0400  Sebastian Dröge <sebastian@centricular.com>
+
+	* plugins/nle/nleurisource.c:
+	* plugins/nle/nleurisource.h:
+	  nleurisource: Always provide a srcpad
+	  By putting uridecodebin into a bin with a ghostpad. Without this,
+	  nlesource tries to get a srcpad too early (before uridecodebin added
+	  one) and everything fails miserably.
+	  This has to be fixed properly in nlesource at some point, by properly
+	  handling dynamically added pads. Currently they can only work if they
+	  are added in states <= READY, which is not the usual case.
+	  https://bugzilla.gnome.org/show_bug.cgi?id=771843
+
+2016-09-21 18:23:56 -0400  Sebastian Dröge <sebastian@centricular.com>
+
+	* plugins/nle/nlesource.c:
+	  nlesource: Fail prepare() if no valid source pad is found
+	  https://bugzilla.gnome.org/show_bug.cgi?id=771792
+
+2016-09-14 14:32:19 -0300  Thibault Saunier <thibault.saunier@osg.samsung.com>
+
+	* tools/utils.c:
+	  ges-launch: Be a bit more agressive sanitizing arguments
+	  Otherwise GstStructure might fail parsing some fields
+	  containing brackets
+	  https://bugzilla.gnome.org/show_bug.cgi?id=771434
+
+2016-09-14 11:31:23 +0200  Sebastian Dröge <sebastian@centricular.com>
+
+	* configure.ac:
+	  configure: Depend on gstreamer 1.9.2.1
+
+2016-09-06 14:27:38 +0200  Alexandru Băluț <alexandru.balut@gmail.com>
+
+	* ges/ges-base-xml-formatter.c:
+	* ges/ges-group.c:
+	* ges/ges-internal.h:
+	* ges/ges-timeline.c:
+	* ges/ges-timeline.h:
 	* ges/ges-xml-formatter.c:
-	  Revert "formatter: Prefix all children properties in the XML formatter"
-	  This reverts commit e3f2499ce735f25d0b25e182fd4774c7c22f485c.
+	* tests/check/python/common.py:
+	* tests/check/python/test_group.py:
+	* tests/check/python/test_timeline.py:
+	  timeline: Make get_groups public
+	  Had to separate timeline_emit_group_added from timeline_add_group
+	  to avoid emitting group-added when the project is being loaded.
+	  Reviewed-by: Thibault Saunier <thibault.saunier@collabora.com>
+	  Differential Revision: https://phabricator.freedesktop.org/D1302
 
-=== release 1.8.3 ===
+2016-09-06 15:49:49 +0200  Alexandru Băluț <alexandru.balut@gmail.com>
 
-2016-08-19 12:49:16 +0300  Sebastian Dröge <sebastian@centricular.com>
+	* tests/check/python/test_group.py:
+	  tests_: Make sure child-removed is emitted when ungrouping
+	  Reviewed-by: Thibault Saunier <thibault.saunier@collabora.com>
+	  Differential Revision: https://phabricator.freedesktop.org/D1301
+
+2016-09-06 13:03:11 +0200  Alexandru Băluț <alexandru.balut@gmail.com>
+
+	* ges/ges-timeline.c:
+	  timeline: Fix documentation
+	  Reviewed-by: Thibault Saunier <thibault.saunier@collabora.com>
+	  Differential Revision: https://phabricator.freedesktop.org/D1300
+
+2016-09-05 12:23:30 +0200  Alexandru Băluț <alexandru.balut@gmail.com>
+
+	* README:
+	  Remove obsolete dependency
+	  Reviewed-by: Thibault Saunier <thibault.saunier@collabora.com>
+	  Differential Revision: https://phabricator.freedesktop.org/D1299
+
+2016-09-10 20:52:38 +1000  Jan Schmidt <jan@centricular.com>
+
+	* autogen.sh:
+	* common:
+	  Automatic update of common submodule
+	  From b18d820 to f980fd9
+
+2016-09-10 09:58:37 +1000  Jan Schmidt <jan@centricular.com>
+
+	* autogen.sh:
+	* common:
+	  Automatic update of common submodule
+	  From f49c55e to b18d820
+
+2016-09-09 17:14:43 -0300  Thibault Saunier <thibault.saunier@osg.samsung.com>
+
+	* tests/check/Makefile.am:
+	  tests: Move -DGES_TEST_FILES_PATH to common_cflags
+	  As it is needed to build the utils lib
+
+2016-09-09 16:42:13 -0300  Thibault Saunier <thibault.saunier@osg.samsung.com>
+
+	* tests/check/Makefile.am:
+	* tests/check/ges/test-utils.c:
+	* tests/check/meson.build:
+	  tests: Fix the way we get tests assets
+	  Using __FILE__ won't work properly with meson.
+
+2016-09-09 08:52:32 -0300  Thibault Saunier <thibault.saunier@osg.samsung.com>
+
+	* ges/meson.build:
+	* tests/validate/geslaunch.py:
+	  test:validate: Handle new expected_failures Test argument
+
+2016-09-07 16:53:06 -0300  Thibault Saunier <thibault.saunier@osg.samsung.com>
+
+	* meson.build:
+	* tests/check/meson.build:
+	  meson: Do not build libges against libcheck
+
+2016-09-05 17:55:42 -0300  Thibault Saunier <thibault.saunier@osg.samsung.com>
+
+	* tests/check/getpluginsdir:
+	* tests/check/meson.build:
+	  meson: Properly find where other GStreamer plugins are when using subprojects
+
+2016-09-05 14:54:53 -0300  Thibault Saunier <thibault.saunier@osg.samsung.com>
+
+	* tests/validate/geslaunch.py:
+	  Revert "validate: Blacklist racy tests"
+	  This reverts commit ce35412ff260fbd6e07b374bc3ca677053c277e0.
+	  https://bugzilla.gnome.org/show_bug.cgi?id=769894 has been fixed
+
+2016-08-26 19:55:33 -0300  Thibault Saunier <tsaunier@gnome.org>
+
+	* ges/meson.build:
+	* meson.build:
+	* meson_options.txt:
+	  meson: Handle building the gir file when used as subproject
+	  Add support for building GIR when used as subproject
+	  Add an option to disable GIR generation
+	  And bump version to 1.9.2
+
+2016-09-01 12:33:22 +0300  Sebastian Dröge <sebastian@centricular.com>
+
+	* configure.ac:
+	  Back to development
+
+=== release 1.9.2 ===
+
+2016-09-01 12:33:13 +0300  Sebastian Dröge <sebastian@centricular.com>
 
 	* ChangeLog:
 	* NEWS:
 	* RELEASE:
 	* configure.ac:
 	* gst-editing-services.doap:
-	  Release 1.8.3
+	  Release 1.9.2
 
-2016-05-06 15:44:28 -0300  Thibault Saunier <tsaunier@gnome.org>
+2016-08-25 15:04:54 -0300  Thibault Saunier <tsaunier@gnome.org>
 
-	* ges/ges-xml-formatter.c:
-	  formatter: Prefix all children properties in the XML formatter
-	  Otherwise it will fail on properties that are mandatorily prefixed
-	  like the newly added deinterlacing properties
+	* docs/libs/meson.build:
+	* meson.build:
+	  meson: doc: Fix building documentation when using subprojects
+	  And check the presence of gtk-doc before building the documentation
 
-2016-04-29 11:36:00 -0300  Thibault Saunier <tsaunier@gnome.org>
+2016-08-25 10:06:51 +0300  Sebastian Dröge <sebastian@centricular.com>
 
-	* ges/ges-container.c:
-	  container: Handle setting children properties that need prefixing
+	* .gitignore:
+	* ges/Makefile.am:
+	  ges: Rename parse_lex.h to ges-parse-lex.h
+	  Fixes the build and makes it consistent with the meson build system.
 
-2016-04-29 10:29:00 -0300  Thibault Saunier <tsaunier@gnome.org>
+2016-08-04 17:33:55 -0400  Thibault Saunier <tsaunier@gnome.org>
 
-	* ges/ges-video-source.c:
-	  video-source: Expose deinterlace-[fields, mode, tff] child properties
-	  Letting some control over the deinterlacing to the users
+	* .gitignore:
+	* config.h.meson:
+	* docs/libs/meson.build:
+	* docs/meson.build:
+	* examples/c/meson.build:
+	* examples/meson.build:
+	* ges/ges-command-line-formatter.c:
+	* ges/meson.build:
+	* meson.build:
+	* pkgconfig/meson.build:
+	* plugins/meson.build:
+	* plugins/nle/meson.build:
+	* tests/check/meson.build:
+	* tests/meson.build:
+	* tools/meson.build:
+	  Add support for Meson as alternative/parallel build system
+	  https://github.com/mesonbuild/meson
 
 2016-08-18 18:43:08 +0200  Philippe Renon <philippe_renon@yahoo.fr>
 
@@ -51,30 +344,82 @@
 	  ges-track-element: fix typos in control_binding_removed signal declaration
 	  https://bugzilla.gnome.org/show_bug.cgi?id=770101
 
-2016-08-08 10:13:13 -0400  Thibault Saunier <tsaunier@gnome.org>
+2016-08-14 17:45:16 +0200  Edward Hervey <edward@centricular.com>
 
-	* ges/ges-container.c:
+	* tests/validate/geslaunch.py:
+	  validate: Blacklist racy tests
+	  See https://bugzilla.gnome.org/show_bug.cgi?id=769894
+
+2016-08-14 17:44:36 +0200  Edward Hervey <edward@centricular.com>
+
+	* ges/ges-timeline.c:
+	  ges-timeline: Demote some debugging statements
+	  locking should be in a lower level to avoid too many messages
+
+2016-08-13 11:08:34 +0200  Edward Hervey <edward@centricular.com>
+
 	* ges/ges-timeline-element.c:
-	  Revert "ges: fix various leaks with usage of ges_timeline_element_lookup_child"
-	  This reverts commit 06515f01c9f03c15a637284462dfbf17b68f7cbc.
-	  This commits introduces a refcount issue on the 1.8 branch.
+	  timeline-element: Reset pointer after freeing
+	  dispose can be called multiple times, make sure we don't call functions
+	  on free'd pointers.
+
+2016-08-03 11:40:30 -0400  Thibault Saunier <tsaunier@gnome.org>
+
+	* ges/gstframepositioner.c:
+	* tests/check/ges/timelineedition.c:
+	  ges: Do not rescale videos if the track aspect ratio changes
+	  Differential Revision: https://phabricator.freedesktop.org/D1242
 
 2016-08-02 16:42:20 -0400  Thibault Saunier <tsaunier@gnome.org>
 
 	* ges/ges-title-source.c:
 	* ges/ges-video-source.c:
 	* ges/ges-video-source.h:
-	* ges/gstframepositionner.c:
-	* ges/gstframepositionner.h:
+	* ges/gstframepositioner.c:
+	* ges/gstframepositioner.h:
 	  ges: Let the compositor do the scaling if mixing is enabled
 	  Differential Revision: https://phabricator.freedesktop.org/D1241
 
-2016-08-03 11:40:30 -0400  Thibault Saunier <tsaunier@gnome.org>
+2016-08-01 12:55:07 -0400  Thibault Saunier <tsaunier@gnome.org>
 
-	* ges/gstframepositionner.c:
-	* tests/check/ges/timelineedition.c:
-	  ges: Do not rescale videos if the track aspect ratio changes
-	  Differential Revision: https://phabricator.freedesktop.org/D1242
+	* tests/validate/geslaunch.py:
+	  tests:validate: Also test opus and theora in OGG
+
+2016-07-29 15:48:28 -0400  Thibault Saunier <tsaunier@gnome.org>
+
+	* ges/ges-pipeline.c:
+	* tests/validate/geslaunch.py:
+	  validate: Start also testing jpeg encoding
+
+2016-07-28 21:50:58 -0400  Thibault Saunier <tsaunier@gnome.org>
+
+	* ges/ges-timeline.c:
+	  timeline: Keep transitions when moving the moving context between layers
+	  Differential Revision: https://phabricator.freedesktop.org/D1225
+
+2015-10-15 22:13:30 +0000  Justin Kim <justin.kim@collabora.com>
+
+	* tools/ges-launcher.c:
+	  ges-launcher: don't leak project uri string
+	  ges_project_get_uri returns a cloned string so it should
+	  be free'd after usage.
+	  Reviewed-by: Thibault Saunier <thibault.saunier@collabora.com>
+	  Reviewed-by: Thibault Saunier <thibault.saunier@collabora.com>
+	  Differential Revision: https://phabricator.freedesktop.org/D381
+
+2016-07-28 19:30:28 -0400  Thibault Saunier <tsaunier@gnome.org>
+
+	* ges/ges-timeline.c:
+	* tests/check/ges/layer.c:
+	  timeline: Ripple from start of clips and not the end.
+	  Fixes https://phabricator.freedesktop.org/T7503
+
+2016-07-28 17:23:31 -0400  Thibault Saunier <tsaunier@gnome.org>
+
+	* ges/ges-enums.c:
+	* ges/ges-enums.h:
+	  enums: Fix absolute text overlay alignment value
+	  It needs to be in sync with GstBaseTextOverlayHAlign order.
 
 2016-07-28 16:04:42 -0400  Thibault Saunier <tsaunier@gnome.org>
 
@@ -83,12 +428,25 @@
 	  GESTrackElement->lookup_child is deprecated and should be avoided
 	  as much as possible.
 
-2016-07-28 17:23:31 -0400  Thibault Saunier <tsaunier@gnome.org>
+2016-07-28 16:02:05 -0400  Thibault Saunier <tsaunier@gnome.org>
 
-	* ges/ges-enums.c:
-	* ges/ges-enums.h:
-	  enums: Fix absolute text overlay alignment value
-	  It needs to be in sync with GstBaseTextOverlayHAlign order.
+	* ges/ges-clip.c:
+	  clip: Reimplement look_child and iterate over children if needed
+	  Otherwise in the case where children reimplement lookup_child to
+	  handle some property renaming lookup fails.
+
+2016-07-28 14:24:07 -0400  Thibault Saunier <tsaunier@gnome.org>
+
+	* ges/ges-command-line-formatter.c:
+	* ges/ges-command-line-formatter.h:
+	* ges/ges-internal.h:
+	* tools/ges-launch.c:
+	  tools: Fix printing commands help
+
+2016-07-26 14:05:06 -0400  Thibault Saunier <tsaunier@gnome.org>
+
+	* tools/ges-validate.c:
+	  ges:validate: Check that no extra decoding happens
 
 2016-07-26 11:59:39 -0400  Thibault Saunier <tsaunier@gnome.org>
 
@@ -108,6 +466,11 @@
 	  so we should concider snapping as done at that point
 	  Fixes T7499
 
+2016-06-26 12:23:40 +0530  Mohan R <mohan43u@gmail.com>
+
+	* ges/Makefile.am:
+	  fixed ges-version.h not found issue during out of tree build
+
 2016-07-22 07:32:51 -0400  Thibault Saunier <tsaunier@gnome.org>
 
 	* ges/ges-image-source.c:
@@ -115,19 +478,32 @@
 	  We have no restriction on inpoint for Images
 	  Differential Revision: https://phabricator.freedesktop.org/D1202
 
-2016-05-14 19:33:05 +0200  Aurélien Zanelli <aurelien.zanelli@darkosphere.fr>
+2016-07-15 08:57:28 -0400  Thibault Saunier <tsaunier@gnome.org>
 
-	* ges/ges-container.c:
-	* ges/ges-timeline-element.c:
-	  ges: fix various leaks with usage of ges_timeline_element_lookup_child
-	  Some callers forgot to unref out child, pspec or both leading to leaks.
-	  https://bugzilla.gnome.org/show_bug.cgi?id=766449
+	* tests/validate/geslaunch.py:
+	  tests:validate: Better choose tested rendering formats
 
-2016-05-14 19:02:57 +0200  Aurélien Zanelli <aurelien.zanelli@darkosphere.fr>
+2016-07-11 21:16:11 +0200  Stefan Sauer <ensonic@users.sf.net>
 
-	* ges/ges-video-track.c:
-	  video-track: don't leak restriction caps in _sync_capsfilter_with_track()
-	  https://bugzilla.gnome.org/show_bug.cgi?id=766450
+	* common:
+	  Automatic update of common submodule
+	  From f363b32 to f49c55e
+
+2016-07-06 13:51:18 +0300  Sebastian Dröge <sebastian@centricular.com>
+
+	* configure.ac:
+	  Back to development
+
+=== release 1.9.1 ===
+
+2016-07-06 13:45:17 +0300  Sebastian Dröge <sebastian@centricular.com>
+
+	* ChangeLog:
+	* NEWS:
+	* RELEASE:
+	* configure.ac:
+	* gst-editing-services.doap:
+	  Release 1.9.1
 
 2016-06-29 00:39:02 +0000  Justin Kim <justin.kim@collabora.com>
 
@@ -142,6 +518,17 @@
 	  The return value of ges_project_get_uri should be freed
 	  after usage.
 	  Differential Revision: https://phabricator.freedesktop.org/D1142
+
+2016-06-21 11:49:14 -0400  Nicolas Dufresne <nicolas.dufresne@collabora.com>
+
+	* common:
+	  Automatic update of common submodule
+	  From ac2f647 to f363b32
+
+2016-06-20 21:29:44 -0400  Thibault Saunier <tsaunier@gnome.org>
+
+	* tests/check/Makefile.am:
+	  tests: Make sure to run python tests against the build in tree
 
 2016-06-18 16:16:00 -0400  Thibault Saunier <tsaunier@gnome.org>
 
@@ -175,29 +562,111 @@
 	  auto-transitions: Do not remove auto transitions when moving neighboor from the same group
 	  Differential Revision: https://phabricator.freedesktop.org/D1097
 
-=== release 1.8.2 ===
+2016-05-14 19:33:05 +0200  Aurélien Zanelli <aurelien.zanelli@darkosphere.fr>
 
-2016-06-09 11:55:11 +0300  Sebastian Dröge <sebastian@centricular.com>
-
-	* ChangeLog:
-	* NEWS:
-	* RELEASE:
-	* configure.ac:
-	* gst-editing-services.doap:
-	  Release 1.8.2
-
-2016-05-06 22:28:26 -0300  Thibault Saunier <tsaunier@gnome.org>
-
+	* ges/ges-container.c:
 	* ges/ges-timeline-element.c:
-	  element: Also accept GParamSpec.owner_type name as a child property prefix
-	  Makes it simpler for python users to be able to retrieve children
-	  properties iterating over them.
+	  ges: fix various leaks with usage of ges_timeline_element_lookup_child
+	  Some callers forgot to unref out child, pspec or both leading to leaks.
+	  https://bugzilla.gnome.org/show_bug.cgi?id=766449
 
-2016-05-15 01:03:49 +0200  Aurélien Zanelli <aurelien.zanelli@darkosphere.fr>
+2016-05-14 19:02:57 +0200  Aurélien Zanelli <aurelien.zanelli@darkosphere.fr>
 
-	* ges/ges-asset.c:
-	  asset: fix ges_asset_set_proxy() return value documentation
-	  https://bugzilla.gnome.org/show_bug.cgi?id=766459
+	* ges/ges-video-track.c:
+	  video-track: don't leak restriction caps in _sync_capsfilter_with_track()
+	  https://bugzilla.gnome.org/show_bug.cgi?id=766450
+
+2016-06-06 17:44:15 +0300  Sebastian Dröge <sebastian@centricular.com>
+
+	* ges/ges-uri-asset.c:
+	  ges-uri-asset: GstDiscoverer can return a valid info but a non-OK result, consider this an error
+	  The asynchronous case in ges_uri_clip_asset_request_async() already considered
+	  it an error, do the same in ges_uri_clip_asset_request_sync().
+	  https://bugzilla.gnome.org/show_bug.cgi?id=767293
+
+2016-05-31 12:09:44 +0300  Sebastian Dröge <sebastian@centricular.com>
+
+	* plugins/nle/nlecomposition.c:
+	  nlecomposition: Fix race condition in seek handling causing deadlocks
+	  We might receive another seek from the application while the action task is
+	  handling a previous seek (and thus setting seeking_itself to TRUE). To prevent
+	  this seek to go through directly instead of being added as an action, also
+	  check if the seek event was received from our action task thread or some other
+	  thread.
+	  https://bugzilla.gnome.org/show_bug.cgi?id=767053
+
+2016-05-31 09:29:44 -0400  Thibault Saunier <tsaunier@gnome.org>
+
+	* ges/ges-meta-container.c:
+	  ges: Emit GESMetontainer::notify-meta even if value is unset
+
+2016-05-30 10:51:51 -0400  Thibault Saunier <tsaunier@gnome.org>
+
+	* ges/ges-meta-container.c:
+	  ges: Allow passing `NULL` as a value to ges_meta_container_set_meta
+	  Fixes T7430
+
+2016-05-25 10:32:46 +0100  Tim-Philipp Müller <tim@centricular.com>
+
+	* ges/Makefile.am:
+	  g-i: pass compiler env to g-ir-scanner
+	  It's what introspection.mak does as well. Should
+	  fix spurious build failures on gnome-continuous
+	  (caused by g-ir-scanner getting compiler details
+	  via python which is broken in some environments
+	  so passing the compiler details bypasses that).
+
+2016-05-16 12:06:37 +0200  Aurélien Zanelli <aurelien.zanelli@darkosphere.fr>
+
+	* ges/ges-uri-clip.c:
+	* ges/ges-uri-clip.h:
+	  uri-clip: make uri parameter of ges_uri_clip_new () const
+	  To avoid compiler warning when using const string to create a new
+	  GESUriClip as string is not modified and only passed to functions which
+	  take a const string.
+	  https://bugzilla.gnome.org/show_bug.cgi?id=766523
+
+2016-05-16 12:53:32 +0200  Aurélien Zanelli <aurelien.zanelli@darkosphere.fr>
+
+	* ges/gstframepositioner.c:
+	  framepositionner: add a weak ref on track element to know when it is finalized
+	  Otherwise if frame positionner is disposed after track element has been
+	  finalized, it will raise a critical message because we will try to
+	  disconnect a signal handler on a freed track element object.
+	  https://bugzilla.gnome.org/show_bug.cgi?id=766525
+
+2016-05-16 17:36:36 +0200  Aurélien Zanelli <aurelien.zanelli@darkosphere.fr>
+
+	* ges/ges-audio-source.c:
+	  audio-source: unref private capsfilter reference on dispose
+	  Otherwise a capsfilter reference will be leaked since it has been got
+	  using gst_bin_get_by_name.
+	  https://bugzilla.gnome.org/show_bug.cgi?id=766524
+
+2016-05-16 17:35:29 +0200  Aurélien Zanelli <aurelien.zanelli@darkosphere.fr>
+
+	* ges/ges-audio-source.c:
+	  audio-source: fix indentation
+	  https://bugzilla.gnome.org/show_bug.cgi?id=766524
+
+2016-05-07 20:29:22 +0200  Aurélien Zanelli <aurelien.zanelli@darkosphere.fr>
+
+	* plugins/nle/nlecomposition.c:
+	  nlecomposition: ensure elements pending to be added are not leaked
+	  When nlecomposition is finalized with pending add action or io,
+	  associated elements are not unreffed as they should since caller gives
+	  us the reference when calling gst_bin_add causing them to be leaked.
+	  So to make sure we don't leak a reference on element when adding one to
+	  the bin, each stage (action and pending_io) hold a reference on element
+	  and release it when stage is done.
+	  https://bugzilla.gnome.org/show_bug.cgi?id=766455
+
+2016-05-14 18:06:56 +0200  Aurélien Zanelli <aurelien.zanelli@darkosphere.fr>
+
+	* plugins/nle/nlecomposition.c:
+	  nlecomposition: fix nle_composition_remove_object info message
+	  We don't add internal bin, we remove it.
+	  https://bugzilla.gnome.org/show_bug.cgi?id=766455
 
 2016-05-15 01:04:17 +0200  Aurélien Zanelli <aurelien.zanelli@darkosphere.fr>
 
@@ -238,88 +707,18 @@
 	  Mainly (transfer xxx) and (nullable). Also fix some typo.
 	  https://bugzilla.gnome.org/show_bug.cgi?id=766459
 
-2016-05-14 18:06:56 +0200  Aurélien Zanelli <aurelien.zanelli@darkosphere.fr>
+2016-05-15 01:03:49 +0200  Aurélien Zanelli <aurelien.zanelli@darkosphere.fr>
 
-	* plugins/nle/nlecomposition.c:
-	  nlecomposition: fix nle_composition_remove_object info message
-	  We don't add internal bin, we remove it.
-	  https://bugzilla.gnome.org/show_bug.cgi?id=766455
+	* ges/ges-asset.c:
+	  asset: fix ges_asset_set_proxy() return value documentation
+	  https://bugzilla.gnome.org/show_bug.cgi?id=766459
 
-2016-05-16 17:35:29 +0200  Aurélien Zanelli <aurelien.zanelli@darkosphere.fr>
-
-	* ges/ges-audio-source.c:
-	  audio-source: fix indentation
-	  https://bugzilla.gnome.org/show_bug.cgi?id=766524
-
-2016-05-16 17:36:36 +0200  Aurélien Zanelli <aurelien.zanelli@darkosphere.fr>
-
-	* ges/ges-audio-source.c:
-	  audio-source: unref private capsfilter reference on dispose
-	  Otherwise a capsfilter reference will be leaked since it has been got
-	  using gst_bin_get_by_name.
-	  https://bugzilla.gnome.org/show_bug.cgi?id=766524
-
-2016-05-16 12:06:37 +0200  Aurélien Zanelli <aurelien.zanelli@darkosphere.fr>
-
-	* ges/ges-uri-clip.c:
-	* ges/ges-uri-clip.h:
-	  uri-clip: make uri parameter of ges_uri_clip_new () const
-	  To avoid compiler warning when using const string to create a new
-	  GESUriClip as string is not modified and only passed to functions which
-	  take a const string.
-	  https://bugzilla.gnome.org/show_bug.cgi?id=766523
-
-2016-05-25 10:32:46 +0100  Tim-Philipp Müller <tim@centricular.com>
-
-	* ges/Makefile.am:
-	  g-i: pass compiler env to g-ir-scanner
-	  It's what introspection.mak does as well. Should
-	  fix spurious build failures on gnome-continuous
-	  (caused by g-ir-scanner getting compiler details
-	  via python which is broken in some environments
-	  so passing the compiler details bypasses that).
-
-2016-05-31 09:29:44 -0400  Thibault Saunier <tsaunier@gnome.org>
-
-	* ges/ges-meta-container.c:
-	  ges: Emit GESMetontainer::notify-meta even if value is unset
-
-2016-05-30 10:51:51 -0400  Thibault Saunier <tsaunier@gnome.org>
-
-	* ges/ges-meta-container.c:
-	  ges: Allow passing `NULL` as a value to ges_meta_container_set_meta
-	  Fixes T7430
-
-2016-04-04 10:53:13 +0300  Sebastian Dröge <sebastian@centricular.com>
-
-	* tests/.gitignore:
-	* tests/check/ges/.gitignore:
-	  tests: Add some things to .gitignore
-
-2016-04-09 21:12:00 -0300  Thibault Saunier <tsaunier@gnome.org>
-
-	* ges/ges-track-element.c:
-	  ges: Do not try to set read only properties
-	  When copying and splitting clips
-	  Fixes T7375
-
-2016-04-13 12:26:13 +0300  Sebastian Dröge <sebastian@centricular.com>
-
-	* ges/gstframepositionner.c:
-	  framepositionner: Initialize all fields of the meta during initialization
-	  GstMetas are not allocated with all fields initialized to zeroes.
-
-2016-04-22 16:06:50 -0300  Thibault Saunier <tsaunier@gnome.org>
+2016-05-06 22:28:26 -0300  Thibault Saunier <tsaunier@gnome.org>
 
 	* ges/ges-timeline-element.c:
-	* ges/ges-timeline.c:
-	* ges/ges-title-clip.c:
-	* ges/ges-title-source.c:
-	* tests/check/ges/titles.c:
-	  title: Do not concider inpoints
-	  It does not make sense for titles
-	  Handle element with no inpoint handling in the timeline
-	  Fixes https://phabricator.freedesktop.org/T7319
+	  element: Also accept GParamSpec.owner_type name as a child property prefix
+	  Makes it simpler for python users to be able to retrieve children
+	  properties iterating over them.
 
 2016-05-06 18:21:17 -0300  Thibault Saunier <tsaunier@gnome.org>
 
@@ -329,24 +728,34 @@
 	  level now, and user of those APIs with high level languages will get the
 	  exact same API.
 
-2016-06-06 17:44:15 +0300  Sebastian Dröge <sebastian@centricular.com>
+2016-05-06 15:44:28 -0300  Thibault Saunier <tsaunier@gnome.org>
 
-	* ges/ges-uri-asset.c:
-	  ges-uri-asset: GstDiscoverer can return a valid info but a non-OK result, consider this an error
-	  The asynchronous case in ges_uri_clip_asset_request_async() already considered
-	  it an error, do the same in ges_uri_clip_asset_request_sync().
-	  https://bugzilla.gnome.org/show_bug.cgi?id=767293
+	* ges/ges-xml-formatter.c:
+	  formatter: Prefix all children properties in the XML formatter
+	  Otherwise it will fail on properties that are mandatorily prefixed
+	  like the newly added deinterlacing properties
 
-2016-05-31 12:09:44 +0300  Sebastian Dröge <sebastian@centricular.com>
+2016-05-06 15:18:50 -0300  Thibault Saunier <tsaunier@gnome.org>
 
-	* plugins/nle/nlecomposition.c:
-	  nlecomposition: Fix race condition in seek handling causing deadlocks
-	  We might receive another seek from the application while the action task is
-	  handling a previous seek (and thus setting seeking_itself to TRUE). To prevent
-	  this seek to go through directly instead of being added as an action, also
-	  check if the seek event was received from our action task thread or some other
-	  thread.
-	  https://bugzilla.gnome.org/show_bug.cgi?id=767053
+	* ges/ges-group.c:
+	* ges/ges-internal.h:
+	* ges/ges-timeline.c:
+	* ges/ges-timeline.h:
+	  ges: Remove timeline_emit_group_removed which slipped in the API by mistake
+	  This is formally an API break but I am sure no one ever used that and
+	  we should make sure the method is removed as soon as possible because
+	  it has no reason to be exposed.
+
+2016-04-29 11:36:00 -0300  Thibault Saunier <tsaunier@gnome.org>
+
+	* ges/ges-container.c:
+	  container: Handle setting children properties that need prefixing
+
+2016-04-29 10:29:00 -0300  Thibault Saunier <tsaunier@gnome.org>
+
+	* ges/ges-video-source.c:
+	  video-source: Expose deinterlace-[fields, mode, tff] child properties
+	  Letting some control over the deinterlacing to the users
 
 2016-04-30 18:38:33 +0100  Tim-Philipp Müller <tim@centricular.com>
 
@@ -365,12 +774,6 @@
 	  to incomplete type.
 	  https://bugzilla.gnome.org/show_bug.cgi?id=765856
 
-2016-04-29 10:05:10 -0300  Thibault Saunier <tsaunier@gnome.org>
-
-	* ges/ges-video-source.c:
-	  video-source: Do not ever plugin avdeinterlace
-	  It is not feature compatible with deinterlace and is not safe to use
-
 2016-04-30 16:43:26 +0200  Aurélien Zanelli <aurelien.zanelli@darkosphere.fr>
 
 	* ges/ges-timeline.c:
@@ -379,6 +782,12 @@
 	  will cause generated binding using GIR to be invalid. For instance in
 	  Vala.
 	  https://bugzilla.gnome.org/show_bug.cgi?id=765853
+
+2016-04-29 10:05:10 -0300  Thibault Saunier <tsaunier@gnome.org>
+
+	* ges/ges-video-source.c:
+	  video-source: Do not ever plugin avdeinterlace
+	  It is not feature compatible with deinterlace and is not safe to use
 
 2016-04-28 13:39:41 +0300  Sebastian Dröge <sebastian@centricular.com>
 
@@ -407,16 +816,64 @@
 	* ges/ges-types.h:
 	  ges: Add G_BEGIN_DECLS around all relevant declarations in headers
 
-=== release 1.8.1 ===
+2016-04-22 16:06:50 -0300  Thibault Saunier <tsaunier@gnome.org>
 
-2016-04-20 18:37:53 +0300  Sebastian Dröge <sebastian@centricular.com>
+	* ges/ges-timeline-element.c:
+	* ges/ges-timeline.c:
+	* ges/ges-title-clip.c:
+	* ges/ges-title-source.c:
+	* tests/check/ges/titles.c:
+	  title: Do not concider inpoints
+	  It does not make sense for titles
+	  Handle element with no inpoint handling in the timeline
+	  Fixes https://phabricator.freedesktop.org/T7319
 
-	* ChangeLog:
-	* NEWS:
-	* RELEASE:
-	* configure.ac:
-	* gst-editing-services.doap:
-	  Release 1.8.1
+2016-04-14 10:05:16 +0100  Julien Isorce <j.isorce@samsung.com>
+
+	* common:
+	  Automatic update of common submodule
+	  From 6f2d209 to ac2f647
+
+2016-04-13 12:32:53 +0300  Sebastian Dröge <sebastian@centricular.com>
+
+	* tests/check/ges/timelineedition.c:
+	  tests: Rename positionner to positioner in the tests too
+
+2016-04-13 12:31:05 +0300  Sebastian Dröge <sebastian@centricular.com>
+
+	* ges/Makefile.am:
+	* ges/ges-smart-video-mixer.c:
+	* ges/ges-source.c:
+	* ges/ges-video-source.c:
+	* ges/ges-video-transition.c:
+	* ges/ges.c:
+	* ges/gstframepositioner.c:
+	* ges/gstframepositioner.h:
+	  ges: Fix typo by renaming positionner to positioner
+	  It's fortunately private API
+
+2016-04-13 12:26:13 +0300  Sebastian Dröge <sebastian@centricular.com>
+
+	* ges/gstframepositionner.c:
+	  framepositionner: Initialize all fields of the meta during initialization
+	  GstMetas are not allocated with all fields initialized to zeroes.
+
+2016-04-09 21:12:00 -0300  Thibault Saunier <tsaunier@gnome.org>
+
+	* ges/ges-track-element.c:
+	  ges: Do not try to set read only properties
+	  When copying and splitting clips
+	  Fixes T7375
+
+2016-04-09 18:13:33 -0300  Thibault Saunier <tsaunier@gnome.org>
+
+	* ges/ges-video-transition.c:
+	  transition: Lower done some debug loggin level
+
+2016-03-27 23:40:16 +0200  Thibault Saunier <tsaunier@gnome.org>
+
+	* plugins/nle/nlecomposition.c:
+	  Minor fix
 
 2016-04-01 10:09:39 +0200  Thibault Saunier <tsaunier@gnome.org>
 
@@ -424,6 +881,45 @@
 	* ges/ges-enums.h:
 	* ges/ges-title-source.c:
 	  titlesource: Add support for absolute positionning
+
+2016-04-04 10:53:13 +0300  Sebastian Dröge <sebastian@centricular.com>
+
+	* tests/.gitignore:
+	* tests/check/ges/.gitignore:
+	  tests: Add some things to .gitignore
+
+2016-04-03 18:06:00 +0200  Aurélien Zanelli <aurelien.zanelli@darkosphere.fr>
+
+	* examples/.gitignore:
+	  examples/gitignore: ignore assets and play_timeline_with_one_clip binaries
+	  https://bugzilla.gnome.org/show_bug.cgi?id=764550
+
+2016-03-30 09:26:18 +0200  Edward Hervey <bilboed@bilboed.com>
+
+	* ges/ges.c:
+	  GES: Properly split the GOptionGroup initialization
+	  Debugging must be configuring first (before any parsing), and then
+	  the types are initialized at the end.
+	  Fixes issues with debugging categories not being available at the
+	  start
+
+2016-03-07 08:49:14 +0900  Vineeth TM <vineeth.tm@samsung.com>
+
+	* ges/ges-smart-adder.c:
+	* ges/ges-smart-video-mixer.c:
+	* ges/ges-track.c:
+	* ges/gstframepositionner.c:
+	* plugins/nle/nlecomposition.c:
+	* plugins/nle/nleoperation.c:
+	* plugins/nle/nlesource.c:
+	* plugins/nle/nleurisource.c:
+	  editing-services: use new gst_element_class_add_static_pad_template()
+	  https://bugzilla.gnome.org/show_bug.cgi?id=763195
+
+2016-03-24 13:33:52 +0200  Sebastian Dröge <sebastian@centricular.com>
+
+	* configure.ac:
+	  Back to development
 
 === release 1.8.0 ===
 

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8" standalone="no"?>
-<book xmlns="http://www.devhelp.net/book" title="GStreamer Editing Services 1.8.3 Reference Manual" link="index.html" author="" name="ges-1.0" version="2" language="c">
+<book xmlns="http://www.devhelp.net/book" title="GStreamer Editing Services 1.9.90 Reference Manual" link="index.html" author="" name="ges-1.0" version="2" language="c">
   <chapters>
     <sub name="GStreamer Editing Services Overview" link="ch01.html">
       <sub name="Overview and architecture" link="ges-architecture.html"/>
@@ -167,7 +167,7 @@
     <keyword type="function" name="ges_timeline_element_set_inpoint ()" link="GESTimelineElement.html#ges-timeline-element-set-inpoint"/>
     <keyword type="function" name="ges_timeline_element_set_duration ()" link="GESTimelineElement.html#ges-timeline-element-set-duration"/>
     <keyword type="function" name="ges_timeline_element_set_max_duration ()" link="GESTimelineElement.html#ges-timeline-element-set-max-duration"/>
-    <keyword type="function" name="ges_timeline_element_set_priority ()" link="GESTimelineElement.html#ges-timeline-element-set-priority"/>
+    <keyword type="function" name="ges_timeline_element_set_priority ()" link="GESTimelineElement.html#ges-timeline-element-set-priority" deprecated=""/>
     <keyword type="function" name="ges_timeline_element_get_start ()" link="GESTimelineElement.html#ges-timeline-element-get-start"/>
     <keyword type="function" name="ges_timeline_element_get_inpoint ()" link="GESTimelineElement.html#ges-timeline-element-get-inpoint"/>
     <keyword type="function" name="ges_timeline_element_get_duration ()" link="GESTimelineElement.html#ges-timeline-element-get-duration"/>

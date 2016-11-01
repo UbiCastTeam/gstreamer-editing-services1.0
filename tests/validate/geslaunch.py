@@ -36,9 +36,17 @@ if "win32" in sys.platform:
 
 GES_ENCODING_TARGET_COMBINATIONS = [
     MediaFormatCombination("ogg", "vorbis", "theora"),
+    MediaFormatCombination("ogg", "opus", "theora"),
     MediaFormatCombination("webm", "vorbis", "vp8"),
-    MediaFormatCombination("mp4", "mp3", "h264"),
-    MediaFormatCombination("mkv", "vorbis", "h264")]
+    MediaFormatCombination("webm", "opus", "vp8"),
+    MediaFormatCombination("mp4", "aac", "h264"),
+    MediaFormatCombination("mp4", "ac3", "h264"),
+    MediaFormatCombination("quicktime", "aac", "jpeg"),
+    MediaFormatCombination("mkv", "opus", "h264"),
+    MediaFormatCombination("mkv", "vorbis", "h264"),
+    MediaFormatCombination("mkv", "opus", "jpeg"),
+    MediaFormatCombination("mkv", "vorbis", "jpeg")
+]
 
 
 def quote_uri(uri):
@@ -108,7 +116,7 @@ class XgesProjectDescriptor(MediaDescriptor):
 
 class GESTest(GstValidateTest):
     def __init__(self, classname, options, reporter, project, scenario=None,
-                 combination=None):
+                 combination=None, expected_failures=None):
 
         super(GESTest, self).__init__(GES_LAUNCH_COMMAND, classname, options, reporter,
                                       scenario=scenario)
