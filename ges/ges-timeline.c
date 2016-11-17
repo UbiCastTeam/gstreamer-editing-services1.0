@@ -145,8 +145,9 @@ struct _MoveContext
   GESTrackElement *last_snaped2;
   GstClockTime *last_snap_ts;
 
-  /* Moving elements of the context between layers */
-  gboolean moving_to_layer;
+  /* Priority of the layer where we are moving current clip
+   * -1 if not moving any clip to a new layer. */
+  GESLayer *moving_to_layer;
 };
 
 struct _GESTimelinePrivate
@@ -409,7 +410,7 @@ ges_timeline_handle_message (GstBin * bin, GstMessage * message)
       if (g_strcmp0 (gst_structure_get_string (mstructure, "reason"), "Seek")) {
         GST_INFO_OBJECT (timeline,
             "A composition is starting an update because of %s"
-            " not concidering async", gst_structure_get_string (mstructure,
+            " not considering async", gst_structure_get_string (mstructure,
                 "reason"));
 
         goto forward;
@@ -428,7 +429,7 @@ ges_timeline_handle_message (GstBin * bin, GstMessage * message)
       if (g_strcmp0 (gst_structure_get_string (mstructure, "reason"), "Seek")) {
         GST_INFO_OBJECT (timeline,
             "A composition is done updating because of %s"
-            " not concidering async", gst_structure_get_string (mstructure,
+            " not considering async", gst_structure_get_string (mstructure,
                 "reason"));
 
         goto forward;
@@ -700,7 +701,7 @@ ges_timeline_init (GESTimeline * self)
 /* Private methods */
 
 static inline GESContainer *
-get_toplevel_container (GESTrackElement * element)
+get_toplevel_container (gpointer element)
 {
   GESTimelineElement *ret =
       ges_timeline_element_get_toplevel_parent ((GESTimelineElement
@@ -830,24 +831,22 @@ _destroy_auto_transition_cb (GESAutoTransition * auto_transition,
     GESTimeline * timeline)
 {
   GESTimelinePrivate *priv = timeline->priv;
+  MoveContext *mv_ctx = &timeline->priv->movecontext;
   GESClip *transition = auto_transition->transition_clip;
   GESLayer *layer = ges_clip_get_layer (transition);
+  GESContainer *toplevel_prev =
+      get_toplevel_container (auto_transition->previous_clip), *toplevel_next =
+      get_toplevel_container (auto_transition->next_clip);
 
-  if (timeline->priv->movecontext.moving_to_layer) {
-    GESLayer *nlayer, *transition_layer =
-        ges_clip_get_layer (auto_transition->transition_clip),
-        *prev_clip_layer =
-        ges_clip_get_layer (auto_transition->previous_clip), *next_clip_layer =
-        ges_clip_get_layer (auto_transition->next_clip);
+  if (g_hash_table_lookup (mv_ctx->toplevel_containers, toplevel_prev) &&
+      g_hash_table_lookup (mv_ctx->toplevel_containers, toplevel_next)) {
+    GESLayer *nlayer = mv_ctx->moving_to_layer;
 
-    nlayer =
-        next_clip_layer == transition_layer ? prev_clip_layer : next_clip_layer;
+    if (!nlayer)
+      return;
 
-    ges_clip_move_to_layer (auto_transition->transition_clip, nlayer);
+    ges_clip_move_to_layer (transition, nlayer);
 
-    g_object_unref (transition_layer);
-    g_object_unref (prev_clip_layer);
-    g_object_unref (next_clip_layer);
     return;
   }
 
@@ -974,9 +973,9 @@ _create_auto_transition_from_transitions (GESTimeline * timeline,
 }
 
 /* Create all transition that do not exist on @layer.
- * @get_auto_transition is called to check if a particular transition exists
- * if @ track is specified, we will create the transitions only for that particular
- * track */
+ * @get_auto_transition is called to check if a particular transition exists.
+ * If @track is specified, we will create the transitions only for that particular
+ * track. */
 static void
 _create_transitions_on_layer (GESTimeline * timeline, GESLayer * layer,
     GESTrack * track, GESTrackElement * initiating_obj,
@@ -985,7 +984,8 @@ _create_transitions_on_layer (GESTimeline * timeline, GESLayer * layer,
   guint32 layer_prio;
   GSequenceIter *iter;
   GESAutoTransition *transition;
-
+  GESContainer *toplevel_next;
+  MoveContext *mv_ctx = &timeline->priv->movecontext;
   GESTrack *ctrack = track;
   GList *entered = NULL;        /* List of TrackElement for wich we walk through the
                                  * "start" but not the "end" in the starts_ends list */
@@ -1002,8 +1002,8 @@ _create_transitions_on_layer (GESTimeline * timeline, GESLayer * layer,
     guint *start_or_end = g_sequence_get (iter);
     GESTrackElement *next = g_hash_table_lookup (timeline->priv->by_object,
         start_or_end);
-    GESTimelineElement *toplevel =
-        ges_timeline_element_get_toplevel_parent (GES_TIMELINE_ELEMENT (next));
+    GESContainer *toplevel =
+        get_toplevel_container (GES_TIMELINE_ELEMENT (next));
 
     /* Only object that are in that layer and track */
     if (_ges_track_element_get_layer_priority (next) != layer_prio ||
@@ -1025,18 +1025,24 @@ _create_transitions_on_layer (GESTimeline * timeline, GESLayer * layer,
       continue;
     }
 
+    toplevel_next = get_toplevel_container (next);
     for (tmp = entered; tmp; tmp = tmp->next) {
       gint64 transition_duration;
-
       GESTrackElement *prev = tmp->data;
+      GESContainer *toplevel_prev = get_toplevel_container (prev);
 
-      if (ctrack != ges_track_element_get_track (prev) ||
-          ges_timeline_element_get_toplevel_parent (GES_TIMELINE_ELEMENT (prev))
-          == toplevel)
+      /* If we are not in the same track, we do not create a transition */
+      if (ctrack != ges_track_element_get_track (prev))
         continue;
 
-      if (priv->movecontext.moving_trackelements &&
-          GES_TIMELINE_ELEMENT_START (next) > priv->movecontext.start)
+      /* If elements are in the same toplevel element, we do not create a transition */
+      if (get_toplevel_container (GES_TIMELINE_ELEMENT (prev)) == toplevel)
+        continue;
+
+      /* If the element is inside a container we are moving, we do not
+       * create a transition */
+      if (g_hash_table_lookup (mv_ctx->toplevel_containers, toplevel_prev) &&
+          g_hash_table_lookup (mv_ctx->toplevel_containers, toplevel_next))
         continue;
 
       transition_duration = (_START (prev) + _DURATION (prev)) - _START (next);
@@ -1106,6 +1112,7 @@ init_movecontext (MoveContext * mv_ctx, gboolean first_init)
   mv_ctx->last_snaped1 = NULL;
   mv_ctx->last_snaped2 = NULL;
   mv_ctx->last_snap_ts = NULL;
+  mv_ctx->moving_to_layer = NULL;
 }
 
 static inline void
@@ -1264,85 +1271,46 @@ ges_timeline_emit_snappig (GESTimeline * timeline, GESTrackElement * obj1,
   }
 }
 
-static guint64 *
+static GstClockTime *
 ges_timeline_snap_position (GESTimeline * timeline,
-    GESTrackElement * trackelement, guint64 * current, guint64 timecode,
-    gboolean emit)
+    GESTrackElement * trackelement, GstClockTime * current,
+    GstClockTime timecode, gboolean emit)
 {
   GESTimelinePrivate *priv = timeline->priv;
-  GSequenceIter *iter, *prev_iter, *nxt_iter;
-  GESTrackElement *tmp_trackelement;
-  GESContainer *tmp_container, *container;
+  GSequenceIter *iter, *end_iter;
+  GESContainer *container = get_toplevel_container (trackelement);
+  GstClockTime *ret = NULL;
+  GstClockTime smallest_offset = G_MAXUINT64;
+  GstClockTime tmp_pos;
 
-  GstClockTime *last_snap_ts = priv->movecontext.last_snap_ts;
-  guint64 snap_distance = timeline->priv->snapping_distance;
-  guint64 *prev_tc, *next_tc, *ret = NULL, off = G_MAXUINT64, off1 =
-      G_MAXUINT64;
-
-  /* Avoid useless calculations */
-  if (snap_distance == 0)
-    return NULL;
-
-  /* If we can just resnap as last snap... do it */
-  if (last_snap_ts) {
-    off = timecode > *last_snap_ts ?
-        timecode - *last_snap_ts : *last_snap_ts - timecode;
-    if (off <= snap_distance) {
-      ret = last_snap_ts;
-      goto done;
-    }
-  }
-
-  container = get_toplevel_container (trackelement);
-
-  iter = g_sequence_search (priv->starts_ends, &timecode,
+  tmp_pos = timecode - priv->snapping_distance;
+  /* Rippling, not snapping with previous elements */
+  if (priv->movecontext.moving_trackelements)
+    tmp_pos = timecode;
+  iter = g_sequence_search (priv->starts_ends, &tmp_pos,
       (GCompareDataFunc) compare_uint64, NULL);
 
-  /* Getting the next/previous  values, and use the closest one if any "respects"
-   * the snap_distance value */
-  nxt_iter = iter;
-  while (!g_sequence_iter_is_end (nxt_iter)) {
-    next_tc = g_sequence_get (iter);
-    tmp_trackelement = g_hash_table_lookup (timeline->priv->by_object, next_tc);
-    tmp_container = get_toplevel_container (tmp_trackelement);
+  tmp_pos = timecode + priv->snapping_distance;
+  end_iter = g_sequence_search (priv->starts_ends, &tmp_pos,
+      (GCompareDataFunc) compare_uint64, NULL);
 
-    off = timecode > *next_tc ? timecode - *next_tc : *next_tc - timecode;
-    if (next_tc != current && off <= snap_distance
-        && container != tmp_container) {
+  for (; iter != end_iter && !g_sequence_iter_is_end (iter);
+      iter = g_sequence_iter_next (iter)) {
+    GstClockTime *iter_tc = g_sequence_get (iter);
+    GESTrackElement *tmp_trackelement =
+        g_hash_table_lookup (priv->by_object, iter_tc);
+    GESContainer *tmp_container = get_toplevel_container (tmp_trackelement);
 
-      ret = next_tc;
+    if (tmp_container == container)
+      continue;
+
+    if (ABS (timecode - *iter_tc) > smallest_offset)
       break;
-    }
 
-    nxt_iter = g_sequence_iter_next (nxt_iter);
+    smallest_offset = ABS (timecode - *iter_tc);
+    ret = iter_tc;
   }
 
-  if (ret == NULL)
-    off = G_MAXUINT64;
-
-  if (priv->movecontext.moving_trackelements) {
-    GST_INFO_OBJECT (timeline, "Rippling, no way we snap end");
-    goto done;
-  }
-
-  prev_iter = g_sequence_iter_prev (iter);
-  while (!g_sequence_iter_is_begin (prev_iter)) {
-    prev_tc = g_sequence_get (prev_iter);
-    tmp_trackelement = g_hash_table_lookup (timeline->priv->by_object, prev_tc);
-    tmp_container = get_toplevel_container (tmp_trackelement);
-
-    off1 = timecode > *prev_tc ? timecode - *prev_tc : *prev_tc - timecode;
-    if (prev_tc != current && off1 < off && off1 <= snap_distance &&
-        container != tmp_container) {
-      ret = prev_tc;
-
-      break;
-    }
-
-    prev_iter = g_sequence_iter_prev (prev_iter);
-  }
-
-done:
   /* We emit the snapping signal only if we snapped with a different value
    * than the current one */
   if (emit) {
@@ -1406,7 +1374,6 @@ ges_move_context_set_objects (GESTimeline * timeline, GESTrackElement * obj,
   GSequenceIter *iter, *trackelement_iter;
 
   MoveContext *mv_ctx = &timeline->priv->movecontext;
-
   iters = g_hash_table_lookup (timeline->priv->obj_iters, obj);
   trackelement_iter = iters->iter_obj;
   switch (edge) {
@@ -2129,7 +2096,6 @@ timeline_context_to_layer (GESTimeline * timeline, gint offset)
       g_hash_table_size (mv_ctx->toplevel_containers), offset);
 
   mv_ctx->ignore_needs_ctx = TRUE;
-  mv_ctx->moving_to_layer = TRUE;
   timeline->priv->needs_rollback = FALSE;
   g_hash_table_iter_init (&iter, mv_ctx->toplevel_containers);
   while (g_hash_table_iter_next (&iter, (gpointer *) & key,
@@ -2147,6 +2113,7 @@ timeline_context_to_layer (GESTimeline * timeline, gint offset)
         } while (ges_layer_get_priority (new_layer) < prio + offset);
       }
 
+      mv_ctx->moving_to_layer = new_layer;
       ret &= ges_clip_move_to_layer (GES_CLIP (key), new_layer);
     } else if (GES_IS_GROUP (value)) {
       guint32 last_prio = _PRIORITY (value) + offset +
@@ -2160,6 +2127,7 @@ timeline_context_to_layer (GESTimeline * timeline, gint offset)
         } while (ges_layer_get_priority (new_layer) < last_prio);
       }
 
+      mv_ctx->moving_to_layer = NULL;
       _set_priority0 (GES_TIMELINE_ELEMENT (value), _PRIORITY (value) + offset);
     }
   }
@@ -2174,7 +2142,7 @@ timeline_context_to_layer (GESTimeline * timeline, gint offset)
     timeline_context_to_layer (timeline, -offset);
     timeline->priv->rolling_back = FALSE;
   }
-  mv_ctx->moving_to_layer = FALSE;
+  mv_ctx->moving_to_layer = NULL;
 
   return ret;
 }
