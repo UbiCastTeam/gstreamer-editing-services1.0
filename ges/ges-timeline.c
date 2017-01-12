@@ -1300,14 +1300,20 @@ ges_timeline_snap_position (GESTimeline * timeline,
     GESTrackElement *tmp_trackelement =
         g_hash_table_lookup (priv->by_object, iter_tc);
     GESContainer *tmp_container = get_toplevel_container (tmp_trackelement);
+    GstClockTimeDiff diff;
 
     if (tmp_container == container)
       continue;
 
-    if (ABS (timecode - *iter_tc) > smallest_offset)
+    if (timecode > *iter_tc)
+      diff = timecode - *iter_tc;
+    else
+      diff = *iter_tc - timecode;
+
+    if (diff > smallest_offset)
       break;
 
-    smallest_offset = ABS (timecode - *iter_tc);
+    smallest_offset = diff;
     ret = iter_tc;
   }
 
@@ -2016,7 +2022,7 @@ ges_timeline_move_object_simple (GESTimeline * timeline,
   GESContainer *toplevel;
 
   /* We only work with GESSource-s and we check that we are not already moving
-   * element ourself*/
+   * the specified element ourself */
   if (GES_IS_SOURCE (element) == FALSE ||
       g_list_find (timeline->priv->movecontext.moving_trackelements, element))
     return FALSE;
@@ -2029,7 +2035,7 @@ ges_timeline_move_object_simple (GESTimeline * timeline,
   top_end = _START (toplevel) + _DURATION (toplevel) + position_offset;
   cur = g_hash_table_lookup (timeline->priv->by_end, track_element);
 
-  GST_DEBUG_OBJECT (timeline, "Moving %" GST_PTR_FORMAT "to %"
+  GST_DEBUG_OBJECT (timeline, "Moving %" GST_PTR_FORMAT " to %"
       GST_TIME_FORMAT " (end %" GST_TIME_FORMAT ")", element,
       GST_TIME_ARGS (position), GST_TIME_ARGS (top_end));
 
