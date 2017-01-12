@@ -1,21 +1,32 @@
 
-Release notes for GStreamer Editing Services 1.10.2
+Release notes for GStreamer Editing Services 1.11.1
 
-The GStreamer team is proud to announce the second bugfix release in the stable
-1.10 release series of your favourite cross-platform multimedia framework!
+The GStreamer team is pleased to announce the first release of the unstable
+1.11 release series. The 1.11 release series is adding new features on top of
+the 1.0, 1.2, 1.4, 1.6, 1.8 and 1.10 series and is part of the API and ABI-stable 1.x release
+series of the GStreamer multimedia framework. The unstable 1.11 release series
+will lead to the stable 1.12 release series in the next weeks. Any newly added
+API can still change until that point.
 
 
-This release only contains bugfixes and it is safe to update from 1.10.x. For a
-full list of bugfixes see Bugzilla.
+Full release notes will be provided at some point during the 1.11 release
+cycle, highlighting all the new features, bugfixes, performance optimizations
+and other important changes.
 
 
-See /releases/1.10/ for the full release notes.
+Binaries for Android, iOS, Mac OS X and Windows will be provided in the next days.
 
   
 
 Bugs fixed in this release
      
-      * 774751 : ges-uri-asset: fix compile error 'timeout' may be used uninitialized
+      * 774480 : nlecomposition: Start task and initialize the stack after chaining up to parent's change state function
+      * 765967 : ges-launch wikipage in phabricator should become manpage
+      * 774641 : gst-editing-services: Enable building with MSVC
+      * 775051 : nlecomposition: validate: decodebin2 reaching code path that should not be reached when running scrub_forward_seeking on GES timelines
+      * 775295 : examples: remove #include < ges-internal.h > from assets.c
+      * 776063 : add a basic unix man page for ges-launch-1.0
+      * 776064 : ges-launch-1.0 segfaults when omitting options argument
 
 ==== Download ====
 
@@ -52,6 +63,14 @@ subscribe to the gstreamer-devel list.
         
 Contributors to this release
     
+      * Alexandru Băluț
+      * Antonio Ospite
+      * Edward Hervey
+      * Guillaume Desmottes
+      * Mathieu Duponchelle
       * Philippe Renon
+      * Scott D Phillips
+      * Sebastian Dröge
+      * Thibault Saunier
       * Tim-Philipp Müller
  

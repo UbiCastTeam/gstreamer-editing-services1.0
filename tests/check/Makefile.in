@@ -95,11 +95,11 @@ check_PROGRAMS = ges/asset$(EXEEXT) ges/backgroundsource$(EXEEXT) \
 	ges/uriclip$(EXEEXT) ges/clip$(EXEEXT) \
 	ges/timelineedition$(EXEEXT) ges/titles$(EXEEXT) \
 	ges/transition$(EXEEXT) ges/overlays$(EXEEXT) \
-	ges/text_properties$(EXEEXT) ges/mixers$(EXEEXT) \
-	ges/group$(EXEEXT) ges/project$(EXEEXT) ges/track$(EXEEXT) \
-	ges/tempochange$(EXEEXT) nle/simple$(EXEEXT) \
-	nle/complex$(EXEEXT) nle/nleoperation$(EXEEXT) \
-	nle/nlecomposition$(EXEEXT) nle/tempochange$(EXEEXT)
+	ges/mixers$(EXEEXT) ges/group$(EXEEXT) ges/project$(EXEEXT) \
+	ges/track$(EXEEXT) ges/tempochange$(EXEEXT) \
+	nle/simple$(EXEEXT) nle/complex$(EXEEXT) \
+	nle/nleoperation$(EXEEXT) nle/nlecomposition$(EXEEXT) \
+	nle/tempochange$(EXEEXT)
 subdir = tests/check
 ACLOCAL_M4 = $(top_srcdir)/aclocal.m4
 am__aclocal_m4_deps = $(top_srcdir)/common/m4/as-ac-expand.m4 \
@@ -196,11 +196,6 @@ ges_tempochange_SOURCES = ges/tempochange.c
 ges_tempochange_OBJECTS = ges/tempochange.$(OBJEXT)
 ges_tempochange_LDADD = $(LDADD)
 ges_tempochange_DEPENDENCIES = $(am__DEPENDENCIES_2) libtestutils.la
-ges_text_properties_SOURCES = ges/text_properties.c
-ges_text_properties_OBJECTS = ges/text_properties.$(OBJEXT)
-ges_text_properties_LDADD = $(LDADD)
-ges_text_properties_DEPENDENCIES = $(am__DEPENDENCIES_2) \
-	libtestutils.la
 ges_timelineedition_SOURCES = ges/timelineedition.c
 ges_timelineedition_OBJECTS = ges/timelineedition.$(OBJEXT)
 ges_timelineedition_LDADD = $(LDADD)
@@ -280,19 +275,17 @@ am__v_CCLD_1 =
 SOURCES = $(libtestutils_la_SOURCES) ges/asset.c \
 	ges/backgroundsource.c ges/basic.c ges/clip.c ges/effects.c \
 	ges/group.c ges/layer.c ges/mixers.c ges/overlays.c \
-	ges/project.c ges/tempochange.c ges/text_properties.c \
-	ges/timelineedition.c ges/titles.c ges/track.c \
-	ges/transition.c ges/uriclip.c nle/complex.c \
-	nle/nlecomposition.c nle/nleoperation.c nle/simple.c \
-	nle/tempochange.c
+	ges/project.c ges/tempochange.c ges/timelineedition.c \
+	ges/titles.c ges/track.c ges/transition.c ges/uriclip.c \
+	nle/complex.c nle/nlecomposition.c nle/nleoperation.c \
+	nle/simple.c nle/tempochange.c
 DIST_SOURCES = $(libtestutils_la_SOURCES) ges/asset.c \
 	ges/backgroundsource.c ges/basic.c ges/clip.c ges/effects.c \
 	ges/group.c ges/layer.c ges/mixers.c ges/overlays.c \
-	ges/project.c ges/tempochange.c ges/text_properties.c \
-	ges/timelineedition.c ges/titles.c ges/track.c \
-	ges/transition.c ges/uriclip.c nle/complex.c \
-	nle/nlecomposition.c nle/nleoperation.c nle/simple.c \
-	nle/tempochange.c
+	ges/project.c ges/tempochange.c ges/timelineedition.c \
+	ges/titles.c ges/track.c ges/transition.c ges/uriclip.c \
+	nle/complex.c nle/nlecomposition.c nle/nleoperation.c \
+	nle/simple.c nle/tempochange.c
 am__can_run_installinfo = \
   case $$AM_UPDATE_INFO_DIR in \
     n|no|NO) false;; \
@@ -685,7 +678,7 @@ MANIFEST_TOOL = @MANIFEST_TOOL@
 MKDIR_P = @MKDIR_P@
 NM = @NM@
 NMEDIT = @NMEDIT@
-NOSETESTS = @NOSETESTS@
+NOSE2 = @NOSE2@
 OBJDUMP = @OBJDUMP@
 OBJEXT = @OBJEXT@
 OTOOL = @OTOOL@
@@ -979,12 +972,6 @@ ges/tempochange.$(OBJEXT): ges/$(am__dirstamp) \
 ges/tempochange$(EXEEXT): $(ges_tempochange_OBJECTS) $(ges_tempochange_DEPENDENCIES) $(EXTRA_ges_tempochange_DEPENDENCIES) ges/$(am__dirstamp)
 	@rm -f ges/tempochange$(EXEEXT)
 	$(AM_V_CCLD)$(LINK) $(ges_tempochange_OBJECTS) $(ges_tempochange_LDADD) $(LIBS)
-ges/text_properties.$(OBJEXT): ges/$(am__dirstamp) \
-	ges/$(DEPDIR)/$(am__dirstamp)
-
-ges/text_properties$(EXEEXT): $(ges_text_properties_OBJECTS) $(ges_text_properties_DEPENDENCIES) $(EXTRA_ges_text_properties_DEPENDENCIES) ges/$(am__dirstamp)
-	@rm -f ges/text_properties$(EXEEXT)
-	$(AM_V_CCLD)$(LINK) $(ges_text_properties_OBJECTS) $(ges_text_properties_LDADD) $(LIBS)
 ges/timelineedition.$(OBJEXT): ges/$(am__dirstamp) \
 	ges/$(DEPDIR)/$(am__dirstamp)
 
@@ -1067,7 +1054,6 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@ges/$(DEPDIR)/overlays.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@ges/$(DEPDIR)/project.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@ges/$(DEPDIR)/tempochange.Po@am__quote@
-@AMDEP_TRUE@@am__include@ @am__quote@ges/$(DEPDIR)/text_properties.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@ges/$(DEPDIR)/timelineedition.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@ges/$(DEPDIR)/titles.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@ges/$(DEPDIR)/track.Po@am__quote@
@@ -1392,13 +1378,6 @@ ges/transition.log: ges/transition$(EXEEXT)
 ges/overlays.log: ges/overlays$(EXEEXT)
 	@p='ges/overlays$(EXEEXT)'; \
 	b='ges/overlays'; \
-	$(am__check_pre) $(LOG_DRIVER) --test-name "$$f" \
-	--log-file $$b.log --trs-file $$b.trs \
-	$(am__common_driver_flags) $(AM_LOG_DRIVER_FLAGS) $(LOG_DRIVER_FLAGS) -- $(LOG_COMPILE) \
-	"$$tst" $(AM_TESTS_FD_REDIRECT)
-ges/text_properties.log: ges/text_properties$(EXEEXT)
-	@p='ges/text_properties$(EXEEXT)'; \
-	b='ges/text_properties'; \
 	$(am__check_pre) $(LOG_DRIVER) --test-name "$$f" \
 	--log-file $$b.log --trs-file $$b.trs \
 	$(am__common_driver_flags) $(AM_LOG_DRIVER_FLAGS) $(LOG_DRIVER_FLAGS) -- $(LOG_COMPILE) \
@@ -1934,10 +1913,10 @@ coverage-report:
 	done
 
 check:
-@HAVE_NOSETESTS_TRUE@@WITH_PYTHON_TRUE@	GI_TYPELIB_PATH=$(top_srcdir)/ges/:${GI_TYPELIB_PATH} LD_LIBRARY_PATH=$(top_srcdir)/ges/.libs:${LD_LIBRARY_PATH} ${NOSETESTS} --verbose $(top_srcdir)/tests/check/python/test_*.py
+@HAVE_NOSE2_TRUE@@WITH_PYTHON_TRUE@	GI_TYPELIB_PATH=$(top_srcdir)/ges/:${GI_TYPELIB_PATH} LD_LIBRARY_PATH=$(top_srcdir)/ges/.libs:${LD_LIBRARY_PATH} ${NOSE2} --verbose -s $(top_srcdir)/tests/check/python
 
-@HAVE_NOSETESTS_TRUE@@WITH_PYTHON_TRUE@check-python:
-@HAVE_NOSETESTS_TRUE@@WITH_PYTHON_TRUE@	GI_TYPELIB_PATH=$(top_srcdir)/ges/:${GI_TYPELIB_PATH} LD_LIBRARY_PATH=$(top_srcdir)/ges/.libs:${LD_LIBRARY_PATH} ${NOSETESTS} --verbose $(top_srcdir)/tests/check/python/test_*.py
+@HAVE_NOSE2_TRUE@@WITH_PYTHON_TRUE@check-python:
+@HAVE_NOSE2_TRUE@@WITH_PYTHON_TRUE@	GI_TYPELIB_PATH=$(top_srcdir)/ges/:${GI_TYPELIB_PATH} LD_LIBRARY_PATH=$(top_srcdir)/ges/.libs:${LD_LIBRARY_PATH} ${NOSE2} --verbose -s $(top_srcdir)/tests/check/python
 
 # Tell versions [3.59,3.63) of GNU make to not export all variables.
 # Otherwise a system limit (for SysV at least) may be exceeded.

@@ -656,16 +656,16 @@ ges_timeline_element_get_timeline (GESTimelineElement * self)
  * @self: a #GESTimelineElement
  * @start: the position in #GstClockTime
  *
- * Set the position of the object in its containing layer
+ * Set the position of the object in its containing layer.
  *
- * Note that if the timeline snap-distance property of the timeline containing
- * @self is set, @self will properly snap to its neighboors.
+ * Note that if the snapping-distance property of the timeline containing
+ * @self is set, @self will properly snap to the edges around @start.
  */
 void
 ges_timeline_element_set_start (GESTimelineElement * self, GstClockTime start)
 {
   GESTimelineElementClass *klass;
-  GESTimelineElement *toplevel_container;
+  GESTimelineElement *toplevel_container, *parent;
 
   g_return_if_fail (GES_IS_TIMELINE_ELEMENT (self));
 
@@ -676,9 +676,15 @@ ges_timeline_element_set_start (GESTimelineElement * self, GstClockTime start)
       GST_TIME_ARGS (GES_TIMELINE_ELEMENT_START (self)), GST_TIME_ARGS (start));
 
   toplevel_container = ges_timeline_element_get_toplevel_parent (self);
+  parent = self->parent;
 
-  if (((gint64) (_START (toplevel_container) + start - _START (self))) < 0) {
-    GST_INFO_OBJECT (self, "Can not move the object as it would imply its"
+  /* FIXME This should not belong to GESTimelineElement */
+  if (toplevel_container &&
+      ((gint64) (_START (toplevel_container) + start - _START (self))) < 0 &&
+      parent
+      && GES_CONTAINER (parent)->children_control_mode == GES_CHILDREN_UPDATE) {
+    GST_INFO_OBJECT (self,
+        "Can not move the object as it would imply its "
         "container to have a negative start value");
 
     gst_object_unref (toplevel_container);
@@ -1316,16 +1322,16 @@ void
 ges_timeline_element_set_child_property_by_pspec (GESTimelineElement * self,
     GParamSpec * pspec, GValue * value)
 {
-  GObject *child;
+  ChildPropHandler *handler;
 
   g_return_if_fail (GES_IS_TRACK_ELEMENT (self));
 
-  if (!ges_timeline_element_lookup_child (self, pspec->name, &child, &pspec))
+  handler = g_hash_table_lookup (self->priv->children_props, pspec);
+
+  if (!handler)
     goto not_found;
 
-  g_object_set_property (child, pspec->name, value);
-  gst_object_unref (child);
-  g_param_spec_unref (pspec);
+  g_object_set_property (handler->child, pspec->name, value);
 
   return;
 
