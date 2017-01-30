@@ -1,3 +1,9 @@
+gstreamer-editing-services1.0 (1.10.3-1) unstable; urgency=medium
+
+  * New upstream bugfix release
+
+ -- Sebastian Dröge <slomo@debian.org>  Mon, 30 Jan 2017 16:19:01 +0200
+
 gstreamer-editing-services1.0 (1.10.2-1) unstable; urgency=medium
 
   * New upstream bugfix release
