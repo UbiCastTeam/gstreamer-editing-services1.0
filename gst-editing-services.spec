@@ -4,7 +4,7 @@
 %define gst_minver   0.11.0
 
 Name: 		%{gstreamer}-editing-services
-Version: 	1.10.3
+Version: 	1.10.4
 Release: 	1.gst
 Summary: 	GStreamer helper library for editing applications
 
