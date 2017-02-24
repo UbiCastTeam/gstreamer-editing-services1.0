@@ -2,9 +2,9 @@
 <html>
 <head>
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-<title>GESMetaContainer: GStreamer Editing Services 1.11.1 Reference Manual</title>
+<title>GESMetaContainer: GStreamer Editing Services 1.11.2 Reference Manual</title>
 <meta name="generator" content="DocBook XSL Stylesheets V1.79.1">
-<link rel="home" href="index.html" title="GStreamer Editing Services 1.11.1 Reference Manual">
+<link rel="home" href="index.html" title="GStreamer Editing Services 1.11.2 Reference Manual">
 <link rel="up" href="ch07.html" title="Interfaces">
 <link rel="prev" href="ch07.html" title="Interfaces">
 <link rel="next" href="ges-GESExtractableInterface.html" title="GESExtractableInterface">
@@ -494,7 +494,7 @@ that if there is no metadata, the function won't be called at all.</p>
 <pre class="programlisting">const <a href="/usr/share/gtk-doc/html/gobjectgobject-Generic-values.html#GValue"><span class="returnvalue">GValue</span></a> *
 ges_meta_container_get_meta (<em class="parameter"><code><a class="link" href="GESMetaContainer.html" title="GESMetaContainer"><span class="type">GESMetaContainer</span></a> *container</code></em>,
                              <em class="parameter"><code>const <a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gchar"><span class="type">gchar</span></a> *key</code></em>);</pre>
-<p>Gets the value of a given meta item, returns NULL if <em class="parameter"><code>meta_item</code></em>
+<p>Gets the value of a given meta item, returns NULL if <em class="parameter"><code>key</code></em>
 
 can not be found.</p>
 <div class="refsect3">
@@ -513,7 +513,7 @@ can not be found.</p>
 </tr>
 <tr>
 <td class="parameter_name"><p>key</p></td>
-<td class="parameter_description"><p>Get the key name of the meta to retrieve</p></td>
+<td class="parameter_description"><p>The key name of the meta to retrieve</p></td>
 <td class="parameter_annotations"> </td>
 </tr>
 </tbody>
@@ -521,7 +521,8 @@ can not be found.</p>
 </div>
 <div class="refsect3">
 <a name="ges-meta-container-get-meta.returns"></a><h4>Returns</h4>
-<p> <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#TRUE:CAPS"><code class="literal">TRUE</code></a> if the vale could be optained <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#FALSE:CAPS"><code class="literal">FALSE</code></a> otherwize</p>
+<p> the <a href="/usr/share/gtk-doc/html/gobjectgobject-Generic-values.html#GValue"><span class="type">GValue</span></a> corresponding to the meta with the given <em class="parameter"><code>key</code></em>
+.</p>
 </div>
 </div>
 <hr>
