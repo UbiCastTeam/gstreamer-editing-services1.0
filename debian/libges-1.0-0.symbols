@@ -3,6 +3,7 @@ libges-1.0.so.0 libges-1.0-0 #MINVER#
  _ges_container_set_height@Base 1.2.0
  _ges_container_set_priority_offset@Base 1.2.0
  _ges_debug@Base 1.2.0
+ _ges_uri_asset_cleanup@Base 1.11.2
  ges_add_missing_uri_relocation_uri@Base 1.6.0
  ges_asset_cache_lookup@Base 1.2.0
  ges_asset_extract@Base 1.2.0
@@ -61,6 +62,7 @@ libges-1.0.so.0 libges-1.0-0 #MINVER#
  ges_container_group@Base 1.2.0
  ges_container_remove@Base 1.2.0
  ges_container_ungroup@Base 1.2.0
+ ges_deinit@Base 1.11.2
  ges_edge_get_type@Base 1.2.0
  ges_edit_mode_get_type@Base 1.2.0
  ges_effect_asset_get_type@Base 1.2.0
