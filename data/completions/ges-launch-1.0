@@ -21,7 +21,7 @@
 HELPERDIR="${BASH_SOURCE[0]%/*}/../helpers"
 
 if [[ ! -d "$HELPERDIR" ]]; then
-	HELPERDIR="$(pkg-config --variable=helpersdir gstreamer-1.0)"
+	HELPERDIR="$(pkg-config --variable=bashhelpersdir gstreamer-1.0)"
 else
 	HELPERDIR=`cd "$HELPERDIR"; pwd`
 fi
@@ -29,7 +29,12 @@ fi
 # Common definitions
 . "$HELPERDIR"/gst
 
-HELPER="$HELPERDIR/gst-completion-helper-1.0"
+HELPER="$_GST_HELPER"
+
+_list_commands ()
+{
+  ges-launch-1.0 help | grep '^  +' | cut -d' ' -f3
+}
 
 _ges___inspect_action_type ()
 {
@@ -66,7 +71,7 @@ _ges_clip () {
 	then
 		_gst_mandatory_argument
 	else
-		COMPREPLY=( $(compgen -W "duration= inpoint= start= layer= $(ges-launch-1.0 help all | egrep '^  +')" -- $cur) )
+		COMPREPLY=( $(compgen -W "duration= inpoint= start= layer= $(_list_commands)" -- $cur) )
 	fi
 }
 
@@ -75,7 +80,7 @@ _ges_test_clip () {
 	then
 		_gst_mandatory_argument
 	else
-		COMPREPLY=( $(compgen -W "duration= inpoint= start= layer= $(ges-launch-1.0 help all | egrep '^  +')" -- $cur) )
+		COMPREPLY=( $(compgen -W "duration= inpoint= start= layer= $(_list_commands)" -- $cur) )
 	fi
 }
 
@@ -84,16 +89,16 @@ _ges_effect () {
 	then
 		_gst_mandatory_argument
 	else
-		COMPREPLY=( $(compgen -W "duration= start= layer= $(ges-launch-1.0 help all | egrep '^  +')" -- $cur) )
+		COMPREPLY=( $(compgen -W "duration= start= layer= $(_list_commands)" -- $cur) )
 	fi
 }
 
 _ges_list_options () {
-	COMPREPLY=( $(compgen -W "$(ges-launch-1.0 --help-all | grep -oh '[[:graph:]]*--[[:graph:]]*' | cut -d'=' -f1)" -- $cur) )
+	_gst_all_arguments ges-launch-1.0
 }
 
 _ges_list_commands () {
-	COMPREPLY=( $(compgen -W "$(ges-launch-1.0 help all | egrep '^  +')" -- $cur) )
+	COMPREPLY=( $(compgen -W "$(_list_commands)" -- $cur) )
 }
 
 _ges_list_properties () {
@@ -146,7 +151,7 @@ __ges_main ()
 {
 	local i=1 c=1 command function_exists completion_func commands real_command effect_bin_description
 
-	commands=($(ges-launch-1.0 help all | egrep '^  +'))
+	commands=($(_list_commands))
 	real_command=""
 	effect_bin_description=""
 
