@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8" standalone="no"?>
-<book xmlns="http://www.devhelp.net/book" title="GStreamer Editing Services 1.11.2 Reference Manual" link="index.html" author="" name="ges-1.0" version="2" language="c">
+<book xmlns="http://www.devhelp.net/book" title="GStreamer Editing Services 1.11.90 Reference Manual" link="index.html" author="" name="ges-1.0" version="2" language="c">
   <chapters>
     <sub name="GStreamer Editing Services Overview" link="ch01.html">
       <sub name="Overview and architecture" link="ges-architecture.html"/>
       <sub name="Initialization" link="ges-Initialization.html"/>
-      <sub name="GES Enums" link="ges-GES-Enums.html"/>
-      <sub name="GES GErrors" link="ges-GES-GErrors.html"/>
+      <sub name="GES Enumerations" link="ges-GES-Enums.html"/>
+      <sub name="GESErrors" link="ges-GES-GErrors.html"/>
     </sub>
     <sub name="Base Classes" link="ch02.html">
       <sub name="GESTimeline" link="GESTimeline.html"/>
@@ -61,13 +61,13 @@
     </sub>
     <sub name="Interfaces" link="ch07.html">
       <sub name="GESMetaContainer" link="GESMetaContainer.html"/>
-      <sub name="GESExtractableInterface" link="ges-GESExtractableInterface.html"/>
+      <sub name="GESExtractable Interface" link="ges-GESExtractableInterface.html"/>
     </sub>
     <sub name="Assets" link="ch08.html">
       <sub name="GESClipAsset" link="GESClipAsset.html"/>
       <sub name="GESTrackElementAsset" link="GESTrackElementAsset.html"/>
       <sub name="GESUriClipAsset" link="GESUriClipAsset.html"/>
-      <sub name="GESUriSourceAsset" link="GESUriSourceAsset.html"/>
+      <sub name="GESUriClipAsset" link="GESUriSourceAsset.html"/>
       <sub name="GESProject" link="GESProject.html"/>
     </sub>
     <sub name="Tracks" link="ch09.html">
