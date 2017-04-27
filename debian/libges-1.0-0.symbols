@@ -58,7 +58,7 @@ libges-1.0.so.0 libges-1.0-0 #MINVER#
  ges_container_group@Base 1.2.0
  ges_container_remove@Base 1.2.0
  ges_container_ungroup@Base 1.2.0
- ges_deinit@Base 1.11.90
+ ges_deinit@Base 1.11.91
  ges_edge_get_type@Base 1.2.0
  ges_edit_mode_get_type@Base 1.2.0
  ges_effect_asset_get_type@Base 1.2.0
@@ -88,7 +88,7 @@ libges-1.0.so.0 libges-1.0-0 #MINVER#
  ges_layer_add_clip@Base 1.2.0
  ges_layer_get_auto_transition@Base 1.2.0
  ges_layer_get_clips@Base 1.2.0
- ges_layer_get_clips_in_interval@Base 1.11.90
+ ges_layer_get_clips_in_interval@Base 1.11.91
  ges_layer_get_duration@Base 1.2.0
  ges_layer_get_priority@Base 1.2.0
  ges_layer_get_timeline@Base 1.2.0
