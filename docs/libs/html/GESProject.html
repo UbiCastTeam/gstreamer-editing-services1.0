@@ -2,9 +2,9 @@
 <html>
 <head>
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-<title>GESProject: GStreamer Editing Services 1.11.90 Reference Manual</title>
+<title>GESProject: GStreamer Editing Services 1.11.91 Reference Manual</title>
 <meta name="generator" content="DocBook XSL Stylesheets V1.79.1">
-<link rel="home" href="index.html" title="GStreamer Editing Services 1.11.90 Reference Manual">
+<link rel="home" href="index.html" title="GStreamer Editing Services 1.11.91 Reference Manual">
 <link rel="up" href="ch08.html" title="Assets">
 <link rel="prev" href="GESUriSourceAsset.html" title="GESUriClipAsset">
 <link rel="next" href="ch09.html" title="Tracks">
@@ -735,7 +735,7 @@ the URI it will keep refering to.</p>
 <a name="ges-project-add-encoding-profile"></a><h3>ges_project_add_encoding_profile ()</h3>
 <pre class="programlisting"><a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gboolean"><span class="returnvalue">gboolean</span></a>
 ges_project_add_encoding_profile (<em class="parameter"><code><a class="link" href="GESProject.html" title="GESProject"><span class="type">GESProject</span></a> *project</code></em>,
-                                  <em class="parameter"><code><a href="/usr/share/gtk-doc/html/gst-plugins-base-libs-1.0gst-plugins-base-libs-encoding-profile.html#GstEncodingProfile-struct"><span class="type">GstEncodingProfile</span></a> *profile</code></em>);</pre>
+                                  <em class="parameter"><code><a href="/usr/share/gtk-doc/html/gst-plugins-base-libs-1.0GstEncodingProfile.html#GstEncodingProfile-struct"><span class="type">GstEncodingProfile</span></a> *profile</code></em>);</pre>
 <p>Adds <em class="parameter"><code>profile</code></em>
  to the project. It lets you save in what format
 the project has been renders and keep a reference to those formats.
@@ -756,7 +756,7 @@ Also, those formats will be saves to the project file when possible.</p>
 </tr>
 <tr>
 <td class="parameter_name"><p>profile</p></td>
-<td class="parameter_description"><p>A <a href="/usr/share/gtk-doc/html/gst-plugins-base-libs-1.0gst-plugins-base-libs-encoding-profile.html#GstEncodingProfile-struct"><span class="type">GstEncodingProfile</span></a> to add to the project. If a profile with
+<td class="parameter_description"><p>A <a href="/usr/share/gtk-doc/html/gst-plugins-base-libs-1.0GstEncodingProfile.html#GstEncodingProfile-struct"><span class="type">GstEncodingProfile</span></a> to add to the project. If a profile with
 the same name already exists, it will be replaced</p></td>
 <td class="parameter_annotations"> </td>
 </tr>
@@ -795,7 +795,7 @@ is the latest added.</p>
 <div class="refsect3">
 <a name="ges-project-list-encoding-profiles.returns"></a><h4>Returns</h4>
 <p> The
-list of <a href="/usr/share/gtk-doc/html/gst-plugins-base-libs-1.0gst-plugins-base-libs-encoding-profile.html#GstEncodingProfile-struct"><span class="type">GstEncodingProfile</span></a> used in <em class="parameter"><code>project</code></em>
+list of <a href="/usr/share/gtk-doc/html/gst-plugins-base-libs-1.0GstEncodingProfile.html#GstEncodingProfile-struct"><span class="type">GstEncodingProfile</span></a> used in <em class="parameter"><code>project</code></em>
 . </p>
 <p><span class="annotation">[<acronym title="Don't free data after the code is done."><span class="acronym">transfer none</span></acronym>][<acronym title="Generics and defining elements of containers and arrays."><span class="acronym">element-type</span></acronym> GstPbutils.EncodingProfile][<acronym title="NULL is OK, both for passing and for returning."><span class="acronym">allow-none</span></acronym>]</span></p>
 </div>
