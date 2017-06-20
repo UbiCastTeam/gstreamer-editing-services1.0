@@ -19,6 +19,7 @@
  */
 /**
  * SECTION: gesproject
+ * @title: GESProject
  * @short_description: A GESAsset that is used to manage projects
  *
  * The #GESProject is used to control a set of #GESAsset and is a
@@ -789,8 +790,7 @@ ges_project_create_asset_sync (GESProject * project, const gchar * id,
       if (possible_id == NULL)
         return NULL;
 
-      if (error)
-        g_clear_error (error);
+      g_clear_error (error);
 
       id = possible_id;
     }

@@ -22,6 +22,7 @@
 
 /**
  * SECTION:gesclip
+ * @title: GESClip
  * @short_description: Base Class for objects in a GESLayer
  *
  * A #GESClip is a 'natural' object which controls one or more
@@ -141,6 +142,8 @@ _set_start (GESTimelineElement * element, GstClockTime start)
   GST_DEBUG_OBJECT (element, "Setting children start, (initiated_move: %"
       GST_PTR_FORMAT ")", container->initiated_move);
 
+  element->start = start;
+  g_object_notify (G_OBJECT (element), "start");
   container->children_control_mode = GES_CHILDREN_IGNORE_NOTIFIES;
   for (tmp = container->children; tmp; tmp = g_list_next (tmp)) {
     GESTimelineElement *child = (GESTimelineElement *) tmp->data;
@@ -156,7 +159,7 @@ _set_start (GESTimelineElement * element, GstClockTime start)
   }
   container->children_control_mode = GES_CHILDREN_UPDATE;
 
-  return TRUE;
+  return FALSE;
 }
 
 static gboolean
@@ -1016,7 +1019,6 @@ ges_clip_set_moving_from_layer (GESClip * clip, gboolean is_moving)
  * Tells you if the clip is currently moving from a layer to another.
  * You might rather use the ges_clip_move_to_layer function to
  * move #GESClip-s from a layer to another.
- *
  *
  * Returns: %TRUE if @clip is currently moving from its current layer
  * %FALSE otherwize

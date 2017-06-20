@@ -2,9 +2,9 @@
 <html>
 <head>
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-<title>GESPipeline: GStreamer Editing Services 1.10.4 Reference Manual</title>
+<title>GESPipeline: GStreamer Editing Services 1.12.0 Reference Manual</title>
 <meta name="generator" content="DocBook XSL Stylesheets V1.79.1">
-<link rel="home" href="index.html" title="GStreamer Editing Services 1.10.4 Reference Manual">
+<link rel="home" href="index.html" title="GStreamer Editing Services 1.12.0 Reference Manual">
 <link rel="up" href="ch05.html" title="Convenience classes">
 <link rel="prev" href="ch05.html" title="Convenience classes">
 <link rel="next" href="ch06.html" title="Serialization Classes">
@@ -216,7 +216,7 @@
 <a name="GESPipeline.implemented-interfaces"></a><h2>Implemented Interfaces</h2>
 <p>
 GESPipeline implements
- <a href="/usr/share/gtk-doc/html/gstreamer-1.0GstChildProxy.html#GstChildProxy-struct">GstChildProxy</a> and  <a href="/usr/share/gtk-doc/html/gst-plugins-base-libs-1.0gst-plugins-base-libs-gstvideooverlay.html#GstVideoOverlay-struct">GstVideoOverlay</a>.</p>
+ <a href="/usr/share/gtk-doc/html/gstreamer-1.0GstChildProxy.html#GstChildProxy-struct">GstChildProxy</a> and  <a href="/usr/share/gtk-doc/html/gst-plugins-base-libs-1.0GstVideoOverlay.html#GstVideoOverlay-struct">GstVideoOverlay</a>.</p>
 </div>
 <div class="refsect1">
 <a name="GESPipeline.includes"></a><h2>Includes</h2>
@@ -277,10 +277,10 @@ ges_pipeline_set_timeline (<em class="parameter"><code><a class="link" href="GES
 </div>
 <div class="refsect3">
 <a name="ges-pipeline-set-timeline.returns"></a><h4>Returns</h4>
-<p> TRUE if the <em class="parameter"><code>timeline</code></em>
+<p> <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#TRUE:CAPS"><code class="literal">TRUE</code></a> if the <em class="parameter"><code>timeline</code></em>
 could be successfully set on the <em class="parameter"><code>pipeline</code></em>
 ,
-else FALSE.</p>
+else <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#FALSE:CAPS"><code class="literal">FALSE</code></a>.</p>
 </div>
 </div>
 <hr>
@@ -331,7 +331,7 @@ set the <em class="parameter"><code>pipeline</code></em>
 <pre class="programlisting"><a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gboolean"><span class="returnvalue">gboolean</span></a>
 ges_pipeline_set_render_settings (<em class="parameter"><code><a class="link" href="GESPipeline.html" title="GESPipeline"><span class="type">GESPipeline</span></a> *pipeline</code></em>,
                                   <em class="parameter"><code>const <a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gchar"><span class="type">gchar</span></a> *output_uri</code></em>,
-                                  <em class="parameter"><code><a href="/usr/share/gtk-doc/html/gst-plugins-base-libs-1.0gst-plugins-base-libs-encoding-profile.html#GstEncodingProfile-struct"><span class="type">GstEncodingProfile</span></a> *profile</code></em>);</pre>
+                                  <em class="parameter"><code><a href="/usr/share/gtk-doc/html/gst-plugins-base-libs-1.0GstEncodingProfile.html#GstEncodingProfile-struct"><span class="type">GstEncodingProfile</span></a> *profile</code></em>);</pre>
 <p>Specify where the pipeline shall be rendered and with what settings.</p>
 <p>A copy of <em class="parameter"><code>profile</code></em>
  and <em class="parameter"><code>output_uri</code></em>
@@ -360,7 +360,7 @@ safely free those values afterwards.</p>
 </tr>
 <tr>
 <td class="parameter_name"><p>profile</p></td>
-<td class="parameter_description"><p>the <a href="/usr/share/gtk-doc/html/gst-plugins-base-libs-1.0gst-plugins-base-libs-encoding-profile.html#GstEncodingProfile-struct"><span class="type">GstEncodingProfile</span></a> to use to render the timeline.</p></td>
+<td class="parameter_description"><p>the <a href="/usr/share/gtk-doc/html/gst-plugins-base-libs-1.0GstEncodingProfile.html#GstEncodingProfile-struct"><span class="type">GstEncodingProfile</span></a> to use to render the timeline.</p></td>
 <td class="parameter_annotations"> </td>
 </tr>
 </tbody>

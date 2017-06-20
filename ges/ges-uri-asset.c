@@ -20,6 +20,7 @@
  */
 /**
  * SECTION: gesuriclipasset
+ * @title: GESUriClipAsset
  * @short_description: A GESAsset subclass specialized in GESUriClip extraction
  *
  * The #GESUriClipAsset is a special #GESAsset that lets you handle
@@ -36,6 +37,9 @@
 #define DEFAULT_DISCOVERY_TIMEOUT (60 * GST_SECOND)
 
 static GHashTable *parent_newparent_table = NULL;
+
+static GstDiscoverer *discoverer = NULL;
+static GstDiscoverer *sync_discoverer = NULL;
 
 static void
 initable_iface_init (GInitableIface * initable_iface)
@@ -220,18 +224,37 @@ ges_uri_clip_asset_class_init (GESUriClipAssetClass * klass)
   if (errno)
     timeout = DEFAULT_DISCOVERY_TIMEOUT;
 
-  klass->discoverer = gst_discoverer_new (timeout, &err);
-  if (!klass->discoverer) {
-    GST_ERROR ("Could not create discoverer: %s", err->message);
-    g_error_free (err);
-    return;
+  if (!discoverer) {
+    discoverer = gst_discoverer_new (timeout, &err);
+    if (!discoverer) {
+      GST_ERROR ("Could not create discoverer: %s", err->message);
+      g_error_free (err);
+      return;
+    }
   }
 
-  klass->sync_discoverer = gst_discoverer_new (timeout, NULL);
+  /* The class structure keeps weak pointers on the discoverers so they
+   * can be properly cleaned up in _ges_uri_asset_cleanup(). */
+  if (!klass->discoverer) {
+    klass->discoverer = discoverer;
+    g_object_add_weak_pointer (G_OBJECT (discoverer),
+        (gpointer *) & klass->discoverer);
+  }
+
+  if (!sync_discoverer) {
+    sync_discoverer = gst_discoverer_new (timeout, &err);
+
+    if (!sync_discoverer) {
+      GST_ERROR ("Could not create discoverer: %s", err->message);
+      g_error_free (err);
+      return;
+    }
+  }
+
   if (!klass->sync_discoverer) {
-    GST_ERROR ("Could not create discoverer: %s", err->message);
-    g_error_free (err);
-    return;
+    klass->sync_discoverer = sync_discoverer;
+    g_object_add_weak_pointer (G_OBJECT (sync_discoverer),
+        (gpointer *) & klass->sync_discoverer);
   }
 
   g_signal_connect (klass->discoverer, "discovered",
@@ -343,6 +366,26 @@ ges_uri_clip_asset_set_info (GESUriClipAsset * self, GstDiscovererInfo * info)
 }
 
 static void
+_set_meta_file_size (const gchar * uri, GESUriClipAsset * asset)
+{
+  GError *error = NULL;
+  GFileInfo *file_info;
+  guint64 file_size;
+
+  GESMetaContainer *container = GES_META_CONTAINER (asset);
+
+  file_info = g_file_query_info (g_file_new_for_uri (uri), "standard::size",
+      G_FILE_QUERY_INFO_NONE, NULL, &error);
+  if (!error) {
+    file_size = g_file_info_get_attribute_uint64 (file_info, "standard::size");
+    ges_meta_container_register_meta_uint64 (container, GES_META_READ_WRITE,
+        "file-size", file_size);
+  } else {
+    g_error_free (error);
+  }
+}
+
+static void
 _set_meta_foreach (const GstTagList * tags, const gchar * tag,
     GESMetaContainer * container)
 {
@@ -370,6 +413,8 @@ discoverer_discovered_cb (GstDiscoverer * discoverer,
   tags = gst_discoverer_info_get_tags (info);
   if (tags)
     gst_tag_list_foreach (tags, (GstTagForeachFunc) _set_meta_foreach, mfs);
+
+  _set_meta_file_size (uri, mfs);
 
   if (gst_discoverer_info_get_result (info) == GST_DISCOVERER_OK) {
     ges_uri_clip_asset_set_info (mfs, info);
@@ -546,6 +591,8 @@ ges_uri_clip_asset_request_sync (const gchar * uri, GError ** error)
         gst_discoverer_info_get_result (info));
   }
 
+  _set_meta_file_size (uri, asset);
+
   ges_asset_cache_put (gst_object_ref (asset), NULL);
   ges_uri_clip_asset_set_info (asset, info);
   ges_asset_cache_set_loaded (GES_TYPE_URI_CLIP, uri, lerror);
@@ -602,6 +649,7 @@ ges_uri_clip_asset_get_stream_assets (GESUriClipAsset * self)
  *****************************************************************/
 /**
  * SECTION: gesurisourceasset
+ * @title: GESUriClipAsset
  * @short_description: A GESAsset subclass specialized in GESUriSource extraction
  *
  * NOTE: You should never request such a #GESAsset as they will be created automatically
@@ -710,4 +758,11 @@ ges_uri_source_asset_get_filesource_asset (GESUriSourceAsset * asset)
   g_return_val_if_fail (GES_IS_URI_SOURCE_ASSET (asset), NULL);
 
   return asset->priv->parent_asset;
+}
+
+void
+_ges_uri_asset_cleanup (void)
+{
+  g_clear_object (&discoverer);
+  g_clear_object (&sync_discoverer);
 }

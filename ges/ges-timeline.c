@@ -23,6 +23,7 @@
 
 /**
  * SECTION:gestimeline
+ * @title: GESTimeline
  * @short_description: Multimedia timeline
  *
  * #GESTimeline is the central object for any multimedia timeline.
@@ -1417,6 +1418,7 @@ ges_move_context_set_objects (GESTimeline * timeline, GESTrackElement * obj,
 
     case GES_EDGE_END:
       moving_point = _START (obj) + _DURATION (obj);
+      /* fall-through */
     case GES_EDGE_NONE:        /* In this case only works for ripple */
       mv_ctx->max_trim_pos = G_MAXUINT64;
 
@@ -1730,6 +1732,7 @@ timeline_ripple_object (GESTimeline * timeline, GESTrackElement * obj,
       g_list_free (moved_clips);
       _set_start0 (GES_TIMELINE_ELEMENT (obj), position);
 
+      moved_clips = NULL;
       if (timeline->priv->needs_rollback && !timeline->priv->rolling_back) {
         timeline->priv->rolling_back = TRUE;
         for (tmp = mv_ctx->moving_trackelements; tmp; tmp = tmp->next) {
@@ -1745,6 +1748,7 @@ timeline_ripple_object (GESTimeline * timeline, GESTrackElement * obj,
 
         }
         g_list_free (moved_clips);
+        moved_clips = NULL;
         _set_start0 (GES_TIMELINE_ELEMENT (obj), position - offset);
 
         ges_timeline_emit_snappig (timeline, obj, NULL);
@@ -2022,7 +2026,7 @@ ges_timeline_move_object_simple (GESTimeline * timeline,
   GESContainer *toplevel;
 
   /* We only work with GESSource-s and we check that we are not already moving
-   * element ourself*/
+   * the specified element ourself */
   if (GES_IS_SOURCE (element) == FALSE ||
       g_list_find (timeline->priv->movecontext.moving_trackelements, element))
     return FALSE;
@@ -2035,7 +2039,7 @@ ges_timeline_move_object_simple (GESTimeline * timeline,
   top_end = _START (toplevel) + _DURATION (toplevel) + position_offset;
   cur = g_hash_table_lookup (timeline->priv->by_end, track_element);
 
-  GST_DEBUG_OBJECT (timeline, "Moving %" GST_PTR_FORMAT "to %"
+  GST_DEBUG_OBJECT (timeline, "Moving %" GST_PTR_FORMAT " to %"
       GST_TIME_FORMAT " (end %" GST_TIME_FORMAT ")", element,
       GST_TIME_ARGS (position), GST_TIME_ARGS (top_end));
 
@@ -2815,8 +2819,8 @@ ges_timeline_new (void)
  *
  * Creates a timeline from the given URI.
  *
- * Returns (transfer floating) (nullable): A new timeline if the uri was loaded
- * successfully, or NULL if the uri could not be loaded.
+ * Returns: (transfer floating) (nullable): A new timeline if the uri was loaded
+ * successfully, or %NULL if the uri could not be loaded.
  */
 GESTimeline *
 ges_timeline_new_from_uri (const gchar * uri, GError ** error)
@@ -3365,6 +3369,9 @@ ges_timeline_commit_unlocked (GESTimeline * timeline)
 
   GST_DEBUG_OBJECT (timeline, "commiting changes");
 
+  if (ges_timeline_is_empty (timeline))
+    return FALSE;
+
   for (tmp = timeline->layers; tmp; tmp = tmp->next) {
     GESLayer *layer = tmp->data;
 
@@ -3406,7 +3413,7 @@ ges_timeline_commit_unlocked (GESTimeline * timeline)
  * directly executed in the non-linear engine. Call this method once you are
  * done with a set of changes and want it to be executed.
  *
- * The GESTimeline::commited signal will be emitted when the (possibly updated)
+ * The #GESTimeline::commited signal will be emitted when the (possibly updated)
  * #GstPipeline is ready to output data again, except if the state of the
  * timeline was #GST_STATE_READY or #GST_STATE_NULL.
  *
@@ -3416,13 +3423,15 @@ ges_timeline_commit_unlocked (GESTimeline * timeline)
  *
  * You should not try to change the state of the timeline, seek it or add
  * tracks to it during a commit operation, that is between a call to this
- * function and after receiving the GESTimeline::commited signal.
+ * function and after receiving the #GESTimeline::commited signal.
  *
  * See #ges_timeline_commit_sync if you don't want to bother with waiting
  * for the signal.
  *
  * Returns: %TRUE if pending changes were commited or %FALSE if nothing needed
- * to be commited
+ * to be commited. This means that if %FALSE is returned then no "commited" signal
+ * will be emited.
+ *
  */
 gboolean
 ges_timeline_commit (GESTimeline * timeline)
@@ -3639,7 +3648,7 @@ ges_timeline_get_element (GESTimeline * timeline, const gchar * name)
  * ges_timeline_is_empty:
  * @timeline: a #GESTimeline
  *
- * Check whether a #GESTimelineElement is empty or not
+ * Check whether a #GESTimeline is empty or not
  *
  * Returns: %TRUE if the timeline is empty %FALSE otherwize
  */
