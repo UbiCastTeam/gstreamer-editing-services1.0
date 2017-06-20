@@ -1,9 +1,628 @@
-=== release 1.10.4 ===
+=== release 1.12.0 ===
 
-2017-02-23  Sebastian Dröge <slomo@coaxion.net>
+2017-05-04  Sebastian Dröge <slomo@coaxion.net>
 
 	* configure.ac:
-	  releasing 1.10.4
+	  releasing 1.12.0
+
+=== release 1.11.91 ===
+
+2017-04-27 17:47:16 +0300  Sebastian Dröge <sebastian@centricular.com>
+
+	* ChangeLog:
+	* NEWS:
+	* RELEASE:
+	* configure.ac:
+	* gst-editing-services.doap:
+	* meson.build:
+	  Release 1.11.91
+
+2017-04-24 20:30:46 +0100  Tim-Philipp Müller <tim@centricular.com>
+
+	* common:
+	  Automatic update of common submodule
+	  From 60aeef6 to 48a5d85
+
+2017-04-10 23:51:18 +0100  Tim-Philipp Müller <tim@centricular.com>
+
+	* autogen.sh:
+	* common:
+	  Automatic update of common submodule
+	  From 39ac2f5 to 60aeef6
+
+=== release 1.11.90 ===
+
+2017-04-07 16:35:23 +0300  Sebastian Dröge <sebastian@centricular.com>
+
+	* ChangeLog:
+	* NEWS:
+	* RELEASE:
+	* configure.ac:
+	* gst-editing-services.doap:
+	* meson.build:
+	  Release 1.11.90
+
+2017-04-04 16:27:33 -0400  Nicolas Dufresne <nicolas.dufresne@collabora.com>
+
+	* data/completions/ges-launch-1.0:
+	  completion: Fix previous commit
+
+2017-04-04 16:20:17 -0400  Nicolas Dufresne <nicolas.dufresne@collabora.com>
+
+	* data/completions/ges-launch-1.0:
+	  completion: Fix listing commands
+	  Executing a single string does not work in this context. Fixed using
+	  a bash function instead.
+
+2017-04-04 15:48:05 -0400  Nicolas Dufresne <nicolas.dufresne@collabora.com>
+
+	* data/completions/ges-launch-1.0:
+	  completion: Remove incorrect fixmes
+	  In fact the fixmes are incorrect since these are options that are
+	  available when built against gst-validate, which I didn't. There is
+	  reference to these options in the HELP_SUMMARY that refers to these
+	  options stating "if ges-launch is built with gst-validate ..." and these
+	  get picked by the regex that list the options.
+
+2017-04-04 14:55:18 -0400  Nicolas Dufresne <nicolas.dufresne@collabora.com>
+
+	* data/completions/ges-launch-1.0:
+	  completion: Update to new gstreamer core helpers
+	  Also fix regressions, and mark lost features and problems with fixmes.
+
+2017-04-02 23:03:18 +0200  Corentin Noël <corentin@elementary.io>
+
+	* ges/ges-layer.c:
+	* ges/ges-pipeline.c:
+	* ges/ges-timeline.c:
+	  Tiny fixes in the documentation
+	  https://bugzilla.gnome.org/show_bug.cgi?id=780854
+
+2017-03-30 19:57:06 -0400  Nicolas Dufresne <nicolas.dufresne@collabora.com>
+
+	* win32/common/libges.def:
+	  Add missing win32 definition
+	  This should fix dist check. ges_layer_get_clips_in_interval() was
+	  added recently but missing from the list.
+
+2017-03-28 14:25:06 -0300  Thibault Saunier <thibault.saunier@osg.samsung.com>
+
+	* tests/check/meson.build:
+	  meson: Use get_pkgconfig_variable instead of calling pkg-config ourself
+	  It is avalaible in meson 0.36 which is now are requirement
+	  Nothing happens on not found dependencies.
+
+2017-03-25 10:47:16 -0300  Thibault Saunier <thibault.saunier@osg.samsung.com>
+
+	* tests/check/meson.build:
+	  meson: test: Fix environment object usage
+	  And make sure to bring -good plugins in.
+
+2017-03-17 19:02:56 +0000  suhas2go <suhas2go@gmail.com>
+
+	* ges/ges-layer.c:
+	* ges/ges-layer.h:
+	* tests/check/ges/layer.c:
+	  layer: Add ability to get clips in a given interval
+	  Reviewed-by: Alex Băluț <<alexandru.balut@gmail.com>>
+	  Reviewed-by: Thibault Saunier <thibault.saunier@collabora.com>
+	  Differential Revision: https://phabricator.freedesktop.org/D1689
+
+2017-03-13 09:30:39 -0300  Thibault Saunier <thibault.saunier@osg.samsung.com>
+
+	* ges/ges-audio-source.c:
+	* ges/ges-title-source.c:
+	* ges/ges-transition.c:
+	* ges/ges-video-source.c:
+	  docs: Fix generation using markdown for titles around tables
+
+2017-03-10 19:46:33 -0300  Thibault Saunier <thibault.saunier@osg.samsung.com>
+
+	* docs/hotdoc/images/layer_track_overview.png:
+	* docs/hotdoc/index.md:
+	* docs/hotdoc/meson.build:
+	* docs/hotdoc/sitemap.txt:
+	* docs/meson.build:
+	  Revert "doc: Build documentation with hotdoc"
+	  This reverts commit 8857e004f78ea009e1c87a93da5cf3e25dbde07f.
+	  This was not meant to be pushed yet.
+
+2017-03-10 19:46:24 -0300  Thibault Saunier <thibault.saunier@osg.samsung.com>
+
+	* docs/hotdoc/index.md:
+	* docs/hotdoc/meson.build:
+	* ges/meson.build:
+	* meson.build:
+	  Revert "Fhotdoc"
+	  This reverts commit 220618ecc7c061a2146e00e0063123b8dbaeb734.
+	  This was not meant to be pushed.
+
+2017-03-10 19:46:09 -0300  Thibault Saunier <thibault.saunier@osg.samsung.com>
+
+	* docs/hotdoc/base-classes.md:
+	* docs/hotdoc/low_level.md:
+	* docs/hotdoc/meson.build:
+	* docs/hotdoc/sitemap.txt:
+	  Revert "HOTDOC"
+	  This reverts commit 5e251483ee6777b6a74a7988b5969bf95f6ecab6.
+	  This was not meant to be pushed.
+
+2017-03-10 19:34:21 -0300  Thibault Saunier <thibault.saunier@osg.samsung.com>
+
+	* ges/ges-timeline.c:
+	  ges: Minor GESTimeline documentation fix
+
+2017-03-09 17:49:44 -0300  Thibault Saunier <thibault.saunier@osg.samsung.com>
+
+	* docs/hotdoc/base-classes.md:
+	* docs/hotdoc/low_level.md:
+	* docs/hotdoc/meson.build:
+	* docs/hotdoc/sitemap.txt:
+	  HOTDOC gi
+
+2017-03-09 13:11:37 -0300  Thibault Saunier <thibault.saunier@osg.samsung.com>
+
+	* ges/ges-asset.h:
+	* ges/ges-extractable.h:
+	  extractable: Typedef only in its own .h
+
+2017-03-08 18:26:42 -0300  Thibault Saunier <thibault.saunier@osg.samsung.com>
+
+	* docs/hotdoc/index.md:
+	* docs/hotdoc/meson.build:
+	* ges/meson.build:
+	* meson.build:
+	  Fhotdoc
+
+2017-03-08 18:13:48 -0300  Thibault Saunier <thibault.saunier@osg.samsung.com>
+
+	* ges/ges-asset.c:
+	* ges/ges-audio-source.c:
+	* ges/ges-audio-test-source.c:
+	* ges/ges-audio-track.c:
+	* ges/ges-audio-transition.c:
+	* ges/ges-audio-uri-source.c:
+	* ges/ges-base-effect-clip.c:
+	* ges/ges-base-effect.c:
+	* ges/ges-base-transition-clip.c:
+	* ges/ges-clip-asset.c:
+	* ges/ges-clip.c:
+	* ges/ges-container.c:
+	* ges/ges-container.h:
+	* ges/ges-effect-clip.c:
+	* ges/ges-effect.c:
+	* ges/ges-enums.c:
+	* ges/ges-extractable.c:
+	* ges/ges-formatter.c:
+	* ges/ges-gerror.h:
+	* ges/ges-group.c:
+	* ges/ges-image-source.c:
+	* ges/ges-layer.c:
+	* ges/ges-layer.h:
+	* ges/ges-multi-file-source.c:
+	* ges/ges-operation-clip.c:
+	* ges/ges-operation.c:
+	* ges/ges-overlay-clip.c:
+	* ges/ges-pipeline.c:
+	* ges/ges-pitivi-formatter.c:
+	* ges/ges-project.c:
+	* ges/ges-source-clip.c:
+	* ges/ges-source.c:
+	* ges/ges-test-clip.c:
+	* ges/ges-test-clip.h:
+	* ges/ges-text-overlay-clip.c:
+	* ges/ges-text-overlay-clip.h:
+	* ges/ges-text-overlay.c:
+	* ges/ges-timeline-element.c:
+	* ges/ges-timeline-element.h:
+	* ges/ges-timeline.c:
+	* ges/ges-title-clip.c:
+	* ges/ges-title-source.c:
+	* ges/ges-title-source.h:
+	* ges/ges-track-element-asset.c:
+	* ges/ges-track-element.c:
+	* ges/ges-track.c:
+	* ges/ges-transition-clip.c:
+	* ges/ges-transition.c:
+	* ges/ges-uri-asset.c:
+	* ges/ges-uri-clip.c:
+	* ges/ges-utils.c:
+	* ges/ges-video-source.c:
+	* ges/ges-video-test-source.c:
+	* ges/ges-video-track.c:
+	* ges/ges-video-transition.c:
+	* ges/ges-video-uri-source.c:
+	  docs: Port all docstring to gtk-doc markdown
+
+2017-03-08 18:02:47 -0300  Thibault Saunier <thibault.saunier@osg.samsung.com>
+
+	* docs/hotdoc/images/layer_track_overview.png:
+	* docs/hotdoc/index.md:
+	* docs/hotdoc/meson.build:
+	* docs/hotdoc/sitemap.txt:
+	* docs/meson.build:
+	  doc: Build documentation with hotdoc
+
+2017-03-06 08:53:00 -0300  Thibault Saunier <thibault.saunier@osg.samsung.com>
+
+	* ges/ges-timeline.c:
+	* tests/check/ges/backgroundsource.c:
+	  timeline: Return FALSE when commiting an empty timeline
+	  Meaning that ASYNC_DONE/COMMITED is always emited when TRUE is returned
+
+2017-02-28 15:39:27 +0200  Sebastian Dröge <sebastian@centricular.com>
+
+	* ges/gstframepositioner.c:
+	  framepositioner: Prevent division by zero
+	  CID 1369046
+	  CID 1369047
+
+2017-02-28 15:36:46 +0200  Sebastian Dröge <sebastian@centricular.com>
+
+	* ges/ges-timeline.c:
+	  ges-timeline: Document intentional case-fall-through
+	  CID 1364754
+
+2017-02-28 13:02:44 +0200  Sebastian Dröge <sebastian@centricular.com>
+
+	* examples/c/ges-ui.c:
+	  ges-ui: Ensure that string is \0-terminated
+	  CID 1320699
+
+2017-02-28 12:59:35 +0200  Sebastian Dröge <sebastian@centricular.com>
+
+	* ges/ges-project.c:
+	  ges-project: Check for set/unset error correctly by dereferencing
+	  ... or simply calling g_clear_error() on it which does that for us.
+	  CID 1257630
+
+2017-02-28 12:50:31 +0200  Sebastian Dröge <sebastian@centricular.com>
+
+	* examples/c/ges-ui.c:
+	  examples/ges-ui: Remove useless NULL check
+	  g_new0() will abort if allocation fails.
+	  CID 1139842
+
+2017-02-24 15:44:36 -0300  Thibault Saunier <thibault.saunier@osg.samsung.com>
+
+	* ges/ges-container.h:
+	* ges/ges-internal.h:
+	* ges/ges-uri-asset.h:
+	* win32/common/libges.def:
+	  ges: Keep internal symbols internal
+	  The following implementation details where exposed as public symbols:
+	  - _ges_container_get_priority_offset
+	  - _ges_container_set_height
+	  - _ges_container_set_priority_offset
+	  - _ges_uri_asset_cleanup
+	  but it was not correct and that should never have been used outside
+	  GES.
+	  Moving those declarations to the internal header and marking as
+	  internal.
+
+2017-02-24 16:00:09 +0200  Sebastian Dröge <sebastian@centricular.com>
+
+	* meson.build:
+	  meson: Update version
+
+2017-02-24 15:37:55 +0200  Sebastian Dröge <sebastian@centricular.com>
+
+	* configure.ac:
+	  Back to development
+
+=== release 1.11.2 ===
+
+2017-02-24 15:10:01 +0200  Sebastian Dröge <sebastian@centricular.com>
+
+	* ChangeLog:
+	* NEWS:
+	* RELEASE:
+	* configure.ac:
+	* gst-editing-services.doap:
+	  Release 1.11.2
+
+2017-02-15 12:52:24 -0300  Thibault Saunier <thibault.saunier@osg.samsung.com>
+
+	* meson.build:
+	* meson_options.txt:
+	  meson: Add an option to disable doc generation
+
+2017-02-15 12:51:51 -0300  Thibault Saunier <thibault.saunier@osg.samsung.com>
+
+	* ges/ges-meta-container.c:
+	  Minor documentation fix
+
+2017-02-15 00:58:52 +0000  Tim-Philipp Müller <tim@centricular.com>
+
+	* Makefile.am:
+	  meson: dist meson build files
+	  Ship meson build files in tarballs, so people who use tarballs
+	  in their builds can start playing with meson already.
+
+2017-02-07 11:18:58 +0100  Edward Hervey <edward@centricular.com>
+
+	* win32/common/libges.def:
+	  win32: Update def file
+
+2017-02-06 13:18:32 +0100  Guillaume Desmottes <guillaume.desmottes@collabora.co.uk>
+
+	* tests/check/ges/mixers.c:
+	  mixers: fix leaks in tests
+	  - GstMessage and GstBus references were lost
+	  - Need to call gst_bus_remove_signal_watch() for each
+	  gst_bus_add_signal_watch_full() call
+	  https://bugzilla.gnome.org/show_bug.cgi?id=778248
+
+2017-02-06 10:05:11 -0300  Thibault Saunier <thibault.saunier@osg.samsung.com>
+
+	* ges/ges-meta-container.c:
+	  ges-meta: Minor documenation fix
+
+2017-02-06 12:07:26 +0100  Guillaume Desmottes <guillaume.desmottes@collabora.co.uk>
+
+	* docs/libs/ges-sections.txt:
+	* ges/ges-uri-asset.c:
+	* ges/ges-uri-asset.h:
+	* ges/ges.c:
+	* ges/ges.h:
+	* tests/check/ges/asset.c:
+	* tests/check/ges/backgroundsource.c:
+	* tests/check/ges/basic.c:
+	* tests/check/ges/clip.c:
+	* tests/check/ges/effects.c:
+	* tests/check/ges/group.c:
+	* tests/check/ges/layer.c:
+	* tests/check/ges/mixers.c:
+	* tests/check/ges/overlays.c:
+	* tests/check/ges/project.c:
+	* tests/check/ges/tempochange.c:
+	* tests/check/ges/timelineedition.c:
+	* tests/check/ges/titles.c:
+	* tests/check/ges/track.c:
+	* tests/check/ges/transition.c:
+	* tests/check/ges/uriclip.c:
+	* tests/check/nle/complex.c:
+	* tests/check/nle/nlecomposition.c:
+	* tests/check/nle/nleoperation.c:
+	* tests/check/nle/simple.c:
+	* tests/check/nle/tempochange.c:
+	  introduce ges_deinit()
+	  GstDiscoverer objects were leaked by tests making the leaks detector
+	  unusable.
+	  Introduce ges_deinit(), similiar to gst_deinit(), doing some cleanup
+	  before exiting the process.
+	  https://bugzilla.gnome.org/show_bug.cgi?id=776805
+
+2017-02-04 20:15:55 +0000  namanyadav12 <namanyadav128@gmail.com>
+
+	* ges/ges-uri-asset.c:
+	  uri-clip-asset: Add file-size metadata
+	  Add file-size metadata to GESUriClipAsset.
+	  Reviewed-by: Thibault Saunier <thibault.saunier@osg.samsung.com>
+	  Reviewed-by: Thibault Saunier <thibault.saunier@collabora.com>
+	  Differential Revision: https://phabricator.freedesktop.org/D1645
+
+2017-02-03 12:50:11 -0300  Thibault Saunier <thibault.saunier@osg.samsung.com>
+
+	* ges/ges-timeline.c:
+	  timeline: Cleanup the moved_clip list before rolling back
+	  Otherwise we might end up using an already freed pointer
+	  Differential Revision: https://phabricator.freedesktop.org/D1640
+
+2017-01-13 12:41:51 +0000  Tim-Philipp Müller <tim@centricular.com>
+
+	* meson.build:
+	  Revert "meson: don't use subproject fallback for gst-validate if it won't work"
+	  This reverts commit 6760e5e0b1b2f28fb04e9c430506af56c15432b9.
+	  This was not supposed to be pushed and should not be needed any more.
+
+2017-01-13 12:39:42 +0000  Tim-Philipp Müller <tim@centricular.com>
+
+	* meson.build:
+	  meson: bump version
+
+2016-10-29 16:24:53 +0100  Tim-Philipp Müller <tim@centricular.com>
+
+	* meson.build:
+	  meson: don't use subproject fallback for gst-validate if it won't work
+	  gst-validate has a hard-dep on json-glib-1.0 so maintain optionality of
+	  it all by only dragging it in as a fallback if we know we can satisfy
+	  the dependencies.
+
+2017-01-12 16:33:06 +0200  Sebastian Dröge <sebastian@centricular.com>
+
+	* configure.ac:
+	  Back to development
+
+=== release 1.11.1 ===
+
+2017-01-12 16:20:08 +0200  Sebastian Dröge <sebastian@centricular.com>
+
+	* ChangeLog:
+	* NEWS:
+	* RELEASE:
+	* configure.ac:
+	* gst-editing-services.doap:
+	  Release 1.11.1
+
+2017-01-09 12:12:34 -0300  Thibault Saunier <thibault.saunier@osg.samsung.com>
+
+	* ges/ges-clip.c:
+	* ges/ges-timeline-element.c:
+	* tests/check/ges/timelineedition.c:
+	  clip: Make sure that clip start change is notified before children changes
+	  Fixes https://phabricator.freedesktop.org/T7577
+	  Differential Revision: https://phabricator.freedesktop.org/D1600
+
+2016-10-19 15:36:49 +0000  Alexandru Băluț <alexandru.balut@gmail.com>
+
+	* tests/check/python/test_timeline.py:
+	  tests_: Check the order of signals when a transition is created
+	  Reviewed-by: Thibault Saunier <thibault.saunier@collabora.com>
+	  Differential Revision: https://phabricator.freedesktop.org/D1391
+
+2016-12-21 12:22:31 +0100  Alexandru Băluț <alexandru.balut@gmail.com>
+
+	* ges/ges-asset.c:
+	  asset: Fix set_proxy to abort when an error happens
+	  Differential Revision: https://phabricator.freedesktop.org/D1574
+
+2016-12-21 11:39:12 +0100  Alexandru Băluț <alexandru.balut@gmail.com>
+
+	* ges/ges-asset.c:
+	  asset: Reuse local variable
+	  Differential Revision: https://phabricator.freedesktop.org/D1573
+
+2017-01-04 15:55:36 +0100  Guillaume Desmottes <guillaume.desmottes@collabora.co.uk>
+
+	* pkgconfig/Makefile.am:
+	* pkgconfig/gst-editing-services-uninstalled.pc.in:
+	* pkgconfig/meson.build:
+	  meson: generate pkg-config -uninstalled pc files
+	  Generating those files is useful for users building the GStreamer stack
+	  using meson and having to link it to another project which is still
+	  using the autotools.
+	  https://bugzilla.gnome.org/show_bug.cgi?id=776810
+
+2016-12-23 15:08:06 -0300  Thibault Saunier <thibault.saunier@osg.samsung.com>
+
+	* tools/utils.c:
+	  ges-launch: Use standard GstEncodingProfile deserialization function
+
+2016-12-22 10:00:06 -0300  Thibault Saunier <thibault.saunier@osg.samsung.com>
+
+	* tests/validate/geslaunch.py:
+	  validate: Remove space breaking muting ges-launch
+
+2016-12-22 09:48:58 -0300  Thibault Saunier <thibault.saunier@osg.samsung.com>
+
+	* ges/ges-smart-video-mixer.c:
+	* ges/ges-video-transition.c:
+	  video-mixer: Fix the way we release mixer pads
+	  We were using the actual mixer pad to release the smart mixer
+	  pad, which seemed to be on purpose, but was not properly handle,
+	  moreover, it is now forbiden to pass a pad not inside a GstElement
+	  when releasing it.
+	  Also properly remove ghost pads from Smart mixer, we were planly
+	  failling at it.
+
+2016-12-22 08:44:07 -0300  Thibault Saunier <thibault.saunier@osg.samsung.com>
+
+	* tools/meson.build:
+	  meson: Install ges-launch
+
+2016-12-16 17:29:59 +0000  Tim-Philipp Müller <tim@centricular.com>
+
+	* .gitignore:
+	* Makefile.am:
+	* configure.ac:
+	* gst-editing-services.spec.in:
+	  Remove generated .spec file
+	  Likely extremely bitrotten, and we should not ship this anyway.
+
+2016-12-16 14:04:06 -0300  Thibault Saunier <tsaunier@gnome.org>
+
+	* tests/check/Makefile.am:
+	* tests/check/ges/text_properties.c:
+	* tests/check/meson.build:
+	  tests: Remove now meaningless empty testsuite
+
+2016-12-13 16:05:17 +0100  Antonio Ospite <ao2@ao2.it>
+
+	* tools/Makefile.am:
+	* tools/ges-launch-1.0.1:
+	* tools/meson.build:
+	  ges: add a basic unix man page for ges-launch-1.0
+	  Do not list all the possible options in the man page but only the help
+	  options.
+	  This is in order to avoid duplication and prevent the man page from
+	  becoming obsolete in case the options change in the code but do not get
+	  updated in the man page.
+	  https://bugzilla.gnome.org/show_bug.cgi?id=776063
+
+2016-12-13 15:10:26 +0100  Antonio Ospite <ao2@ao2.it>
+
+	* ges/ges.c:
+	  ges: fix the description of the --help-GES command line option
+	  Use "Show GES Options" which is more appropriate and avoids duplication
+	  with --help-gst which already says "Show GStreamer Options".
+	  https://bugzilla.gnome.org/show_bug.cgi?id=776063
+
+2016-12-12 16:59:08 -0300  Thibault Saunier <tsaunier@gnome.org>
+
+	* tests/check/ges/uriclip.c:
+	  tests: Make sure tests can be listed
+	  Initializing GstCheck before creating the testsuite
+
+2016-12-13 23:26:23 -0300  Thibault Saunier <thibault.saunier@osg.samsung.com>
+
+	* tools/ges-launcher.c:
+	  ges-launch: Make sure GStreamer is always initialized
+	  https://bugzilla.gnome.org/show_bug.cgi?id=776064
+
+2016-12-09 17:50:28 -0300  Thibault Saunier <tsaunier@gnome.org>
+
+	* meson.build:
+	  meson: Support building without Gst debug
+
+2016-12-03 08:21:07 +0100  Edward Hervey <bilboed@bilboed.com>
+
+	* common:
+	  Automatic update of common submodule
+	  From 1416c16 to 39ac2f5
+
+2016-12-01 17:08:43 -0300  Thibault Saunier <tsaunier@gnome.org>
+
+	* ges/ges-timeline-element.c:
+	  element: Rework set_child_property_by_pspec
+	  It was making no sense to loose the information about the pspec itself
+	  to retrieve the child associated to it and was failling when we were
+	  forcing the AssociateType::prop synthax
+
+2016-12-01 15:46:51 -0300  Thibault Saunier <tsaunier@gnome.org>
+
+	* tests/check/nle/nleoperation.c:
+	  test:nle: Soften check on refcount
+	  The composition might already have taken a new ref processing the
+	  source.
+
+2016-11-30 09:53:38 -0300  Thibault Saunier <tsaunier@gnome.org>
+
+	* plugins/nle/nlecomposition.c:
+	  nlecomposition: Deactivate current stack in PAUSED_READY state
+	  To avoid a race when tearing down the composition (PAUSED_TO_READY),
+	  we should make sure to tear down the current stack and let the GstBin
+	  class handle the remaining thing to do during the change state.
+	  We should still ignore any error happening when tearing down the
+	  bin state just in case.
+	  https://bugzilla.gnome.org/show_bug.cgi?id=775051
+
+2016-11-30 09:53:21 -0300  Thibault Saunier <tsaunier@gnome.org>
+
+	* tools/ges-launch.c:
+	  tools: Deinit Gst before exiting
+
+2016-11-29 10:37:11 -0300  Thibault Saunier <tsaunier@gnome.org>
+
+	* meson.build:
+	  meson: Do not print error logs when building the gir
+
+2016-11-28 17:07:39 -0800  Scott D Phillips <scott.d.phillips@intel.com>
+
+	* examples/c/assets.c:
+	  examples: remove #include <ges-internal.h> from assets.c
+	  It is not needed and pulling it in is causing a link problem with msvc.
+	  Including ges-internal.h sets the default debug category in assets.c to
+	  _ges_debug. Because _ges_debug is marked as DATA in the libges.def, it
+	  will only be linked from libges.dll if it is marked in the source with
+	  dllimport. Instead of messing with that we can just remove this include.
+	  https://bugzilla.gnome.org/show_bug.cgi?id=775295
+
+2016-11-26 11:25:41 +0000  Tim-Philipp Müller <tim@centricular.com>
+
+	* .gitmodules:
+	  common: use https protocol for common submodule
+	  https://bugzilla.gnome.org/show_bug.cgi?id=775110
 
 2016-11-23 18:42:27 +0200  Sebastian Dröge <sebastian@centricular.com>
 
@@ -17,6 +636,110 @@
 	  ges: Add NULL check before dereferencing
 	  CID 1394494.
 
+2016-11-20 15:34:46 +0100  Philippe Renon <philippe_renon@yahoo.fr>
+
+	* ges/ges-uri-asset.c:
+	  ges-uri-asset: fix compile error 'timeout' may be used uninitialized
+	  https://bugzilla.gnome.org/show_bug.cgi?id=774751
+
+2016-11-18 10:21:45 -0800  Scott D Phillips <scott.d.phillips@intel.com>
+
+	* Makefile.am:
+	* win32/MANIFEST:
+	* win32/common/libges.def:
+	  make: include common/win32.mak
+	  With the addition of the .def file for libges we need to make
+	  sure the check-export script from common gets executed so that the
+	  .def stays up to date.
+	  https://bugzilla.gnome.org/show_bug.cgi?id=774641
+
+2016-11-18 16:55:17 -0300  Thibault Saunier <thibault.saunier@osg.samsung.com>
+
+	* common:
+	  Update common submodule
+
+2016-11-17 10:31:50 -0800  Scott D Phillips <scott.d.phillips@intel.com>
+
+	* ges/meson.build:
+	* meson.build:
+	* win32/common/libges.def:
+	  Enable building with MSVC
+	  https://bugzilla.gnome.org/show_bug.cgi?id=774641
+
+2016-11-17 10:40:05 -0800  Scott D Phillips <scott.d.phillips@intel.com>
+
+	* ges/gstframepositioner.c:
+	  Cast away const from GstMetaInfo in *_get_meta_info() functions
+	  MSVC warns about the const in the implicit argument conversion in the
+	  calls to g_once_init_{enter,leave}. It's OK so explicitly cast it.
+	  https://bugzilla.gnome.org/show_bug.cgi?id=774641
+
+2016-11-17 10:39:01 -0800  Scott D Phillips <scott.d.phillips@intel.com>
+
+	* ges/ges-formatter.c:
+	* ges/ges-validate.c:
+	  Pass gint/guint pointers instead of enum pointers
+	  The underlying integer type for enums are implementation defined and may
+	  not be the same size as gint/guint. So implicitly casting from pointers-
+	  to-enum-types to pointers-to-int-types is unsafe. MSVC warns on these.
+	  https://bugzilla.gnome.org/show_bug.cgi?id=774641
+
+2016-11-17 10:35:50 -0800  Scott D Phillips <scott.d.phillips@intel.com>
+
+	* ges/ges-command-line-formatter.c:
+	* ges/parse.l:
+	  parse: Don't #include <unistd.h>
+	  It isn't needed and isn't present in non-posix environments like windows
+	  with MSVC or mingw.
+	  https://bugzilla.gnome.org/show_bug.cgi?id=774641
+
+2016-11-17 09:40:38 +0200  Sebastian Dröge <sebastian@centricular.com>
+
+	* plugins/nle/nlecomposition.c:
+	  Revert "nlecomposition: Start task and initialize the stack after chaining up to parent's change state function"
+	  This reverts commit 57d40bec1a3c5048baaad08403d7b7e641a9c55c.
+	  Apparently it causes timeouts in the unit tests on Jenkins and
+	  Thibault's machine, and in the gst-validate tests.
+	  Caused by elements staying in PAUSED and waiting to be set to PLAYING.
+	  Needs further investigation.
+
+2016-11-17 09:40:33 +0200  Sebastian Dröge <sebastian@centricular.com>
+
+	* plugins/nle/nleobject.c:
+	  Revert "nleobject: Start up in NULL->READY->PAUSED after the parent class did"
+	  This reverts commit 5f7943c59d9def8c2dc9983936463462c1cdf63f.
+
+2016-11-16 18:11:00 +0200  Sebastian Dröge <sebastian@centricular.com>
+
+	* plugins/nle/nleobject.c:
+	  nleobject: Start up in NULL->READY->PAUSED after the parent class did
+	  This keeps everything in a more consistent order and makes sure that the
+	  base class is already set up completely before we start doing anything.
+	  It also prevents from doing any setup if the base class fails, and
+	  possibly not shutting things down again then.
+	  https://bugzilla.gnome.org/show_bug.cgi?id=774480
+
+2016-11-15 17:56:00 +0200  Sebastian Dröge <sebastian@centricular.com>
+
+	* plugins/nle/nlecomposition.c:
+	  nlecomposition: Start task and initialize the stack after chaining up to parent's change state function
+	  Otherwise we could set the state of the children to PAUSED already (i.e.
+	  start dataflow) from the composition's task, while the composition
+	  itself is currently chaining up to the parent class' change state
+	  function and did not activate the pads yet. This causes buffers and
+	  events to be discarded, and everything to stop with a not-negotiated
+	  error.
+	  https://bugzilla.gnome.org/show_bug.cgi?id=774480
+
+2016-11-15 18:34:44 -0300  Thibault Saunier <thibault.saunier@osg.samsung.com>
+
+	* tests/check/meson.build:
+	* tests/check/nose2-junit-xml.cfg.in:
+	  tests: Fix running python unit tests
+	  Adding missing nose2-junit-xml.cfg.in file and minor fixes in
+	  the way we call nose2 also making sure the .xunit files end
+	  up in the right place.
+
 2016-11-15 15:09:10 -0300  Thibault Saunier <thibault.saunier@osg.samsung.com>
 
 	* ges/ges-uri-asset.c:
@@ -25,59 +748,33 @@
 	  And fail initialization if it is not the case, we make the assumption
 	  it worked all around the codebase so we should really concider it fatal.
 
-=== release 1.10.3 ===
+2016-11-10 15:17:50 +0200  Sebastian Dröge <sebastian@centricular.com>
 
-2017-01-30 16:29:03 +0200  Sebastian Dröge <sebastian@centricular.com>
+	* plugins/nle/nlecomposition.c:
+	  nlecomposition: Fix small remaining race in previous commit
+	  The seek action might currently be handled (in which case it is not in
+	  the actions list and the action lock is not locked), but not actually
+	  handled completely yet (the seqnum is not stored yet).
+	  To prevent this, we remember what the current action is that is being
+	  handled, and also compare to that.
+	  https://bugzilla.gnome.org/show_bug.cgi?id=774149
 
-	* ChangeLog:
-	* NEWS:
-	* RELEASE:
+2016-10-19 16:34:56 +0200  Alexandru Băluț <alexandru.balut@gmail.com>
+
 	* configure.ac:
-	* gst-editing-services.doap:
-	  Release 1.10.3
+	* tests/check/Makefile.am:
+	* tests/check/meson.build:
+	  tests_: Use nose2 instead of nosetests
+	  Differential Revision: https://phabricator.freedesktop.org/D1394
 
-2016-12-22 08:44:07 -0300  Thibault Saunier <thibault.saunier@osg.samsung.com>
+2016-10-19 12:36:45 +0200  Alexandru Băluț <alexandru.balut@gmail.com>
 
-	* tools/meson.build:
-	  meson: Install ges-launch
-
-2016-12-22 10:00:06 -0300  Thibault Saunier <thibault.saunier@osg.samsung.com>
-
-	* tests/validate/geslaunch.py:
-	  validate: Remove space breaking muting ges-launch
-
-=== release 1.10.2 ===
-
-2016-11-29 16:22:37 +0200  Sebastian Dröge <sebastian@centricular.com>
-
-	* ChangeLog:
-	* NEWS:
-	* RELEASE:
-	* configure.ac:
-	* gst-editing-services.doap:
-	  Release 1.10.2
-
-2016-11-20 15:34:46 +0100  Philippe Renon <philippe_renon@yahoo.fr>
-
-	* ges/ges-uri-asset.c:
-	  ges-uri-asset: fix compile error 'timeout' may be used uninitialized
-	  https://bugzilla.gnome.org/show_bug.cgi?id=774751
-
-2016-11-20 14:55:34 +0000  Tim-Philipp Müller <tim@centricular.com>
-
-	* meson.build:
-	  meson: update version
-
-=== release 1.10.1 ===
-
-2016-11-17 15:58:20 +0200  Sebastian Dröge <sebastian@centricular.com>
-
-	* ChangeLog:
-	* NEWS:
-	* RELEASE:
-	* configure.ac:
-	* gst-editing-services.doap:
-	  Release 1.10.1
+	* ges/ges-timeline-element.c:
+	* ges/ges-timeline.c:
+	* ges/ges-track-element.c:
+	  ges: Fix documentation and debug comments
+	  Reviewed-by: Thibault Saunier <thibault.saunier@collabora.com>
+	  Differential Revision: https://phabricator.freedesktop.org/D1393
 
 2016-01-12 14:51:55 +0000  Mathieu Duponchelle <mathieu.duponchelle@opencreed.com>
 
@@ -91,6 +788,19 @@
 	  Fixes https://phabricator.freedesktop.org/T7587
 	  Reviewed-by: Thibault Saunier <thibault.saunier@collabora.com>
 	  Differential Revision: https://phabricator.freedesktop.org/D657
+
+2016-11-09 17:14:19 +0200  Sebastian Dröge <sebastian@centricular.com>
+
+	* plugins/nle/nlecomposition.c:
+	  nlecomposition: De-duplicate seek events based on their sequence number
+	  If there are e.g. multiple video sinks, we would get the same seek event
+	  multiple times. But we only want to handle it once.
+	  https://bugzilla.gnome.org/show_bug.cgi?id=774149
+
+2016-11-07 18:01:51 -0300  Thibault Saunier <thibault.saunier@osg.samsung.com>
+
+	* tests/validate/geslaunch.py:
+	  test:validate: Port to python3
 
 2016-11-09 11:48:09 +0200  Sebastian Dröge <sebastian@centricular.com>
 
@@ -129,6 +839,13 @@
 	  to figure it out.
 	  Differential Revision: https://phabricator.freedesktop.org/D1360
 
+2016-10-06 14:00:23 +0200  Alexandru Băluț <alexandru.balut@gmail.com>
+
+	* tests/check/python/test_clip.py:
+	* tests/check/python/test_timeline.py:
+	  tests_: Check transition is gone when editing clip to another layer
+	  Differential Revision: https://phabricator.freedesktop.org/D1359
+
 2016-11-04 14:41:13 -0300  Thibault Saunier <thibault.saunier@osg.samsung.com>
 
 	* meson.build:
@@ -136,29 +853,17 @@
 	  Avoiding problems when using subproject:
 	  'Failed to load plugin something.so file too short'
 
-2016-11-10 15:17:50 +0200  Sebastian Dröge <sebastian@centricular.com>
-
-	* plugins/nle/nlecomposition.c:
-	  nlecomposition: Fix small remaining race in previous commit
-	  The seek action might currently be handled (in which case it is not in
-	  the actions list and the action lock is not locked), but not actually
-	  handled completely yet (the seqnum is not stored yet).
-	  To prevent this, we remember what the current action is that is being
-	  handled, and also compare to that.
-	  https://bugzilla.gnome.org/show_bug.cgi?id=774149
-
-2016-11-09 17:14:19 +0200  Sebastian Dröge <sebastian@centricular.com>
-
-	* plugins/nle/nlecomposition.c:
-	  nlecomposition: De-duplicate seek events based on their sequence number
-	  If there are e.g. multiple video sinks, we would get the same seek event
-	  multiple times. But we only want to handle it once.
-	  https://bugzilla.gnome.org/show_bug.cgi?id=774149
-
-2016-11-01 19:43:46 +0000  Tim-Philipp Müller <tim@centricular.com>
+2016-11-01 18:10:47 +0000  Tim-Philipp Müller <tim@centricular.com>
 
 	* meson.build:
 	  meson: update version
+
+=== release 1.11.0 ===
+
+2016-11-01 18:53:15 +0200  Sebastian Dröge <sebastian@centricular.com>
+
+	* configure.ac:
+	  Back to development
 
 === release 1.10.0 ===
 
