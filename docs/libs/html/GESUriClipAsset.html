@@ -2,9 +2,9 @@
 <html>
 <head>
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-<title>GESUriClipAsset: GStreamer Editing Services 1.12.1 Reference Manual</title>
+<title>GESUriClipAsset: GStreamer Editing Services 1.12.2 Reference Manual</title>
 <meta name="generator" content="DocBook XSL Stylesheets V1.79.1">
-<link rel="home" href="index.html" title="GStreamer Editing Services 1.12.1 Reference Manual">
+<link rel="home" href="index.html" title="GStreamer Editing Services 1.12.2 Reference Manual">
 <link rel="up" href="ch08.html" title="Assets">
 <link rel="prev" href="GESTrackElementAsset.html" title="GESTrackElementAsset">
 <link rel="next" href="GESUriSourceAsset.html" title="GESUriClipAsset">
@@ -286,7 +286,7 @@ ges_uri_clip_asset_new (<em class="parameter"><code>const <a href="/usr/share/gt
   <span class="keyword">if</span> <span class="gtkdoc opt">(</span>filesource_asset<span class="gtkdoc opt">) {</span>
    <span class="function"><a href="/usr/share/gtk-doc/html/glibglib-Warnings-and-Assertions.html#g-print">g_print</a></span> <span class="gtkdoc opt">(</span><span class="string">&quot;The file: %s is usable as a FileSource, it is%s an image and lasts %&quot;</span> GST_TIME_FORMAT<span class="gtkdoc opt">,</span>
        <span class="function"><a href="GESAsset.html#ges-asset-get-id">ges_asset_get_id</a></span> <span class="gtkdoc opt">(</span><span class="function">GES_ASSET</span> <span class="gtkdoc opt">(</span>filesource_asset<span class="gtkdoc opt">))</span>
-       <span class="function"><a href="GESUriClipAsset.html#ges-uri-clip-asset-is-image">ges_uri_clip_asset_is_image</a></span> <span class="gtkdoc opt">(</span>filesource_asset<span class="gtkdoc opt">)</span> ? <span class="string">&quot;&quot;</span> <span class="gtkdoc opt">:</span> <span class="string">&quot; not&quot;</span><span class="gtkdoc opt">,</span>
+       <span class="function"><a href="GESUriClipAsset.html#ges-uri-clip-asset-is-image">ges_uri_clip_asset_is_image</a></span> <span class="gtkdoc opt">(</span>filesource_asset<span class="gtkdoc opt">) ?</span> <span class="string">&quot;&quot;</span> <span class="gtkdoc opt">:</span> <span class="string">&quot; not&quot;</span><span class="gtkdoc opt">,</span>
        <span class="function"><a href="/usr/share/gtk-doc/html/gstreamer-1.0gstreamer-GstInfo.html#GST-TIME-ARGS:CAPS">GST_TIME_ARGS</a></span> <span class="gtkdoc opt">(</span><span class="function"><a href="GESUriClipAsset.html#ges-uri-clip-asset-get-duration">ges_uri_clip_asset_get_duration</a></span> <span class="gtkdoc opt">(</span>filesource_asset<span class="gtkdoc opt">));</span>
   <span class="gtkdoc opt">}</span> <span class="keyword">else</span> <span class="gtkdoc opt">{</span>
    <span class="function"><a href="/usr/share/gtk-doc/html/glibglib-Warnings-and-Assertions.html#g-print">g_print</a></span> <span class="gtkdoc opt">(</span><span class="string">&quot;The file: %s is *not* usable as a FileSource because: %s&quot;</span><span class="gtkdoc opt">,</span>
