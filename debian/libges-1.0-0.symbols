@@ -16,6 +16,7 @@ libges-1.0.so.0 libges-1.0-0 #MINVER#
  ges_asset_request_finish@Base 1.2.0
  ges_asset_set_proxy@Base 1.2.0
  ges_asset_try_proxy@Base 1.8.0
+ ges_asset_unproxy@Base 1.12.3
  ges_audio_source_get_type@Base 1.2.0
  ges_audio_test_source_get_freq@Base 1.2.0
  ges_audio_test_source_get_type@Base 1.2.0
