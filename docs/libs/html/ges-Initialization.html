@@ -2,13 +2,13 @@
 <html>
 <head>
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-<title>Initialization: GStreamer Editing Services 1.12.2 Reference Manual</title>
+<title>Initialization: GStreamer Editing Services 1.12.3 Reference Manual</title>
 <meta name="generator" content="DocBook XSL Stylesheets V1.79.1">
-<link rel="home" href="index.html" title="GStreamer Editing Services 1.12.2 Reference Manual">
+<link rel="home" href="index.html" title="GStreamer Editing Services 1.12.3 Reference Manual">
 <link rel="up" href="ch01.html" title="GStreamer Editing Services Overview">
 <link rel="prev" href="ges-architecture.html" title="Overview and architecture">
 <link rel="next" href="ges-GES-Enums.html" title="GES Enumerations">
-<meta name="generator" content="GTK-Doc V1.25 (XML mode)">
+<meta name="generator" content="GTK-Doc V1.26 (XML mode)">
 <link rel="stylesheet" href="style.css" type="text/css">
 </head>
 <body bgcolor="white" text="black" link="#0000FF" vlink="#840084" alink="#0000FF">
@@ -41,7 +41,7 @@
 <tbody>
 <tr>
 <td class="function_type">
-<a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gboolean"><span class="returnvalue">gboolean</span></a>
+<a href="/usr/share/gtk-doc/html/glib/glib-Basic-Types.html#gboolean"><span class="returnvalue">gboolean</span></a>
 </td>
 <td class="function_name">
 <a class="link" href="ges-Initialization.html#ges-init" title="ges_init ()">ges_init</a> <span class="c_punctuation">()</span>
@@ -49,7 +49,7 @@
 </tr>
 <tr>
 <td class="function_type">
-<a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gboolean"><span class="returnvalue">gboolean</span></a>
+<a href="/usr/share/gtk-doc/html/glib/glib-Basic-Types.html#gboolean"><span class="returnvalue">gboolean</span></a>
 </td>
 <td class="function_name">
 <a class="link" href="ges-Initialization.html#ges-init-check" title="ges_init_check ()">ges_init_check</a> <span class="c_punctuation">()</span>
@@ -73,7 +73,7 @@
 </tr>
 <tr>
 <td class="function_type">
-<a href="/usr/share/gtk-doc/html/glibglib-Commandline-option-parser.html#GOptionGroup"><span class="returnvalue">GOptionGroup</span></a> *
+<a href="/usr/share/gtk-doc/html/glib/glib-Commandline-option-parser.html#GOptionGroup"><span class="returnvalue">GOptionGroup</span></a> *
 </td>
 <td class="function_name">
 <a class="link" href="ges-Initialization.html#ges-init-get-option-group" title="ges_init_get_option_group ()">ges_init_get_option_group</a> <span class="c_punctuation">()</span>
@@ -121,7 +121,7 @@
 <a name="ges-Initialization.functions_details"></a><h2>Functions</h2>
 <div class="refsect2">
 <a name="ges-init"></a><h3>ges_init ()</h3>
-<pre class="programlisting"><a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gboolean"><span class="returnvalue">gboolean</span></a>
+<pre class="programlisting"><a href="/usr/share/gtk-doc/html/glib/glib-Basic-Types.html#gboolean"><span class="returnvalue">gboolean</span></a>
 ges_init (<em class="parameter"><code><span class="type">void</span></code></em>);</pre>
 <p>Initialize the GStreamer Editing Service. Call this before any usage of
 GES. You should take care of initilizing GStreamer before calling this
@@ -130,13 +130,13 @@ function.</p>
 <hr>
 <div class="refsect2">
 <a name="ges-init-check"></a><h3>ges_init_check ()</h3>
-<pre class="programlisting"><a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gboolean"><span class="returnvalue">gboolean</span></a>
+<pre class="programlisting"><a href="/usr/share/gtk-doc/html/glib/glib-Basic-Types.html#gboolean"><span class="returnvalue">gboolean</span></a>
 ges_init_check (<em class="parameter"><code><span class="type">int</span> *argc</code></em>,
                 <em class="parameter"><code><span class="type">char</span> **argv[]</code></em>,
-                <em class="parameter"><code><a href="/usr/share/gtk-doc/html/glibglib-Error-Reporting.html#GError"><span class="type">GError</span></a> **err</code></em>);</pre>
+                <em class="parameter"><code><a href="/usr/share/gtk-doc/html/glib/glib-Error-Reporting.html#GError"><span class="type">GError</span></a> **err</code></em>);</pre>
 <p>Initializes the GStreamer Editing Services library, setting up internal path lists,
 and loading evrything needed.</p>
-<p>This function will return <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#FALSE:CAPS"><code class="literal">FALSE</code></a> if GES could not be initialized
+<p>This function will return <a href="/usr/share/gtk-doc/html/glib/glib-Standard-Macros.html#FALSE:CAPS"><code class="literal">FALSE</code></a> if GES could not be initialized
 for some reason.</p>
 <div class="refsect3">
 <a name="ges-init-check.parameters"></a><h4>Parameters</h4>
@@ -149,17 +149,17 @@ for some reason.</p>
 <tbody>
 <tr>
 <td class="parameter_name"><p>argc</p></td>
-<td class="parameter_description"><p> pointer to application's argc. </p></td>
+<td class="parameter_description"><p>pointer to application's argc. </p></td>
 <td class="parameter_annotations"><span class="annotation">[<acronym title="Parameter for input and for returning results. Default is transfer full."><span class="acronym">inout</span></acronym>][<acronym title="NULL is OK, both for passing and for returning."><span class="acronym">allow-none</span></acronym>]</span></td>
 </tr>
 <tr>
 <td class="parameter_name"><p>argv</p></td>
-<td class="parameter_description"><p> pointer to application's argv. </p></td>
+<td class="parameter_description"><p>pointer to application's argv. </p></td>
 <td class="parameter_annotations"><span class="annotation">[<acronym title="Parameter for input and for returning results. Default is transfer full."><span class="acronym">inout</span></acronym>][<acronym title="Parameter points to an array of items."><span class="acronym">array</span></acronym> length=argc][<acronym title="NULL is OK, both for passing and for returning."><span class="acronym">allow-none</span></acronym>]</span></td>
 </tr>
 <tr>
 <td class="parameter_name"><p>err</p></td>
-<td class="parameter_description"><p>pointer to a <a href="/usr/share/gtk-doc/html/glibglib-Error-Reporting.html#GError"><span class="type">GError</span></a> to which a message will be posted on error</p></td>
+<td class="parameter_description"><p>pointer to a <a href="/usr/share/gtk-doc/html/glib/glib-Error-Reporting.html#GError"><span class="type">GError</span></a> to which a message will be posted on error</p></td>
 <td class="parameter_annotations"> </td>
 </tr>
 </tbody>
@@ -167,7 +167,7 @@ for some reason.</p>
 </div>
 <div class="refsect3">
 <a name="ges-init-check.returns"></a><h4>Returns</h4>
-<p> <a href="/usr/share/gtk-doc/html/glibglib-Standard-Macros.html#TRUE:CAPS"><code class="literal">TRUE</code></a> if GES could be initialized.</p>
+<p> <a href="/usr/share/gtk-doc/html/glib/glib-Standard-Macros.html#TRUE:CAPS"><code class="literal">TRUE</code></a> if GES could be initialized.</p>
 </div>
 </div>
 <hr>
@@ -185,10 +185,10 @@ This function is therefore mostly used by testsuites and other memory profiling 
 <div class="refsect2">
 <a name="ges-version"></a><h3>ges_version ()</h3>
 <pre class="programlisting"><span class="returnvalue">void</span>
-ges_version (<em class="parameter"><code><a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#guint"><span class="type">guint</span></a> *major</code></em>,
-             <em class="parameter"><code><a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#guint"><span class="type">guint</span></a> *minor</code></em>,
-             <em class="parameter"><code><a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#guint"><span class="type">guint</span></a> *micro</code></em>,
-             <em class="parameter"><code><a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#guint"><span class="type">guint</span></a> *nano</code></em>);</pre>
+ges_version (<em class="parameter"><code><a href="/usr/share/gtk-doc/html/glib/glib-Basic-Types.html#guint"><span class="type">guint</span></a> *major</code></em>,
+             <em class="parameter"><code><a href="/usr/share/gtk-doc/html/glib/glib-Basic-Types.html#guint"><span class="type">guint</span></a> *minor</code></em>,
+             <em class="parameter"><code><a href="/usr/share/gtk-doc/html/glib/glib-Basic-Types.html#guint"><span class="type">guint</span></a> *micro</code></em>,
+             <em class="parameter"><code><a href="/usr/share/gtk-doc/html/glib/glib-Basic-Types.html#guint"><span class="type">guint</span></a> *nano</code></em>);</pre>
 <p>Gets the version number of the GStreamer Editing Services library.</p>
 <div class="refsect3">
 <a name="ges-version.parameters"></a><h4>Parameters</h4>
@@ -201,22 +201,22 @@ ges_version (<em class="parameter"><code><a href="/usr/share/gtk-doc/html/glibgl
 <tbody>
 <tr>
 <td class="parameter_name"><p>major</p></td>
-<td class="parameter_description"><p> pointer to a guint to store the major version number. </p></td>
+<td class="parameter_description"><p>pointer to a guint to store the major version number. </p></td>
 <td class="parameter_annotations"><span class="annotation">[<acronym title="Parameter for returning results. Default is transfer full."><span class="acronym">out</span></acronym>]</span></td>
 </tr>
 <tr>
 <td class="parameter_name"><p>minor</p></td>
-<td class="parameter_description"><p> pointer to a guint to store the minor version number. </p></td>
+<td class="parameter_description"><p>pointer to a guint to store the minor version number. </p></td>
 <td class="parameter_annotations"><span class="annotation">[<acronym title="Parameter for returning results. Default is transfer full."><span class="acronym">out</span></acronym>]</span></td>
 </tr>
 <tr>
 <td class="parameter_name"><p>micro</p></td>
-<td class="parameter_description"><p> pointer to a guint to store the micro version number. </p></td>
+<td class="parameter_description"><p>pointer to a guint to store the micro version number. </p></td>
 <td class="parameter_annotations"><span class="annotation">[<acronym title="Parameter for returning results. Default is transfer full."><span class="acronym">out</span></acronym>]</span></td>
 </tr>
 <tr>
 <td class="parameter_name"><p>nano</p></td>
-<td class="parameter_description"><p> pointer to a guint to store the nano version number. </p></td>
+<td class="parameter_description"><p>pointer to a guint to store the nano version number. </p></td>
 <td class="parameter_annotations"><span class="annotation">[<acronym title="Parameter for returning results. Default is transfer full."><span class="acronym">out</span></acronym>]</span></td>
 </tr>
 </tbody>
@@ -226,22 +226,22 @@ ges_version (<em class="parameter"><code><a href="/usr/share/gtk-doc/html/glibgl
 <hr>
 <div class="refsect2">
 <a name="ges-init-get-option-group"></a><h3>ges_init_get_option_group ()</h3>
-<pre class="programlisting"><a href="/usr/share/gtk-doc/html/glibglib-Commandline-option-parser.html#GOptionGroup"><span class="returnvalue">GOptionGroup</span></a> *
+<pre class="programlisting"><a href="/usr/share/gtk-doc/html/glib/glib-Commandline-option-parser.html#GOptionGroup"><span class="returnvalue">GOptionGroup</span></a> *
 ges_init_get_option_group (<em class="parameter"><code><span class="type">void</span></code></em>);</pre>
-<p>Returns a <a href="/usr/share/gtk-doc/html/glibglib-Commandline-option-parser.html#GOptionGroup"><span class="type">GOptionGroup</span></a> with GES's argument specifications. The
+<p>Returns a <a href="/usr/share/gtk-doc/html/glib/glib-Commandline-option-parser.html#GOptionGroup"><span class="type">GOptionGroup</span></a> with GES's argument specifications. The
 group is set up to use standard GOption callbacks, so when using this
 group in combination with GOption parsing methods, all argument parsing
 and initialization is automated.</p>
 <p>This function is useful if you want to integrate GES with other
-libraries that use GOption (see <a href="/usr/share/gtk-doc/html/glibglib-Commandline-option-parser.html#g-option-context-add-group"><code class="function">g_option_context_add_group()</code></a> ).</p>
+libraries that use GOption (see <a href="/usr/share/gtk-doc/html/glib/glib-Commandline-option-parser.html#g-option-context-add-group"><code class="function">g_option_context_add_group()</code></a> ).</p>
 <p>If you use this function, you should make sure you initialise the GStreamer
 as one of the very first things in your program. That means you need to
-use <a href="/usr/share/gtk-doc/html/gstreamer-1.0gstreamer-Gst.html#gst-init-get-option-group"><code class="function">gst_init_get_option_group()</code></a> and add it to the option context before
+use <a href="/usr/share/gtk-doc/html/gstreamer-1.0/gstreamer-Gst.html#gst-init-get-option-group"><code class="function">gst_init_get_option_group()</code></a> and add it to the option context before
 using the <a class="link" href="ges-Initialization.html#ges-init-get-option-group" title="ges_init_get_option_group ()"><code class="function">ges_init_get_option_group()</code></a> result.</p>
 <p><span class="annotation">[<acronym title="Exposed in C code, not necessarily available in other languages."><span class="acronym">skip</span></acronym>]</span></p>
 <div class="refsect3">
 <a name="ges-init-get-option-group.returns"></a><h4>Returns</h4>
-<p> a pointer to GES's option group. </p>
+<p>a pointer to GES's option group. </p>
 <p><span class="annotation">[<acronym title="Free data after the code is done."><span class="acronym">transfer full</span></acronym>]</span></p>
 </div>
 </div>
@@ -256,7 +256,7 @@ using the <a class="link" href="ges-Initialization.html#ges-init-get-option-grou
 <hr>
 <div class="refsect2">
 <a name="GES-VERSION-MICRO:CAPS"></a><h3>GES_VERSION_MICRO</h3>
-<pre class="programlisting">#define GES_VERSION_MICRO (2)
+<pre class="programlisting">#define GES_VERSION_MICRO (3)
 </pre>
 </div>
 <hr>
@@ -274,6 +274,6 @@ using the <a class="link" href="ges-Initialization.html#ges-init-get-option-grou
 </div>
 </div>
 <div class="footer">
-<hr>Generated by GTK-Doc V1.25</div>
+<hr>Generated by GTK-Doc V1.26</div>
 </body>
 </html>
