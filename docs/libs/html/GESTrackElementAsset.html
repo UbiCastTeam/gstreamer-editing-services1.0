@@ -2,13 +2,13 @@
 <html>
 <head>
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-<title>GESTrackElementAsset: GStreamer Editing Services 1.12.2 Reference Manual</title>
+<title>GESTrackElementAsset: GStreamer Editing Services 1.12.3 Reference Manual</title>
 <meta name="generator" content="DocBook XSL Stylesheets V1.79.1">
-<link rel="home" href="index.html" title="GStreamer Editing Services 1.12.2 Reference Manual">
+<link rel="home" href="index.html" title="GStreamer Editing Services 1.12.3 Reference Manual">
 <link rel="up" href="ch08.html" title="Assets">
 <link rel="prev" href="GESClipAsset.html" title="GESClipAsset">
 <link rel="next" href="GESUriClipAsset.html" title="GESUriClipAsset">
-<meta name="generator" content="GTK-Doc V1.25 (XML mode)">
+<meta name="generator" content="GTK-Doc V1.26 (XML mode)">
 <link rel="stylesheet" href="style.css" type="text/css">
 </head>
 <body bgcolor="white" text="black" link="#0000FF" vlink="#840084" alink="#0000FF">
@@ -43,7 +43,7 @@
 <tbody>
 <tr>
 <td class="function_type">
-<a href="/usr/share/gtk-doc/html/gobjectgobject-Type-Information.html#GType"><span class="returnvalue">GType</span></a>
+<a href="/usr/share/gtk-doc/html/gobject/gobject-Type-Information.html#GType"><span class="returnvalue">GType</span></a>
 </td>
 <td class="function_name">
 <a class="link" href="GESTrackElementAsset.html#ges-track-element-asset-get-type" title="ges_track_element_asset_get_type ()">ges_track_element_asset_get_type</a> <span class="c_punctuation">()</span>
@@ -90,7 +90,7 @@
 </div>
 <div class="refsect1">
 <a name="GESTrackElementAsset.object-hierarchy"></a><h2>Object Hierarchy</h2>
-<pre class="screen">    <a href="/usr/share/gtk-doc/html/gobjectgobject-The-Base-Object-Type.html#GObject-struct">GObject</a>
+<pre class="screen">    <a href="/usr/share/gtk-doc/html/gobject/gobject-The-Base-Object-Type.html#GObject-struct">GObject</a>
     <span class="lineart">╰──</span> <a class="link" href="GESAsset.html" title="GESAsset">GESAsset</a>
         <span class="lineart">╰──</span> GESTrackElementAsset
             <span class="lineart">╰──</span> <a class="link" href="GESUriSourceAsset.html" title="GESUriClipAsset">GESUriSourceAsset</a>
@@ -100,7 +100,7 @@
 <a name="GESTrackElementAsset.implemented-interfaces"></a><h2>Implemented Interfaces</h2>
 <p>
 GESTrackElementAsset implements
- <a href="/usr/share/gtk-doc/html/gioGAsyncInitable.html#GAsyncInitable-struct">GAsyncInitable</a>,  <a href="/usr/share/gtk-doc/html/gioGInitable.html#GInitable-struct">GInitable</a> and  <a class="link" href="GESMetaContainer.html" title="GESMetaContainer">GESMetaContainer</a>.</p>
+ <a href="/usr/share/gtk-doc/html/gio/GAsyncInitable.html#GAsyncInitable-struct">GAsyncInitable</a>,  <a href="/usr/share/gtk-doc/html/gio/GInitable.html#GInitable-struct">GInitable</a> and  <a class="link" href="GESMetaContainer.html" title="GESMetaContainer">GESMetaContainer</a>.</p>
 </div>
 <div class="refsect1">
 <a name="GESTrackElementAsset.includes"></a><h2>Includes</h2>
@@ -114,7 +114,7 @@ GESTrackElementAsset implements
 <a name="GESTrackElementAsset.functions_details"></a><h2>Functions</h2>
 <div class="refsect2">
 <a name="ges-track-element-asset-get-type"></a><h3>ges_track_element_asset_get_type ()</h3>
-<pre class="programlisting"><a href="/usr/share/gtk-doc/html/gobjectgobject-Type-Information.html#GType"><span class="returnvalue">GType</span></a>
+<pre class="programlisting"><a href="/usr/share/gtk-doc/html/gobject/gobject-Type-Information.html#GType"><span class="returnvalue">GType</span></a>
 ges_track_element_asset_get_type (<em class="parameter"><code><span class="type">void</span></code></em>);</pre>
 </div>
 <hr>
@@ -184,10 +184,10 @@ should get into</p>
 <a name="ges-track-element-add-children-props"></a><h3>ges_track_element_add_children_props ()</h3>
 <pre class="programlisting"><span class="returnvalue">void</span>
 ges_track_element_add_children_props (<em class="parameter"><code><a class="link" href="GESTrackElement.html" title="GESTrackElement"><span class="type">GESTrackElement</span></a> *self</code></em>,
-                                      <em class="parameter"><code><a href="/usr/share/gtk-doc/html/gstreamer-1.0GstElement.html#GstElement-struct"><span class="type">GstElement</span></a> *element</code></em>,
-                                      <em class="parameter"><code>const <a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gchar"><span class="type">gchar</span></a> **wanted_categories</code></em>,
-                                      <em class="parameter"><code>const <a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gchar"><span class="type">gchar</span></a> **blacklist</code></em>,
-                                      <em class="parameter"><code>const <a href="/usr/share/gtk-doc/html/glibglib-Basic-Types.html#gchar"><span class="type">gchar</span></a> **whitelist</code></em>);</pre>
+                                      <em class="parameter"><code><a href="/usr/share/gtk-doc/html/gstreamer-1.0/GstElement.html#GstElement-struct"><span class="type">GstElement</span></a> *element</code></em>,
+                                      <em class="parameter"><code>const <a href="/usr/share/gtk-doc/html/glib/glib-Basic-Types.html#gchar"><span class="type">gchar</span></a> **wanted_categories</code></em>,
+                                      <em class="parameter"><code>const <a href="/usr/share/gtk-doc/html/glib/glib-Basic-Types.html#gchar"><span class="type">gchar</span></a> **blacklist</code></em>,
+                                      <em class="parameter"><code>const <a href="/usr/share/gtk-doc/html/glib/glib-Basic-Types.html#gchar"><span class="type">gchar</span></a> **whitelist</code></em>);</pre>
 <p>Looks for the properties defines with the various parametters and add
 them to the hashtable of children properties.</p>
 <p>To be used by subclasses only</p>
@@ -218,13 +218,13 @@ take into account (as defined in the factory meta "klass" field). </p></td>
 </tr>
 <tr>
 <td class="parameter_name"><p>blacklist</p></td>
-<td class="parameter_description"><p> A
+<td class="parameter_description"><p>A
 blacklist of elements factory names to not take into account. </p></td>
 <td class="parameter_annotations"><span class="annotation">[<acronym title="Parameter points to an array of items."><span class="acronym">array</span></acronym> zero-terminated=1][<acronym title="Don't free data after the code is done."><span class="acronym">transfer none</span></acronym>][<acronym title="NULL is OK, both for passing and for returning."><span class="acronym">allow-none</span></acronym>]</span></td>
 </tr>
 <tr>
 <td class="parameter_name"><p>whitelist</p></td>
-<td class="parameter_description"><p> A list
+<td class="parameter_description"><p>A list
 of propery names to add as children properties. </p></td>
 <td class="parameter_annotations"><span class="annotation">[<acronym title="Parameter points to an array of items."><span class="acronym">array</span></acronym> zero-terminated=1][<acronym title="Don't free data after the code is done."><span class="acronym">transfer none</span></acronym>][<acronym title="NULL is OK, both for passing and for returning."><span class="acronym">allow-none</span></acronym>]</span></td>
 </tr>
@@ -242,6 +242,6 @@ of propery names to add as children properties. </p></td>
 </div>
 </div>
 <div class="footer">
-<hr>Generated by GTK-Doc V1.25</div>
+<hr>Generated by GTK-Doc V1.26</div>
 </body>
 </html>
