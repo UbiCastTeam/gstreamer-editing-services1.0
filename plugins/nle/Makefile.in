@@ -165,10 +165,9 @@ AM_V_lt = $(am__v_lt_@AM_V@)
 am__v_lt_ = $(am__v_lt_@AM_DEFAULT_V@)
 am__v_lt_0 = --silent
 am__v_lt_1 = 
-libgstnle_la_LINK = $(LIBTOOL) $(AM_V_lt) --tag=CC \
-	$(libgstnle_la_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=link \
-	$(CCLD) $(libgstnle_la_CFLAGS) $(CFLAGS) \
-	$(libgstnle_la_LDFLAGS) $(LDFLAGS) -o $@
+libgstnle_la_LINK = $(LIBTOOL) $(AM_V_lt) --tag=CC $(AM_LIBTOOLFLAGS) \
+	$(LIBTOOLFLAGS) --mode=link $(CCLD) $(libgstnle_la_CFLAGS) \
+	$(CFLAGS) $(libgstnle_la_LDFLAGS) $(LDFLAGS) -o $@
 AM_V_P = $(am__v_P_@AM_V@)
 am__v_P_ = $(am__v_P_@AM_DEFAULT_V@)
 am__v_P_0 = false
@@ -253,9 +252,6 @@ CCDEPMODE = @CCDEPMODE@
 CFLAGS = @CFLAGS@
 CPP = @CPP@
 CPPFLAGS = @CPPFLAGS@
-CXX = @CXX@
-CXXCPP = @CXXCPP@
-CXXDEPMODE = @CXXDEPMODE@
 CXXFLAGS = @CXXFLAGS@
 CYGPATH_W = @CYGPATH_W@
 DEFS = @DEFS@
@@ -270,8 +266,8 @@ ECHO_N = @ECHO_N@
 ECHO_T = @ECHO_T@
 EGREP = @EGREP@
 ERROR_CFLAGS = @ERROR_CFLAGS@
-ERROR_CXXFLAGS = @ERROR_CXXFLAGS@
 EXEEXT = @EXEEXT@
+EXTRA_CFLAGS = @EXTRA_CFLAGS@
 FFLAGS = @FFLAGS@
 FGREP = @FGREP@
 FLEX_PATH = @FLEX_PATH@
@@ -306,7 +302,6 @@ GST_CHECK_LIBS = @GST_CHECK_LIBS@
 GST_CONTROLLER_CFLAGS = @GST_CONTROLLER_CFLAGS@
 GST_CONTROLLER_LIBS = @GST_CONTROLLER_LIBS@
 GST_CURRENT = @GST_CURRENT@
-GST_CXXFLAGS = @GST_CXXFLAGS@
 GST_LEVEL_DEFAULT = @GST_LEVEL_DEFAULT@
 GST_LIBS = @GST_LIBS@
 GST_LIBVERSION = @GST_LIBVERSION@
@@ -314,7 +309,6 @@ GST_LIB_LDFLAGS = @GST_LIB_LDFLAGS@
 GST_LICENSE = @GST_LICENSE@
 GST_LT_LDFLAGS = @GST_LT_LDFLAGS@
 GST_OPTION_CFLAGS = @GST_OPTION_CFLAGS@
-GST_OPTION_CXXFLAGS = @GST_OPTION_CXXFLAGS@
 GST_PACKAGE_NAME = @GST_PACKAGE_NAME@
 GST_PACKAGE_ORIGIN = @GST_PACKAGE_ORIGIN@
 GST_PBUTILS_CFLAGS = @GST_PBUTILS_CFLAGS@
@@ -334,7 +328,6 @@ GST_PLUGINS_GOOD_LIBS = @GST_PLUGINS_GOOD_LIBS@
 GST_PLUGINS_NONPORTED = @GST_PLUGINS_NONPORTED@
 GST_PLUGINS_SELECTED = @GST_PLUGINS_SELECTED@
 GST_PLUGIN_LDFLAGS = @GST_PLUGIN_LDFLAGS@
-GST_PLUGIN_LIBTOOLFLAGS = @GST_PLUGIN_LIBTOOLFLAGS@
 GST_PREFIX = @GST_PREFIX@
 GST_REVISION = @GST_REVISION@
 GST_TOOLS_DIR = @GST_TOOLS_DIR@
@@ -351,7 +344,6 @@ GTK_CFLAGS = @GTK_CFLAGS@
 GTK_LIBS = @GTK_LIBS@
 GTK_X11_CFLAGS = @GTK_X11_CFLAGS@
 GTK_X11_LIBS = @GTK_X11_LIBS@
-HAVE_CXX = @HAVE_CXX@
 HAVE_DOCBOOK2PS = @HAVE_DOCBOOK2PS@
 HAVE_DVIPS = @HAVE_DVIPS@
 HAVE_EPSTOPDF = @HAVE_EPSTOPDF@
@@ -430,8 +422,8 @@ VALGRIND_CFLAGS = @VALGRIND_CFLAGS@
 VALGRIND_LIBS = @VALGRIND_LIBS@
 VALGRIND_PATH = @VALGRIND_PATH@
 VERSION = @VERSION@
+VISIBILITY_CFLAGS = @VISIBILITY_CFLAGS@
 WARNING_CFLAGS = @WARNING_CFLAGS@
-WARNING_CXXFLAGS = @WARNING_CXXFLAGS@
 XML_CATALOG = @XML_CATALOG@
 XML_CFLAGS = @XML_CFLAGS@
 XML_LIBS = @XML_LIBS@
@@ -443,7 +435,6 @@ abs_top_builddir = @abs_top_builddir@
 abs_top_srcdir = @abs_top_srcdir@
 ac_ct_AR = @ac_ct_AR@
 ac_ct_CC = @ac_ct_CC@
-ac_ct_CXX = @ac_ct_CXX@
 ac_ct_DUMPBIN = @ac_ct_DUMPBIN@
 am__include = @am__include@
 am__leading_dot = @am__leading_dot@
@@ -517,7 +508,6 @@ libgstnle_la_LIBADD = $(GST_PLUGINS_BASE_LIBS) \
 	$(GST_BASE_LIBS) $(GST_LIBS)
 
 libgstnle_la_LDFLAGS = $(GST_PLUGIN_LDFLAGS)
-libgstnle_la_LIBTOOLFLAGS = $(GST_PLUGIN_LIBTOOLFLAGS)
 noinst_HEADERS = \
 	nle.h			\
 	nleobject.h		\
@@ -640,53 +630,53 @@ distclean-compile:
 @am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(LTCOMPILE) -c -o $@ $<
 
 libgstnle_la-gstnle.lo: gstnle.c
-@am__fastdepCC_TRUE@	$(AM_V_CC)$(LIBTOOL) $(AM_V_lt) --tag=CC $(libgstnle_la_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(libgstnle_la_CFLAGS) $(CFLAGS) -MT libgstnle_la-gstnle.lo -MD -MP -MF $(DEPDIR)/libgstnle_la-gstnle.Tpo -c -o libgstnle_la-gstnle.lo `test -f 'gstnle.c' || echo '$(srcdir)/'`gstnle.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(LIBTOOL) $(AM_V_lt) --tag=CC $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(libgstnle_la_CFLAGS) $(CFLAGS) -MT libgstnle_la-gstnle.lo -MD -MP -MF $(DEPDIR)/libgstnle_la-gstnle.Tpo -c -o libgstnle_la-gstnle.lo `test -f 'gstnle.c' || echo '$(srcdir)/'`gstnle.c
 @am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) $(DEPDIR)/libgstnle_la-gstnle.Tpo $(DEPDIR)/libgstnle_la-gstnle.Plo
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='gstnle.c' object='libgstnle_la-gstnle.lo' libtool=yes @AMDEPBACKSLASH@
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
-@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(LIBTOOL) $(AM_V_lt) --tag=CC $(libgstnle_la_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(libgstnle_la_CFLAGS) $(CFLAGS) -c -o libgstnle_la-gstnle.lo `test -f 'gstnle.c' || echo '$(srcdir)/'`gstnle.c
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(LIBTOOL) $(AM_V_lt) --tag=CC $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(libgstnle_la_CFLAGS) $(CFLAGS) -c -o libgstnle_la-gstnle.lo `test -f 'gstnle.c' || echo '$(srcdir)/'`gstnle.c
 
 libgstnle_la-nleobject.lo: nleobject.c
-@am__fastdepCC_TRUE@	$(AM_V_CC)$(LIBTOOL) $(AM_V_lt) --tag=CC $(libgstnle_la_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(libgstnle_la_CFLAGS) $(CFLAGS) -MT libgstnle_la-nleobject.lo -MD -MP -MF $(DEPDIR)/libgstnle_la-nleobject.Tpo -c -o libgstnle_la-nleobject.lo `test -f 'nleobject.c' || echo '$(srcdir)/'`nleobject.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(LIBTOOL) $(AM_V_lt) --tag=CC $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(libgstnle_la_CFLAGS) $(CFLAGS) -MT libgstnle_la-nleobject.lo -MD -MP -MF $(DEPDIR)/libgstnle_la-nleobject.Tpo -c -o libgstnle_la-nleobject.lo `test -f 'nleobject.c' || echo '$(srcdir)/'`nleobject.c
 @am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) $(DEPDIR)/libgstnle_la-nleobject.Tpo $(DEPDIR)/libgstnle_la-nleobject.Plo
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='nleobject.c' object='libgstnle_la-nleobject.lo' libtool=yes @AMDEPBACKSLASH@
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
-@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(LIBTOOL) $(AM_V_lt) --tag=CC $(libgstnle_la_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(libgstnle_la_CFLAGS) $(CFLAGS) -c -o libgstnle_la-nleobject.lo `test -f 'nleobject.c' || echo '$(srcdir)/'`nleobject.c
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(LIBTOOL) $(AM_V_lt) --tag=CC $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(libgstnle_la_CFLAGS) $(CFLAGS) -c -o libgstnle_la-nleobject.lo `test -f 'nleobject.c' || echo '$(srcdir)/'`nleobject.c
 
 libgstnle_la-nlecomposition.lo: nlecomposition.c
-@am__fastdepCC_TRUE@	$(AM_V_CC)$(LIBTOOL) $(AM_V_lt) --tag=CC $(libgstnle_la_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(libgstnle_la_CFLAGS) $(CFLAGS) -MT libgstnle_la-nlecomposition.lo -MD -MP -MF $(DEPDIR)/libgstnle_la-nlecomposition.Tpo -c -o libgstnle_la-nlecomposition.lo `test -f 'nlecomposition.c' || echo '$(srcdir)/'`nlecomposition.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(LIBTOOL) $(AM_V_lt) --tag=CC $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(libgstnle_la_CFLAGS) $(CFLAGS) -MT libgstnle_la-nlecomposition.lo -MD -MP -MF $(DEPDIR)/libgstnle_la-nlecomposition.Tpo -c -o libgstnle_la-nlecomposition.lo `test -f 'nlecomposition.c' || echo '$(srcdir)/'`nlecomposition.c
 @am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) $(DEPDIR)/libgstnle_la-nlecomposition.Tpo $(DEPDIR)/libgstnle_la-nlecomposition.Plo
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='nlecomposition.c' object='libgstnle_la-nlecomposition.lo' libtool=yes @AMDEPBACKSLASH@
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
-@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(LIBTOOL) $(AM_V_lt) --tag=CC $(libgstnle_la_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(libgstnle_la_CFLAGS) $(CFLAGS) -c -o libgstnle_la-nlecomposition.lo `test -f 'nlecomposition.c' || echo '$(srcdir)/'`nlecomposition.c
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(LIBTOOL) $(AM_V_lt) --tag=CC $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(libgstnle_la_CFLAGS) $(CFLAGS) -c -o libgstnle_la-nlecomposition.lo `test -f 'nlecomposition.c' || echo '$(srcdir)/'`nlecomposition.c
 
 libgstnle_la-nleghostpad.lo: nleghostpad.c
-@am__fastdepCC_TRUE@	$(AM_V_CC)$(LIBTOOL) $(AM_V_lt) --tag=CC $(libgstnle_la_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(libgstnle_la_CFLAGS) $(CFLAGS) -MT libgstnle_la-nleghostpad.lo -MD -MP -MF $(DEPDIR)/libgstnle_la-nleghostpad.Tpo -c -o libgstnle_la-nleghostpad.lo `test -f 'nleghostpad.c' || echo '$(srcdir)/'`nleghostpad.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(LIBTOOL) $(AM_V_lt) --tag=CC $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(libgstnle_la_CFLAGS) $(CFLAGS) -MT libgstnle_la-nleghostpad.lo -MD -MP -MF $(DEPDIR)/libgstnle_la-nleghostpad.Tpo -c -o libgstnle_la-nleghostpad.lo `test -f 'nleghostpad.c' || echo '$(srcdir)/'`nleghostpad.c
 @am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) $(DEPDIR)/libgstnle_la-nleghostpad.Tpo $(DEPDIR)/libgstnle_la-nleghostpad.Plo
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='nleghostpad.c' object='libgstnle_la-nleghostpad.lo' libtool=yes @AMDEPBACKSLASH@
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
-@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(LIBTOOL) $(AM_V_lt) --tag=CC $(libgstnle_la_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(libgstnle_la_CFLAGS) $(CFLAGS) -c -o libgstnle_la-nleghostpad.lo `test -f 'nleghostpad.c' || echo '$(srcdir)/'`nleghostpad.c
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(LIBTOOL) $(AM_V_lt) --tag=CC $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(libgstnle_la_CFLAGS) $(CFLAGS) -c -o libgstnle_la-nleghostpad.lo `test -f 'nleghostpad.c' || echo '$(srcdir)/'`nleghostpad.c
 
 libgstnle_la-nleoperation.lo: nleoperation.c
-@am__fastdepCC_TRUE@	$(AM_V_CC)$(LIBTOOL) $(AM_V_lt) --tag=CC $(libgstnle_la_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(libgstnle_la_CFLAGS) $(CFLAGS) -MT libgstnle_la-nleoperation.lo -MD -MP -MF $(DEPDIR)/libgstnle_la-nleoperation.Tpo -c -o libgstnle_la-nleoperation.lo `test -f 'nleoperation.c' || echo '$(srcdir)/'`nleoperation.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(LIBTOOL) $(AM_V_lt) --tag=CC $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(libgstnle_la_CFLAGS) $(CFLAGS) -MT libgstnle_la-nleoperation.lo -MD -MP -MF $(DEPDIR)/libgstnle_la-nleoperation.Tpo -c -o libgstnle_la-nleoperation.lo `test -f 'nleoperation.c' || echo '$(srcdir)/'`nleoperation.c
 @am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) $(DEPDIR)/libgstnle_la-nleoperation.Tpo $(DEPDIR)/libgstnle_la-nleoperation.Plo
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='nleoperation.c' object='libgstnle_la-nleoperation.lo' libtool=yes @AMDEPBACKSLASH@
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
-@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(LIBTOOL) $(AM_V_lt) --tag=CC $(libgstnle_la_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(libgstnle_la_CFLAGS) $(CFLAGS) -c -o libgstnle_la-nleoperation.lo `test -f 'nleoperation.c' || echo '$(srcdir)/'`nleoperation.c
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(LIBTOOL) $(AM_V_lt) --tag=CC $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(libgstnle_la_CFLAGS) $(CFLAGS) -c -o libgstnle_la-nleoperation.lo `test -f 'nleoperation.c' || echo '$(srcdir)/'`nleoperation.c
 
 libgstnle_la-nlesource.lo: nlesource.c
-@am__fastdepCC_TRUE@	$(AM_V_CC)$(LIBTOOL) $(AM_V_lt) --tag=CC $(libgstnle_la_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(libgstnle_la_CFLAGS) $(CFLAGS) -MT libgstnle_la-nlesource.lo -MD -MP -MF $(DEPDIR)/libgstnle_la-nlesource.Tpo -c -o libgstnle_la-nlesource.lo `test -f 'nlesource.c' || echo '$(srcdir)/'`nlesource.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(LIBTOOL) $(AM_V_lt) --tag=CC $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(libgstnle_la_CFLAGS) $(CFLAGS) -MT libgstnle_la-nlesource.lo -MD -MP -MF $(DEPDIR)/libgstnle_la-nlesource.Tpo -c -o libgstnle_la-nlesource.lo `test -f 'nlesource.c' || echo '$(srcdir)/'`nlesource.c
 @am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) $(DEPDIR)/libgstnle_la-nlesource.Tpo $(DEPDIR)/libgstnle_la-nlesource.Plo
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='nlesource.c' object='libgstnle_la-nlesource.lo' libtool=yes @AMDEPBACKSLASH@
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
-@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(LIBTOOL) $(AM_V_lt) --tag=CC $(libgstnle_la_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(libgstnle_la_CFLAGS) $(CFLAGS) -c -o libgstnle_la-nlesource.lo `test -f 'nlesource.c' || echo '$(srcdir)/'`nlesource.c
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(LIBTOOL) $(AM_V_lt) --tag=CC $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(libgstnle_la_CFLAGS) $(CFLAGS) -c -o libgstnle_la-nlesource.lo `test -f 'nlesource.c' || echo '$(srcdir)/'`nlesource.c
 
 libgstnle_la-nleurisource.lo: nleurisource.c
-@am__fastdepCC_TRUE@	$(AM_V_CC)$(LIBTOOL) $(AM_V_lt) --tag=CC $(libgstnle_la_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(libgstnle_la_CFLAGS) $(CFLAGS) -MT libgstnle_la-nleurisource.lo -MD -MP -MF $(DEPDIR)/libgstnle_la-nleurisource.Tpo -c -o libgstnle_la-nleurisource.lo `test -f 'nleurisource.c' || echo '$(srcdir)/'`nleurisource.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(LIBTOOL) $(AM_V_lt) --tag=CC $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(libgstnle_la_CFLAGS) $(CFLAGS) -MT libgstnle_la-nleurisource.lo -MD -MP -MF $(DEPDIR)/libgstnle_la-nleurisource.Tpo -c -o libgstnle_la-nleurisource.lo `test -f 'nleurisource.c' || echo '$(srcdir)/'`nleurisource.c
 @am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) $(DEPDIR)/libgstnle_la-nleurisource.Tpo $(DEPDIR)/libgstnle_la-nleurisource.Plo
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='nleurisource.c' object='libgstnle_la-nleurisource.lo' libtool=yes @AMDEPBACKSLASH@
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
-@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(LIBTOOL) $(AM_V_lt) --tag=CC $(libgstnle_la_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(libgstnle_la_CFLAGS) $(CFLAGS) -c -o libgstnle_la-nleurisource.lo `test -f 'nleurisource.c' || echo '$(srcdir)/'`nleurisource.c
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(LIBTOOL) $(AM_V_lt) --tag=CC $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(libgstnle_la_CFLAGS) $(CFLAGS) -c -o libgstnle_la-nleurisource.lo `test -f 'nleurisource.c' || echo '$(srcdir)/'`nleurisource.c
 
 mostlyclean-libtool:
 	-rm -f *.lo

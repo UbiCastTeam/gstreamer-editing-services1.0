@@ -20,7 +20,6 @@
  */
 
 #include "test-utils.h"
-#undef GST_CAT_DEFAULT
 #include "../../../ges/ges-internal.h"
 #include <ges/ges.h>
 #include <gst/check/gstcheck.h>
@@ -131,6 +130,9 @@ GST_START_TEST (test_uri_clip_change_asset)
       1);
 
   gst_object_unref (extractable);
+
+  g_free (uri);
+  g_free (uri1);
 }
 
 GST_END_TEST;

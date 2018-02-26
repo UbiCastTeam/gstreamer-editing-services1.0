@@ -34,7 +34,9 @@
 G_BEGIN_DECLS
 
 GST_DEBUG_CATEGORY_EXTERN (_ges_debug);
+#ifndef GST_CAT_DEFAULT
 #define GST_CAT_DEFAULT _ges_debug
+#endif
 
 /*  The first 2 NLE priorities are used for:
  *    0- The Mixing element
@@ -143,10 +145,10 @@ ges_asset_cache_put (GESAsset * asset, GTask *task);
 G_GNUC_INTERNAL gboolean
 ges_asset_cache_set_loaded(GType extractable_type, const gchar * id, GError *error);
 
-GESAsset*
+GST_EXPORT GESAsset*
 ges_asset_cache_lookup(GType extractable_type, const gchar * id);
 
-gboolean
+GST_EXPORT gboolean
 ges_asset_try_proxy (GESAsset *asset, const gchar *new_id);
 
 G_GNUC_INTERNAL gboolean
