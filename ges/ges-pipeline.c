@@ -596,10 +596,15 @@ ges_pipeline_change_state (GstElement * element, GstStateChange transition)
       GST_ELEMENT_CLASS (ges_pipeline_parent_class)->change_state
       (element, transition);
 
-  if (transition == ((GST_STATE_READY << 3) | GST_STATE_READY) ||       /* READY_TO_READY */
-      transition == ((GST_STATE_NULL << 3) | GST_STATE_NULL) || /* NULL_TO_NULL */
-      transition == GST_STATE_CHANGE_PAUSED_TO_READY)
-    _unlink_tracks (self);
+  switch (transition) {
+    case GST_STATE_CHANGE_PAUSED_TO_READY:
+    case GST_STATE_CHANGE_READY_TO_NULL:
+    case GST_STATE_CHANGE_NULL_TO_NULL:
+      _unlink_tracks (self);
+      break;
+    default:
+      break;
+  }
 
 done:
   return ret;

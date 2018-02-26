@@ -2,13 +2,13 @@
 <html>
 <head>
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-<title>GESVideoTestSource: GStreamer Editing Services 1.12.4 Reference Manual</title>
+<title>GESVideoTestSource: GStreamer Editing Services 1.13.1 Reference Manual</title>
 <meta name="generator" content="DocBook XSL Stylesheets V1.79.1">
-<link rel="home" href="index.html" title="GStreamer Editing Services 1.12.4 Reference Manual">
+<link rel="home" href="index.html" title="GStreamer Editing Services 1.13.1 Reference Manual">
 <link rel="up" href="ch04.html" title="Track objects">
 <link rel="prev" href="GESAudioTestSource.html" title="GESAudioTestSource">
 <link rel="next" href="GESTextOverlay.html" title="GESTextOverlay">
-<meta name="generator" content="GTK-Doc V1.26 (XML mode)">
+<meta name="generator" content="GTK-Doc V1.27 (XML mode)">
 <link rel="stylesheet" href="style.css" type="text/css">
 </head>
 <body bgcolor="white" text="black" link="#0000FF" vlink="#840084" alink="#0000FF">
@@ -33,33 +33,6 @@
 </td>
 <td class="gallery_image" valign="top" align="right"></td>
 </tr></table></div>
-<div class="refsect1">
-<a name="GESVideoTestSource.functions"></a><h2>Functions</h2>
-<div class="informaltable"><table class="informaltable" width="100%" border="0">
-<colgroup>
-<col width="150px" class="functions_return">
-<col class="functions_name">
-</colgroup>
-<tbody>
-<tr>
-<td class="function_type">
-<span class="returnvalue">void</span>
-</td>
-<td class="function_name">
-<a class="link" href="GESVideoTestSource.html#ges-video-test-source-set-pattern" title="ges_video_test_source_set_pattern ()">ges_video_test_source_set_pattern</a> <span class="c_punctuation">()</span>
-</td>
-</tr>
-<tr>
-<td class="function_type">
-<a class="link" href="ges-GES-Enums.html#GESVideoTestPattern" title="enum GESVideoTestPattern"><span class="returnvalue">GESVideoTestPattern</span></a>
-</td>
-<td class="function_name">
-<a class="link" href="GESVideoTestSource.html#ges-video-test-source-get-pattern" title="ges_video_test_source_get_pattern ()">ges_video_test_source_get_pattern</a> <span class="c_punctuation">()</span>
-</td>
-</tr>
-</tbody>
-</table></div>
-</div>
 <div class="refsect1">
 <a name="GESVideoTestSource.other"></a><h2>Types and Values</h2>
 <div class="informaltable"><table class="informaltable" width="100%" border="0">
@@ -100,64 +73,7 @@ GESVideoTestSource implements
 </div>
 <div class="refsect1">
 <a name="GESVideoTestSource.functions_details"></a><h2>Functions</h2>
-<div class="refsect2">
-<a name="ges-video-test-source-set-pattern"></a><h3>ges_video_test_source_set_pattern ()</h3>
-<pre class="programlisting"><span class="returnvalue">void</span>
-ges_video_test_source_set_pattern (<em class="parameter"><code><a class="link" href="GESVideoTestSource.html" title="GESVideoTestSource"><span class="type">GESVideoTestSource</span></a> *self</code></em>,
-                                   <em class="parameter"><code><a class="link" href="ges-GES-Enums.html#GESVideoTestPattern" title="enum GESVideoTestPattern"><span class="type">GESVideoTestPattern</span></a> pattern</code></em>);</pre>
-<p>Sets the source to use the given <em class="parameter"><code>pattern</code></em>
-.</p>
-<div class="refsect3">
-<a name="ges-video-test-source-set-pattern.parameters"></a><h4>Parameters</h4>
-<div class="informaltable"><table class="informaltable" width="100%" border="0">
-<colgroup>
-<col width="150px" class="parameters_name">
-<col class="parameters_description">
-<col width="200px" class="parameters_annotations">
-</colgroup>
-<tbody>
-<tr>
-<td class="parameter_name"><p>self</p></td>
-<td class="parameter_description"><p>a <a class="link" href="GESVideoTestSource.html" title="GESVideoTestSource"><span class="type">GESVideoTestSource</span></a></p></td>
-<td class="parameter_annotations"> </td>
-</tr>
-<tr>
-<td class="parameter_name"><p>pattern</p></td>
-<td class="parameter_description"><p>a <a class="link" href="ges-GES-Enums.html#GESVideoTestPattern" title="enum GESVideoTestPattern"><span class="type">GESVideoTestPattern</span></a></p></td>
-<td class="parameter_annotations"> </td>
-</tr>
-</tbody>
-</table></div>
-</div>
-</div>
-<hr>
-<div class="refsect2">
-<a name="ges-video-test-source-get-pattern"></a><h3>ges_video_test_source_get_pattern ()</h3>
-<pre class="programlisting"><a class="link" href="ges-GES-Enums.html#GESVideoTestPattern" title="enum GESVideoTestPattern"><span class="returnvalue">GESVideoTestPattern</span></a>
-ges_video_test_source_get_pattern (<em class="parameter"><code><a class="link" href="GESVideoTestSource.html" title="GESVideoTestSource"><span class="type">GESVideoTestSource</span></a> *source</code></em>);</pre>
-<p>Get the video pattern used by the <em class="parameter"><code>source</code></em>
-.</p>
-<div class="refsect3">
-<a name="ges-video-test-source-get-pattern.parameters"></a><h4>Parameters</h4>
-<div class="informaltable"><table class="informaltable" width="100%" border="0">
-<colgroup>
-<col width="150px" class="parameters_name">
-<col class="parameters_description">
-<col width="200px" class="parameters_annotations">
-</colgroup>
-<tbody><tr>
-<td class="parameter_name"><p>source</p></td>
-<td class="parameter_description"><p>a <a class="link" href="ges-GES-Enums.html#GESVideoTestPattern" title="enum GESVideoTestPattern"><span class="type">GESVideoTestPattern</span></a></p></td>
-<td class="parameter_annotations"> </td>
-</tr></tbody>
-</table></div>
-</div>
-<div class="refsect3">
-<a name="ges-video-test-source-get-pattern.returns"></a><h4>Returns</h4>
-<p> The video pattern used by the <em class="parameter"><code>source</code></em>
-.</p>
-</div>
-</div>
+<p></p>
 </div>
 <div class="refsect1">
 <a name="GESVideoTestSource.other_details"></a><h2>Types and Values</h2>
@@ -168,6 +84,6 @@ ges_video_test_source_get_pattern (<em class="parameter"><code><a class="link" h
 </div>
 </div>
 <div class="footer">
-<hr>Generated by GTK-Doc V1.26</div>
+<hr>Generated by GTK-Doc V1.27</div>
 </body>
 </html>

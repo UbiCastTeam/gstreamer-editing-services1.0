@@ -184,6 +184,9 @@ class GESRenderTest(GESTest, GstValidateEncodingTestInterface):
 
     def check_results(self):
         if self.result in [Result.PASSED, Result.NOT_RUN] and self.scenario is None:
+            if self.process.returncode != 0:
+                return super().check_results()
+
             res, msg = self.check_encoded_file()
             self.set_result(res, msg)
         else:
@@ -196,7 +199,7 @@ class GESRenderTest(GESTest, GstValidateEncodingTestInterface):
                     pass
 
                 if missing_eos is True:
-                    self.set_result(utils.Result.TIMEOUT, "The rendered file add right duration, MISSING EOS?\n",
+                    self.set_result(utils.Result.TIMEOUT, "The rendered file had right duration, MISSING EOS?\n",
                                     "failure")
             else:
                 GstValidateTest.check_results(self)
@@ -303,7 +306,7 @@ Available options:""")
                 if scenario.get_min_media_duration() >= (project.get_duration() / utils.GST_SECOND):
                     continue
 
-                classname = "ges.playback.%s.%s" % (scenario.name,
+                classname = "playback.%s.%s" % (scenario.name,
                                                     os.path.basename(proj_uri).replace(".xges", ""))
                 self.add_test(GESPlaybackTest(classname,
                                               self.options,
@@ -314,7 +317,7 @@ Available options:""")
 
             # And now rendering casses
             for comb in GES_ENCODING_TARGET_COMBINATIONS:
-                classname = "ges.render.%s.%s" % (str(comb).replace(' ', '_'),
+                classname = "render.%s.%s" % (str(comb).replace(' ', '_'),
                                                   os.path.splitext(os.path.basename(proj_uri))[0])
                 self.add_test(GESRenderTest(classname, self.options,
                                             self.reporter, project,

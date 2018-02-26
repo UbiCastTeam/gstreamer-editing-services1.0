@@ -51,6 +51,7 @@ struct _GESSmartAdder
   GHashTable *pads_infos;
   GstPad *srcpad;
   GstElement *adder;
+  GstElement *capsfilter;
   GMutex lock;
 
   GstCaps *caps;
@@ -60,7 +61,10 @@ struct _GESSmartAdder
   gpointer _ges_reserved[GES_PADDING];
 };
 
+GST_EXPORT
 GType         ges_smart_adder_get_type (void) G_GNUC_CONST;
+
+GST_EXPORT
 GstElement*   ges_smart_adder_new      (GESTrack *track);
 
 G_END_DECLS
