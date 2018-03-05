@@ -1,4 +1,5 @@
 libges-1.0.so.0 libges-1.0-0 #MINVER#
+* Build-Depends-Package: libges-1.0-dev
  ges_add_missing_uri_relocation_uri@Base 1.6.0
  ges_asset_cache_lookup@Base 1.2.0
  ges_asset_extract@Base 1.2.0
