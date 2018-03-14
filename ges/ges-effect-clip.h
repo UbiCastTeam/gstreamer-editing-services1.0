@@ -70,10 +70,10 @@ struct _GESEffectClipClass {
   gpointer _ges_reserved[GES_PADDING];
 };
 
-GST_EXPORT
+GES_API
 GType ges_effect_clip_get_type (void);
 
-GST_EXPORT GESEffectClip *
+GES_API GESEffectClip *
 ges_effect_clip_new (const gchar * video_bin_description,
 				      const gchar * audio_bin_description);
 
