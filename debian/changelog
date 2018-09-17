@@ -1,3 +1,12 @@
+gstreamer-editing-services1.0 (1.14.3-1) unstable; urgency=medium
+
+  * New upstream bugfix release.
+  * debian/control,
+    debian/gir1.2-ges-1.0.install:
+    + Various multi-arch fixes.
+
+ -- Sebastian Dröge <slomo@debian.org>  Mon, 17 Sep 2018 10:22:05 +0300
+
 gstreamer-editing-services1.0 (1.14.2-1) unstable; urgency=medium
 
   * New upstream bugfix release
