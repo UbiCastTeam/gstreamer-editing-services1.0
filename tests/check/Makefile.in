@@ -632,6 +632,7 @@ GST_PREFIX = @GST_PREFIX@
 GST_REVISION = @GST_REVISION@
 GST_TOOLS_DIR = @GST_TOOLS_DIR@
 GST_VALIDATE_CFLAGS = @GST_VALIDATE_CFLAGS@
+GST_VALIDATE_LAUNCHER = @GST_VALIDATE_LAUNCHER@
 GST_VALIDATE_LIBS = @GST_VALIDATE_LIBS@
 GST_VIDEO_CFLAGS = @GST_VIDEO_CFLAGS@
 GST_VIDEO_LIBS = @GST_VIDEO_LIBS@
@@ -684,7 +685,6 @@ MANIFEST_TOOL = @MANIFEST_TOOL@
 MKDIR_P = @MKDIR_P@
 NM = @NM@
 NMEDIT = @NMEDIT@
-NOSE2 = @NOSE2@
 OBJDUMP = @OBJDUMP@
 OBJEXT = @OBJEXT@
 OTOOL = @OTOOL@
@@ -1976,10 +1976,10 @@ coverage-report:
 	done
 
 check:
-@HAVE_NOSE2_TRUE@@WITH_PYTHON_TRUE@	GI_TYPELIB_PATH=$(top_srcdir)/ges/:${GI_TYPELIB_PATH} LD_LIBRARY_PATH=$(top_srcdir)/ges/.libs:${LD_LIBRARY_PATH} ${NOSE2} --verbose -s $(top_srcdir)/tests/check/python
+@HAVE_GST_VALIDATE_LAUNCHER_TRUE@@WITH_PYTHON_TRUE@	GI_TYPELIB_PATH=$(top_srcdir)/ges/:${GI_TYPELIB_PATH} LD_LIBRARY_PATH=$(top_srcdir)/ges/.libs:${LD_LIBRARY_PATH} gst-validate-launcher --pyunittest-dir  $(top_srcdir)/tests/check/ pyunittest --dump-on-failure
 
-@HAVE_NOSE2_TRUE@@WITH_PYTHON_TRUE@check-python:
-@HAVE_NOSE2_TRUE@@WITH_PYTHON_TRUE@	GI_TYPELIB_PATH=$(top_srcdir)/ges/:${GI_TYPELIB_PATH} LD_LIBRARY_PATH=$(top_srcdir)/ges/.libs:${LD_LIBRARY_PATH} ${NOSE2} --verbose -s $(top_srcdir)/tests/check/python
+@HAVE_GST_VALIDATE_LAUNCHER_TRUE@@WITH_PYTHON_TRUE@check-python:
+@HAVE_GST_VALIDATE_LAUNCHER_TRUE@@WITH_PYTHON_TRUE@	GI_TYPELIB_PATH=$(top_srcdir)/ges/:${GI_TYPELIB_PATH} LD_LIBRARY_PATH=$(top_srcdir)/ges/.libs:${LD_LIBRARY_PATH} gst-validate-launcher --pyunittest-dir  $(top_srcdir)/tests/check/ pyunittest --dump-on-failure
 
 # Tell versions [3.59,3.63) of GNU make to not export all variables.
 # Otherwise a system limit (for SysV at least) may be exceeded.

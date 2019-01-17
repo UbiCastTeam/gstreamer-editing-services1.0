@@ -2,9 +2,9 @@
 <html>
 <head>
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-<title>GESLayer: GStreamer Editing Services 1.14.4 Reference Manual</title>
+<title>GESLayer: GStreamer Editing Services 1.15.1 Reference Manual</title>
 <meta name="generator" content="DocBook XSL Stylesheets V1.79.1">
-<link rel="home" href="index.html" title="GStreamer Editing Services 1.14.4 Reference Manual">
+<link rel="home" href="index.html" title="GStreamer Editing Services 1.15.1 Reference Manual">
 <link rel="up" href="ch02.html" title="Base Classes">
 <link rel="prev" href="GESTimeline.html" title="GESTimeline">
 <link rel="next" href="GESTimelineElement.html" title="GESTimelineElement">
@@ -129,18 +129,6 @@
 </td>
 <td class="function_name">
 <a class="link" href="GESLayer.html#ges-layer-get-duration" title="ges_layer_get_duration ()">ges_layer_get_duration</a> <span class="c_punctuation">()</span>
-</td>
-</tr>
-<tr>
-<td class="define_keyword">#define</td>
-<td class="function_name">
-<a class="link" href="GESLayer.html#GES-TIMELINE-GET-LAYERS:CAPS" title="GES_TIMELINE_GET_LAYERS()">GES_TIMELINE_GET_LAYERS</a><span class="c_punctuation">()</span>
-</td>
-</tr>
-<tr>
-<td class="define_keyword">#define</td>
-<td class="function_name">
-<a class="link" href="GESLayer.html#GES-TIMELINE-GET-TRACKS:CAPS" title="GES_TIMELINE_GET_TRACKS()">GES_TIMELINE_GET_TRACKS</a><span class="c_punctuation">()</span>
 </td>
 </tr>
 </tbody>
@@ -404,6 +392,12 @@ not want to remove the clip.</p>
 <pre class="programlisting"><span class="returnvalue">void</span>
 ges_layer_set_priority (<em class="parameter"><code><a class="link" href="GESLayer.html" title="GESLayer"><span class="type">GESLayer</span></a> *layer</code></em>,
                         <em class="parameter"><code><a href="/usr/share/gtk-doc/html/glib/glib-Basic-Types.html#guint"><span class="type">guint</span></a> priority</code></em>);</pre>
+<div class="warning">
+<p><code class="literal">ges_layer_set_priority</code> has been deprecated since version 1.16.0 and should not be used in newly-written code.</p>
+<p>use <a class="link" href="GESTimeline.html#ges-timeline-move-layer" title="ges_timeline_move_layer ()"><span class="type">ges_timeline_move_layer</span></a> instead. This deprecation means
+that you will not need to handle layer priorities at all yourself, GES
+will make sure there is never 'gaps' between layer priorities.</p>
+</div>
 <p>Sets the layer to the given <em class="parameter"><code>priority</code></em>
 . See the documentation of the
 priority property for more information.</p>
@@ -603,18 +597,6 @@ the end time of the last clip inside it</p>
 <p> The duration of a layer</p>
 </div>
 </div>
-<hr>
-<div class="refsect2">
-<a name="GES-TIMELINE-GET-LAYERS:CAPS"></a><h3>GES_TIMELINE_GET_LAYERS()</h3>
-<pre class="programlisting">#define GES_TIMELINE_GET_LAYERS(obj) (GES_TIMELINE (obj)-&gt;layers)
-</pre>
-</div>
-<hr>
-<div class="refsect2">
-<a name="GES-TIMELINE-GET-TRACKS:CAPS"></a><h3>GES_TIMELINE_GET_TRACKS()</h3>
-<pre class="programlisting">#define GES_TIMELINE_GET_TRACKS(obj) (GES_TIMELINE (obj)-&gt;tracks)
-</pre>
-</div>
 </div>
 <div class="refsect1">
 <a name="GESLayer.other_details"></a><h2>Types and Values</h2>
@@ -687,6 +669,12 @@ and the priority of the layer represents its position in the stack. Two
 layers should not have the same priority within a given GESTimeline.</p>
 <p>Note that the timeline needs to be commited (with <a class="link" href="GESTimeline.html#ges-timeline-commit" title="ges_timeline_commit ()"><span class="type">ges_timeline_commit</span></a>)
 for the change to be taken into account.</p>
+<div class="warning">
+<p><code class="literal">GESLayer:priority</code> has been deprecated since version 1.16.0 and should not be used in newly-written code.</p>
+<p>use <a class="link" href="GESTimeline.html#ges-timeline-move-layer" title="ges_timeline_move_layer ()"><span class="type">ges_timeline_move_layer</span></a> instead. This deprecation means
+that you will not need to handle layer priorities at all yourself, GES
+will make sure there is never 'gaps' between layer priorities.</p>
+</div>
 <p>Flags: Read / Write</p>
 <p>Default value: 0</p>
 </div>

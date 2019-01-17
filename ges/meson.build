@@ -40,7 +40,6 @@ ges_sources = [
     'ges-effect.c',
     'ges-screenshot.c',
     'ges-formatter.c',
-    'ges-pitivi-formatter.c',
     'ges-asset.c',
     'ges-uri-asset.c',
     'ges-clip-asset.c',
@@ -109,7 +108,6 @@ ges_headers = [
     'ges-text-overlay.h',
     'ges-screenshot.h',
     'ges-formatter.h',
-    'ges-pitivi-formatter.h',
     'ges-asset.h',
     'ges-uri-asset.h',
     'ges-clip-asset.h',
@@ -122,11 +120,14 @@ ges_headers = [
     'ges-timeline-element.h',
     'ges-container.h',
     'ges-effect-asset.h',
-    'ges-smart-adder.h',
     'ges-utils.h',
     'ges-group.h'
 ]
 
+if libxml_dep.found()
+  ges_sources += ['ges-pitivi-formatter.c']
+  ges_headers += ['ges-pitivi-formatter.h']
+endif
 
 version_data = configuration_data()
 version_data.set('GES_VERSION_MAJOR', gst_version_major)
@@ -136,7 +137,7 @@ version_data.set('GES_VERSION_NANO', gst_version_nano)
 
 configure_file(input : 'ges-version.h.in',
   output : 'ges-version.h',
-  install_dir : 'include/gstreamer-1.0/ges',
+  install_dir : join_paths(get_option('includedir'), 'gstreamer-1.0/ges'),
   configuration : version_data)
 
 install_headers(ges_headers, subdir : 'gstreamer-1.0/ges')
@@ -155,10 +156,11 @@ parser = custom_target('gesparselex',
   command : [flex, '-Ppriv_ges_parse_yy', '--header-file=@OUTPUT1@', '-o', '@OUTPUT0@', '@INPUT@']
 )
 
-libges = shared_library('ges-1.0', ges_sources, parser,
+libges = library('ges-1.0', ges_sources, parser,
     version : libversion,
     soversion : soversion,
-    c_args : [ges_c_args],
+    darwin_versions : osxversion,
+    c_args : [ges_c_args] + ['-DBUILDING_GES'],
     include_directories : [configinc],
     install : true,
     dependencies : libges_deps)
@@ -180,7 +182,7 @@ if build_gir
         nsversion : apiversion,
         identifier_prefix : 'GES',
         symbol_prefix : 'ges',
-        export_packages : 'ges-1.0',
+        export_packages : 'gst-editing-services-1.0',
         includes : ['Gst-1.0', 'GstPbutils-1.0', 'GstVideo-1.0', 'Gio-2.0', 'GObject-2.0'],
         install : true,
         dependencies : libges_deps,

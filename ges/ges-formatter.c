@@ -24,6 +24,9 @@
  * @short_description: Timeline saving and loading.
  *
  **/
+#ifdef HAVE_CONFIG_H
+#include "config.h"
+#endif
 
 #include <gst/gst.h>
 #include <gio/gio.h>
@@ -37,14 +40,15 @@
 /* TODO Add a GCancellable somewhere in the API */
 static void ges_extractable_interface_init (GESExtractableInterface * iface);
 
-G_DEFINE_ABSTRACT_TYPE_WITH_CODE (GESFormatter, ges_formatter,
-    G_TYPE_INITIALLY_UNOWNED, G_IMPLEMENT_INTERFACE (GES_TYPE_EXTRACTABLE,
-        ges_extractable_interface_init));
-
 struct _GESFormatterPrivate
 {
   gpointer nothing;
 };
+
+G_DEFINE_ABSTRACT_TYPE_WITH_CODE (GESFormatter, ges_formatter,
+    G_TYPE_INITIALLY_UNOWNED, G_ADD_PRIVATE (GESFormatter)
+    G_IMPLEMENT_INTERFACE (GES_TYPE_EXTRACTABLE,
+        ges_extractable_interface_init));
 
 static void ges_formatter_dispose (GObject * object);
 static gboolean default_can_load_uri (GESFormatter * dummy_instance,
@@ -113,8 +117,6 @@ ges_formatter_class_init (GESFormatterClass * klass)
 {
   GObjectClass *object_class = G_OBJECT_CLASS (klass);
 
-  g_type_class_add_private (klass, sizeof (GESFormatterPrivate));
-
   object_class->dispose = ges_formatter_dispose;
 
   klass->can_load_uri = default_can_load_uri;
@@ -134,8 +136,7 @@ ges_formatter_class_init (GESFormatterClass * klass)
 static void
 ges_formatter_init (GESFormatter * object)
 {
-  object->priv = G_TYPE_INSTANCE_GET_PRIVATE (object,
-      GES_TYPE_FORMATTER, GESFormatterPrivate);
+  object->priv = ges_formatter_get_instance_private (object);
   object->project = NULL;
 }
 
@@ -240,7 +241,8 @@ ges_formatter_can_load_uri (const gchar * uri, GError ** error)
 
     class = g_type_class_ref (ges_asset_get_extractable_type (asset));
     dummy_instance =
-        g_object_new (ges_asset_get_extractable_type (asset), NULL);
+        g_object_ref_sink (g_object_new (ges_asset_get_extractable_type (asset),
+            NULL));
     if (class->can_load_uri (dummy_instance, uri, error)) {
       g_type_class_unref (class);
       gst_object_unref (dummy_instance);
@@ -447,6 +449,10 @@ ges_formatter_class_register_metas (GESFormatterClass * class,
   class->mimetype = mimetype;
   class->version = version;
   class->rank = rank;
+
+  if (ges_is_initialized () && g_type_class_peek (G_OBJECT_CLASS_TYPE (class)))
+    gst_object_unref (ges_asset_request (G_OBJECT_CLASS_TYPE (class), NULL,
+            NULL));
 }
 
 /* Main Formatter methods */
@@ -530,7 +536,8 @@ _find_formatter_asset_for_id (const gchar * id)
     asset = GES_ASSET (tmp->data);
     class = g_type_class_ref (ges_asset_get_extractable_type (asset));
     dummy_instance =
-        g_object_new (ges_asset_get_extractable_type (asset), NULL);
+        g_object_ref_sink (g_object_new (ges_asset_get_extractable_type (asset),
+            NULL));
     if (class->can_load_uri (dummy_instance, id, NULL)) {
       g_type_class_unref (class);
       asset = gst_object_ref (asset);
