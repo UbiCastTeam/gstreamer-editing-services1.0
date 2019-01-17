@@ -12,6 +12,9 @@
 /* The GIO install prefix. */
 #undef GIO_PREFIX
 
+/* public symbol export define */
+#undef GST_API_EXPORT
+
 /* system wide data directory */
 #undef GST_DATADIR
 

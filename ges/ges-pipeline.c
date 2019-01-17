@@ -27,6 +27,9 @@
  * in a simple fashion.
  * Its usage is inspired by the 'playbin' element from gst-plugins-base.
  */
+#ifdef HAVE_CONFIG_H
+#include "config.h"
+#endif
 
 #include <gst/gst.h>
 #include <gst/video/videooverlay.h>
@@ -44,6 +47,7 @@ GST_DEBUG_CATEGORY_STATIC (ges_pipeline_debug);
 
 #define DEFAULT_TIMELINE_MODE  GES_PIPELINE_MODE_PREVIEW
 #define IN_RENDERING_MODE(timeline) ((timeline->priv->mode) & (GES_PIPELINE_MODE_RENDER | GES_PIPELINE_MODE_SMART_RENDER))
+#define CHECK_THREAD(pipeline) g_assert(pipeline->priv->valid_thread == g_thread_self())
 
 /* Structure corresponding to a timeline - sink link */
 
@@ -74,6 +78,8 @@ struct _GESPipelinePrivate
   GList *not_rendered_tracks;
 
   GstEncodingProfile *profile;
+
+  GThread *valid_thread;
 };
 
 enum
@@ -151,7 +157,7 @@ video_overlay_init (gpointer g_iface, gpointer g_iface_data)
 }
 
 G_DEFINE_TYPE_WITH_CODE (GESPipeline, ges_pipeline,
-    GST_TYPE_PIPELINE,
+    GST_TYPE_PIPELINE, G_ADD_PRIVATE (GESPipeline)
     G_IMPLEMENT_INTERFACE (GST_TYPE_VIDEO_OVERLAY, video_overlay_init));
 
 static void
@@ -272,6 +278,7 @@ ges_pipeline_dispose (GObject * object)
         _timeline_track_added_cb, self);
     g_signal_handlers_disconnect_by_func (self->priv->timeline,
         _timeline_track_removed_cb, self);
+    gst_element_set_state (GST_ELEMENT (self->priv->timeline), GST_STATE_NULL);
   }
 
   G_OBJECT_CLASS (ges_pipeline_parent_class)->dispose (object);
@@ -282,8 +289,6 @@ ges_pipeline_class_init (GESPipelineClass * klass)
 {
   GObjectClass *object_class = G_OBJECT_CLASS (klass);
   GstElementClass *element_class = GST_ELEMENT_CLASS (klass);
-
-  g_type_class_add_private (klass, sizeof (GESPipelinePrivate));
 
   GST_DEBUG_CATEGORY_INIT (ges_pipeline_debug, "gespipeline",
       GST_DEBUG_FG_YELLOW, "ges pipeline");
@@ -368,8 +373,8 @@ static void
 ges_pipeline_init (GESPipeline * self)
 {
   GST_INFO_OBJECT (self, "Creating new 'playsink'");
-  self->priv = G_TYPE_INSTANCE_GET_PRIVATE (self,
-      GES_TYPE_PIPELINE, GESPipelinePrivate);
+  self->priv = ges_pipeline_get_instance_private (self);
+  self->priv->valid_thread = g_thread_self ();
 
   self->priv->playsink =
       gst_element_factory_make ("playsink", "internal-sinks");
@@ -1015,6 +1020,7 @@ ges_pipeline_set_timeline (GESPipeline * pipeline, GESTimeline * timeline)
   g_return_val_if_fail (GES_IS_PIPELINE (pipeline), FALSE);
   g_return_val_if_fail (GES_IS_TIMELINE (timeline), FALSE);
   g_return_val_if_fail (pipeline->priv->timeline == NULL, FALSE);
+  CHECK_THREAD (pipeline);
 
   GST_DEBUG ("pipeline:%p, timeline:%p", timeline, pipeline);
 
@@ -1058,6 +1064,7 @@ ges_pipeline_set_render_settings (GESPipeline * pipeline,
   GstEncodingProfile *set_profile;
 
   g_return_val_if_fail (GES_IS_PIPELINE (pipeline), FALSE);
+  CHECK_THREAD (pipeline);
 
   /*  FIXME Properly handle multi track, for now GESPipeline
    *  only hanles single track per type, so we should just set the
@@ -1157,6 +1164,7 @@ ges_pipeline_set_mode (GESPipeline * pipeline, GESPipelineFlags mode)
 
   GList *tmp;
   g_return_val_if_fail (GES_IS_PIPELINE (pipeline), FALSE);
+  CHECK_THREAD (pipeline);
 
   GST_DEBUG_OBJECT (pipeline, "current mode : %d, mode : %d",
       pipeline->priv->mode, mode);
@@ -1283,6 +1291,7 @@ ges_pipeline_get_thumbnail (GESPipeline * self, GstCaps * caps)
   GstElement *sink;
 
   g_return_val_if_fail (GES_IS_PIPELINE (self), FALSE);
+  CHECK_THREAD (self);
 
   sink = self->priv->playsink;
 
@@ -1320,6 +1329,7 @@ ges_pipeline_save_thumbnail (GESPipeline * self, int width, int
   gboolean res = TRUE;
 
   g_return_val_if_fail (GES_IS_PIPELINE (self), FALSE);
+  CHECK_THREAD (self);
 
   caps = gst_caps_from_string (format);
 
@@ -1376,6 +1386,7 @@ ges_pipeline_get_thumbnail_rgb24 (GESPipeline * self, gint width, gint height)
   GstCaps *caps;
 
   g_return_val_if_fail (GES_IS_PIPELINE (self), FALSE);
+  CHECK_THREAD (self);
 
   caps = gst_caps_new_simple ("video/x-raw", "format", G_TYPE_STRING,
       "RGB", NULL);
@@ -1409,6 +1420,7 @@ ges_pipeline_preview_get_video_sink (GESPipeline * self)
   GstElement *sink = NULL;
 
   g_return_val_if_fail (GES_IS_PIPELINE (self), FALSE);
+  CHECK_THREAD (self);
 
   g_object_get (self->priv->playsink, "video-sink", &sink, NULL);
 
@@ -1427,6 +1439,7 @@ void
 ges_pipeline_preview_set_video_sink (GESPipeline * self, GstElement * sink)
 {
   g_return_if_fail (GES_IS_PIPELINE (self));
+  CHECK_THREAD (self);
 
   g_object_set (self->priv->playsink, "video-sink", sink, NULL);
 };
@@ -1449,6 +1462,7 @@ ges_pipeline_preview_get_audio_sink (GESPipeline * self)
   GstElement *sink = NULL;
 
   g_return_val_if_fail (GES_IS_PIPELINE (self), FALSE);
+  CHECK_THREAD (self);
 
   g_object_get (self->priv->playsink, "audio-sink", &sink, NULL);
 
@@ -1467,6 +1481,7 @@ void
 ges_pipeline_preview_set_audio_sink (GESPipeline * self, GstElement * sink)
 {
   g_return_if_fail (GES_IS_PIPELINE (self));
+  CHECK_THREAD (self);
 
   g_object_set (self->priv->playsink, "audio-sink", sink, NULL);
 };
