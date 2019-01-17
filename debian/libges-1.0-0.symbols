@@ -84,6 +84,7 @@ libges-1.0.so.0 libges-1.0-0 #MINVER#
  ges_init@Base 1.2.0
  ges_init_check@Base 1.6.0
  ges_init_get_option_group@Base 1.6.0
+ ges_is_initialized@Base 1.15.1
  ges_layer_add_asset@Base 1.2.0
  ges_layer_add_clip@Base 1.2.0
  ges_layer_get_auto_transition@Base 1.2.0
@@ -282,6 +283,7 @@ libges-1.0.so.0 libges-1.0-0 #MINVER#
  ges_timeline_get_type@Base 1.2.0
  ges_timeline_is_empty@Base 1.6.0
  ges_timeline_load_from_uri@Base 1.2.0
+ ges_timeline_move_layer@Base 1.15.1
  ges_timeline_new@Base 1.2.0
  ges_timeline_new_audio_video@Base 1.2.0
  ges_timeline_new_from_uri@Base 1.2.0
