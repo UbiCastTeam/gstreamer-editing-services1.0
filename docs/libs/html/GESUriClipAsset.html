@@ -2,9 +2,9 @@
 <html>
 <head>
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-<title>GESUriClipAsset: GStreamer Editing Services 1.15.1 Reference Manual</title>
+<title>GESUriClipAsset: GStreamer Editing Services 1.15.2 Reference Manual</title>
 <meta name="generator" content="DocBook XSL Stylesheets V1.79.1">
-<link rel="home" href="index.html" title="GStreamer Editing Services 1.15.1 Reference Manual">
+<link rel="home" href="index.html" title="GStreamer Editing Services 1.15.2 Reference Manual">
 <link rel="up" href="ch08.html" title="Assets">
 <link rel="prev" href="GESTrackElementAsset.html" title="GESTrackElementAsset">
 <link rel="next" href="GESUriSourceAsset.html" title="GESUriClipAsset">
@@ -144,7 +144,7 @@ GESUriClipAsset implements
 <p>The <a class="link" href="GESUriClipAsset.html" title="GESUriClipAsset"><span class="type">GESUriClipAsset</span></a> is a special <a class="link" href="GESAsset.html" title="GESAsset"><span class="type">GESAsset</span></a> that lets you handle
 the media file to use inside the GStreamer Editing Services. It has APIs that
 let you get information about the medias. Also, the tags found in the media file are
-set as Metadatas of the Asser.</p>
+set as Metadata of the Asset.</p>
 </div>
 <div class="refsect1">
 <a name="GESUriClipAsset.functions_details"></a><h2>Functions</h2>
@@ -282,7 +282,7 @@ ges_uri_clip_asset_new (<em class="parameter"><code>const <a href="/usr/share/gt
   GError <span class="gtkdoc opt">*</span>error <span class="gtkdoc opt">=</span> NULL<span class="gtkdoc opt">;</span>
   GESUriClipAsset <span class="gtkdoc opt">*</span>filesource_asset<span class="gtkdoc opt">;</span>
 
-  filesource_asset <span class="gtkdoc opt">=</span> <span class="function">GES_URI_CLIP_ASSET</span> <span class="gtkdoc opt">(</span><span class="function"><a href="GESAsset.html#ges-asset-request-finish">ges_asset_request_finish</a></span> <span class="gtkdoc opt">(</span>res<span class="gtkdoc opt">, &amp;</span>error<span class="gtkdoc opt">));</span>
+  filesource_asset <span class="gtkdoc opt">=</span> <span class="function">ges_uri_clip_asset_finish</span> <span class="gtkdoc opt">(</span>res<span class="gtkdoc opt">, &amp;</span>error<span class="gtkdoc opt">);</span>
   <span class="keyword">if</span> <span class="gtkdoc opt">(</span>filesource_asset<span class="gtkdoc opt">) {</span>
    <span class="function"><a href="/usr/share/gtk-doc/html/glib/glib-Warnings-and-Assertions.html#g-print">g_print</a></span> <span class="gtkdoc opt">(</span><span class="string">&quot;The file: %s is usable as a FileSource, it is%s an image and lasts %&quot;</span> GST_TIME_FORMAT<span class="gtkdoc opt">,</span>
        <span class="function"><a href="GESAsset.html#ges-asset-get-id">ges_asset_get_id</a></span> <span class="gtkdoc opt">(</span><span class="function">GES_ASSET</span> <span class="gtkdoc opt">(</span>filesource_asset<span class="gtkdoc opt">))</span>
@@ -364,17 +364,17 @@ You can also use multi file uris for <a class="link" href="GESMultiFileSource.ht
 </tr>
 <tr>
 <td class="parameter_name"><p>error</p></td>
-<td class="parameter_description"><p>An error to be set in case something wrong happens or <a href="/usr/share/gtk-doc/html/glib/glib-Standard-Macros.html#NULL:CAPS"><code class="literal">NULL</code></a>. </p></td>
-<td class="parameter_annotations"><span class="annotation">[<acronym title="NULL is OK, both for passing and for returning."><span class="acronym">allow-none</span></acronym>]</span></td>
+<td class="parameter_description"><p>An error to be set in case something wrong happens or <a href="/usr/share/gtk-doc/html/glib/glib-Standard-Macros.html#NULL:CAPS"><code class="literal">NULL</code></a></p></td>
+<td class="parameter_annotations"> </td>
 </tr>
 </tbody>
 </table></div>
 </div>
 <div class="refsect3">
 <a name="ges-uri-clip-asset-request-sync.returns"></a><h4>Returns</h4>
-<p>A reference to the requested asset or
-<a href="/usr/share/gtk-doc/html/glib/glib-Standard-Macros.html#NULL:CAPS"><code class="literal">NULL</code></a> if an error happened. </p>
-<p><span class="annotation">[<acronym title="Don't free data after the code is done."><span class="acronym">transfer none</span></acronym>][<acronym title="NULL may be passed as the value in, out, in-out; or as a return value."><span class="acronym">nullable</span></acronym>]</span></p>
+<p>A reference to the requested asset or <a href="/usr/share/gtk-doc/html/glib/glib-Standard-Macros.html#NULL:CAPS"><code class="literal">NULL</code></a> if
+an error happened. </p>
+<p><span class="annotation">[<acronym title="Free data after the code is done."><span class="acronym">transfer full</span></acronym>]</span></p>
 </div>
 </div>
 <hr>
