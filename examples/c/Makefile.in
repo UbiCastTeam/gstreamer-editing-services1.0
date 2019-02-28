@@ -89,11 +89,12 @@ POST_UNINSTALL = :
 build_triplet = @build@
 host_triplet = @host@
 target_triplet = @target@
-noinst_PROGRAMS = concatenate$(EXEEXT) simple1$(EXEEXT) test1$(EXEEXT) \
-	test2$(EXEEXT) test3$(EXEEXT) test4$(EXEEXT) \
-	transition$(EXEEXT) thumbnails$(EXEEXT) overlays$(EXEEXT) \
-	text_properties$(EXEEXT) assets$(EXEEXT) multifilesrc$(EXEEXT) \
-	play_timeline_with_one_clip$(EXEEXT) $(am__EXEEXT_1)
+noinst_PROGRAMS = concatenate$(EXEEXT) gessrc$(EXEEXT) \
+	simple1$(EXEEXT) test1$(EXEEXT) test2$(EXEEXT) test3$(EXEEXT) \
+	test4$(EXEEXT) transition$(EXEEXT) thumbnails$(EXEEXT) \
+	overlays$(EXEEXT) text_properties$(EXEEXT) assets$(EXEEXT) \
+	multifilesrc$(EXEEXT) play_timeline_with_one_clip$(EXEEXT) \
+	$(am__EXEEXT_1)
 subdir = examples/c
 ACLOCAL_M4 = $(top_srcdir)/aclocal.m4
 am__aclocal_m4_deps = $(top_srcdir)/common/m4/as-ac-expand.m4 \
@@ -151,6 +152,12 @@ ges_ui_SOURCES = ges-ui.c
 ges_ui_OBJECTS = ges-ui.$(OBJEXT)
 ges_ui_LDADD = $(LDADD)
 ges_ui_DEPENDENCIES = $(top_builddir)/ges/libges-@GST_API_VERSION@.la \
+	$(am__DEPENDENCIES_1) $(am__DEPENDENCIES_1) \
+	$(am__DEPENDENCIES_1)
+gessrc_SOURCES = gessrc.c
+gessrc_OBJECTS = gessrc.$(OBJEXT)
+gessrc_LDADD = $(LDADD)
+gessrc_DEPENDENCIES = $(top_builddir)/ges/libges-@GST_API_VERSION@.la \
 	$(am__DEPENDENCIES_1) $(am__DEPENDENCIES_1) \
 	$(am__DEPENDENCIES_1)
 multifilesrc_SOURCES = multifilesrc.c
@@ -243,8 +250,8 @@ DEFAULT_INCLUDES = -I.@am__isrc@ -I$(top_builddir)
 depcomp = $(SHELL) $(top_srcdir)/depcomp
 am__maybe_remake_depfiles = depfiles
 am__depfiles_remade = ./$(DEPDIR)/assets.Po ./$(DEPDIR)/concatenate.Po \
-	./$(DEPDIR)/ges-ui.Po ./$(DEPDIR)/multifilesrc.Po \
-	./$(DEPDIR)/overlays.Po \
+	./$(DEPDIR)/ges-ui.Po ./$(DEPDIR)/gessrc.Po \
+	./$(DEPDIR)/multifilesrc.Po ./$(DEPDIR)/overlays.Po \
 	./$(DEPDIR)/play_timeline_with_one_clip.Po \
 	./$(DEPDIR)/simple1.Po ./$(DEPDIR)/test1.Po \
 	./$(DEPDIR)/test2.Po ./$(DEPDIR)/test3.Po ./$(DEPDIR)/test4.Po \
@@ -269,10 +276,11 @@ AM_V_CCLD = $(am__v_CCLD_@AM_V@)
 am__v_CCLD_ = $(am__v_CCLD_@AM_DEFAULT_V@)
 am__v_CCLD_0 = @echo "  CCLD    " $@;
 am__v_CCLD_1 = 
-SOURCES = assets.c concatenate.c ges-ui.c multifilesrc.c overlays.c \
-	play_timeline_with_one_clip.c simple1.c test1.c test2.c \
-	test3.c test4.c text_properties.c thumbnails.c transition.c
-DIST_SOURCES = assets.c concatenate.c ges-ui.c multifilesrc.c \
+SOURCES = assets.c concatenate.c ges-ui.c gessrc.c multifilesrc.c \
+	overlays.c play_timeline_with_one_clip.c simple1.c test1.c \
+	test2.c test3.c test4.c text_properties.c thumbnails.c \
+	transition.c
+DIST_SOURCES = assets.c concatenate.c ges-ui.c gessrc.c multifilesrc.c \
 	overlays.c play_timeline_with_one_clip.c simple1.c test1.c \
 	test2.c test3.c test4.c text_properties.c thumbnails.c \
 	transition.c
@@ -622,6 +630,10 @@ ges-ui$(EXEEXT): $(ges_ui_OBJECTS) $(ges_ui_DEPENDENCIES) $(EXTRA_ges_ui_DEPENDE
 	@rm -f ges-ui$(EXEEXT)
 	$(AM_V_CCLD)$(LINK) $(ges_ui_OBJECTS) $(ges_ui_LDADD) $(LIBS)
 
+gessrc$(EXEEXT): $(gessrc_OBJECTS) $(gessrc_DEPENDENCIES) $(EXTRA_gessrc_DEPENDENCIES) 
+	@rm -f gessrc$(EXEEXT)
+	$(AM_V_CCLD)$(LINK) $(gessrc_OBJECTS) $(gessrc_LDADD) $(LIBS)
+
 multifilesrc$(EXEEXT): $(multifilesrc_OBJECTS) $(multifilesrc_DEPENDENCIES) $(EXTRA_multifilesrc_DEPENDENCIES) 
 	@rm -f multifilesrc$(EXEEXT)
 	$(AM_V_CCLD)$(LINK) $(multifilesrc_OBJECTS) $(multifilesrc_LDADD) $(LIBS)
@@ -675,6 +687,7 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/assets.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/concatenate.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/ges-ui.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/gessrc.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/multifilesrc.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/overlays.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/play_timeline_with_one_clip.Po@am__quote@ # am--include-marker
@@ -851,6 +864,7 @@ distclean: distclean-am
 		-rm -f ./$(DEPDIR)/assets.Po
 	-rm -f ./$(DEPDIR)/concatenate.Po
 	-rm -f ./$(DEPDIR)/ges-ui.Po
+	-rm -f ./$(DEPDIR)/gessrc.Po
 	-rm -f ./$(DEPDIR)/multifilesrc.Po
 	-rm -f ./$(DEPDIR)/overlays.Po
 	-rm -f ./$(DEPDIR)/play_timeline_with_one_clip.Po
@@ -910,6 +924,7 @@ maintainer-clean: maintainer-clean-am
 		-rm -f ./$(DEPDIR)/assets.Po
 	-rm -f ./$(DEPDIR)/concatenate.Po
 	-rm -f ./$(DEPDIR)/ges-ui.Po
+	-rm -f ./$(DEPDIR)/gessrc.Po
 	-rm -f ./$(DEPDIR)/multifilesrc.Po
 	-rm -f ./$(DEPDIR)/overlays.Po
 	-rm -f ./$(DEPDIR)/play_timeline_with_one_clip.Po
