@@ -2,9 +2,9 @@
 <html>
 <head>
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-<title>GESFormatter: GStreamer Editing Services 1.15.2 Reference Manual</title>
+<title>GESFormatter: GStreamer Editing Services 1.15.90 Reference Manual</title>
 <meta name="generator" content="DocBook XSL Stylesheets V1.79.1">
-<link rel="home" href="index.html" title="GStreamer Editing Services 1.15.2 Reference Manual">
+<link rel="home" href="index.html" title="GStreamer Editing Services 1.15.90 Reference Manual">
 <link rel="up" href="ch06.html" title="Serialization Classes">
 <link rel="prev" href="ch06.html" title="Serialization Classes">
 <link rel="next" href="ges-GESPitiviFormatter.html" title="GESPitiviFormatter">
@@ -165,6 +165,11 @@ GESFormatter implements
                                   <em class="parameter"><code><a class="link" href="GESTimeline.html" title="GESTimeline"><span class="type">GESTimeline</span></a> *timeline</code></em>,
                                   <em class="parameter"><code>const <a href="/usr/share/gtk-doc/html/glib/glib-Basic-Types.html#gchar"><span class="type">gchar</span></a> *uri</code></em>,
                                   <em class="parameter"><code><a href="/usr/share/gtk-doc/html/glib/glib-Error-Reporting.html#GError"><span class="type">GError</span></a> **error</code></em>);</pre>
+<div class="warning">
+<p><code class="literal">GESFormatterLoadFromURIMethod</code> has been deprecated since version 1.16 and should not be used in newly-written code.</p>
+<p>Use <em class="parameter"><code>ges_timeline_load_from_uri</code></em>
+</p>
+</div>
 <p>Virtual method for loading a timeline from a given URI.</p>
 <p>Every <a class="link" href="GESFormatter.html" title="GESFormatter"><span class="type">GESFormatter</span></a> subclass needs to implement this method.</p>
 <div class="refsect3">
@@ -216,6 +221,11 @@ else FALSE.</p>
                                 <em class="parameter"><code>const <a href="/usr/share/gtk-doc/html/glib/glib-Basic-Types.html#gchar"><span class="type">gchar</span></a> *uri</code></em>,
                                 <em class="parameter"><code><a href="/usr/share/gtk-doc/html/glib/glib-Basic-Types.html#gboolean"><span class="type">gboolean</span></a> overwrite</code></em>,
                                 <em class="parameter"><code><a href="/usr/share/gtk-doc/html/glib/glib-Error-Reporting.html#GError"><span class="type">GError</span></a> **error</code></em>);</pre>
+<div class="warning">
+<p><code class="literal">GESFormatterSaveToURIMethod</code> has been deprecated since version 1.16 and should not be used in newly-written code.</p>
+<p>Use <em class="parameter"><code>ges_timeline_save_to_uri</code></em>
+</p>
+</div>
 <p>Virtual method for saving a timeline to a uri.</p>
 <p>Every <a class="link" href="GESFormatter.html" title="GESFormatter"><span class="type">GESFormatter</span></a> subclass needs to implement this method.</p>
 <div class="refsect3">

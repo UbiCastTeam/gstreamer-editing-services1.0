@@ -157,7 +157,7 @@ am__DEPENDENCIES_1 =
 libgstges_la_DEPENDENCIES =  \
 	$(top_builddir)/ges/libges-@GST_API_VERSION@.la \
 	$(am__DEPENDENCIES_1) $(am__DEPENDENCIES_1) \
-	$(am__DEPENDENCIES_1)
+	$(am__DEPENDENCIES_1) $(am__DEPENDENCIES_1)
 am_libgstges_la_OBJECTS = libgstges_la-gesplugin.lo \
 	libgstges_la-gessrc.lo libgstges_la-gesdemux.lo
 libgstges_la_OBJECTS = $(am_libgstges_la_OBJECTS)
@@ -501,11 +501,13 @@ libgstges_la_SOURCES = \
 	gesdemux.c
 
 libgstges_la_CFLAGS = -I$(top_srcdir) \
+	$(GST_PBUTILS_CFLAGS) \
 	$(GST_PLUGINS_BASE_CFLAGS) \
 	$(GST_BASE_CFLAGS) $(GST_CFLAGS)
 
 libgstges_la_LIBADD = \
 	$(top_builddir)/ges/libges-@GST_API_VERSION@.la \
+	$(GST_PBUTILS_LIBS) \
 	$(GST_PLUGINS_BASE_LIBS) \
 	$(GST_BASE_LIBS) $(GST_LIBS)
 
