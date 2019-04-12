@@ -60,6 +60,7 @@ libges-1.0.so.0 libges-1.0-0 #MINVER#
  ges_container_ungroup@Base 1.2.0
  ges_deinit@Base 1.12.0
  ges_edge_get_type@Base 1.2.0
+ ges_edge_name@Base 1.15.90
  ges_edit_mode_get_type@Base 1.2.0
  ges_effect_asset_get_type@Base 1.2.0
  ges_effect_class_register_rate_property@Base 1.8.0
@@ -84,7 +85,7 @@ libges-1.0.so.0 libges-1.0-0 #MINVER#
  ges_init@Base 1.2.0
  ges_init_check@Base 1.6.0
  ges_init_get_option_group@Base 1.6.0
- ges_is_initialized@Base 1.15.2
+ ges_is_initialized@Base 1.15.90
  ges_layer_add_asset@Base 1.2.0
  ges_layer_add_clip@Base 1.2.0
  ges_layer_get_auto_transition@Base 1.2.0
@@ -240,6 +241,7 @@ libges-1.0.so.0 libges-1.0-0 #MINVER#
  ges_timeline_element_get_child_property_valist@Base 1.6.0
  ges_timeline_element_get_duration@Base 1.2.0
  ges_timeline_element_get_inpoint@Base 1.2.0
+ ges_timeline_element_get_layer_priority@Base 1.15.90
  ges_timeline_element_get_max_duration@Base 1.2.0
  ges_timeline_element_get_name@Base 1.4.0
  ges_timeline_element_get_parent@Base 1.2.0
@@ -283,7 +285,7 @@ libges-1.0.so.0 libges-1.0-0 #MINVER#
  ges_timeline_get_type@Base 1.2.0
  ges_timeline_is_empty@Base 1.6.0
  ges_timeline_load_from_uri@Base 1.2.0
- ges_timeline_move_layer@Base 1.15.2
+ ges_timeline_move_layer@Base 1.15.90
  ges_timeline_new@Base 1.2.0
  ges_timeline_new_audio_video@Base 1.2.0
  ges_timeline_new_from_uri@Base 1.2.0
@@ -377,7 +379,7 @@ libges-1.0.so.0 libges-1.0-0 #MINVER#
  ges_transition_clip_new_for_nick@Base 1.2.0
  ges_transition_get_type@Base 1.2.0
  ges_uri_clip_asset_class_set_timeout@Base 1.2.0
- ges_uri_clip_asset_finish@Base 1.15.2
+ ges_uri_clip_asset_finish@Base 1.15.90
  ges_uri_clip_asset_get_duration@Base 1.2.0
  ges_uri_clip_asset_get_info@Base 1.2.0
  ges_uri_clip_asset_get_stream_assets@Base 1.2.0
