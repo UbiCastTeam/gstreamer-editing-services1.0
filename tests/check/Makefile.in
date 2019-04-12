@@ -97,7 +97,7 @@ check_PROGRAMS = ges/asset$(EXEEXT) ges/backgroundsource$(EXEEXT) \
 	ges/transition$(EXEEXT) ges/overlays$(EXEEXT) \
 	ges/mixers$(EXEEXT) ges/group$(EXEEXT) ges/project$(EXEEXT) \
 	ges/track$(EXEEXT) ges/tempochange$(EXEEXT) \
-	nle/simple$(EXEEXT) nle/complex$(EXEEXT) \
+	ges/negative$(EXEEXT) nle/simple$(EXEEXT) nle/complex$(EXEEXT) \
 	nle/nleoperation$(EXEEXT) nle/nlecomposition$(EXEEXT) \
 	nle/tempochange$(EXEEXT)
 subdir = tests/check
@@ -184,6 +184,10 @@ ges_mixers_SOURCES = ges/mixers.c
 ges_mixers_OBJECTS = ges/mixers.$(OBJEXT)
 ges_mixers_LDADD = $(LDADD)
 ges_mixers_DEPENDENCIES = $(am__DEPENDENCIES_2) libtestutils.la
+ges_negative_SOURCES = ges/negative.c
+ges_negative_OBJECTS = ges/negative.$(OBJEXT)
+ges_negative_LDADD = $(LDADD)
+ges_negative_DEPENDENCIES = $(am__DEPENDENCIES_2) libtestutils.la
 ges_overlays_SOURCES = ges/overlays.c
 ges_overlays_OBJECTS = ges/overlays.$(OBJEXT)
 ges_overlays_LDADD = $(LDADD)
@@ -258,11 +262,12 @@ am__depfiles_remade = ges/$(DEPDIR)/asset.Po \
 	ges/$(DEPDIR)/clip.Po ges/$(DEPDIR)/effects.Po \
 	ges/$(DEPDIR)/group.Po ges/$(DEPDIR)/layer.Po \
 	ges/$(DEPDIR)/libtestutils_la-test-utils.Plo \
-	ges/$(DEPDIR)/mixers.Po ges/$(DEPDIR)/overlays.Po \
-	ges/$(DEPDIR)/project.Po ges/$(DEPDIR)/tempochange.Po \
-	ges/$(DEPDIR)/timelineedition.Po ges/$(DEPDIR)/titles.Po \
-	ges/$(DEPDIR)/track.Po ges/$(DEPDIR)/transition.Po \
-	ges/$(DEPDIR)/uriclip.Po nle/$(DEPDIR)/complex.Po \
+	ges/$(DEPDIR)/mixers.Po ges/$(DEPDIR)/negative.Po \
+	ges/$(DEPDIR)/overlays.Po ges/$(DEPDIR)/project.Po \
+	ges/$(DEPDIR)/tempochange.Po ges/$(DEPDIR)/timelineedition.Po \
+	ges/$(DEPDIR)/titles.Po ges/$(DEPDIR)/track.Po \
+	ges/$(DEPDIR)/transition.Po ges/$(DEPDIR)/uriclip.Po \
+	nle/$(DEPDIR)/complex.Po \
 	nle/$(DEPDIR)/libtestutils_la-common.Plo \
 	nle/$(DEPDIR)/nlecomposition.Po nle/$(DEPDIR)/nleoperation.Po \
 	nle/$(DEPDIR)/simple.Po nle/$(DEPDIR)/tempochange.Po
@@ -287,18 +292,20 @@ am__v_CCLD_0 = @echo "  CCLD    " $@;
 am__v_CCLD_1 = 
 SOURCES = $(libtestutils_la_SOURCES) ges/asset.c \
 	ges/backgroundsource.c ges/basic.c ges/clip.c ges/effects.c \
-	ges/group.c ges/layer.c ges/mixers.c ges/overlays.c \
-	ges/project.c ges/tempochange.c ges/timelineedition.c \
-	ges/titles.c ges/track.c ges/transition.c ges/uriclip.c \
-	nle/complex.c nle/nlecomposition.c nle/nleoperation.c \
-	nle/simple.c nle/tempochange.c
+	ges/group.c ges/layer.c ges/mixers.c ges/negative.c \
+	ges/overlays.c ges/project.c ges/tempochange.c \
+	ges/timelineedition.c ges/titles.c ges/track.c \
+	ges/transition.c ges/uriclip.c nle/complex.c \
+	nle/nlecomposition.c nle/nleoperation.c nle/simple.c \
+	nle/tempochange.c
 DIST_SOURCES = $(libtestutils_la_SOURCES) ges/asset.c \
 	ges/backgroundsource.c ges/basic.c ges/clip.c ges/effects.c \
-	ges/group.c ges/layer.c ges/mixers.c ges/overlays.c \
-	ges/project.c ges/tempochange.c ges/timelineedition.c \
-	ges/titles.c ges/track.c ges/transition.c ges/uriclip.c \
-	nle/complex.c nle/nlecomposition.c nle/nleoperation.c \
-	nle/simple.c nle/tempochange.c
+	ges/group.c ges/layer.c ges/mixers.c ges/negative.c \
+	ges/overlays.c ges/project.c ges/tempochange.c \
+	ges/timelineedition.c ges/titles.c ges/track.c \
+	ges/transition.c ges/uriclip.c nle/complex.c \
+	nle/nlecomposition.c nle/nleoperation.c nle/simple.c \
+	nle/tempochange.c
 am__can_run_installinfo = \
   case $$AM_UPDATE_INFO_DIR in \
     n|no|NO) false;; \
@@ -960,6 +967,12 @@ ges/mixers.$(OBJEXT): ges/$(am__dirstamp) \
 ges/mixers$(EXEEXT): $(ges_mixers_OBJECTS) $(ges_mixers_DEPENDENCIES) $(EXTRA_ges_mixers_DEPENDENCIES) ges/$(am__dirstamp)
 	@rm -f ges/mixers$(EXEEXT)
 	$(AM_V_CCLD)$(LINK) $(ges_mixers_OBJECTS) $(ges_mixers_LDADD) $(LIBS)
+ges/negative.$(OBJEXT): ges/$(am__dirstamp) \
+	ges/$(DEPDIR)/$(am__dirstamp)
+
+ges/negative$(EXEEXT): $(ges_negative_OBJECTS) $(ges_negative_DEPENDENCIES) $(EXTRA_ges_negative_DEPENDENCIES) ges/$(am__dirstamp)
+	@rm -f ges/negative$(EXEEXT)
+	$(AM_V_CCLD)$(LINK) $(ges_negative_OBJECTS) $(ges_negative_LDADD) $(LIBS)
 ges/overlays.$(OBJEXT): ges/$(am__dirstamp) \
 	ges/$(DEPDIR)/$(am__dirstamp)
 
@@ -1057,6 +1070,7 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@ges/$(DEPDIR)/layer.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@ges/$(DEPDIR)/libtestutils_la-test-utils.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@ges/$(DEPDIR)/mixers.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@ges/$(DEPDIR)/negative.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@ges/$(DEPDIR)/overlays.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@ges/$(DEPDIR)/project.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@ges/$(DEPDIR)/tempochange.Po@am__quote@ # am--include-marker
@@ -1429,6 +1443,13 @@ ges/tempochange.log: ges/tempochange$(EXEEXT)
 	--log-file $$b.log --trs-file $$b.trs \
 	$(am__common_driver_flags) $(AM_LOG_DRIVER_FLAGS) $(LOG_DRIVER_FLAGS) -- $(LOG_COMPILE) \
 	"$$tst" $(AM_TESTS_FD_REDIRECT)
+ges/negative.log: ges/negative$(EXEEXT)
+	@p='ges/negative$(EXEEXT)'; \
+	b='ges/negative'; \
+	$(am__check_pre) $(LOG_DRIVER) --test-name "$$f" \
+	--log-file $$b.log --trs-file $$b.trs \
+	$(am__common_driver_flags) $(AM_LOG_DRIVER_FLAGS) $(LOG_DRIVER_FLAGS) -- $(LOG_COMPILE) \
+	"$$tst" $(AM_TESTS_FD_REDIRECT)
 nle/simple.log: nle/simple$(EXEEXT)
 	@p='nle/simple$(EXEEXT)'; \
 	b='nle/simple'; \
@@ -1571,6 +1592,7 @@ distclean: distclean-am
 	-rm -f ges/$(DEPDIR)/layer.Po
 	-rm -f ges/$(DEPDIR)/libtestutils_la-test-utils.Plo
 	-rm -f ges/$(DEPDIR)/mixers.Po
+	-rm -f ges/$(DEPDIR)/negative.Po
 	-rm -f ges/$(DEPDIR)/overlays.Po
 	-rm -f ges/$(DEPDIR)/project.Po
 	-rm -f ges/$(DEPDIR)/tempochange.Po
@@ -1639,6 +1661,7 @@ maintainer-clean: maintainer-clean-am
 	-rm -f ges/$(DEPDIR)/layer.Po
 	-rm -f ges/$(DEPDIR)/libtestutils_la-test-utils.Plo
 	-rm -f ges/$(DEPDIR)/mixers.Po
+	-rm -f ges/$(DEPDIR)/negative.Po
 	-rm -f ges/$(DEPDIR)/overlays.Po
 	-rm -f ges/$(DEPDIR)/project.Po
 	-rm -f ges/$(DEPDIR)/tempochange.Po

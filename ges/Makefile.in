@@ -229,6 +229,7 @@ am_libges_@GST_API_VERSION@_la_OBJECTS = $(am__objects_1) \
 	libges_@GST_API_VERSION@_la-ges-command-line-formatter.lo \
 	libges_@GST_API_VERSION@_la-ges-auto-transition.lo \
 	libges_@GST_API_VERSION@_la-ges-timeline-element.lo \
+	libges_@GST_API_VERSION@_la-ges-timeline-tree.lo \
 	libges_@GST_API_VERSION@_la-ges-container.lo \
 	libges_@GST_API_VERSION@_la-ges-effect-asset.lo \
 	libges_@GST_API_VERSION@_la-ges-smart-adder.lo \
@@ -311,6 +312,7 @@ am__depfiles_remade =  \
 	./$(DEPDIR)/libges_@GST_API_VERSION@_la-ges-text-overlay-clip.Plo \
 	./$(DEPDIR)/libges_@GST_API_VERSION@_la-ges-text-overlay.Plo \
 	./$(DEPDIR)/libges_@GST_API_VERSION@_la-ges-timeline-element.Plo \
+	./$(DEPDIR)/libges_@GST_API_VERSION@_la-ges-timeline-tree.Plo \
 	./$(DEPDIR)/libges_@GST_API_VERSION@_la-ges-timeline.Plo \
 	./$(DEPDIR)/libges_@GST_API_VERSION@_la-ges-title-clip.Plo \
 	./$(DEPDIR)/libges_@GST_API_VERSION@_la-ges-title-source.Plo \
@@ -709,6 +711,7 @@ libges_@GST_API_VERSION@_la_SOURCES = \
 	ges-command-line-formatter.c \
 	ges-auto-transition.c \
 	ges-timeline-element.c \
+	ges-timeline-tree.c \
 	ges-container.c \
 	ges-effect-asset.c \
 	ges-smart-adder.c \
@@ -791,6 +794,7 @@ noinst_HEADERS = \
 	ges-structure-parser.h \
 	ges-smart-video-mixer.h \
 	ges-smart-adder.h \
+	ges-timeline-tree.h \
 	gstframepositioner.h
 
 libges_@GST_API_VERSION@_la_CFLAGS = -I$(top_srcdir) $(GST_PBUTILS_CFLAGS) \
@@ -951,6 +955,7 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/libges_@GST_API_VERSION@_la-ges-text-overlay-clip.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/libges_@GST_API_VERSION@_la-ges-text-overlay.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/libges_@GST_API_VERSION@_la-ges-timeline-element.Plo@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/libges_@GST_API_VERSION@_la-ges-timeline-tree.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/libges_@GST_API_VERSION@_la-ges-timeline.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/libges_@GST_API_VERSION@_la-ges-title-clip.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/libges_@GST_API_VERSION@_la-ges-title-source.Plo@am__quote@ # am--include-marker
@@ -1374,6 +1379,13 @@ libges_@GST_API_VERSION@_la-ges-timeline-element.lo: ges-timeline-element.c
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
 @am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(LIBTOOL) $(AM_V_lt) --tag=CC $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(libges_@GST_API_VERSION@_la_CFLAGS) $(CFLAGS) -c -o libges_@GST_API_VERSION@_la-ges-timeline-element.lo `test -f 'ges-timeline-element.c' || echo '$(srcdir)/'`ges-timeline-element.c
 
+libges_@GST_API_VERSION@_la-ges-timeline-tree.lo: ges-timeline-tree.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(LIBTOOL) $(AM_V_lt) --tag=CC $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(libges_@GST_API_VERSION@_la_CFLAGS) $(CFLAGS) -MT libges_@GST_API_VERSION@_la-ges-timeline-tree.lo -MD -MP -MF $(DEPDIR)/libges_@GST_API_VERSION@_la-ges-timeline-tree.Tpo -c -o libges_@GST_API_VERSION@_la-ges-timeline-tree.lo `test -f 'ges-timeline-tree.c' || echo '$(srcdir)/'`ges-timeline-tree.c
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) $(DEPDIR)/libges_@GST_API_VERSION@_la-ges-timeline-tree.Tpo $(DEPDIR)/libges_@GST_API_VERSION@_la-ges-timeline-tree.Plo
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='ges-timeline-tree.c' object='libges_@GST_API_VERSION@_la-ges-timeline-tree.lo' libtool=yes @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(LIBTOOL) $(AM_V_lt) --tag=CC $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(libges_@GST_API_VERSION@_la_CFLAGS) $(CFLAGS) -c -o libges_@GST_API_VERSION@_la-ges-timeline-tree.lo `test -f 'ges-timeline-tree.c' || echo '$(srcdir)/'`ges-timeline-tree.c
+
 libges_@GST_API_VERSION@_la-ges-container.lo: ges-container.c
 @am__fastdepCC_TRUE@	$(AM_V_CC)$(LIBTOOL) $(AM_V_lt) --tag=CC $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(libges_@GST_API_VERSION@_la_CFLAGS) $(CFLAGS) -MT libges_@GST_API_VERSION@_la-ges-container.lo -MD -MP -MF $(DEPDIR)/libges_@GST_API_VERSION@_la-ges-container.Tpo -c -o libges_@GST_API_VERSION@_la-ges-container.lo `test -f 'ges-container.c' || echo '$(srcdir)/'`ges-container.c
 @am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) $(DEPDIR)/libges_@GST_API_VERSION@_la-ges-container.Tpo $(DEPDIR)/libges_@GST_API_VERSION@_la-ges-container.Plo
@@ -1695,6 +1707,7 @@ distclean: distclean-am
 	-rm -f ./$(DEPDIR)/libges_@GST_API_VERSION@_la-ges-text-overlay-clip.Plo
 	-rm -f ./$(DEPDIR)/libges_@GST_API_VERSION@_la-ges-text-overlay.Plo
 	-rm -f ./$(DEPDIR)/libges_@GST_API_VERSION@_la-ges-timeline-element.Plo
+	-rm -f ./$(DEPDIR)/libges_@GST_API_VERSION@_la-ges-timeline-tree.Plo
 	-rm -f ./$(DEPDIR)/libges_@GST_API_VERSION@_la-ges-timeline.Plo
 	-rm -f ./$(DEPDIR)/libges_@GST_API_VERSION@_la-ges-title-clip.Plo
 	-rm -f ./$(DEPDIR)/libges_@GST_API_VERSION@_la-ges-title-source.Plo
@@ -1806,6 +1819,7 @@ maintainer-clean: maintainer-clean-am
 	-rm -f ./$(DEPDIR)/libges_@GST_API_VERSION@_la-ges-text-overlay-clip.Plo
 	-rm -f ./$(DEPDIR)/libges_@GST_API_VERSION@_la-ges-text-overlay.Plo
 	-rm -f ./$(DEPDIR)/libges_@GST_API_VERSION@_la-ges-timeline-element.Plo
+	-rm -f ./$(DEPDIR)/libges_@GST_API_VERSION@_la-ges-timeline-tree.Plo
 	-rm -f ./$(DEPDIR)/libges_@GST_API_VERSION@_la-ges-timeline.Plo
 	-rm -f ./$(DEPDIR)/libges_@GST_API_VERSION@_la-ges-title-clip.Plo
 	-rm -f ./$(DEPDIR)/libges_@GST_API_VERSION@_la-ges-title-source.Plo

@@ -2,9 +2,9 @@
 <html>
 <head>
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-<title>GESAsset: GStreamer Editing Services 1.15.2 Reference Manual</title>
+<title>GESAsset: GStreamer Editing Services 1.15.90 Reference Manual</title>
 <meta name="generator" content="DocBook XSL Stylesheets V1.79.1">
-<link rel="home" href="index.html" title="GStreamer Editing Services 1.15.2 Reference Manual">
+<link rel="home" href="index.html" title="GStreamer Editing Services 1.15.90 Reference Manual">
 <link rel="up" href="ch02.html" title="Base Classes">
 <link rel="prev" href="GESBaseTransitionClip.html" title="GESBaseTransitionClip">
 <link rel="next" href="ch03.html" title="Timeline objects">
@@ -388,6 +388,16 @@ ges_asset_request_async (<em class="parameter"><code><a href="/usr/share/gtk-doc
                          <em class="parameter"><code><a href="/usr/share/gtk-doc/html/gio/GCancellable.html#GCancellable-struct"><span class="type">GCancellable</span></a> *cancellable</code></em>,
                          <em class="parameter"><code><a href="/usr/share/gtk-doc/html/gio/GAsyncResult.html#GAsyncReadyCallback"><span class="type">GAsyncReadyCallback</span></a> callback</code></em>,
                          <em class="parameter"><code><a href="/usr/share/gtk-doc/html/glib/glib-Basic-Types.html#gpointer"><span class="type">gpointer</span></a> user_data</code></em>);</pre>
+<p>The <em class="parameter"><code>callback</code></em>
+ will be called from a running <a href="/usr/share/gtk-doc/html/glib/glib-The-Main-Event-Loop.html#GMainLoop"><span class="type">GMainLoop</span></a> which is iterating a <a href="/usr/share/gtk-doc/html/glib/glib-The-Main-Event-Loop.html#GMainContext"><span class="type">GMainContext</span></a>.
+Note that, users should ensure the <a href="/usr/share/gtk-doc/html/glib/glib-The-Main-Event-Loop.html#GMainContext"><span class="type">GMainContext</span></a>, since this method will notify
+<em class="parameter"><code>callback</code></em>
+ from the thread which was associated with a thread default
+<a href="/usr/share/gtk-doc/html/glib/glib-The-Main-Event-Loop.html#GMainContext"><span class="type">GMainContext</span></a> at calling <a class="link" href="ges-Initialization.html#ges-init" title="ges_init ()"><code class="function">ges_init()</code></a>.
+For example, if a user wants non-default <a href="/usr/share/gtk-doc/html/glib/glib-The-Main-Event-Loop.html#GMainContext"><span class="type">GMainContext</span></a> to be associated
+with <em class="parameter"><code>callback</code></em>
+, <a class="link" href="ges-Initialization.html#ges-init" title="ges_init ()"><code class="function">ges_init()</code></a> must be called after <a href="/usr/share/gtk-doc/html/glib/glib-The-Main-Event-Loop.html#g-main-context-push-thread-default"><code class="function">g_main_context_push_thread_default()</code></a>
+with custom <a href="/usr/share/gtk-doc/html/glib/glib-The-Main-Event-Loop.html#GMainContext"><span class="type">GMainContext</span></a>.</p>
 <p>Request a new <a class="link" href="GESAsset.html" title="GESAsset"><span class="type">GESAsset</span></a> asyncronously, <em class="parameter"><code>callback</code></em>
  will be called when the materail is
 ready to be used or if an error occured.</p>

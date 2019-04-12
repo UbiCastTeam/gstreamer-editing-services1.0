@@ -2,9 +2,9 @@
 <html>
 <head>
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-<title>GESTimelineElement: GStreamer Editing Services 1.15.2 Reference Manual</title>
+<title>GESTimelineElement: GStreamer Editing Services 1.15.90 Reference Manual</title>
 <meta name="generator" content="DocBook XSL Stylesheets V1.79.1">
-<link rel="home" href="index.html" title="GStreamer Editing Services 1.15.2 Reference Manual">
+<link rel="home" href="index.html" title="GStreamer Editing Services 1.15.90 Reference Manual">
 <link rel="up" href="ch02.html" title="Base Classes">
 <link rel="prev" href="GESLayer.html" title="GESLayer">
 <link rel="next" href="GESContainer.html" title="GESContainer">
@@ -1763,6 +1763,8 @@ sure to properly call g_object_notify.</p>
   GESTrackType (*get_track_types)          (GESTimelineElement * self);
   void         (*set_child_property)       (GESTimelineElement * self, GObject *child,
                                             GParamSpec *pspec, GValue *value);
+
+  guint32      (*get_layer_priority)       (GESTimelineElement *self);
 } GESTimelineElementClass;
 </pre>
 <p>The GESTimelineElement base class. Subclasses should override at least
@@ -1872,6 +1874,11 @@ into <em class="parameter"><code>copy</code></em>
 </tr>
 <tr>
 <td class="struct_member_name"><p><em class="structfield"><code><a name="GESTimelineElementClass.set-child-property"></a>set_child_property</code></em> ()</p></td>
+<td> </td>
+<td> </td>
+</tr>
+<tr>
+<td class="struct_member_name"><p><em class="structfield"><code><a name="GESTimelineElementClass.get-layer-priority"></a>get_layer_priority</code></em> ()</p></td>
 <td> </td>
 <td> </td>
 </tr>

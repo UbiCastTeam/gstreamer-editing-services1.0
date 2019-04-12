@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8" standalone="no"?>
-<book xmlns="http://www.devhelp.net/book" title="GStreamer Editing Services 1.15.2 Reference Manual" link="index.html" author="" name="ges-1.0" version="2" language="c">
+<book xmlns="http://www.devhelp.net/book" title="GStreamer Editing Services 1.15.90 Reference Manual" link="index.html" author="" name="ges-1.0" version="2" language="c">
   <chapters>
     <sub name="GStreamer Editing Services Overview" link="ch01.html">
       <sub name="Overview and architecture" link="ges-architecture.html"/>
@@ -424,8 +424,8 @@
     <keyword type="property" name="The “timeline” property" link="GESPipeline.html#GESPipeline--timeline"/>
     <keyword type="property" name="The “video-filter” property" link="GESPipeline.html#GESPipeline--video-filter"/>
     <keyword type="property" name="The “video-sink” property" link="GESPipeline.html#GESPipeline--video-sink"/>
-    <keyword type="function" name="GESFormatterLoadFromURIMethod ()" link="GESFormatter.html#GESFormatterLoadFromURIMethod"/>
-    <keyword type="function" name="GESFormatterSaveToURIMethod ()" link="GESFormatter.html#GESFormatterSaveToURIMethod"/>
+    <keyword type="function" name="GESFormatterLoadFromURIMethod ()" link="GESFormatter.html#GESFormatterLoadFromURIMethod" deprecated="1.16: Use @ges_timeline_load_from_uri"/>
+    <keyword type="function" name="GESFormatterSaveToURIMethod ()" link="GESFormatter.html#GESFormatterSaveToURIMethod" deprecated="1.16: Use @ges_timeline_save_to_uri"/>
     <keyword type="function" name="GESFormatterCanLoadURIMethod ()" link="GESFormatter.html#GESFormatterCanLoadURIMethod"/>
     <keyword type="function" name="ges_formatter_class_register_metas ()" link="GESFormatter.html#ges-formatter-class-register-metas"/>
     <keyword type="function" name="ges_formatter_load_from_uri ()" link="GESFormatter.html#ges-formatter-load-from-uri"/>
@@ -660,6 +660,7 @@
     <keyword type="member" name="GESTimelineElementClass.lookup-child" link="GESTimelineElement.html#GESTimelineElementClass.lookup-child"/>
     <keyword type="member" name="GESTimelineElementClass.get-track-types" link="GESTimelineElement.html#GESTimelineElementClass.get-track-types"/>
     <keyword type="member" name="GESTimelineElementClass.set-child-property" link="GESTimelineElement.html#GESTimelineElementClass.set-child-property"/>
+    <keyword type="member" name="GESTimelineElementClass.get-layer-priority" link="GESTimelineElement.html#GESTimelineElementClass.get-layer-priority"/>
     <keyword type="member" name="GESContainer-struct.children" link="GESContainer.html#GESContainer-struct.children"/>
     <keyword type="member" name="GESContainer-struct.height" link="GESContainer.html#GESContainer-struct.height"/>
     <keyword type="member" name="GESContainerClass.child-added" link="GESContainer.html#GESContainerClass.child-added"/>
