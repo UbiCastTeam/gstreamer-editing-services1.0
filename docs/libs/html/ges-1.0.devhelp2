@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8" standalone="no"?>
-<book xmlns="http://www.devhelp.net/book" title="GStreamer Editing Services 1.15.90 Reference Manual" link="index.html" author="" name="ges-1.0" version="2" language="c">
+<book xmlns="http://www.devhelp.net/book" title="GStreamer Editing Services 1.16.0 Reference Manual" link="index.html" author="" name="ges-1.0" version="2" language="c">
   <chapters>
     <sub name="GStreamer Editing Services Overview" link="ch01.html">
       <sub name="Overview and architecture" link="ges-architecture.html"/>
@@ -360,8 +360,8 @@
     <keyword type="function" name="ges_title_source_set_background_color ()" link="GESTitleSource.html#ges-title-source-set-background-color"/>
     <keyword type="function" name="ges_title_source_set_xpos ()" link="GESTitleSource.html#ges-title-source-set-xpos"/>
     <keyword type="function" name="ges_title_source_set_ypos ()" link="GESTitleSource.html#ges-title-source-set-ypos"/>
-    <keyword type="function" name="ges_title_source_get_text ()" link="GESTitleSource.html#ges-title-source-get-text"/>
-    <keyword type="function" name="ges_title_source_get_font_desc ()" link="GESTitleSource.html#ges-title-source-get-font-desc"/>
+    <keyword type="function" name="ges_title_source_get_text ()" link="GESTitleSource.html#ges-title-source-get-text" deprecated=""/>
+    <keyword type="function" name="ges_title_source_get_font_desc ()" link="GESTitleSource.html#ges-title-source-get-font-desc" deprecated=""/>
     <keyword type="function" name="ges_title_source_get_halignment ()" link="GESTitleSource.html#ges-title-source-get-halignment"/>
     <keyword type="function" name="ges_title_source_get_valignment ()" link="GESTitleSource.html#ges-title-source-get-valignment"/>
     <keyword type="function" name="ges_title_source_get_text_color ()" link="GESTitleSource.html#ges-title-source-get-text-color"/>
