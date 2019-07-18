@@ -1,3 +1,9 @@
+gstreamer-editing-services1.0 (1.16.0-2) unstable; urgency=medium
+
+  * Upload to unstable
+
+ -- Sebastian Dröge <slomo@debian.org>  Thu, 18 Jul 2019 12:00:33 +0300
+
 gstreamer-editing-services1.0 (1.16.0-1) experimental; urgency=medium
 
   * New upstream release
