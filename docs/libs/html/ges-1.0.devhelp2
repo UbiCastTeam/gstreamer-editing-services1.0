@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8" standalone="no"?>
-<book xmlns="http://www.devhelp.net/book" title="GStreamer Editing Services 1.16.0 Reference Manual" link="index.html" author="" name="ges-1.0" version="2" language="c">
+<book xmlns="http://www.devhelp.net/book" title="GStreamer Editing Services 1.16.1 Reference Manual" link="index.html" author="" name="ges-1.0" version="2" language="c">
   <chapters>
     <sub name="GStreamer Editing Services Overview" link="ch01.html">
       <sub name="Overview and architecture" link="ges-architecture.html"/>
@@ -80,7 +80,7 @@
   </chapters>
   <functions>
     <keyword type="function" name="ges_init ()" link="ges-Initialization.html#ges-init"/>
-    <keyword type="function" name="ges_is_initialized ()" link="ges-Initialization.html#ges-is-initialized"/>
+    <keyword type="function" name="ges_is_initialized ()" link="ges-Initialization.html#ges-is-initialized" since="1.16"/>
     <keyword type="function" name="ges_init_check ()" link="ges-Initialization.html#ges-init-check"/>
     <keyword type="function" name="ges_deinit ()" link="ges-Initialization.html#ges-deinit"/>
     <keyword type="function" name="ges_version ()" link="ges-Initialization.html#ges-version"/>
@@ -113,7 +113,7 @@
     <keyword type="function" name="ges_timeline_save_to_uri ()" link="GESTimeline.html#ges-timeline-save-to-uri"/>
     <keyword type="function" name="ges_timeline_commit ()" link="GESTimeline.html#ges-timeline-commit"/>
     <keyword type="function" name="ges_timeline_commit_sync ()" link="GESTimeline.html#ges-timeline-commit-sync"/>
-    <keyword type="function" name="ges_timeline_move_layer ()" link="GESTimeline.html#ges-timeline-move-layer"/>
+    <keyword type="function" name="ges_timeline_move_layer ()" link="GESTimeline.html#ges-timeline-move-layer" since="1.16"/>
     <keyword type="function" name="ges_timeline_get_tracks ()" link="GESTimeline.html#ges-timeline-get-tracks"/>
     <keyword type="function" name="ges_timeline_get_layer ()" link="GESTimeline.html#ges-timeline-get-layer"/>
     <keyword type="function" name="ges_timeline_get_layers ()" link="GESTimeline.html#ges-timeline-get-layers"/>
