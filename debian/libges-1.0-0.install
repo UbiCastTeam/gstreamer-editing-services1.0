@@ -1,3 +1,4 @@
 usr/lib/*/lib*.so.*
 usr/lib/*/gstreamer-1.0/libgstnle.so
 usr/lib/*/gstreamer-1.0/libgstges.so
+usr/lib/*/gstreamer-1.0/libgesencoding.so
