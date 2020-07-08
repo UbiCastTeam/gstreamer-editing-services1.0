@@ -24,6 +24,8 @@
 #include <gst/pbutils/encoding-profile.h>
 #include <gio/gio.h>
 
+#include "../backports.h"
+
 G_BEGIN_DECLS
 
 #ifndef GST_CAT_DEFAULT

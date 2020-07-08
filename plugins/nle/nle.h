@@ -23,6 +23,7 @@
 
 #include <gst/gst.h>
 
+#include "../../backports.h"
 #include "nletypes.h"
 
 #include "nleobject.h"

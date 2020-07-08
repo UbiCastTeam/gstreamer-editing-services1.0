@@ -22,6 +22,7 @@
  */
 
 #include <ges/ges.h>
+#include "../../../backports.h"
 
 static void
 bus_message_cb (GstBus * bus, GstMessage * message, GMainLoop * mainloop)

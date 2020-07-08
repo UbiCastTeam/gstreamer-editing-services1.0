@@ -33,6 +33,7 @@
 #include "ges-effect-asset.h"
 #include "ges-track-element.h"
 #include "ges-internal.h"
+#include "../backports.h"
 
 struct _GESEffectAssetPrivate
 {
