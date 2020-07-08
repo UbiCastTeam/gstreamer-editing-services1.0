@@ -3,58 +3,35 @@ Section: libs
 Priority: optional
 Maintainer: Maintainers of GStreamer packages <gstreamer-editing-services1.0@packages.debian.org>
 Uploaders: Sebastian Dröge <slomo@debian.org>
-Build-Depends: debhelper (>= 9),
-               dh-autoreconf,
-               autotools-dev,
+Build-Depends: debhelper,
+               debhelper-compat (= 13),
+               dh-python,
+               dpkg-dev (>= 1.15.1),
+               meson (>= 0.48),
+               pkg-config (>= 0.11.0),
                bison (>= 1:2.4),
                flex (>= 2.5.34),
-               libglib2.0-dev (>= 2.40),
                libxml2-dev,
-               libgstreamer1.0-dev (>= 1.16.2),
-               libgstreamer-plugins-base1.0-dev (>= 1.16.2),
+               libglib2.0-dev (>= 2.44),
+               libgstreamer1.0-dev (>= 1.17.2),
+               libgstreamer-plugins-base1.0-dev (>= 1.17.2),
+               libgstreamer-plugins-bad1.0-dev (>= 1.17.2),
+               gstreamer1.0-plugins-base (>= 1.17.2),
                gobject-introspection (>= 0.9.12-4~),
                libgirepository1.0-dev,
-               gir1.2-gstreamer-1.0 (>= 1.16.2),
-               gir1.2-gst-plugins-base-1.0 (>= 1.16.2),
-               gstreamer1.0-plugins-base (>= 1.16.2),
-               gstreamer1.0-x (>= 1.16.2),
-               gstreamer1.0-plugins-good (>= 1.16.2),
-               gtk-doc-tools (>= 1.3),
-               libglib2.0-doc,
-               gstreamer1.0-doc,
-               gstreamer1.0-plugins-base-doc
-Standards-Version: 3.9.4
+               gir1.2-gstreamer-1.0 (>= 1.17.2),
+               gir1.2-gst-plugins-base-1.0 (>= 1.17.2),
+               gstreamer1.0-plugins-base (>= 1.17.2),
+               gstreamer1.0-x (>= 1.17.2),
+               gstreamer1.0-plugins-good (>= 1.17.2),
+               gstreamer1.0-plugins-bad (>= 1.17.2),
+               python3-gi (>= 3.8),
+               python-gi-dev (>= 3.8),
+               python3-all-dev
+Standards-Version: 4.5.0
 Vcs-Git: https://salsa.debian.org/gstreamer-team/gstreamer-editing-services1.0.git
 Vcs-Browser: https://salsa.debian.org/gstreamer-team/gstreamer-editing-services1.0/
 Homepage: https://gstreamer.freedesktop.org
-
-Package: libges-1.0-doc
-Architecture: all
-Multi-Arch: foreign
-Section: doc
-Depends: ${misc:Depends},
-         libglib2.0-doc,
-         gstreamer1.0-doc,
-         gstreamer1.0-plugins-base-doc
-Description: GStreamer editing services (documentation)
- The GStreamer multimedia framework and the accompanying NLE set of
- plugins for non-linear editing offer all the building blocks for:
- * Decoding and encoding to a wide variety of formats, through all the
-   available GStreamer plugins.
- * Easily choosing segments of streams and arranging them through time
-   through the NLE set of plugins.
- But all those building blocks only offer stream-level access, which
- results in developers who want to write non-linear editors to write a
- consequent amount of code to get to the level of non-linear editing
- notions which are closer and more meaningful for the end-user
- (and therefore the application).
- .
- The GStreamer Editing Services (GES) aims to fill the gap between
- GStreamer/NLE and the application developer by offering a series
- of classes to simplify the creation of many kind of editing-related
- applications.
- .
- This package contains the documentation for the GStreamer editing services.
 
 Package: libges-1.0-dev
 Architecture: any
@@ -62,9 +39,9 @@ Multi-Arch: same
 Section: libdevel
 Depends: ${misc:Depends},
          libges-1.0-0 (= ${binary:Version}),
-         libgstreamer-plugins-base1.0-dev (>= 1.16.2),
-         libgstreamer1.0-dev (>= 1.16.2),
-         libglib2.0-dev (>= 2.40)
+         libgstreamer-plugins-base1.0-dev (>= 1.17.2),
+         libgstreamer1.0-dev (>= 1.17.2),
+         libglib2.0-dev (>= 2.44)
 Description: GStreamer editing services (development files)
  The GStreamer multimedia framework and the accompanying NLE set of
  plugins for non-linear editing offer all the building blocks for:
@@ -91,9 +68,10 @@ Architecture: any
 Section: libs
 Depends: ${shlibs:Depends},
          ${misc:Depends},
-         gstreamer1.0-plugins-base (>= 1.16.2),
-         gstreamer1.0-x (>= 1.16.2),
-         gstreamer1.0-plugins-good (>= 1.16.2)
+         gstreamer1.0-plugins-base (>= 1.17.2),
+         gstreamer1.0-x (>= 1.17.2),
+         gstreamer1.0-plugins-good (>= 1.17.2),
+         gstreamer1.0-plugins-bad (>= 1.17.2)
 Description: GStreamer editing services (shared library)
  The GStreamer multimedia framework and the accompanying NLE set of
  plugins for non-linear editing offer all the building blocks for:
@@ -114,36 +92,6 @@ Description: GStreamer editing services (shared library)
  .
  This package contains the shared library for the GStreamer editing
  services.
-
-Package: libges-1.0-0-dbg
-Architecture: any
-Section: debug
-Priority: extra
-Depends: ${shlibs:Depends},
-         ${misc:Depends},
-         libges-1.0-0 (= ${binary:Version})
-Description: GStreamer editing services (debug symbols)
- The GStreamer multimedia framework and the accompanying NLE set of
- plugins for non-linear editing offer all the building blocks for:
- * Decoding and encoding to a wide variety of formats, through all the
-   available GStreamer plugins.
- * Easily choosing segments of streams and arranging them through time
-   through the NLE set of plugins.
- But all those building blocks only offer stream-level access, which
- results in developers who want to write non-linear editors to write a
- consequent amount of code to get to the level of non-linear editing
- notions which are closer and more meaningful for the end-user
- (and therefore the application).
- .
- The GStreamer Editing Services (GES) aims to fill the gap between
- GStreamer/NLE and the application developer by offering a series
- of classes to simplify the creation of many kind of editing-related
- applications.
- .
- This package contains unstripped shared libraries. It is provided primarily
- to provide a backtrace with names in a debugger, this makes it somewhat
- easier to interpret core dumps. The libraries are installed in
- /usr/lib/debug and are automatically used by gdb.
 
 Package: ges1.0-tools
 Architecture: any
@@ -199,3 +147,34 @@ Description: GObject introspection data for the GES library
  This package contains introspection data for the GStreamer editing
  services.
 
+Package: python3-ges-1.0
+Section: python
+Architecture: all
+Pre-Depends: ${misc:Pre-Depends}
+Depends: ${python3:Depends},
+         ${shlibs:Depends},
+         ${misc:Depends},
+         python3-gi (>= 3.8),
+         gir1.2-glib-2.0,
+         gir1.2-gstreamer-1.0 (>= 1.17.2),
+         gir1.2-gst-plugins-base-1.0 (>= 1.17.2),
+         gir1.2-ges-1.0 (>= 1.17.2)
+Description: Python bindings for the GES library
+ The GStreamer multimedia framework and the accompanying NLE set of
+ plugins for non-linear editing offer all the building blocks for:
+ * Decoding and encoding to a wide variety of formats, through all the
+   available GStreamer plugins.
+ * Easily choosing segments of streams and arranging them through time
+   through the NLE set of plugins.
+ But all those building blocks only offer stream-level access, which
+ results in developers who want to write non-linear editors to write a
+ consequent amount of code to get to the level of non-linear editing
+ notions which are closer and more meaningful for the end-user
+ (and therefore the application).
+ .
+ The GStreamer Editing Services (GES) aims to fill the gap between
+ GStreamer/NLE and the application developer by offering a series
+ of classes to simplify the creation of many kind of editing-related
+ applications.
+ .
+ This package contains Python bindings for the GStreamer editing services.

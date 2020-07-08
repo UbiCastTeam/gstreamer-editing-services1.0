@@ -1,33 +1,21 @@
 #!/usr/bin/make -f
 
 include /usr/share/dpkg/default.mk
+include /usr/share/python3/python.mk
 
-# Work-around for gtk-doc bug:
-# https://bugzilla.gnome.org/show_bug.cgi?id=783926
-export PYTHONIOENCODING="utf-8"
+export HOME=$(CURDIR)/fake-home
 
 CFLAGS += -Wno-error
 CXXFLAGS += -Wno-error
 LDFLAGS += -Wl,-z,defs -Wl,-O1 -Wl,--as-needed
 
-configure_flags += \
-		--enable-docbook \
-		--enable-gtk-doc \
-		--disable-silent-rules \
-		$(NULL)
+conf_flags = --libdir=lib/$(DEB_HOST_MULTIARCH) --libexecdir=lib/$(DEB_HOST_MULTIARCH)/gstreamer1.0
 
 %:
-	dh $@ --with autoreconf
-
-override_dh_autoreconf:
-	dh_autoreconf --as-needed
+	dh $@ --buildsystem=meson --with python3
 
 override_dh_auto_configure:
-	dh_auto_configure -- $(configure_flags)
-
-override_dh_auto_install:
-	dh_auto_install
-	rm -f $(CURDIR)/debian/tmp/usr/lib/*/*.la
+	dh_auto_configure -- --default-library shared $(conf_flags)
 
 override_dh_auto_test:
 	dh_auto_test || true
@@ -40,9 +28,8 @@ override_dh_shlibdeps:
 	rm -rf $(CURDIR)/fake-home
 
 override_dh_strip:
-	dh_strip -plibges-1.0-0 --dbg-package=libges-1.0-0-dbg
-	dh_strip --remaining-packages
+	dh_strip --dbgsym-migration='libges-1.0-0-dbg (<< 1.17.2-1~)'
 
 override_dh_makeshlibs:
-	dh_makeshlibs -X "/usr/lib/$(DEB_HOST_MULTIARCH)/gstreamer-1.0" -plibges-1.0-0 -V 'libges-1.0-0 (>= 1.8.0)' -- -c4
+	dh_makeshlibs -X "/usr/lib/$(DEB_HOST_MULTIARCH)/gstreamer-1.0" -plibges-1.0-0 -V 'libges-1.0-0 (>= 1.17.2)' -- -c4
 
