@@ -1,4 +1,4 @@
-ges_sources = [
+ges_sources = files([
     'ges.c',
     'ges-enums.c',
     'ges-meta-container.c',
@@ -7,12 +7,14 @@ ges_sources = [
     'ges-clip.c',
     'ges-pipeline.c',
     'ges-source-clip.c',
+    'ges-source-clip-asset.c',
     'ges-base-effect-clip.c',
     'ges-effect-clip.c',
     'ges-uri-clip.c',
     'ges-operation-clip.c',
     'ges-base-transition-clip.c',
     'ges-transition-clip.c',
+    'ges-time-overlay-clip.c',
     'ges-test-clip.c',
     'ges-title-clip.c',
     'ges-overlay-clip.c',
@@ -61,10 +63,11 @@ ges_sources = [
     'ges-validate.c',
     'ges-structured-interface.c',
     'ges-structure-parser.c',
+    'ges-marker-list.c',
     'gstframepositioner.c'
-]
+])
 
-ges_headers = [
+ges_headers = files([
     'ges-types.h',
     'ges.h',
     'ges-prelude.h',
@@ -76,6 +79,7 @@ ges_headers = [
     'ges-clip.h',
     'ges-pipeline.h',
     'ges-source-clip.h',
+    'ges-source-clip-asset.h',
     'ges-uri-clip.h',
     'ges-base-effect-clip.h',
     'ges-effect-clip.h',
@@ -83,6 +87,7 @@ ges_headers = [
     'ges-base-transition-clip.h',
     'ges-transition-clip.h',
     'ges-test-clip.h',
+    'ges-time-overlay-clip.h',
     'ges-title-clip.h',
     'ges-overlay-clip.h',
     'ges-text-overlay-clip.h',
@@ -92,6 +97,7 @@ ges_headers = [
     'ges-audio-track.h',
     'ges-video-track.h',
     'ges-track-element.h',
+    'ges-track-element-deprecated.h',
     'ges-source.h',
     'ges-operation.h',
     'ges-video-source.h',
@@ -122,12 +128,13 @@ ges_headers = [
     'ges-container.h',
     'ges-effect-asset.h',
     'ges-utils.h',
-    'ges-group.h'
-]
+    'ges-group.h',
+    'ges-marker-list.h'
+])
 
 if libxml_dep.found()
-  ges_sources += ['ges-pitivi-formatter.c']
-  ges_headers += ['ges-pitivi-formatter.h']
+  ges_sources += files(['ges-pitivi-formatter.c'])
+  ges_headers += files(['ges-pitivi-formatter.h'])
 endif
 
 version_data = configuration_data()
@@ -157,7 +164,16 @@ parser = custom_target('gesparselex',
   command : [flex, '-Ppriv_ges_parse_yy', '--header-file=@OUTPUT1@', '-o', '@OUTPUT0@', '@INPUT@']
 )
 
-libges = library('ges-1.0', ges_sources, parser,
+ges_resources = []
+if has_python
+  ges_resources = gnome.compile_resources(
+      'ges-resources', 'ges.resource',
+      source_dir: '.',
+      c_name: 'ges'
+  )
+endif
+
+libges = library('ges-1.0', ges_sources, parser, ges_resources,
     version : libversion,
     soversion : soversion,
     darwin_versions : osxversion,
@@ -177,7 +193,7 @@ if build_gir
       '-I' + meson.current_build_dir() + '/..',
       '--cflags-end']
     endif
-    ges_gen_sources += [gnome.generate_gir(libges,
+    ges_gir = gnome.generate_gir(libges,
         sources : ges_sources + ges_headers,
         namespace : 'GES',
         nsversion : apiversion,
@@ -188,7 +204,9 @@ if build_gir
         install : true,
         dependencies : libges_deps,
         extra_args : ges_gir_extra_args
-    )]
+    )
+
+    ges_gen_sources += [ges_gir]
 endif
 
 ges_dep = declare_dependency(link_with : libges,

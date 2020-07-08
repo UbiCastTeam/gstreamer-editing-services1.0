@@ -28,25 +28,9 @@
  * You can use the following children properties through the
  * #ges_track_element_set_child_property and alike set of methods:
  *
- * <informaltable frame="none">
- * <tgroup cols="3">
- * <colspec colname="properties_type" colwidth="150px"/>
- * <colspec colname="properties_name" colwidth="200px"/>
- * <colspec colname="properties_flags" colwidth="400px"/>
- * <tbody>
- * <row>
- *  <entry role="property_type"><link linkend="gdouble"><type>double</type></link></entry>
- *  <entry role="property_name"><link linkend="GESAudioSource--volume">volume</link></entry>
- *  <entry>volume factor, 1.0=100%.</entry>
- * </row>
- * <row>
- *  <entry role="property_type"><link linkend="gboolean"><type>gboolean</type></link></entry>
- *  <entry role="property_name"><link linkend="GESAudioSource--mute">mute</link></entry>
- *  <entry>mute channel.</entry>
- * </row>
- * </tbody>
- * </tgroup>
- * </informaltable>
+ * - #gdouble `volume`: volume factor, 1.0=100%.
+ * - #gboolean `mute`: mute channel.
+ *
  */
 #ifdef HAVE_CONFIG_H
 #include "config.h"
@@ -141,6 +125,7 @@ ges_audio_source_create_element (GESTrackElement * trksrc)
   GstElement *volume, *vbin;
   GstElement *topbin;
   GstElement *sub_element;
+  GPtrArray *elements;
   GESAudioSourceClass *source_class = GES_AUDIO_SOURCE_GET_CLASS (trksrc);
   const gchar *props[] = { "volume", "mute", NULL };
   GESAudioSource *self = GES_AUDIO_SOURCE (trksrc);
@@ -155,7 +140,10 @@ ges_audio_source_create_element (GESTrackElement * trksrc)
       gst_parse_bin_from_description
       ("audioconvert ! audioresample ! volume name=v ! capsfilter name=audio-track-caps-filter",
       TRUE, NULL);
-  topbin = ges_source_create_topbin ("audiosrcbin", sub_element, vbin, NULL);
+  elements = g_ptr_array_new ();
+  g_ptr_array_add (elements, vbin);
+  topbin = ges_source_create_topbin ("audiosrcbin", sub_element, elements);
+  g_ptr_array_free (elements, TRUE);
   volume = gst_bin_get_by_name (GST_BIN (vbin), "v");
   self->priv->capsfilter = gst_bin_get_by_name (GST_BIN (vbin),
       "audio-track-caps-filter");
@@ -194,6 +182,7 @@ ges_audio_source_class_init (GESAudioSourceClass * klass)
   gobject_class->dispose = ges_audio_source_dispose;
   track_class->nleobject_factorytype = "nlesource";
   track_class->create_element = ges_audio_source_create_element;
+  track_class->ABI.abi.default_track_type = GES_TRACK_TYPE_AUDIO;
   audio_source_class->create_source = NULL;
 }
 

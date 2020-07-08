@@ -229,6 +229,8 @@ parse_metadatas (GESFormatter * self)
           (gchar *) xmlGetProp (node, cur_attr->name));
     }
   }
+
+  xmlXPathFreeObject (xpathObj);
 }
 
 static void
@@ -437,7 +439,7 @@ track_element_added_cb (GESClip * clip,
     priv->sources_to_load = g_list_remove (priv->sources_to_load, clip);
     if (!priv->sources_to_load && GES_FORMATTER (formatter)->project)
       ges_project_set_loaded (GES_FORMATTER (formatter)->project,
-          GES_FORMATTER (formatter));
+          GES_FORMATTER (formatter), NULL);
   }
 
   /* Disconnect the signal */
@@ -539,7 +541,11 @@ make_source (GESFormatter * self, GList * reflist, GHashTable * source_table)
       effect_table =
           g_hash_table_lookup (props_table, (gchar *) "effect_props");
 
-      ges_container_add (GES_CONTAINER (src), GES_TIMELINE_ELEMENT (effect));
+      if (!ges_container_add (GES_CONTAINER (src),
+              GES_TIMELINE_ELEMENT (effect))) {
+        GST_ERROR ("%p could not add %p while"
+            " reloading, this should never happen", src, effect);
+      }
 
       if (!g_strcmp0 (active, (gchar *) "(bool)False"))
         ges_track_element_set_active (GES_TRACK_ELEMENT (effect), FALSE);
@@ -668,7 +674,7 @@ load_pitivi_file_from_uri (GESFormatter * self,
    */
   if (!g_hash_table_size (priv->clips_table) && GES_FORMATTER (self)->project) {
     ges_project_set_loaded (GES_FORMATTER (self)->project,
-        GES_FORMATTER (self));
+        GES_FORMATTER (self), NULL);
   } else {
     if (!make_clips (self)) {
       GST_ERROR ("Couldn't deserialise the project properly");

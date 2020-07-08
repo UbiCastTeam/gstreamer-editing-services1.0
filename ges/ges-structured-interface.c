@@ -22,6 +22,7 @@
 #endif
 
 #include "ges-structured-interface.h"
+#include "ges-internal.h"
 
 #include <string.h>
 
@@ -29,51 +30,11 @@
 #define LAST_CONTAINER_QDATA g_quark_from_string("ges-structured-last-container")
 #define LAST_CHILD_QDATA g_quark_from_string("ges-structured-last-child")
 
-static gboolean
-_get_clocktime (GstStructure * structure, const gchar * name, gpointer var)
-{
-  gboolean found = FALSE;
-  GstClockTime *val = (GstClockTime *) var;
-
-  const GValue *gvalue = gst_structure_get_value (structure, name);
-
-  if (gvalue) {
-    if (G_VALUE_TYPE (gvalue) == GST_TYPE_CLOCK_TIME) {
-      *val = (GstClockTime) g_value_get_uint64 (gvalue);
-      found = TRUE;
-    } else if (G_VALUE_TYPE (gvalue) == G_TYPE_UINT64) {
-      *val = (GstClockTime) g_value_get_uint64 (gvalue);
-      found = TRUE;
-    } else if (G_VALUE_TYPE (gvalue) == G_TYPE_UINT) {
-      *val = (GstClockTime) g_value_get_uint (gvalue);
-      found = TRUE;
-    } else if (G_VALUE_TYPE (gvalue) == G_TYPE_INT) {
-      *val = (GstClockTime) g_value_get_int (gvalue);
-      found = TRUE;
-    } else if (G_VALUE_TYPE (gvalue) == G_TYPE_INT64) {
-      *val = (GstClockTime) g_value_get_int64 (gvalue);
-      found = TRUE;
-    } else if (G_VALUE_TYPE (gvalue) == G_TYPE_DOUBLE) {
-      gdouble d = g_value_get_double (gvalue);
-
-      found = TRUE;
-      if (d == -1.0)
-        *val = GST_CLOCK_TIME_NONE;
-      else {
-        *val = d * GST_SECOND;
-        *val = GST_ROUND_UP_4 (*val);
-      }
-    }
-  }
-
-  return found;
-}
-
 #define GET_AND_CHECK(name,type,var,label) G_STMT_START {\
   gboolean found = FALSE; \
 \
   if (type == GST_TYPE_CLOCK_TIME) {\
-    found = _get_clocktime(structure,name,var);\
+    found = ges_util_structure_get_clocktime (structure,name, (GstClockTime*)var,NULL);\
   }\
   else { \
     found = gst_structure_get (structure, name, type, var, NULL); \
@@ -82,7 +43,7 @@ _get_clocktime (GstStructure * structure, const gchar * name, gpointer var)
     gchar *struct_str = gst_structure_to_string (structure); \
     *error = g_error_new (GES_ERROR, 0, \
         "Could not get the mandatory field '%s'" \
-        " fields in %s", name, struct_str); \
+        " of type %s - fields in %s", name, g_type_name (type), struct_str); \
     g_free (struct_str); \
     goto label;\
   } \
@@ -94,13 +55,17 @@ _get_clocktime (GstStructure * structure, const gchar * name, gpointer var)
     *var = def; \
 } G_STMT_END
 
-#define TRY_GET(name,type,var,def) G_STMT_START {\
-  if (type == GST_TYPE_CLOCK_TIME) {\
-    if (!_get_clocktime(structure,name,var))\
-      *var = def; \
-  } else if  (!gst_structure_get (structure, name, type, var, NULL)) {\
-    *var = def; \
-  } \
+#define TRY_GET_TIME(name, var, var_frames, def) G_STMT_START  {       \
+  if (!ges_util_structure_get_clocktime (structure, name, var, var_frames)) { \
+      *var = def;                                          \
+      *var_frames = GES_FRAME_NUMBER_NONE;                            \
+  }                                                        \
+} G_STMT_END
+
+#define TRY_GET(name, type, var, def) G_STMT_START {\
+  g_assert (type != GST_TYPE_CLOCK_TIME);                      \
+  if (!gst_structure_get (structure, name, type, var, NULL))\
+    *var = def;                                             \
 } G_STMT_END
 
 typedef struct
@@ -150,7 +115,6 @@ _check_fields (GstStructure * structure, FieldsError fields_error,
 
     if (error)
       *error = g_error_new_literal (GES_ERROR, 0, msg->str);
-    GST_ERROR ("%s", msg->str);
 
     g_string_free (msg, TRUE);
 
@@ -160,6 +124,21 @@ _check_fields (GstStructure * structure, FieldsError fields_error,
   return TRUE;
 }
 
+gboolean
+_ges_save_timeline_if_needed (GESTimeline * timeline, GstStructure * structure,
+    GError ** error)
+{
+  gboolean res = TRUE;
+  const gchar *nested_timeline_id =
+      gst_structure_get_string (structure, "project-uri");
+
+  if (nested_timeline_id) {
+    res = ges_timeline_save_to_uri (timeline, nested_timeline_id, NULL, TRUE,
+        error);
+  }
+
+  return res;
+}
 
 gboolean
 _ges_add_remove_keyframe_from_struct (GESTimeline * timeline,
@@ -167,6 +146,7 @@ _ges_add_remove_keyframe_from_struct (GESTimeline * timeline,
 {
   GESTrackElement *element;
 
+  gboolean absolute;
   gdouble value;
   GstClockTime timestamp;
   GstControlBinding *binding = NULL;
@@ -174,9 +154,10 @@ _ges_add_remove_keyframe_from_struct (GESTimeline * timeline,
   gchar *element_name = NULL, *property_name = NULL;
 
   gboolean ret = FALSE;
+  gboolean setting_value;
 
   const gchar *valid_fields[] =
-      { "element-name", "property-name", "value", "timestamp",
+      { "element-name", "property-name", "value", "timestamp", "project-uri",
     NULL
   };
 
@@ -187,7 +168,6 @@ _ges_add_remove_keyframe_from_struct (GESTimeline * timeline,
 
   GET_AND_CHECK ("element-name", G_TYPE_STRING, &element_name, done);
   GET_AND_CHECK ("property-name", G_TYPE_STRING, &property_name, done);
-  GET_AND_CHECK ("value", G_TYPE_DOUBLE, &value, done);
   GET_AND_CHECK ("timestamp", GST_TYPE_CLOCK_TIME, &timestamp, done);
 
   element =
@@ -228,18 +208,62 @@ _ges_add_remove_keyframe_from_struct (GESTimeline * timeline,
     goto done;
   }
 
-  if (!g_strcmp0 (gst_structure_get_name (structure), "add-keyframe"))
+  g_object_get (binding, "absolute", &absolute, NULL);
+  if (absolute) {
+    GParamSpec *pspec;
+    const GValue *v;
+    GValue v2 = G_VALUE_INIT;
+
+    if (!ges_timeline_element_lookup_child (GES_TIMELINE_ELEMENT (element),
+            property_name, NULL, &pspec)) {
+      *error =
+          g_error_new (GES_ERROR, 0, "Could not get property %s for %s",
+          property_name, GES_TIMELINE_ELEMENT_NAME (element));
+      goto done;
+    }
+
+    v = gst_structure_get_value (structure, "value");
+    if (!v) {
+      gchar *struct_str = gst_structure_to_string (structure);
+
+      *error = g_error_new (GES_ERROR, 0,
+          "Could not get the mandatory field 'value'"
+          " of type %s - fields in %s", g_type_name (pspec->value_type),
+          struct_str);
+      g_free (struct_str);
+      goto done;
+    }
+
+    g_value_init (&v2, G_TYPE_DOUBLE);
+    if (!g_value_transform (v, &v2)) {
+      gchar *struct_str = gst_structure_to_string (structure);
+
+      *error = g_error_new (GES_ERROR, 0,
+          "Could not get the mandatory field 'value'"
+          " of type %s - fields in %s", g_type_name (pspec->value_type),
+          struct_str);
+      g_free (struct_str);
+      goto done;
+    }
+    value = g_value_get_double (&v2);
+    g_value_reset (&v2);
+  } else
+    GET_AND_CHECK ("value", G_TYPE_DOUBLE, &value, done);
+
+  setting_value
+      = !g_strcmp0 (gst_structure_get_name (structure), "add-keyframe");
+  if (setting_value)
     ret = gst_timed_value_control_source_set (source, timestamp, value);
-  else {
+  else
     ret = gst_timed_value_control_source_unset (source, timestamp);
 
-    if (!ret) {
-      *error =
-          g_error_new (GES_ERROR, 0,
-          "Could not unset value for timestamp: %" GST_TIME_FORMAT,
-          GST_TIME_ARGS (timestamp));
-    }
+  if (!ret) {
+    *error =
+        g_error_new (GES_ERROR, 0,
+        "Could not %sset value for timestamp: %" GST_TIME_FORMAT,
+        setting_value ? "" : "un", GST_TIME_ARGS (timestamp));
   }
+  ret = _ges_save_timeline_if_needed (timeline, structure, error);
 
 done:
   if (source)
@@ -323,29 +347,53 @@ ensure_uri (gchar * location)
     return gst_filename_to_uri (location, NULL);
 }
 
+static gboolean
+get_flags_from_string (GType type, const gchar * str_flags, guint * flags)
+{
+  GValue value = G_VALUE_INIT;
+  g_value_init (&value, type);
+
+  if (!gst_value_deserialize (&value, str_flags)) {
+    g_value_unset (&value);
+
+    return FALSE;
+  }
+
+  *flags = g_value_get_flags (&value);
+  g_value_unset (&value);
+
+  return TRUE;
+}
+
 gboolean
 _ges_add_clip_from_struct (GESTimeline * timeline, GstStructure * structure,
     GError ** error)
 {
-  GESAsset *asset;
-  GESLayer *layer;
+  GESAsset *asset = NULL;
+  GESLayer *layer = NULL;
   GESClip *clip;
   gint layer_priority;
   const gchar *name;
   const gchar *text;
   const gchar *pattern;
+  const gchar *track_types_str;
+  const gchar *nested_timeline_id;
   gchar *asset_id = NULL;
   gchar *check_asset_id = NULL;
   const gchar *type_string;
   GType type;
   gboolean res = FALSE;
+  GESTrackType track_types = GES_TRACK_TYPE_UNKNOWN;
 
+  GESFrameNumber start_frame = GES_FRAME_NUMBER_NONE, inpoint_frame =
+      GES_FRAME_NUMBER_NONE, duration_frame = GES_FRAME_NUMBER_NONE;
   GstClockTime duration = 1 * GST_SECOND, inpoint = 0, start =
       GST_CLOCK_TIME_NONE;
 
   const gchar *valid_fields[] =
       { "asset-id", "pattern", "name", "layer-priority", "layer", "type",
-    "start", "inpoint", "duration", "text", NULL
+    "start", "inpoint", "duration", "text", "track-types", "project-uri",
+    NULL
   };
 
   FieldsError fields_error = { valid_fields, NULL };
@@ -362,9 +410,21 @@ _ges_add_clip_from_struct (GESTimeline * timeline, GstStructure * structure,
   if (layer_priority == -1)
     TRY_GET ("layer", G_TYPE_INT, &layer_priority, -1);
   TRY_GET_STRING ("type", &type_string, "GESUriClip");
-  TRY_GET ("start", GST_TYPE_CLOCK_TIME, &start, GST_CLOCK_TIME_NONE);
-  TRY_GET ("inpoint", GST_TYPE_CLOCK_TIME, &inpoint, 0);
-  TRY_GET ("duration", GST_TYPE_CLOCK_TIME, &duration, GST_CLOCK_TIME_NONE);
+  TRY_GET_TIME ("start", &start, &start_frame, GST_CLOCK_TIME_NONE);
+  TRY_GET_TIME ("inpoint", &inpoint, &inpoint_frame, 0);
+  TRY_GET_TIME ("duration", &duration, &duration_frame, GST_CLOCK_TIME_NONE);
+  TRY_GET_STRING ("track-types", &track_types_str, NULL);
+  TRY_GET_STRING ("project-uri", &nested_timeline_id, NULL);
+
+  if (track_types_str) {
+    if (!get_flags_from_string (GES_TYPE_TRACK_TYPE, track_types_str,
+            &track_types)) {
+      *error =
+          g_error_new (GES_ERROR, 0, "Invalid track types: %s",
+          track_types_str);
+    }
+
+  }
 
   if (!(type = g_type_from_name (type_string))) {
     *error = g_error_new (GES_ERROR, 0, "This type doesn't exist : %s",
@@ -379,6 +439,7 @@ _ges_add_clip_from_struct (GESTimeline * timeline, GstStructure * structure,
     asset_id = g_strdup (check_asset_id);
   }
 
+  gst_structure_set (structure, "asset-id", G_TYPE_STRING, asset_id, NULL);
   asset = _ges_get_asset_from_timeline (timeline, type, asset_id, error);
   if (!asset) {
     res = FALSE;
@@ -407,11 +468,43 @@ _ges_add_clip_from_struct (GESTimeline * timeline, GstStructure * structure,
     goto beach;
   }
 
+  if (GES_FRAME_NUMBER_IS_VALID (start_frame))
+    start = ges_timeline_get_frame_time (timeline, start_frame);
+
+  if (GES_FRAME_NUMBER_IS_VALID (inpoint_frame)) {
+    inpoint =
+        ges_clip_asset_get_frame_time (GES_CLIP_ASSET (asset), inpoint_frame);
+    if (!GST_CLOCK_TIME_IS_VALID (inpoint)) {
+      *error =
+          g_error_new (GES_ERROR, 0, "Could not get inpoint from frame %"
+          G_GINT64_FORMAT, inpoint_frame);
+      goto beach;
+    }
+  }
+
+  if (GES_FRAME_NUMBER_IS_VALID (duration_frame)) {
+    duration = ges_timeline_get_frame_time (timeline, duration_frame);
+  }
+
+  if (GES_IS_URI_CLIP_ASSET (asset) && !GST_CLOCK_TIME_IS_VALID (duration)) {
+    duration = GST_CLOCK_DIFF (inpoint,
+        ges_uri_clip_asset_get_duration (GES_URI_CLIP_ASSET (asset)));
+  }
+
   clip = ges_layer_add_asset (layer, asset, start, inpoint, duration,
-      GES_TRACK_TYPE_UNKNOWN);
+      track_types);
 
   if (clip) {
     res = TRUE;
+
+    if (GES_TIMELINE_ELEMENT_DURATION (clip) == 0) {
+      *error = g_error_new (GES_ERROR, 0,
+          "Clip %s has 0 as duration, please provide a proper duration",
+          asset_id);
+      res = FALSE;
+      goto beach;
+    }
+
 
     if (GES_IS_TEST_CLIP (clip)) {
       if (pattern) {
@@ -441,9 +534,12 @@ _ges_add_clip_from_struct (GESTimeline * timeline, GstStructure * structure,
           name, asset_id);
     }
   } else {
-    *error = g_error_new (GES_ERROR, 0,
+    *error =
+        g_error_new (GES_ERROR, 0,
         "Couldn't add clip with id %s to layer with priority %d", asset_id,
         layer_priority);
+    res = FALSE;
+    goto beach;
   }
 
   if (res) {
@@ -451,9 +547,11 @@ _ges_add_clip_from_struct (GESTimeline * timeline, GstStructure * structure,
     g_object_set_qdata (G_OBJECT (timeline), LAST_CHILD_QDATA, NULL);
   }
 
-  gst_object_unref (layer);
+  res = _ges_save_timeline_if_needed (timeline, structure, error);
 
 beach:
+  gst_clear_object (&layer);
+  gst_clear_object (&asset);
   g_free (asset_id);
   g_free (check_asset_id);
   return res;
@@ -463,14 +561,14 @@ gboolean
 _ges_container_add_child_from_struct (GESTimeline * timeline,
     GstStructure * structure, GError ** error)
 {
-  GESAsset *asset;
+  GESAsset *asset = NULL;
   GESContainer *container;
   GESTimelineElement *child = NULL;
   const gchar *container_name, *child_name, *child_type, *id;
 
   gboolean res = TRUE;
-  const gchar *valid_fields[] = { "container-name", "asset-id",
-    "child-type", "child-name", NULL
+  const gchar *valid_fields[] = { "container-name", "asset-id", "inpoint",
+    "child-type", "child-name", "project-uri", NULL
   };
 
   FieldsError fields_error = { valid_fields, NULL };
@@ -487,7 +585,14 @@ _ges_container_add_child_from_struct (GESTimeline * timeline,
         GES_CONTAINER (ges_timeline_get_element (timeline, container_name));
   }
 
-  g_return_val_if_fail (GES_IS_CONTAINER (container), FALSE);
+  if (!GES_IS_CONTAINER (container)) {
+    *error =
+        g_error_new (GES_ERROR, 0, "Could not find container: %s (%p)",
+        container_name, container);
+
+    res = FALSE;
+    goto beach;
+  }
 
   id = gst_structure_get_string (structure, "asset-id");
   child_type = gst_structure_get_string (structure, "child-type");
@@ -504,7 +609,7 @@ _ges_container_add_child_from_struct (GESTimeline * timeline,
 
     child = GES_TIMELINE_ELEMENT (ges_asset_extract (asset, NULL));
     if (!GES_IS_TIMELINE_ELEMENT (child)) {
-      g_error_new (GES_ERROR, 0, "Could not extract child element");
+      *error = g_error_new (GES_ERROR, 0, "Could not extract child element");
 
       goto beach;
     }
@@ -514,14 +619,15 @@ _ges_container_add_child_from_struct (GESTimeline * timeline,
   if (!child && child_name) {
     child = ges_timeline_get_element (timeline, child_name);
     if (!GES_IS_TIMELINE_ELEMENT (child)) {
-      g_error_new (GES_ERROR, 0, "Could not find child element");
+      *error = g_error_new (GES_ERROR, 0, "Could not find child element");
 
       goto beach;
     }
   }
 
   if (!child) {
-    g_error_new (GES_ERROR, 0, "Wong parametters, could not get a child");
+    *error =
+        g_error_new (GES_ERROR, 0, "Wrong parameters, could not get a child");
 
     return FALSE;
   }
@@ -531,14 +637,55 @@ _ges_container_add_child_from_struct (GESTimeline * timeline,
   else
     child_name = GES_TIMELINE_ELEMENT_NAME (child);
 
+  if (gst_structure_has_field (structure, "inpoint")) {
+    GstClockTime inpoint;
+    GESFrameNumber finpoint;
+
+    if (!GES_IS_TRACK_ELEMENT (child)) {
+      *error = g_error_new (GES_ERROR, 0, "Child %s is not a trackelement"
+          ", can't set inpoint.", child_name);
+
+      gst_object_unref (child);
+
+      goto beach;
+    }
+
+    if (!ges_util_structure_get_clocktime (structure, "inpoint", &inpoint,
+            &finpoint)) {
+      *error = g_error_new (GES_ERROR, 0, "Could not use inpoint.");
+      gst_object_unref (child);
+
+      goto beach;
+    }
+
+    if (!ges_track_element_set_has_internal_source (GES_TRACK_ELEMENT (child),
+            TRUE)) {
+      *error =
+          g_error_new (GES_ERROR, 0,
+          "Could not set inpoint as %s can't have an internal source",
+          child_name);
+      gst_object_unref (child);
+
+      goto beach;
+    }
+
+    if (GES_FRAME_NUMBER_IS_VALID (finpoint))
+      inpoint = ges_timeline_get_frame_time (timeline, finpoint);
+
+    ges_timeline_element_set_inpoint (child, inpoint);
+
+  }
+
   res = ges_container_add (container, child);
   if (res == FALSE) {
     g_error_new (GES_ERROR, 0, "Could not add child to container");
   } else {
     g_object_set_qdata (G_OBJECT (timeline), LAST_CHILD_QDATA, child);
   }
+  res = _ges_save_timeline_if_needed (timeline, structure, error);
 
 beach:
+  gst_clear_object (&asset);
   return res;
 }
 
@@ -550,7 +697,8 @@ _ges_set_child_property_from_struct (GESTimeline * timeline,
   GESTimelineElement *element;
   const gchar *property_name, *element_name;
 
-  const gchar *valid_fields[] = { "element-name", "property", "value", NULL };
+  const gchar *valid_fields[] =
+      { "element-name", "property", "value", "project-uri", NULL };
 
   FieldsError fields_error = { valid_fields, NULL };
 
@@ -608,13 +756,30 @@ _ges_set_child_property_from_struct (GESTimeline * timeline,
 
   value = gst_structure_get_value (structure, "value");
 
-  GST_DEBUG ("%s Setting %s property to %p",
-      element->name, property_name, value);
+  g_print ("%s Setting %s property to %s\n", element->name, property_name,
+      gst_value_serialize (value));
 
-  ges_timeline_element_set_child_property (element, property_name,
-      (GValue *) value);
+  if (!ges_timeline_element_set_child_property (element, property_name,
+          (GValue *) value)) {
+    guint n_specs, i;
+    GParamSpec **specs =
+        ges_timeline_element_list_children_properties (element, &n_specs);
+    GString *errstr = g_string_new (NULL);
 
-  return TRUE;
+    g_string_append_printf (errstr,
+        "\n  Could not set property `%s` on `%s`, valid properties:\n",
+        property_name, GES_TIMELINE_ELEMENT_NAME (element));
+
+    for (i = 0; i < n_specs; i++)
+      g_string_append_printf (errstr, "    - %s\n", specs[i]->name);
+    g_free (specs);
+
+    *error = g_error_new_literal (GES_ERROR, 0, errstr->str);
+    g_string_free (errstr, TRUE);
+
+    return FALSE;
+  }
+  return _ges_save_timeline_if_needed (timeline, structure, error);
 }
 
 #undef GET_AND_CHECK

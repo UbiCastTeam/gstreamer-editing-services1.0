@@ -30,17 +30,105 @@
  *
  * #GESTimeline is the central object for any multimedia timeline.
  *
- * Contains a list of #GESLayer which users should use to arrange the
- * various clips through time.
+ * A timeline is composed of a set of #GESTrack-s and a set of
+ * #GESLayer-s, which are added to the timeline using
+ * ges_timeline_add_track() and ges_timeline_append_layer(), respectively.
  *
- * The output type is determined by the #GESTrack that are set on
- * the #GESTimeline.
+ * The contained tracks define the supported types of the timeline
+ * and provide the media output. Essentially, each track provides an
+ * additional source #GstPad.
  *
- * To save/load a timeline, you can use the ges_timeline_load_from_uri() and
- * ges_timeline_save_to_uri() methods to use the default format. If you wish
+ * Most usage of a timeline will likely only need a single #GESAudioTrack
+ * and/or a single #GESVideoTrack. You can create such a timeline with
+ * ges_timeline_new_audio_video(). After this, you are unlikely to need to
+ * work with the tracks directly.
  *
- * Note that any change you make in the timeline will not actually be taken
- * into account until you call the #ges_timeline_commit method.
+ * A timeline's layers contain #GESClip-s, which in turn control the
+ * creation of #GESTrackElement-s, which are added to the timeline's
+ * tracks. See #GESTimeline::select-tracks-for-object if you wish to have
+ * more control over which track a clip's elements are added to.
+ *
+ * The layers are ordered, with higher priority layers having their
+ * content prioritised in the tracks. This ordering can be changed using
+ * ges_timeline_move_layer().
+ *
+ * ## Editing
+ *
+ * See #GESTimelineElement for the various ways the elements of a timeline
+ * can be edited.
+ *
+ * If you change the timing or ordering of a timeline's
+ * #GESTimelineElement-s, then these changes will not actually be taken
+ * into account in the output of the timeline's tracks until the
+ * ges_timeline_commit() method is called. This allows you to move its
+ * elements around, say, in response to an end user's mouse dragging, with
+ * little expense before finalising their effect on the produced data.
+ *
+ * ## Overlaps and Auto-Transitions
+ *
+ * There are certain restrictions placed on how #GESSource-s may overlap
+ * in a #GESTrack that belongs to a timeline. These will be enforced by
+ * GES, so the user will not need to keep track of them, but they should
+ * be aware that certain edits will be refused as a result if the overlap
+ * rules would be broken.
+ *
+ * Consider two #GESSource-s, `A` and `B`, with start times `startA` and
+ * `startB`, and end times `endA` and `endB`, respectively. The start
+ * time refers to their #GESTimelineElement:start, and the end time is
+ * their #GESTimelineElement:start + #GESTimelineElement:duration. These
+ * two sources *overlap* if:
+ *
+ * + they share the same #GESTrackElement:track (non %NULL), which belongs
+ *   to the timeline;
+ * + they share the same #GES_TIMELINE_ELEMENT_LAYER_PRIORITY; and
+ * + `startA < endB` and `startB < endA `.
+ *
+ * Note that when `startA = endB` or `startB = endA` then the two sources
+ * will *touch* at their edges, but are not considered overlapping.
+ *
+ * If, in addition, `startA < startB < endA`, then we can say that the
+ * end of `A` overlaps the start of `B`.
+ *
+ * If, instead, `startA <= startB` and `endA >= endB`, then we can say
+ * that `A` fully overlaps `B`.
+ *
+ * The overlap rules for a timeline are that:
+ *
+ * 1. One source cannot fully overlap another source.
+ * 2. A source can only overlap the end of up to one other source at its
+ *    start.
+ * 3. A source can only overlap the start of up to one other source at its
+ *    end.
+ *
+ * The last two rules combined essentially mean that at any given timeline
+ * position, only up to two #GESSource-s may overlap at that position. So
+ * triple or more overlaps are not allowed.
+ *
+ * If you switch on #GESTimeline:auto-transition, then at any moment when
+ * the end of one source (the first source) overlaps the start of another
+ * (the second source), a #GESTransitionClip will be automatically created
+ * for the pair in the same layer and it will cover their overlap. If the
+ * two elements are edited in a way such that the end of the first source
+ * no longer overlaps the start of the second, the transition will be
+ * automatically removed from the timeline. However, if the two sources
+ * still overlap at the same edges after the edit, then the same
+ * transition object will be kept, but with its timing and layer adjusted
+ * accordingly.
+ *
+ * ## Saving
+ *
+ * To save/load a timeline, you can use the ges_timeline_load_from_uri()
+ * and ges_timeline_save_to_uri() methods that use the default format.
+ *
+ * ## Playing
+ *
+ * A timeline is a #GstBin with a source #GstPad for each of its
+ * tracks, which you can fetch with ges_timeline_get_pad_for_track(). You
+ * will likely want to link these to some compatible sink #GstElement-s to
+ * be able to play or capture the content of the timeline.
+ *
+ * You can use a #GESPipeline to easily preview/play the timeline's
+ * content, or render it to a file.
  */
 #ifdef HAVE_CONFIG_H
 #include "config.h"
@@ -112,13 +200,17 @@ struct _GESTimelinePrivate
   GESTrackElement *last_snaped1;
   GESTrackElement *last_snaped2;
 
-  /* This variable is set to %TRUE when it makes sense to update the transitions,
-   * and %FALSE otherwize */
-  gboolean needs_transitions_update;
+  GESTrack *auto_transition_track;
+  GESTrack *new_track;
 
   /* While we are creating and adding the TrackElements for a clip, we need to
    * ignore the child-added signal */
-  GESClip *ignore_track_element_added;
+  gboolean track_elements_moving;
+  /* whether any error occurred during track selection, including
+   * programming or usage errors */
+  gboolean has_any_track_selection_error;
+  /* error set for non-programming/usage errors */
+  GError *track_selection_error;
   GList *groups;
 
   guint stream_start_group_id;
@@ -135,6 +227,9 @@ struct _GESTimelinePrivate
   GCond commited_cond;
 
   GThread *valid_thread;
+  gboolean disposed;
+
+  GstStreamCollection *stream_collection;
 };
 
 /* private structure to contain our track-related information */
@@ -145,8 +240,10 @@ typedef struct
   GESTrack *track;
   GstPad *pad;                  /* Pad from the track */
   GstPad *ghostpad;
+  gulong track_element_added_sigid;
 
   gulong probe_id;
+  GstStream *stream;
 } TrackPrivate;
 
 enum
@@ -270,6 +367,12 @@ ges_timeline_set_property (GObject * object, guint property_id,
   }
 }
 
+gboolean
+ges_timeline_is_disposed (GESTimeline * timeline)
+{
+  return timeline->priv->disposed;
+}
+
 static void
 ges_timeline_dispose (GObject * object)
 {
@@ -277,6 +380,7 @@ ges_timeline_dispose (GObject * object)
   GESTimelinePrivate *priv = tl->priv;
   GList *tmp, *groups;
 
+  priv->disposed = TRUE;
   while (tl->layers) {
     GESLayer *layer = (GESLayer *) tl->layers->data;
     ges_timeline_remove_layer (GES_TIMELINE (object), layer);
@@ -287,21 +391,30 @@ ges_timeline_dispose (GObject * object)
    * objects aren't notified that their nleobjects have been destroyed.
    */
 
+  LOCK_DYN (tl);
   while (tl->tracks)
     ges_timeline_remove_track (GES_TIMELINE (object), tl->tracks->data);
+  UNLOCK_DYN (tl);
 
-  groups = g_list_copy (priv->groups);
+  /* NOTE: the timeline should not contain empty groups */
+  groups = g_list_copy_deep (priv->groups, (GCopyFunc) gst_object_ref, NULL);
   for (tmp = groups; tmp; tmp = tmp->next) {
     GList *elems = ges_container_ungroup (tmp->data, FALSE);
 
     g_list_free_full (elems, gst_object_unref);
   }
-  g_list_free (priv->groups);
-  g_list_free (groups);
+  g_list_free_full (groups, gst_object_unref);
+  g_list_free_full (priv->groups, gst_object_unref);
 
   g_list_free_full (priv->auto_transitions, gst_object_unref);
 
   g_hash_table_unref (priv->all_elements);
+  gst_object_unref (priv->stream_collection);
+
+  gst_clear_object (&priv->auto_transition_track);
+  gst_clear_object (&priv->new_track);
+  g_clear_error (&priv->track_selection_error);
+  priv->track_selection_error = NULL;
 
   G_OBJECT_CLASS (ges_timeline_parent_class)->dispose (object);
 }
@@ -317,12 +430,21 @@ ges_timeline_finalize (GObject * object)
   G_OBJECT_CLASS (ges_timeline_parent_class)->finalize (object);
 }
 
-
-
 static void
 ges_timeline_handle_message (GstBin * bin, GstMessage * message)
 {
   GESTimeline *timeline = GES_TIMELINE (bin);
+
+  if (GST_MESSAGE_TYPE (message) == GST_MESSAGE_ASYNC_START) {
+    GST_INFO_OBJECT (timeline, "Dropping %" GST_PTR_FORMAT, message);
+    return;
+  }
+
+  if (GST_MESSAGE_TYPE (message) == GST_MESSAGE_ASYNC_DONE) {
+    GST_INFO_OBJECT (timeline, "Dropping %" GST_PTR_FORMAT, message);
+
+    return;
+  }
 
   if (GST_MESSAGE_TYPE (message) == GST_MESSAGE_ELEMENT) {
     GstMessage *amessage = NULL;
@@ -341,7 +463,9 @@ ges_timeline_handle_message (GstBin * bin, GstMessage * message)
       GST_OBJECT_LOCK (timeline);
       if (timeline->priv->expected_async_done == 0) {
         amessage = gst_message_new_async_start (GST_OBJECT_CAST (bin));
+        LOCK_DYN (timeline);
         timeline->priv->expected_async_done = g_list_length (timeline->tracks);
+        UNLOCK_DYN (timeline);
         GST_INFO_OBJECT (timeline, "Posting ASYNC_START %s",
             gst_structure_get_string (mstructure, "reason"));
       }
@@ -368,12 +492,71 @@ ges_timeline_handle_message (GstBin * bin, GstMessage * message)
       GST_OBJECT_UNLOCK (timeline);
     }
 
-    if (amessage)
+    if (amessage) {
       gst_element_post_message (GST_ELEMENT_CAST (bin), amessage);
+      return;
+    }
   }
 
 forward:
   gst_element_post_message (GST_ELEMENT_CAST (bin), message);
+}
+
+static GstStateChangeReturn
+ges_timeline_change_state (GstElement * element, GstStateChange transition)
+{
+  GstStateChangeReturn res;
+  GESTimeline *timeline = GES_TIMELINE (element);
+
+  res = GST_ELEMENT_CLASS (ges_timeline_parent_class)->change_state (element,
+      transition);
+
+  if (transition == GST_STATE_CHANGE_READY_TO_PAUSED)
+    gst_element_post_message ((GstElement *) timeline,
+        gst_message_new_stream_collection ((GstObject *) timeline,
+            timeline->priv->stream_collection));
+  return res;
+}
+
+static gboolean
+ges_timeline_send_event (GstElement * element, GstEvent * event)
+{
+  GESTimeline *timeline = GES_TIMELINE (element);
+
+  if (GST_EVENT_TYPE (event) == GST_EVENT_SELECT_STREAMS) {
+    GList *stream_ids = NULL, *tmp, *to_remove =
+        ges_timeline_get_tracks (timeline);
+
+    gst_event_parse_select_streams (event, &stream_ids);
+    for (tmp = stream_ids; tmp; tmp = tmp->next) {
+      GList *trackit;
+      gchar *stream_id = tmp->data;
+
+      LOCK_DYN (timeline);
+      for (trackit = timeline->priv->priv_tracks; trackit;
+          trackit = trackit->next) {
+        TrackPrivate *tr_priv = trackit->data;
+
+        if (!g_strcmp0 (gst_stream_get_stream_id (tr_priv->stream), stream_id)) {
+          to_remove = g_list_remove (to_remove, tr_priv->track);
+        }
+      }
+      UNLOCK_DYN (timeline);
+    }
+    for (tmp = to_remove; tmp; tmp = tmp->next) {
+      GST_INFO_OBJECT (timeline, "Removed unselected track: %" GST_PTR_FORMAT,
+          tmp->data);
+      ges_timeline_remove_track (timeline, tmp->data);
+    }
+
+    g_list_free_full (stream_ids, g_free);
+    g_list_free (to_remove);
+
+    return TRUE;
+  }
+
+  return GST_ELEMENT_CLASS (ges_timeline_parent_class)->send_event (element,
+      event);
 }
 
 /* we collect the first result */
@@ -394,6 +577,7 @@ static void
 ges_timeline_class_init (GESTimelineClass * klass)
 {
   GObjectClass *object_class = G_OBJECT_CLASS (klass);
+  GstElementClass *element_class = (GstElementClass *) klass;
   GstBinClass *bin_class = GST_BIN_CLASS (klass);
 
   GST_DEBUG_CATEGORY_INIT (ges_timeline_debug, "gestimeline",
@@ -407,12 +591,17 @@ ges_timeline_class_init (GESTimelineClass * klass)
   object_class->dispose = ges_timeline_dispose;
   object_class->finalize = ges_timeline_finalize;
 
+  element_class->change_state = GST_DEBUG_FUNCPTR (ges_timeline_change_state);
+  element_class->send_event = GST_DEBUG_FUNCPTR (ges_timeline_send_event);
+
   bin_class->handle_message = GST_DEBUG_FUNCPTR (ges_timeline_handle_message);
 
   /**
    * GESTimeline:duration:
    *
-   * Current duration (in nanoseconds) of the #GESTimeline
+   * The current duration (in nanoseconds) of the timeline. A timeline
+   * 'starts' at time 0, so this is the maximum end time of all of its
+   * #GESTimelineElement-s.
    */
   properties[PROP_DURATION] =
       g_param_spec_uint64 ("duration", "Duration",
@@ -424,7 +613,10 @@ ges_timeline_class_init (GESTimelineClass * klass)
   /**
    * GESTimeline:auto-transition:
    *
-   * Sets whether transitions are added automagically when clips overlap.
+   * Whether to automatically create a transition whenever two
+   * #GESSource-s overlap in a track of the timeline. See
+   * #GESLayer:auto-transition if you want this to only happen in some
+   * layers.
    */
   g_object_class_install_property (object_class, PROP_AUTO_TRANSITION,
       g_param_spec_boolean ("auto-transition", "Auto-Transition",
@@ -433,98 +625,130 @@ ges_timeline_class_init (GESTimelineClass * klass)
   /**
    * GESTimeline:snapping-distance:
    *
-   * Distance (in nanoseconds) from which a moving object will snap
-   * with it neighboors. 0 means no snapping.
+   * The distance (in nanoseconds) at which a #GESTimelineElement being
+   * moved within the timeline should snap one of its #GESSource-s with
+   * another #GESSource-s edge. See #GESEditMode for which edges can
+   * snap during an edit. 0 means no snapping.
    */
   properties[PROP_SNAPPING_DISTANCE] =
       g_param_spec_uint64 ("snapping-distance", "Snapping distance",
-      "Distance from which moving an object will snap with neighboors", 0,
+      "Distance from which moving an object will snap with neighbours", 0,
       G_MAXUINT64, 0, G_PARAM_READWRITE);
   g_object_class_install_property (object_class, PROP_SNAPPING_DISTANCE,
       properties[PROP_SNAPPING_DISTANCE]);
 
   /**
    * GESTimeline::track-added:
-   * @timeline: the #GESTimeline
-   * @track: the #GESTrack that was added to the timeline
+   * @timeline: The #GESTimeline
+   * @track: The track that was added to @timeline
    *
-   * Will be emitted after the track was added to the timeline.
+   * Will be emitted after the track is added to the timeline.
+   *
+   * Note that this should not be emitted whilst a timeline is being
+   * loaded from its #GESProject asset. You should connect to the
+   * project's #GESProject::loaded signal if you want to know which
+   * tracks were created for the timeline.
    */
   ges_timeline_signals[TRACK_ADDED] =
       g_signal_new ("track-added", G_TYPE_FROM_CLASS (klass),
       G_SIGNAL_RUN_FIRST, G_STRUCT_OFFSET (GESTimelineClass, track_added), NULL,
-      NULL, g_cclosure_marshal_generic, G_TYPE_NONE, 1, GES_TYPE_TRACK);
+      NULL, NULL, G_TYPE_NONE, 1, GES_TYPE_TRACK);
 
   /**
    * GESTimeline::track-removed:
-   * @timeline: the #GESTimeline
-   * @track: the #GESTrack that was removed from the timeline
+   * @timeline: The #GESTimeline
+   * @track: The track that was removed from @timeline
    *
-   * Will be emitted after the track was removed from the timeline.
+   * Will be emitted after the track is removed from the timeline.
    */
   ges_timeline_signals[TRACK_REMOVED] =
       g_signal_new ("track-removed", G_TYPE_FROM_CLASS (klass),
       G_SIGNAL_RUN_FIRST, G_STRUCT_OFFSET (GESTimelineClass, track_removed),
-      NULL, NULL, g_cclosure_marshal_generic, G_TYPE_NONE, 1, GES_TYPE_TRACK);
+      NULL, NULL, NULL, G_TYPE_NONE, 1, GES_TYPE_TRACK);
 
   /**
    * GESTimeline::layer-added:
-   * @timeline: the #GESTimeline
-   * @layer: the #GESLayer that was added to the timeline
+   * @timeline: The #GESTimeline
+   * @layer: The layer that was added to @timeline
    *
-   * Will be emitted after a new layer is added to the timeline.
+   * Will be emitted after the layer is added to the timeline.
+   *
+   * Note that this should not be emitted whilst a timeline is being
+   * loaded from its #GESProject asset. You should connect to the
+   * project's #GESProject::loaded signal if you want to know which
+   * layers were created for the timeline.
    */
   ges_timeline_signals[LAYER_ADDED] =
       g_signal_new ("layer-added", G_TYPE_FROM_CLASS (klass),
       G_SIGNAL_RUN_FIRST, G_STRUCT_OFFSET (GESTimelineClass, layer_added), NULL,
-      NULL, g_cclosure_marshal_generic, G_TYPE_NONE, 1, GES_TYPE_LAYER);
+      NULL, NULL, G_TYPE_NONE, 1, GES_TYPE_LAYER);
 
   /**
    * GESTimeline::layer-removed:
-   * @timeline: the #GESTimeline
-   * @layer: the #GESLayer that was removed from the timeline
+   * @timeline: The #GESTimeline
+   * @layer: The layer that was removed from @timeline
    *
-   * Will be emitted after the layer was removed from the timeline.
+   * Will be emitted after the layer is removed from the timeline.
    */
   ges_timeline_signals[LAYER_REMOVED] =
       g_signal_new ("layer-removed", G_TYPE_FROM_CLASS (klass),
       G_SIGNAL_RUN_FIRST, G_STRUCT_OFFSET (GESTimelineClass, layer_removed),
-      NULL, NULL, g_cclosure_marshal_generic, G_TYPE_NONE, 1, GES_TYPE_LAYER);
+      NULL, NULL, NULL, G_TYPE_NONE, 1, GES_TYPE_LAYER);
 
   /**
    * GESTimeline::group-added
-   * @timeline: the #GESTimeline
-   * @group: the #GESGroup
+   * @timeline: The #GESTimeline
+   * @group: The group that was added to @timeline
    *
-   * Will be emitted after a new group is added to to the timeline.
+   * Will be emitted after the group is added to to the timeline. This can
+   * happen when grouping with `ges_container_group`, or by adding
+   * containers to a newly created group.
+   *
+   * Note that this should not be emitted whilst a timeline is being
+   * loaded from its #GESProject asset. You should connect to the
+   * project's #GESProject::loaded signal if you want to know which groups
+   * were created for the timeline.
    */
   ges_timeline_signals[GROUP_ADDED] =
       g_signal_new ("group-added", G_TYPE_FROM_CLASS (klass),
       G_SIGNAL_RUN_FIRST, G_STRUCT_OFFSET (GESTimelineClass, group_added), NULL,
-      NULL, g_cclosure_marshal_generic, G_TYPE_NONE, 1, GES_TYPE_GROUP);
+      NULL, NULL, G_TYPE_NONE, 1, GES_TYPE_GROUP);
 
   /**
    * GESTimeline::group-removed
-   * @timeline: the #GESTimeline
-   * @group: the #GESGroup
-   * @children: (element-type GES.Container) (transfer container): a list of #GESContainer
+   * @timeline: The #GESTimeline
+   * @group: The group that was removed from @timeline
+   * @children: (element-type GESContainer) (transfer none): A list
+   * of #GESContainer-s that _were_ the children of the removed @group
    *
-   * Will be emitted after a group has been removed from the timeline.
+   * Will be emitted after the group is removed from the timeline through
+   * `ges_container_ungroup`. Note that @group will no longer contain its
+   * former children, these are held in @children.
+   *
+   * Note that if a group is emptied, then it will no longer belong to the
+   * timeline, but this signal will **not** be emitted in such a case.
    */
   ges_timeline_signals[GROUP_REMOVED] =
       g_signal_new ("group-removed", G_TYPE_FROM_CLASS (klass),
       G_SIGNAL_RUN_FIRST, G_STRUCT_OFFSET (GESTimelineClass, group_removed),
-      NULL, NULL, g_cclosure_marshal_generic, G_TYPE_NONE, 2, GES_TYPE_GROUP,
-      G_TYPE_PTR_ARRAY);
+      NULL, NULL, NULL, G_TYPE_NONE, 2, GES_TYPE_GROUP, G_TYPE_PTR_ARRAY);
 
   /**
    * GESTimeline::snapping-started:
-   * @timeline: the #GESTimeline
-   * @obj1: the first #GESTrackElement that was snapping.
-   * @obj2: the second #GESTrackElement that was snapping.
-   * @position: the position where the two objects finally snapping.
+   * @timeline: The #GESTimeline
+   * @obj1: The first element that is snapping
+   * @obj2: The second element that is snapping
+   * @position: The position where the two objects will snap to
    *
-   * Will be emitted when the 2 #GESTrackElement first snapped
+   * Will be emitted whenever an element's movement invokes a snapping
+   * event during an edit (usually of one of its ancestors) because its
+   * start or end point lies within the #GESTimeline:snapping-distance of
+   * another element's start or end point.
+   *
+   * See #GESEditMode to see what can snap during an edit.
+   *
+   * Note that only up to one snapping-started signal will be emitted per
+   * element edit within a timeline.
    */
   ges_timeline_signals[SNAPING_STARTED] =
       g_signal_new ("snapping-started", G_TYPE_FROM_CLASS (klass),
@@ -534,12 +758,16 @@ ges_timeline_class_init (GESTimelineClass * klass)
 
   /**
    * GESTimeline::snapping-ended:
-   * @timeline: the #GESTimeline
-   * @obj1: the first #GESTrackElement that was snapping.
-   * @obj2: the second #GESTrackElement that was snapping.
-   * @position: the position where the two objects finally snapping.
+   * @timeline: The #GESTimeline
+   * @obj1: The first element that was snapping
+   * @obj2: The second element that was snapping
+   * @position: The position where the two objects were to be snapped to
    *
-   * Will be emitted when the 2 #GESTrackElement ended to snap
+   * Will be emitted whenever a snapping event ends. After a snap event
+   * has started (see #GESTimeline::snapping-started), it can later end
+   * because either another timeline edit has occurred (which may or may
+   * not have created a new snapping event), or because the timeline has
+   * been committed.
    */
   ges_timeline_signals[SNAPING_ENDED] =
       g_signal_new ("snapping-ended", G_TYPE_FROM_CLASS (klass),
@@ -549,11 +777,65 @@ ges_timeline_class_init (GESTimelineClass * klass)
 
   /**
    * GESTimeline::select-tracks-for-object:
-   * @timeline: the #GESTimeline
-   * @clip: The #GESClip on which @track_element will land
-   * @track_element: The #GESTrackElement for which to choose the tracks it should land into
+   * @timeline: The #GESTimeline
+   * @clip: The clip that @track_element is being added to
+   * @track_element: The element being added
    *
-   * Returns: (transfer full) (element-type GESTrack): a #GPtrArray of #GESTrack-s where that object should be added
+   * This will be emitted whenever the timeline needs to determine which
+   * tracks a clip's children should be added to. The track element will
+   * be added to each of the tracks given in the return. If a track
+   * element is selected to go into multiple tracks, it will be copied
+   * into the additional tracks, under the same clip. Note that the copy
+   * will *not* keep its properties or state in sync with the original.
+   *
+   * Connect to this signal once if you wish to control which element
+   * should be added to which track. Doing so will overwrite the default
+   * behaviour, which adds @track_element to all tracks whose
+   * #GESTrack:track-type includes the @track_element's
+   * #GESTrackElement:track-type.
+   *
+   * Note that under the default track selection, if a clip would produce
+   * multiple core children of the same #GESTrackType, it will choose
+   * one of the core children arbitrarily to place in the corresponding
+   * tracks, with a warning for the other core children that are not
+   * placed in the track. For example, this would happen for a #GESUriClip
+   * that points to a file that contains multiple audio streams. If you
+   * wish to choose the stream, you could connect to this signal, and use,
+   * say, ges_uri_source_asset_get_stream_info() to choose which core
+   * source to add.
+   *
+   * When a clip is first added to a timeline, its core elements will
+   * be created for the current tracks in the timeline if they have not
+   * already been created. Then this will be emitted for each of these
+   * core children to select which tracks, if any, they should be added
+   * to. It will then be called for any non-core children in the clip.
+   *
+   * In addition, if a new track element is ever added to a clip in a
+   * timeline (and it is not already part of a track) this will be emitted
+   * to select which tracks the element should be added to.
+   *
+   * Finally, as a special case, if a track is added to the timeline
+   * *after* it already contains clips, then it will request the creation
+   * of the clips' core elements of the corresponding type, if they have
+   * not already been created, and this signal will be emitted for each of
+   * these newly created elements. In addition, this will also be released
+   * for all other track elements in the timeline's clips that have not
+   * yet been assigned a track. However, in this final case, the timeline
+   * will only check whether the newly added track appears in the track
+   * list. If it does appear, the track element will be added to the newly
+   * added track. All other tracks in the returned track list are ignored.
+   *
+   * In this latter case, track elements that are already part of a track
+   * will not be asked if they want to be copied into the new track. If
+   * you wish to do this, you can use ges_clip_add_child_to_track().
+   *
+   * Note that the returned #GPtrArray should own a new reference to each
+   * of its contained #GESTrack. The timeline will set the #GDestroyNotify
+   * free function on the #GPtrArray to dereference the elements.
+   *
+   * Returns: (transfer full) (element-type GESTrack): An array of
+   * #GESTrack-s that @track_element should be added to, or %NULL to
+   * not add the element to any track.
    */
   ges_timeline_signals[SELECT_TRACKS_FOR_OBJECT] =
       g_signal_new ("select-tracks-for-object", G_TYPE_FROM_CLASS (klass),
@@ -562,11 +844,12 @@ ges_timeline_class_init (GESTimelineClass * klass)
 
   /**
    * GESTimeline::commited:
-   * @timeline: the #GESTimeline
+   * @timeline: The #GESTimeline
    *
-   * This signal will be emitted once the changes initiated by #ges_timeline_commit
-   * have been executed in the backend. Use #ges_timeline_commit_sync if you
-   * don't need to do anything in the meantime.
+   * This signal will be emitted once the changes initiated by
+   * ges_timeline_commit() have been executed in the backend. Use
+   * ges_timeline_commit_sync() if you do not want to have to connect
+   * to this signal.
    */
   ges_timeline_signals[COMMITED] =
       g_signal_new ("commited", G_TYPE_FROM_CLASS (klass),
@@ -593,12 +876,12 @@ ges_timeline_init (GESTimeline * self)
   self->priv->last_snap_ts = GST_CLOCK_TIME_NONE;
 
   priv->priv_tracks = NULL;
-  priv->needs_transitions_update = TRUE;
 
   priv->all_elements =
       g_hash_table_new_full (g_str_hash, g_str_equal, g_free, gst_object_unref);
 
   priv->stream_start_group_id = -1;
+  priv->stream_collection = gst_stream_collection_new (NULL);
 
   g_signal_connect_after (self, "select-tracks-for-object",
       G_CALLBACK (select_tracks_for_object_default), NULL);
@@ -609,18 +892,6 @@ ges_timeline_init (GESTimeline * self)
 }
 
 /* Private methods */
-
-static inline GESContainer *
-get_toplevel_container (gpointer element)
-{
-  GESTimelineElement *ret =
-      ges_timeline_element_get_toplevel_parent ((GESTimelineElement
-          *) (element));
-
-  /*  We own a ref to the elements ourself */
-  gst_object_unref (ret);
-  return (GESContainer *) ret;
-}
 
 /* Sorting utils*/
 static gint
@@ -635,9 +906,9 @@ sort_layers (gpointer a, gpointer b)
   prio_a = ges_layer_get_priority (layer_a);
   prio_b = ges_layer_get_priority (layer_b);
 
-  if ((gint) prio_a > (guint) prio_b)
+  if (prio_a > prio_b)
     return 1;
-  if ((guint) prio_a < (guint) prio_b)
+  if (prio_a < prio_b)
     return -1;
 
   return 0;
@@ -703,25 +974,46 @@ ges_timeline_create_transition (GESTimeline * timeline,
     GESTrackElement * previous, GESTrackElement * next, GESClip * transition,
     GESLayer * layer, guint64 start, guint64 duration)
 {
-  GESAsset *asset;
   GESAutoTransition *auto_transition;
+  GESTrackElement *child;
+  /* track should not be NULL */
+  GESTrack *track = ges_track_element_get_track (next);
 
   if (transition == NULL) {
-    /* TODO make it possible to specify a Transition asset in the API */
+    GESAsset *asset;
+
+    LOCK_DYN (timeline);
+    timeline->priv->auto_transition_track = gst_object_ref (track);
+    UNLOCK_DYN (timeline);
+
     asset = ges_asset_request (GES_TYPE_TRANSITION_CLIP, "crossfade", NULL);
-    transition =
-        ges_layer_add_asset (layer, asset, start, 0, duration,
+    transition = ges_layer_add_asset (layer, asset, start, 0, duration,
         ges_track_element_get_track_type (next));
-    g_object_unref (asset);
+    gst_object_unref (asset);
+
+    LOCK_DYN (timeline);
+    /* should have been set to NULL, but clear just in case */
+    gst_clear_object (&timeline->priv->auto_transition_track);
+    UNLOCK_DYN (timeline);
   } else {
     GST_DEBUG_OBJECT (timeline,
         "Reusing already existing transition: %" GST_PTR_FORMAT, transition);
   }
 
+  g_return_val_if_fail (transition, NULL);
+  g_return_val_if_fail (g_list_length (GES_CONTAINER_CHILDREN (transition)) ==
+      1, NULL);
+  child = GES_CONTAINER_CHILDREN (transition)->data;
+  if (ges_track_element_get_track (child) != track) {
+    GST_ERROR_OBJECT (timeline, "The auto transition element %"
+        GES_FORMAT " for elements %" GES_FORMAT " and %" GES_FORMAT
+        " is not in the same track %" GST_PTR_FORMAT,
+        GES_ARGS (child), GES_ARGS (previous), GES_ARGS (next), track);
+    return NULL;
+  }
+
   /* We know there is only 1 TrackElement */
-  auto_transition =
-      ges_auto_transition_new (GES_CONTAINER_CHILDREN (transition)->data,
-      previous, next);
+  auto_transition = ges_auto_transition_new (child, previous, next);
 
   g_signal_connect (auto_transition, "destroy-me",
       G_CALLBACK (_destroy_auto_transition_cb), timeline);
@@ -756,6 +1048,34 @@ ges_timeline_find_auto_transition (GESTimeline * timeline,
   }
 
   return NULL;
+}
+
+GESAutoTransition *
+ges_timeline_get_auto_transition_at_end (GESTimeline * timeline,
+    GESTrackElement * source)
+{
+  GList *tmp, *auto_transitions;
+  GESAutoTransition *ret = NULL;
+
+  LOCK_DYN (timeline);
+  auto_transitions = g_list_copy_deep (timeline->priv->auto_transitions,
+      (GCopyFunc) gst_object_ref, NULL);
+  UNLOCK_DYN (timeline);
+
+  for (tmp = auto_transitions; tmp; tmp = tmp->next) {
+    GESAutoTransition *auto_trans = (GESAutoTransition *) tmp->data;
+
+    /* We already have a transition linked to one of the elements we want to
+     * find a transition for */
+    if (auto_trans->previous_source == source) {
+      ret = gst_object_ref (auto_trans);
+      break;
+    }
+  }
+
+  g_list_free_full (auto_transitions, gst_object_unref);
+
+  return ret;
 }
 
 static GESAutoTransition *
@@ -807,8 +1127,8 @@ _create_auto_transition_from_transitions (GESTimeline * timeline,
 }
 
 void
-ges_timeline_emit_snapping (GESTimeline * timeline, GESTimelineElement * elem1,
-    GESTimelineElement * elem2, GstClockTime snap_time)
+ges_timeline_emit_snapping (GESTimeline * timeline, GESTrackElement * elem1,
+    GESTrackElement * elem2, GstClockTime snap_time)
 {
   GESTimelinePrivate *priv = timeline->priv;
   GstClockTime last_snap_ts = timeline->priv->last_snap_ts;
@@ -826,207 +1146,181 @@ ges_timeline_emit_snapping (GESTimeline * timeline, GESTimelineElement * elem1,
   }
 
   g_assert (elem1 != elem2);
-  if (GES_IS_CLIP (elem1)) {
-    g_assert (GES_CONTAINER_CHILDREN (elem1));
-    elem1 = GES_CONTAINER_CHILDREN (elem1)->data;
-  }
 
-  if (GES_IS_CLIP (elem2)) {
-    g_assert (GES_CONTAINER_CHILDREN (elem2));
-    elem2 = GES_CONTAINER_CHILDREN (elem2)->data;
-  }
-
-  if (last_snap_ts != snap_time) {
+  if (GST_CLOCK_TIME_IS_VALID (last_snap_ts))
     g_signal_emit (timeline, ges_timeline_signals[SNAPING_ENDED], 0,
         priv->last_snaped1, priv->last_snaped2, (last_snap_ts));
 
-    /* We want the snap start signal to be emited anyway */
-    timeline->priv->last_snap_ts = GST_CLOCK_TIME_NONE;
-  }
-
-  if (!GST_CLOCK_TIME_IS_VALID (timeline->priv->last_snap_ts)) {
-    priv->last_snaped1 = (GESTrackElement *) elem1;
-    priv->last_snaped2 = (GESTrackElement *) elem2;
-    timeline->priv->last_snap_ts = snap_time;
-
-    g_signal_emit (timeline, ges_timeline_signals[SNAPING_STARTED], 0,
-        elem1, elem2, snap_time);
-  }
-
+  priv->last_snaped1 = elem1;
+  priv->last_snaped2 = elem2;
+  timeline->priv->last_snap_ts = snap_time;
+  g_signal_emit (timeline, ges_timeline_signals[SNAPING_STARTED], 0,
+      elem1, elem2, snap_time);
 }
 
-gboolean
-ges_timeline_trim_object_simple (GESTimeline * timeline,
-    GESTimelineElement * element, guint32 new_layer_priority,
-    GList * layers, GESEdge edge, guint64 position, gboolean snapping)
-{
-
-  return timeline_trim_object (timeline, element, new_layer_priority, layers,
-      edge, position);
-}
-
-gboolean
-timeline_ripple_object (GESTimeline * timeline, GESTimelineElement * obj,
-    gint new_layer_priority, GList * layers, GESEdge edge, guint64 position)
-{
-  gboolean res = TRUE;
-  guint64 new_duration;
-  GstClockTimeDiff diff;
-
-  switch (edge) {
-    case GES_EDGE_NONE:
-      GST_DEBUG ("Simply rippling");
-      diff = GST_CLOCK_DIFF (position, _START (obj));
-
-      timeline->priv->needs_transitions_update = FALSE;
-      res = timeline_tree_ripple (timeline->priv->tree,
-          (gint64) GES_TIMELINE_ELEMENT_LAYER_PRIORITY (obj) -
-          (gint64) new_layer_priority, diff, obj,
-          GES_EDGE_NONE, timeline->priv->snapping_distance);
-      timeline->priv->needs_transitions_update = TRUE;
-
-      break;
-    case GES_EDGE_END:
-      GST_DEBUG ("Rippling end");
-
-      timeline->priv->needs_transitions_update = FALSE;
-      new_duration =
-          CLAMP (position - obj->start, 0, obj->maxduration - obj->inpoint);
-      res =
-          timeline_tree_ripple (timeline->priv->tree,
-          (gint64) GES_TIMELINE_ELEMENT_LAYER_PRIORITY (obj) -
-          (gint64) new_layer_priority,
-          _DURATION (obj) - new_duration, obj,
-          GES_EDGE_END, timeline->priv->snapping_distance);
-      timeline->priv->needs_transitions_update = TRUE;
-
-      GST_DEBUG ("Done Rippling end");
-      break;
-    case GES_EDGE_START:
-      GST_INFO ("Ripple start doesn't make sense, trimming instead");
-      if (!timeline_trim_object (timeline, obj, -1, layers, edge, position))
-        goto error;
-      break;
-    default:
-      GST_DEBUG ("Can not ripple edge: %i", edge);
-
-      break;
-  }
-
-  return res;
-
-error:
-
-  return FALSE;
-}
-
-gboolean
-timeline_slide_object (GESTimeline * timeline, GESTrackElement * obj,
-    GList * layers, GESEdge edge, guint64 position)
-{
-
-  /* FIXME implement me! */
-  GST_FIXME_OBJECT (timeline, "Slide mode editing not implemented yet");
-
-  return FALSE;
-}
-
-static gboolean
-_trim_transition (GESTimeline * timeline, GESTimelineElement * element,
-    GESEdge edge, GstClockTime position)
+/* Accept @self == NULL, making it use default framerate */
+void
+timeline_get_framerate (GESTimeline * self, gint * fps_n, gint * fps_d)
 {
   GList *tmp;
-  GESLayer *layer = ges_timeline_get_layer (timeline,
-      GES_TIMELINE_ELEMENT_LAYER_PRIORITY (element));
 
-  if (!ges_layer_get_auto_transition (layer))
-    goto fail;
+  *fps_n = *fps_d = -1;
+  if (!self)
+    goto done;
+
+  LOCK_DYN (self);
+  for (tmp = self->tracks; tmp; tmp = tmp->next) {
+    if (GES_IS_VIDEO_TRACK (tmp->data)) {
+      GstCaps *restriction = ges_track_get_restriction_caps (tmp->data);
+      gint i;
+
+      if (!restriction)
+        continue;
+
+      for (i = 0; i < gst_caps_get_size (restriction); i++) {
+        gint n, d;
+
+        if (!gst_structure_get_fraction (gst_caps_get_structure (restriction,
+                    i), "framerate", &n, &d))
+          continue;
+
+        if (*fps_n != -1 && *fps_d != -1 && !(n == *fps_n && d == *fps_d)) {
+          GST_WARNING_OBJECT (self,
+              "Various framerates specified, this is not supported"
+              " First one will be used.");
+          continue;
+        }
+
+        *fps_n = n;
+        *fps_d = d;
+      }
+      gst_caps_unref (restriction);
+    }
+  }
+  UNLOCK_DYN (self);
+
+done:
+  if (*fps_n == -1 && *fps_d == -1) {
+    GST_INFO_OBJECT (self,
+        "No framerate found, using default " G_STRINGIFY (FRAMERATE_N) "/ "
+        G_STRINGIFY (FRAMERATE_D));
+    *fps_n = DEFAULT_FRAMERATE_N;
+    *fps_d = DEFAULT_FRAMERATE_D;
+  }
+}
+
+void
+ges_timeline_freeze_auto_transitions (GESTimeline * timeline, gboolean freeze)
+{
+  GList *tmp, *trans = g_list_copy (timeline->priv->auto_transitions);
+  for (tmp = trans; tmp; tmp = tmp->next) {
+    GESAutoTransition *auto_transition = tmp->data;
+    auto_transition->frozen = freeze;
+    if (freeze == FALSE) {
+      GST_LOG_OBJECT (timeline, "Un-Freezing %" GES_FORMAT,
+          GES_ARGS (auto_transition->transition_clip));
+      ges_auto_transition_update (auto_transition);
+    } else {
+      GST_LOG_OBJECT (timeline, "Freezing %" GES_FORMAT,
+          GES_ARGS (auto_transition->transition_clip));
+    }
+  }
+  g_list_free (trans);
+}
+
+static gint
+_edit_auto_transition (GESTimeline * timeline, GESTimelineElement * element,
+    gint64 new_layer_priority, GESEditMode mode, GESEdge edge,
+    GstClockTime position, GError ** error)
+{
+  GList *tmp;
+  guint32 layer_prio = ges_timeline_element_get_layer_priority (element);
+  GESLayer *layer = ges_timeline_get_layer (timeline, layer_prio);
+
+  if (!ges_layer_get_auto_transition (layer)) {
+    gst_object_unref (layer);
+    return -1;
+  }
 
   gst_object_unref (layer);
   for (tmp = timeline->priv->auto_transitions; tmp; tmp = tmp->next) {
+    GESTimelineElement *replace;
     GESAutoTransition *auto_transition = tmp->data;
 
     if (GES_TIMELINE_ELEMENT (auto_transition->transition) == element ||
         GES_TIMELINE_ELEMENT (auto_transition->transition_clip) == element) {
-      /* Trimming an auto transition means trimming its neighboors */
-      if (!auto_transition->positioning) {
-        if (edge == GES_EDGE_END) {
-          ges_container_edit (GES_CONTAINER (auto_transition->previous_clip),
-              NULL, -1, GES_EDIT_MODE_TRIM, GES_EDGE_END, position);
-        } else {
-          ges_container_edit (GES_CONTAINER (auto_transition->next_clip),
-              NULL, -1, GES_EDIT_MODE_TRIM, GES_EDGE_START, position);
-        }
-
-        return TRUE;
+      if (auto_transition->positioning) {
+        GST_ERROR_OBJECT (element, "Trying to edit an auto-transition "
+            "whilst it is being positioned");
+        return FALSE;
+      }
+      if (new_layer_priority != layer_prio) {
+        GST_WARNING_OBJECT (element, "Cannot edit an auto-transition to a "
+            "new layer");
+        return FALSE;
+      }
+      if (mode != GES_EDIT_MODE_TRIM) {
+        GST_WARNING_OBJECT (element, "Cannot edit an auto-transition "
+            "under the edit mode %i", mode);
+        return FALSE;
       }
 
-      return FALSE;
+      if (edge == GES_EDGE_END)
+        replace = GES_TIMELINE_ELEMENT (auto_transition->previous_source);
+      else
+        replace = GES_TIMELINE_ELEMENT (auto_transition->next_source);
+
+      GST_INFO_OBJECT (element, "Trimming %" GES_FORMAT " in place  of "
+          "trimming the corresponding auto-transition", GES_ARGS (replace));
+      return ges_timeline_element_edit_full (replace, -1, mode, edge,
+          position, error);
     }
   }
 
-  return FALSE;
-
-fail:
-  gst_object_unref (layer);
-  return FALSE;
+  return -1;
 }
 
-
 gboolean
-timeline_trim_object (GESTimeline * timeline, GESTimelineElement * object,
-    guint32 new_layer_priority, GList * layers, GESEdge edge, guint64 position)
+ges_timeline_edit (GESTimeline * timeline, GESTimelineElement * element,
+    gint64 new_layer_priority, GESEditMode mode, GESEdge edge,
+    guint64 position, GError ** error)
 {
-  if ((GES_IS_TRANSITION (object) || GES_IS_TRANSITION_CLIP (object)) &&
-      !ELEMENT_FLAG_IS_SET (object, GES_TIMELINE_ELEMENT_SET_SIMPLE)) {
-    return _trim_transition (timeline, object, edge, position);
+  GstClockTimeDiff edge_diff = (edge == GES_EDGE_END ?
+      GST_CLOCK_DIFF (position, element->start + element->duration) :
+      GST_CLOCK_DIFF (position, element->start));
+  gint64 prio_diff = (gint64) ges_timeline_element_get_layer_priority (element)
+      - new_layer_priority;
+  gint res = -1;
+
+  if ((GES_IS_TRANSITION (element) || GES_IS_TRANSITION_CLIP (element)))
+    res = _edit_auto_transition (timeline, element, new_layer_priority, mode,
+        edge, position, error);
+
+  if (res != -1)
+    return res;
+
+  switch (mode) {
+    case GES_EDIT_MODE_RIPPLE:
+      return timeline_tree_ripple (timeline->priv->tree, element, prio_diff,
+          edge_diff, edge, timeline->priv->snapping_distance, error);
+    case GES_EDIT_MODE_TRIM:
+      return timeline_tree_trim (timeline->priv->tree, element, prio_diff,
+          edge_diff, edge, timeline->priv->snapping_distance, error);
+    case GES_EDIT_MODE_NORMAL:
+      return timeline_tree_move (timeline->priv->tree, element, prio_diff,
+          edge_diff, edge, timeline->priv->snapping_distance, error);
+    case GES_EDIT_MODE_ROLL:
+      if (prio_diff != 0) {
+        GST_WARNING_OBJECT (element, "Cannot roll an element to a new layer");
+        return FALSE;
+      }
+      return timeline_tree_roll (timeline->priv->tree, element,
+          edge_diff, edge, timeline->priv->snapping_distance, error);
+    case GES_EDIT_MODE_SLIDE:
+      GST_ERROR_OBJECT (element, "Sliding not implemented.");
+      return FALSE;
   }
-
-  return timeline_tree_trim (timeline->priv->tree,
-      GES_TIMELINE_ELEMENT (object), new_layer_priority > 0 ? (gint64)
-      ges_timeline_element_get_layer_priority (GES_TIMELINE_ELEMENT (object)) -
-      new_layer_priority : 0, edge == GES_EDGE_END ? GST_CLOCK_DIFF (position,
-          _START (object) + _DURATION (object)) : GST_CLOCK_DIFF (position,
-          GES_TIMELINE_ELEMENT_START (object)), edge,
-      timeline->priv->snapping_distance);
-}
-
-gboolean
-timeline_roll_object (GESTimeline * timeline, GESTimelineElement * element,
-    GList * layers, GESEdge edge, guint64 position)
-{
-  return timeline_tree_roll (timeline->priv->tree,
-      element,
-      (edge == GES_EDGE_END) ?
-      GST_CLOCK_DIFF (position, _END (element)) :
-      GST_CLOCK_DIFF (position, _START (element)),
-      edge, timeline->priv->snapping_distance);
-}
-
-gboolean
-timeline_move_object (GESTimeline * timeline, GESTimelineElement * object,
-    guint32 new_layer_priority, GList * layers, GESEdge edge, guint64 position)
-{
-  gboolean ret = FALSE;
-  GstClockTimeDiff offset = edge == GES_EDGE_END ?
-      GST_CLOCK_DIFF (position, _START (object) + _DURATION (object)) :
-      GST_CLOCK_DIFF (position, GES_TIMELINE_ELEMENT_START (object));
-
-  ret = timeline_tree_move (timeline->priv->tree,
-      GES_TIMELINE_ELEMENT (object), new_layer_priority < 0 ? 0 : (gint64)
-      ges_timeline_element_get_layer_priority (GES_TIMELINE_ELEMENT (object)) -
-      new_layer_priority, offset, edge, timeline->priv->snapping_distance);
-
-  return ret;
-}
-
-gboolean
-ges_timeline_move_object_simple (GESTimeline * timeline,
-    GESTimelineElement * element, GList * layers, GESEdge edge,
-    guint64 position)
-{
-  return timeline_move_object (timeline, element,
-      ges_timeline_element_get_layer_priority (element), NULL, edge, position);
+  return FALSE;
 }
 
 void
@@ -1040,20 +1334,9 @@ timeline_add_group (GESTimeline * timeline, GESGroup * group)
   ges_timeline_element_set_timeline (GES_TIMELINE_ELEMENT (group), timeline);
 }
 
-void
-timeline_update_transition (GESTimeline * timeline)
-{
-  GList *tmp, *auto_transs;
-
-  auto_transs = g_list_copy (timeline->priv->auto_transitions);
-  for (tmp = auto_transs; tmp; tmp = tmp->next)
-    ges_auto_transition_update (tmp->data);
-  g_list_free (auto_transs);
-}
-
 /**
  * timeline_emit_group_added:
- * @timeline: a #GESTimeline
+ * @timeline: The #GESTimeline
  * @group: group that was added
  *
  * Emit group-added signal.
@@ -1066,7 +1349,7 @@ timeline_emit_group_added (GESTimeline * timeline, GESGroup * group)
 
 /**
  * timeline_emit_group_removed:
- * @timeline: a #GESTimeline
+ * @timeline: The #GESTimeline
  * @group: group that was removed
  *
  * Emit group-removed signal.
@@ -1090,53 +1373,437 @@ timeline_remove_group (GESTimeline * timeline, GESGroup * group)
   gst_object_unref (group);
 }
 
+static GESTrackElement *
+_core_in_track (GESTrack * track, GESClip * clip)
+{
+  GList *tmp;
+  for (tmp = GES_CONTAINER_CHILDREN (clip); tmp; tmp = tmp->next) {
+    GESTrackElement *el = tmp->data;
+    if (ges_track_element_is_core (el)
+        && ges_track_element_get_track (el) == track) {
+      return tmp->data;
+    }
+  }
+  return NULL;
+}
+
 static GPtrArray *
 select_tracks_for_object_default (GESTimeline * timeline,
     GESClip * clip, GESTrackElement * tr_object, gpointer user_data)
 {
   GPtrArray *result;
   GList *tmp;
+  GESTrackElement *core;
 
   result = g_ptr_array_new ();
 
+  LOCK_DYN (timeline);
   for (tmp = timeline->tracks; tmp; tmp = tmp->next) {
     GESTrack *track = GES_TRACK (tmp->data);
 
     if ((track->type & ges_track_element_get_track_type (tr_object))) {
+      if (ges_track_element_is_core (tr_object)) {
+        core = _core_in_track (track, clip);
+        if (core) {
+          GST_WARNING_OBJECT (timeline, "The clip '%s' contains multiple "
+              "core elements of the same %s track type. The core child "
+              "'%s' has already been chosen arbitrarily for the track %"
+              GST_PTR_FORMAT ", which means that the other core child "
+              "'%s' of the same type can not be added to the track. "
+              "Consider connecting to "
+              "GESTimeline::select-tracks-for-objects to be able to "
+              "specify which core element should land in the track",
+              GES_TIMELINE_ELEMENT_NAME (clip),
+              ges_track_type_name (track->type),
+              GES_TIMELINE_ELEMENT_NAME (core), track,
+              GES_TIMELINE_ELEMENT_NAME (tr_object));
+          continue;
+        }
+      }
       gst_object_ref (track);
       g_ptr_array_add (result, track);
     }
   }
+  UNLOCK_DYN (timeline);
 
   return result;
 }
 
-static void
-add_object_to_tracks (GESTimeline * timeline, GESClip * clip, GESTrack * track)
+static GPtrArray *
+_get_selected_tracks (GESTimeline * timeline, GESClip * clip,
+    GESTrackElement * track_element)
 {
-  gint i;
-  GList *tmp, *list;
-  GESTrackType types, visited_type = GES_TRACK_TYPE_UNKNOWN;
+  guint i, j;
+  GPtrArray *tracks = NULL;
+
+  g_signal_emit (G_OBJECT (timeline),
+      ges_timeline_signals[SELECT_TRACKS_FOR_OBJECT], 0, clip, track_element,
+      &tracks);
+
+  if (tracks == NULL)
+    tracks = g_ptr_array_new ();
+
+  g_ptr_array_set_free_func (tracks, gst_object_unref);
+
+  /* make sure unique */
+  for (i = 0; i < tracks->len;) {
+    GESTrack *track = GES_TRACK (g_ptr_array_index (tracks, i));
+
+    for (j = i + 1; j < tracks->len;) {
+      if (track == g_ptr_array_index (tracks, j)) {
+        GST_WARNING_OBJECT (timeline, "Found the track %" GST_PTR_FORMAT
+            " more than once in the return for select-tracks-for-object "
+            "signal for track element %" GES_FORMAT " in clip %"
+            GES_FORMAT ". Ignoring the extra track", track,
+            GES_ARGS (track_element), GES_ARGS (clip));
+        g_ptr_array_remove_index (tracks, j);
+        /* don't increase index since the next track is in its place */
+        continue;
+      }
+      j++;
+    }
+
+    if (ges_track_get_timeline (track) != timeline) {
+      GST_WARNING_OBJECT (timeline, "The track %" GST_PTR_FORMAT
+          " found in the return for select-tracks-for-object belongs "
+          "to a different timeline %" GST_PTR_FORMAT ". Ignoring this "
+          "track", track, ges_track_get_timeline (track));
+      g_ptr_array_remove_index (tracks, i);
+      /* don't increase index since the next track is in its place */
+      continue;
+    }
+    i++;
+  }
+
+  return tracks;
+}
+
+/* returns TRUE if track element was successfully added to all the
+ * selected tracks */
+static gboolean
+_add_track_element_to_tracks (GESTimeline * timeline, GESClip * clip,
+    GESTrackElement * track_element, GError ** error)
+{
+  guint i;
+  gboolean ret = TRUE;
+  GPtrArray *tracks = _get_selected_tracks (timeline, clip, track_element);
+
+  for (i = 0; i < tracks->len; i++) {
+    GESTrack *track = GES_TRACK (g_ptr_array_index (tracks, i));
+    if (!ges_clip_add_child_to_track (clip, track_element, track, error)) {
+      ret = FALSE;
+      if (error)
+        break;
+    }
+  }
+
+  g_ptr_array_unref (tracks);
+
+  return ret;
+}
+
+static gboolean
+_try_add_track_element_to_track (GESTimeline * timeline, GESClip * clip,
+    GESTrackElement * track_element, GESTrack * track, GError ** error)
+{
+  gboolean no_error = TRUE;
+  GPtrArray *tracks = _get_selected_tracks (timeline, clip, track_element);
+
+  /* if we are trying to add the element to a newly added track, then
+   * we only check whether the track list contains the newly added track,
+   * if it does we add the track element to the track, or add a copy if
+   * the track element is already in a track */
+  if (g_ptr_array_find (tracks, track, NULL)) {
+    if (!ges_clip_add_child_to_track (clip, track_element, track, error))
+      no_error = FALSE;
+  }
+
+  g_ptr_array_unref (tracks);
+  return no_error;
+}
+
+/* accepts NULL */
+void
+ges_timeline_set_moving_track_elements (GESTimeline * timeline, gboolean moving)
+{
+  if (timeline) {
+    LOCK_DYN (timeline);
+    timeline->priv->track_elements_moving = moving;
+    UNLOCK_DYN (timeline);
+  }
+}
+
+void
+ges_timeline_set_track_selection_error (GESTimeline * timeline,
+    gboolean was_error, GError * error)
+{
+  GESTimelinePrivate *priv;
+
+  LOCK_DYN (timeline);
+
+  priv = timeline->priv;
+  g_clear_error (&priv->track_selection_error);
+  priv->track_selection_error = error;
+  priv->has_any_track_selection_error = was_error;
+
+  UNLOCK_DYN (timeline);
+}
+
+gboolean
+ges_timeline_take_track_selection_error (GESTimeline * timeline,
+    GError ** error)
+{
+  gboolean ret;
+  GESTimelinePrivate *priv;
+
+  LOCK_DYN (timeline);
+
+  priv = timeline->priv;
+  if (error) {
+    if (*error) {
+      GST_ERROR_OBJECT (timeline, "Error not handled %s", (*error)->message);
+      g_error_free (*error);
+    }
+    *error = priv->track_selection_error;
+  } else if (priv->track_selection_error) {
+    GST_WARNING_OBJECT (timeline, "Got track selection error: %s",
+        priv->track_selection_error->message);
+    g_error_free (priv->track_selection_error);
+  }
+  priv->track_selection_error = NULL;
+  ret = priv->has_any_track_selection_error;
+  priv->has_any_track_selection_error = FALSE;
+
+  UNLOCK_DYN (timeline);
+
+  return ret;
+}
+
+static void
+clip_track_element_added_cb (GESClip * clip,
+    GESTrackElement * track_element, GESTimeline * timeline)
+{
+  GESTrack *auto_trans_track, *new_track;
+  GError *error = NULL;
+  gboolean success = FALSE;
+
+  if (timeline->priv->track_elements_moving) {
+    GST_DEBUG_OBJECT (timeline, "Ignoring element added: %" GES_FORMAT
+        " in %" GES_FORMAT, GES_ARGS (track_element), GES_ARGS (clip));
+    return;
+  }
+
+  if (ges_track_element_get_track (track_element) != NULL) {
+    GST_DEBUG_OBJECT (timeline, "Not selecting tracks for %" GES_FORMAT
+        " in %" GES_FORMAT " because it already part of the track %"
+        GST_PTR_FORMAT, GES_ARGS (track_element), GES_ARGS (clip),
+        ges_track_element_get_track (track_element));
+    return;
+  }
+
+  LOCK_DYN (timeline);
+  /* take ownership of auto_transition_track. For auto-transitions, this
+   * should be used exactly once! */
+  auto_trans_track = timeline->priv->auto_transition_track;
+  timeline->priv->auto_transition_track = NULL;
+  /* don't take ownership of new_track */
+  new_track = timeline->priv->new_track;
+  UNLOCK_DYN (timeline);
+
+  if (auto_trans_track) {
+    /* don't use track-selection */
+    success = ! !ges_clip_add_child_to_track (clip, track_element,
+        auto_trans_track, &error);
+    gst_object_unref (auto_trans_track);
+  } else {
+    if (new_track)
+      success = _try_add_track_element_to_track (timeline, clip, track_element,
+          new_track, &error);
+    else
+      success = _add_track_element_to_tracks (timeline, clip, track_element,
+          &error);
+  }
+
+  if (error || !success) {
+    if (!error)
+      GST_WARNING_OBJECT (timeline, "Track selection failed for %" GES_FORMAT,
+          GES_ARGS (track_element));
+    ges_timeline_set_track_selection_error (timeline, TRUE, error);
+  }
+}
+
+static void
+clip_track_element_removed_cb (GESClip * clip,
+    GESTrackElement * track_element, GESTimeline * timeline)
+{
+  GESTrack *track = ges_track_element_get_track (track_element);
+
+  if (timeline->priv->track_elements_moving) {
+    GST_DEBUG_OBJECT (timeline, "Ignoring element removed (%" GST_PTR_FORMAT
+        " in %" GST_PTR_FORMAT, track_element, clip);
+
+    return;
+  }
+
+  if (track) {
+    /* if we have non-core elements in the same track, they should be
+     * removed from them to preserve the rule that a non-core can only be
+     * in the same track as a core element from the same clip */
+    if (ges_track_element_is_core (track_element))
+      ges_clip_empty_from_track (clip, track);
+    ges_track_remove_element (track, track_element);
+  }
+}
+
+static void
+track_element_added_cb (GESTrack * track, GESTrackElement * element,
+    GESTimeline * timeline)
+{
+  if (GES_IS_SOURCE (element))
+    timeline_tree_create_transitions_for_track_element (timeline->priv->tree,
+        element, ges_timeline_find_auto_transition);
+}
+
+/* returns TRUE if no errors in adding to tracks */
+static gboolean
+_add_clip_children_to_tracks (GESTimeline * timeline, GESClip * clip,
+    gboolean add_core, GESTrack * new_track, GList * blacklist, GError ** error)
+{
+  GList *tmp, *children;
+  gboolean no_errors = TRUE;
+
+  /* list of children may change if some are copied into tracks */
+  children = ges_container_get_children (GES_CONTAINER (clip), FALSE);
+  for (tmp = children; tmp; tmp = tmp->next) {
+    GESTrackElement *el = tmp->data;
+    if (ges_track_element_is_core (el) != add_core)
+      continue;
+    if (g_list_find (blacklist, el))
+      continue;
+    if (ges_track_element_get_track (el) == NULL) {
+      gboolean res;
+      if (new_track)
+        res = _try_add_track_element_to_track (timeline, clip, el, new_track,
+            error);
+      else
+        res = _add_track_element_to_tracks (timeline, clip, el, error);
+      if (!res) {
+        no_errors = FALSE;
+        if (error)
+          goto done;
+      }
+    }
+  }
+
+done:
+  g_list_free_full (children, gst_object_unref);
+
+  return no_errors;
+}
+
+/* returns TRUE if no errors in adding to tracks */
+static gboolean
+add_object_to_tracks (GESTimeline * timeline, GESClip * clip,
+    GESTrack * new_track, GError ** error)
+{
+  GList *tracks, *tmp, *list, *created, *just_added = NULL;
+  gboolean no_errors = TRUE;
 
   GST_DEBUG_OBJECT (timeline, "Creating %" GST_PTR_FORMAT
       " trackelements and adding them to our tracks", clip);
 
-  types = ges_clip_get_supported_formats (clip);
-  if (track) {
-    if ((types & track->type) == 0)
-      return;
-    types = track->type;
-  }
+  LOCK_DYN (timeline);
+  tracks =
+      g_list_copy_deep (timeline->tracks, (GCopyFunc) gst_object_ref, NULL);
+  timeline->priv->new_track = new_track ? gst_object_ref (new_track) : NULL;
+  UNLOCK_DYN (timeline);
 
-  for (i = 0, tmp = timeline->tracks; tmp; tmp = tmp->next, i++) {
+  /* create core elements */
+  for (tmp = tracks; tmp; tmp = tmp->next) {
     GESTrack *track = GES_TRACK (tmp->data);
-
-    if (((track->type & types) == 0 || (track->type & visited_type)))
+    if (new_track && track != new_track)
       continue;
 
     list = ges_clip_create_track_elements (clip, track->type);
-    g_list_free (list);
+    /* just_added only used for pointer comparison, so safe to include
+     * elements that may be destroyed because they fail to be added to
+     * the clip */
+    just_added = g_list_concat (just_added, list);
+
+    for (created = list; created; created = created->next) {
+      GESTimelineElement *el = created->data;
+
+      gst_object_ref (el);
+
+      /* make track selection be handled by clip_track_element_added_cb
+       * This is needed for backward-compatibility: when adding a clip to
+       * a layer, the track is set for the core elements of the clip
+       * during the child-added signal emission, just before the user's
+       * own connection.
+       * NOTE: for the children that have not just been created, they
+       * are already part of the clip and so child-added will not be
+       * released. And when a child is selected for multiple tracks, their
+       * copy will be added to the clip before the track is selected, so
+       * the track will not be set in the child-added signal */
+      ges_timeline_set_track_selection_error (timeline, FALSE, NULL);
+      ges_clip_set_add_error (clip, NULL);
+      if (!ges_container_add (GES_CONTAINER (clip), el)) {
+        no_errors = FALSE;
+        if (!error)
+          GST_ERROR_OBJECT (clip, "Could not add the core element %s "
+              "to the clip", el->name);
+      }
+      gst_object_unref (el);
+      ges_clip_take_add_error (clip, error);
+
+      if (error && !no_errors)
+        goto done;
+
+      if (ges_timeline_take_track_selection_error (timeline, error)) {
+        no_errors = FALSE;
+        if (error)
+          goto done;
+        /* else, carry on as much as we can */
+      }
+    }
   }
+
+  /* set the tracks for the other children, with core elements first to
+   * make sure the non-core can be placed above them in the track (a
+   * non-core can not be in a track by itself) */
+  /* include just_added as a blacklist to ensure we do not try the track
+   * selection a second time when track selection returns no tracks */
+  if (!_add_clip_children_to_tracks (timeline, clip, TRUE, new_track,
+          just_added, error)) {
+    no_errors = FALSE;
+    if (error)
+      goto done;
+  }
+
+  if (!_add_clip_children_to_tracks (timeline, clip, FALSE, new_track,
+          just_added, error)) {
+    no_errors = FALSE;
+    if (error)
+      goto done;
+  }
+
+done:
+  g_list_free_full (tracks, gst_object_unref);
+
+  LOCK_DYN (timeline);
+  gst_clear_object (&timeline->priv->new_track);
+  UNLOCK_DYN (timeline);
+
+  g_list_free (just_added);
+
+  return no_errors;
+}
+
+static void
+layer_active_changed_cb (GESLayer * layer, gboolean active G_GNUC_UNUSED,
+    GPtrArray * tracks G_GNUC_UNUSED, GESTimeline * timeline)
+{
+  timeline_tree_reset_layer_active (timeline->priv->tree, layer);
 }
 
 static void
@@ -1174,147 +1841,14 @@ layer_auto_transition_changed_cb (GESLayer * layer,
   g_list_free_full (clips, gst_object_unref);
 }
 
-static void
-clip_track_element_added_cb (GESClip * clip,
-    GESTrackElement * track_element, GESTimeline * timeline)
-{
-  guint i;
-  GESTrack *track;
-  gboolean is_source;
-  GPtrArray *tracks = NULL;
-  GESTrackElement *existing_src = NULL;
-
-  if (timeline->priv->ignore_track_element_added == clip) {
-    GST_DEBUG_OBJECT (timeline, "Ignoring element added (%" GST_PTR_FORMAT
-        " in %" GST_PTR_FORMAT, track_element, clip);
-
-    return;
-  }
-
-  if (ges_track_element_get_track (track_element)) {
-    GST_WARNING_OBJECT (track_element, "Already in a track");
-
-    return;
-  }
-
-  g_signal_emit (G_OBJECT (timeline),
-      ges_timeline_signals[SELECT_TRACKS_FOR_OBJECT], 0, clip, track_element,
-      &tracks);
-
-  if (!tracks || tracks->len == 0) {
-    GST_WARNING_OBJECT (timeline, "Got no Track to add %p (type %s), removing"
-        " from clip (stopping 'child-added' signal emission).",
-        track_element, ges_track_type_name (ges_track_element_get_track_type
-            (track_element)));
-
-    if (tracks)
-      g_ptr_array_unref (tracks);
-
-    g_signal_stop_emission_by_name (clip, "child-added");
-    ges_container_remove (GES_CONTAINER (clip),
-        GES_TIMELINE_ELEMENT (track_element));
-
-    return;
-  }
-
-  /* We add the current element to the first track */
-  track = g_ptr_array_index (tracks, 0);
-
-  is_source = g_type_is_a (G_OBJECT_TYPE (track_element), GES_TYPE_SOURCE);
-  if (is_source)
-    existing_src = ges_clip_find_track_element (clip, track, GES_TYPE_SOURCE);
-
-  if (existing_src == NULL) {
-    if (!ges_track_add_element (track, track_element)) {
-      GST_WARNING_OBJECT (clip, "Failed to add track element to track");
-      ges_container_remove (GES_CONTAINER (clip),
-          GES_TIMELINE_ELEMENT (track_element));
-      g_ptr_array_unref (tracks);
-      return;
-    }
-  } else {
-    GST_INFO_OBJECT (clip, "Already had a Source Element in %" GST_PTR_FORMAT
-        " of type %s, removing new one. (stopping 'child-added' emission)",
-        track, G_OBJECT_TYPE_NAME (track_element));
-    g_signal_stop_emission_by_name (clip, "child-added");
-    ges_container_remove (GES_CONTAINER (clip),
-        GES_TIMELINE_ELEMENT (track_element));
-  }
-  gst_object_unref (track);
-  g_clear_object (&existing_src);
-
-  /* And create copies to add to other tracks */
-  timeline->priv->ignore_track_element_added = clip;
-  for (i = 1; i < tracks->len; i++) {
-    GESTrack *track;
-    GESTrackElement *track_element_copy;
-
-    track = g_ptr_array_index (tracks, i);
-    if (is_source)
-      existing_src = ges_clip_find_track_element (clip, track, GES_TYPE_SOURCE);
-    if (existing_src == NULL) {
-      ges_container_remove (GES_CONTAINER (clip),
-          GES_TIMELINE_ELEMENT (track_element));
-      gst_object_unref (track);
-      g_ptr_array_unref (tracks);
-      continue;
-    } else {
-      GST_INFO_OBJECT (clip, "Already had a Source Element in %" GST_PTR_FORMAT
-          " of type %s, removing new one. (stopping 'child-added' emission)",
-          track, G_OBJECT_TYPE_NAME (track_element));
-      g_signal_stop_emission_by_name (clip, "child-added");
-      ges_container_remove (GES_CONTAINER (clip),
-          GES_TIMELINE_ELEMENT (track_element));
-    }
-    g_clear_object (&existing_src);
-
-    track_element_copy =
-        GES_TRACK_ELEMENT (ges_timeline_element_copy (GES_TIMELINE_ELEMENT
-            (track_element), TRUE));
-
-    GST_LOG_OBJECT (timeline, "Trying to add %p to track %p",
-        track_element_copy, track);
-
-    if (!ges_container_add (GES_CONTAINER (clip),
-            GES_TIMELINE_ELEMENT (track_element_copy))) {
-      GST_WARNING_OBJECT (clip, "Failed to add track element to clip");
-      gst_object_unref (track_element_copy);
-      g_ptr_array_unref (tracks);
-      return;
-    }
-
-    if (!ges_track_add_element (track, track_element_copy)) {
-      GST_WARNING_OBJECT (clip, "Failed to add track element to track");
-      ges_container_remove (GES_CONTAINER (clip),
-          GES_TIMELINE_ELEMENT (track_element_copy));
-      gst_object_unref (track_element_copy);
-      g_ptr_array_unref (tracks);
-      return;
-    }
-
-    gst_object_unref (track);
-  }
-  timeline->priv->ignore_track_element_added = NULL;
-  g_ptr_array_unref (tracks);
-  if (GES_IS_SOURCE (track_element))
-    timeline_tree_create_transitions (timeline->priv->tree,
-        ges_timeline_find_auto_transition);
-}
-
-static void
-clip_track_element_removed_cb (GESClip * clip,
-    GESTrackElement * track_element, GESTimeline * timeline)
-{
-  GESTrack *track = ges_track_element_get_track (track_element);
-
-  if (track)
-    ges_track_remove_element (track, track_element);
-}
-
-static void
-layer_object_added_cb (GESLayer * layer, GESClip * clip, GESTimeline * timeline)
+/* returns TRUE if selecting of tracks did not error */
+gboolean
+ges_timeline_add_clip (GESTimeline * timeline, GESClip * clip, GError ** error)
 {
   GESProject *project;
+  gboolean ret;
+
+  ges_timeline_element_set_timeline (GES_TIMELINE_ELEMENT (clip), timeline);
 
   /* We make sure not to be connected twice */
   g_signal_handlers_disconnect_by_func (clip, clip_track_element_added_cb,
@@ -1328,23 +1862,24 @@ layer_object_added_cb (GESLayer * layer, GESClip * clip, GESTimeline * timeline)
   g_signal_connect (clip, "child-removed",
       G_CALLBACK (clip_track_element_removed_cb), timeline);
 
-  if (ges_clip_is_moving_from_layer (clip)) {
-    GST_DEBUG ("Clip %p moving from one layer to another, not creating "
-        "TrackElement", clip);
-    timeline_tree_create_transitions (timeline->priv->tree,
-        ges_timeline_find_auto_transition);
-    return;
-  }
-
-  add_object_to_tracks (timeline, clip, NULL);
-
   GST_DEBUG ("Making sure that the asset is in our project");
   project =
       GES_PROJECT (ges_extractable_get_asset (GES_EXTRACTABLE (timeline)));
   ges_project_add_asset (project,
       ges_extractable_get_asset (GES_EXTRACTABLE (clip)));
 
+  if (ges_clip_is_moving_from_layer (clip)) {
+    GST_DEBUG ("Clip %p moving from one layer to another, not creating "
+        "TrackElement", clip);
+    /* timeline-tree handles creation of auto-transitions */
+    ret = TRUE;
+  } else {
+    ret = add_object_to_tracks (timeline, clip, NULL, error);
+  }
+
   GST_DEBUG ("Done");
+
+  return ret;
 }
 
 static void
@@ -1358,11 +1893,10 @@ layer_priority_changed_cb (GESLayer * layer,
       sort_layers);
 }
 
-static void
-layer_object_removed_cb (GESLayer * layer, GESClip * clip,
-    GESTimeline * timeline)
+void
+ges_timeline_remove_clip (GESTimeline * timeline, GESClip * clip)
 {
-  GList *trackelements, *tmp;
+  GList *tmp;
 
   if (ges_clip_is_moving_from_layer (clip)) {
     GST_DEBUG ("Clip %p is moving from a layer to another, not doing"
@@ -1370,73 +1904,59 @@ layer_object_removed_cb (GESLayer * layer, GESClip * clip,
     return;
   }
 
-  GST_DEBUG ("Clip %p removed from layer %p", clip, layer);
+  GST_DEBUG_OBJECT (timeline, "Clip %" GES_FORMAT " removed from layer",
+      GES_ARGS (clip));
 
-  /* Go over the clip's track element and figure out which one belongs to
-   * the list of tracks we control */
+  LOCK_DYN (timeline);
+  for (tmp = timeline->tracks; tmp; tmp = tmp->next)
+    ges_clip_empty_from_track (clip, tmp->data);
+  UNLOCK_DYN (timeline);
 
-  trackelements = ges_container_get_children (GES_CONTAINER (clip), FALSE);
-  for (tmp = trackelements; tmp; tmp = tmp->next) {
-    GESTrackElement *track_element = (GESTrackElement *) tmp->data;
-    GESTrack *track = ges_track_element_get_track (track_element);
-
-    if (!track)
-      continue;
-
-    GST_DEBUG_OBJECT (timeline, "Trying to remove TrackElement %p",
-        track_element);
-
-    /* FIXME Check if we should actually check that we control the
-     * track in the new management of TrackElement context */
-    LOCK_DYN (timeline);
-    if (G_LIKELY (g_list_find_custom (timeline->priv->priv_tracks, track,
-                (GCompareFunc) custom_find_track) || track == NULL)) {
-      GST_DEBUG ("Belongs to one of the tracks we control");
-
-      ges_track_remove_element (track, track_element);
-    }
-    UNLOCK_DYN (timeline);
-  }
   g_signal_handlers_disconnect_by_func (clip, clip_track_element_added_cb,
       timeline);
   g_signal_handlers_disconnect_by_func (clip, clip_track_element_removed_cb,
       timeline);
 
-  g_list_free_full (trackelements, gst_object_unref);
+  ges_timeline_element_set_timeline (GES_TIMELINE_ELEMENT (clip), NULL);
 
   GST_DEBUG ("Done");
 }
 
-static void
-trackelement_start_changed_cb (GESTrackElement * child,
-    GParamSpec * arg G_GNUC_UNUSED, GESTimeline * timeline)
+static gboolean
+update_stream_object (TrackPrivate * tr_priv)
 {
-  timeline_update_duration (timeline);
-}
+  gboolean res = FALSE;
+  GstStreamType type = GST_STREAM_TYPE_UNKNOWN;
+  gchar *stream_id;
 
-static void
-track_element_added_cb (GESTrack * track, GESTrackElement * track_element,
-    GESTimeline * timeline)
-{
-  /* Auto transition should be updated before we receive the signal */
-  g_signal_connect_after (GES_TRACK_ELEMENT (track_element), "notify::start",
-      G_CALLBACK (trackelement_start_changed_cb), timeline);
-}
+  g_object_get (tr_priv->track, "id", &stream_id, NULL);
+  if (tr_priv->track->type == GES_TRACK_TYPE_VIDEO)
+    type = GST_STREAM_TYPE_VIDEO;
+  if (tr_priv->track->type == GES_TRACK_TYPE_AUDIO)
+    type = GST_STREAM_TYPE_AUDIO;
 
-static void
-track_element_removed_cb (GESTrack * track,
-    GESTrackElement * track_element, GESTimeline * timeline)
-{
-  /* Disconnect all signal handlers */
-  g_signal_handlers_disconnect_by_func (track_element,
-      trackelement_start_changed_cb, timeline);
+  if (!tr_priv->stream ||
+      g_strcmp0 (stream_id, gst_stream_get_stream_id (tr_priv->stream))) {
+    res = TRUE;
+    gst_object_replace ((GstObject **) & tr_priv->stream,
+        (GstObject *) gst_stream_new (stream_id,
+            (GstCaps *) ges_track_get_caps (tr_priv->track),
+            type, GST_STREAM_FLAG_NONE)
+        );
+  }
+
+  g_free (stream_id);
+
+  return res;
 }
 
 static GstPadProbeReturn
 _pad_probe_cb (GstPad * mixer_pad, GstPadProbeInfo * info,
-    GESTimeline * timeline)
+    TrackPrivate * tr_priv)
 {
   GstEvent *event = GST_PAD_PROBE_INFO_EVENT (info);
+  GESTimeline *timeline = tr_priv->timeline;
+
   if (GST_EVENT_TYPE (event) == GST_EVENT_STREAM_START) {
     LOCK_DYN (timeline);
     if (timeline->priv->stream_start_group_id == -1) {
@@ -1445,9 +1965,11 @@ _pad_probe_cb (GstPad * mixer_pad, GstPadProbeInfo * info,
         timeline->priv->stream_start_group_id = gst_util_group_id_next ();
     }
 
-    info->data = gst_event_make_writable (event);
-    gst_event_set_group_id (GST_PAD_PROBE_INFO_EVENT (info),
-        timeline->priv->stream_start_group_id);
+    gst_event_unref (event);
+    event = info->data =
+        gst_event_new_stream_start (gst_stream_get_stream_id (tr_priv->stream));
+    gst_event_set_stream (event, tr_priv->stream);
+    gst_event_set_group_id (event, timeline->priv->stream_start_group_id);
     UNLOCK_DYN (timeline);
 
     return GST_PAD_PROBE_REMOVE;
@@ -1500,7 +2022,7 @@ _ghost_track_srcpad (TrackPrivate * tr_priv)
 
   tr_priv->probe_id = gst_pad_add_probe (pad,
       GST_PAD_PROBE_TYPE_EVENT_DOWNSTREAM,
-      (GstPadProbeCallback) _pad_probe_cb, tr_priv->timeline, NULL);
+      (GstPadProbeCallback) _pad_probe_cb, tr_priv, NULL);
 
   UNLOCK_DYN (tr_priv->timeline);
 }
@@ -1508,6 +2030,7 @@ _ghost_track_srcpad (TrackPrivate * tr_priv)
 gboolean
 timeline_add_element (GESTimeline * timeline, GESTimelineElement * element)
 {
+  /* FIXME: handle NULL element->name */
   GESTimelineElement *same_name =
       g_hash_table_lookup (timeline->priv->all_elements,
       element->name);
@@ -1519,6 +2042,11 @@ timeline_add_element (GESTimeline * timeline, GESTimelineElement * element)
     return FALSE;
   }
 
+  /* FIXME: why is the hash table using the name of the element, rather than
+   * the pointer to the element itself as the key? This makes it awkward
+   * to change the name of an element after it has been added. See
+   * ges_timeline_element_set_name. It means we have to remove and then
+   * re-add the element. */
   g_hash_table_insert (timeline->priv->all_elements,
       ges_timeline_element_get_name (element), gst_object_ref (element));
 
@@ -1544,9 +2072,11 @@ timeline_fill_gaps (GESTimeline * timeline)
 {
   GList *tmp;
 
+  LOCK_DYN (timeline);
   for (tmp = timeline->tracks; tmp; tmp = tmp->next) {
     track_resort_and_fill_gaps (tmp->data);
   }
+  UNLOCK_DYN (timeline);
 }
 
 GNode *
@@ -1559,7 +2089,7 @@ timeline_get_tree (GESTimeline * timeline)
 /**
  * ges_timeline_new:
  *
- * Creates a new empty #GESTimeline.
+ * Creates a new empty timeline.
  *
  * Returns: (transfer floating): The new timeline.
  */
@@ -1578,8 +2108,9 @@ ges_timeline_new (void)
 
 /**
  * ges_timeline_new_from_uri:
- * @uri: the URI to load from
- * @error: (out) (allow-none): An error to be set in case something wrong happens or %NULL
+ * @uri: The URI to load from
+ * @error: (out) (allow-none): An error to be set if loading fails, or
+ * %NULL to ignore
  *
  * Creates a timeline from the given URI.
  *
@@ -1600,14 +2131,14 @@ ges_timeline_new_from_uri (const gchar * uri, GError ** error)
 
 /**
  * ges_timeline_load_from_uri:
- * @timeline: an empty #GESTimeline into which to load the formatter
+ * @timeline: An empty #GESTimeline into which to load the formatter
  * @uri: The URI to load from
- * @error: (out) (allow-none): An error to be set in case something wrong happens or %NULL
+ * @error: (out) (allow-none): An error to be set if loading fails, or
+ * %NULL to ignore
  *
- * Loads the contents of URI into the given timeline.
+ * Loads the contents of URI into the timeline.
  *
- * Returns: %TRUE if the timeline was loaded successfully, or %FALSE if the uri
- * could not be loaded.
+ * Returns: %TRUE if the timeline was loaded successfully from @uri.
  */
 gboolean
 ges_timeline_load_from_uri (GESTimeline * timeline, const gchar * uri,
@@ -1629,18 +2160,18 @@ ges_timeline_load_from_uri (GESTimeline * timeline, const gchar * uri,
 
 /**
  * ges_timeline_save_to_uri:
- * @timeline: a #GESTimeline
+ * @timeline: The #GESTimeline
  * @uri: The location to save to
- * @formatter_asset: (allow-none): The formatter asset to use or %NULL. If %NULL,
- * will try to save in the same format as the one from which the timeline as been loaded
- * or default to the formatter with highest rank
+ * @formatter_asset: (allow-none): The formatter asset to use, or %NULL
  * @overwrite: %TRUE to overwrite file if it exists
- * @error: (out) (allow-none): An error to be set in case something wrong happens or %NULL
+ * @error: (out) (allow-none): An error to be set if saving fails, or
+ * %NULL to ignore
  *
- * Saves the timeline to the given location
+ * Saves the timeline to the given location. If @formatter_asset is %NULL,
+ * the method will attempt to save in the same format the timeline was
+ * loaded from, before defaulting to the formatter with highest rank.
  *
- * Returns: %TRUE if the timeline was successfully saved to the given location,
- * else %FALSE.
+ * Returns: %TRUE if @timeline was successfully saved to @uri.
  */
 gboolean
 ges_timeline_save_to_uri (GESTimeline * timeline, const gchar * uri,
@@ -1670,12 +2201,12 @@ ges_timeline_save_to_uri (GESTimeline * timeline, const gchar * uri,
 
 /**
  * ges_timeline_get_groups:
- * @timeline: a #GESTimeline
+ * @timeline: The #GESTimeline
  *
- * Get the list of #GESGroup present in the Timeline.
+ * Get the list of #GESGroup-s present in the timeline.
  *
- * Returns: (transfer none) (element-type GESGroup): the list of
- * #GESGroup that contain clips present in the timeline's layers.
+ * Returns: (transfer none) (element-type GESGroup): The list of
+ * groups that contain clips present in @timeline's layers.
  * Must not be changed.
  */
 GList *
@@ -1689,17 +2220,17 @@ ges_timeline_get_groups (GESTimeline * timeline)
 
 /**
  * ges_timeline_append_layer:
- * @timeline: a #GESTimeline
+ * @timeline: The #GESTimeline
  *
- * Append a newly created #GESLayer to @timeline
- * Note that you do not own any reference to the returned layer.
+ * Append a newly created layer to the timeline. The layer will
+ * be added at the lowest #GESLayer:priority (numerically, the highest).
  *
- * Returns: (transfer none): The newly created #GESLayer, or the last (empty)
- * #GESLayer of @timeline.
+ * Returns: (transfer none): The newly created layer.
  */
 GESLayer *
 ges_timeline_append_layer (GESTimeline * timeline)
 {
+  GList *tmp;
   guint32 priority;
   GESLayer *layer;
 
@@ -1707,7 +2238,11 @@ ges_timeline_append_layer (GESTimeline * timeline)
   CHECK_THREAD (timeline);
 
   layer = ges_layer_new ();
-  priority = g_list_length (timeline->layers);
+
+  priority = 0;
+  for (tmp = timeline->layers; tmp; tmp = tmp->next)
+    priority = MAX (priority, ges_layer_get_priority (tmp->data) + 1);
+
   ges_layer_set_priority (layer, priority);
 
   ges_timeline_add_layer (timeline, layer);
@@ -1717,13 +2252,27 @@ ges_timeline_append_layer (GESTimeline * timeline)
 
 /**
  * ges_timeline_add_layer:
- * @timeline: a #GESTimeline
- * @layer: (transfer floating): the #GESLayer to add
+ * @timeline: The #GESTimeline
+ * @layer: (transfer floating): The layer to add
  *
- * Add the layer to the timeline. The reference to the @layer will be stolen
- * by the @timeline.
+ * Add a layer to the timeline.
  *
- * Returns: %TRUE if the layer was properly added, else %FALSE.
+ * If the layer contains #GESClip-s, then this may trigger the creation of
+ * their core track element children for the timeline's tracks, and the
+ * placement of the clip's children in the tracks of the timeline using
+ * #GESTimeline::select-tracks-for-object. Some errors may occur if this
+ * would break one of the configuration rules of the timeline in one of
+ * its tracks. In such cases, some track elements would fail to be added
+ * to their tracks, but this method would still return %TRUE. As such, it
+ * is advised that you only add clips to layers that already part of a
+ * timeline. In such situations, ges_layer_add_clip() is able to fail if
+ * adding the clip would cause such an error.
+ *
+ * Deprecated: 1.18: This method requires you to ensure the layer's
+ * #GESLayer:priority will be unique to the timeline. Use
+ * ges_timeline_append_layer() and ges_timeline_move_layer() instead.
+ *
+ * Returns: %TRUE if @layer was properly added.
  */
 gboolean
 ges_timeline_add_layer (GESTimeline * timeline, GESLayer * layer)
@@ -1753,6 +2302,10 @@ ges_timeline_add_layer (GESTimeline * timeline, GESLayer * layer)
     return FALSE;
   }
 
+  /* FIXME: ensure the layer->priority does not conflict with an existing
+   * layer in the timeline. Currently can add several layers with equal
+   * layer priorities */
+
   auto_transition = ges_layer_get_auto_transition (layer);
 
   /* If the user doesn't explicitely set layer auto_transition, then set our */
@@ -1769,40 +2322,33 @@ ges_timeline_add_layer (GESTimeline * timeline, GESLayer * layer)
   ges_layer_set_timeline (layer, timeline);
 
   /* Connect to 'clip-added'/'clip-removed' signal from the new layer */
-  g_signal_connect_after (layer, "clip-added",
-      G_CALLBACK (layer_object_added_cb), timeline);
-  g_signal_connect_after (layer, "clip-removed",
-      G_CALLBACK (layer_object_removed_cb), timeline);
   g_signal_connect (layer, "notify::priority",
       G_CALLBACK (layer_priority_changed_cb), timeline);
   g_signal_connect (layer, "notify::auto-transition",
       G_CALLBACK (layer_auto_transition_changed_cb), timeline);
+  g_signal_connect_after (layer, "active-changed",
+      G_CALLBACK (layer_active_changed_cb), timeline);
 
   GST_DEBUG ("Done adding layer, emitting 'layer-added' signal");
   g_signal_emit (timeline, ges_timeline_signals[LAYER_ADDED], 0, layer);
 
   /* add any existing clips to the timeline */
   objects = ges_layer_get_clips (layer);
-  for (tmp = objects; tmp; tmp = tmp->next) {
-    layer_object_added_cb (layer, tmp->data, timeline);
-    gst_object_unref (tmp->data);
-    tmp->data = NULL;
-  }
-  g_list_free (objects);
+  for (tmp = objects; tmp; tmp = tmp->next)
+    ges_timeline_add_clip (timeline, tmp->data, NULL);
+  g_list_free_full (objects, gst_object_unref);
 
   return TRUE;
 }
 
 /**
  * ges_timeline_remove_layer:
- * @timeline: a #GESTimeline
- * @layer: the #GESLayer to remove
+ * @timeline: The #GESTimeline
+ * @layer: The layer to remove
  *
- * Removes the layer from the timeline. The reference that the @timeline holds on
- * the layer will be dropped. If you wish to use the @layer after calling this
- * method, you need to take a reference before calling.
+ * Removes a layer from the timeline.
  *
- * Returns: %TRUE if the layer was properly removed, else %FALSE.
+ * Returns: %TRUE if @layer was properly removed.
  */
 
 gboolean
@@ -1812,7 +2358,9 @@ ges_timeline_remove_layer (GESTimeline * timeline, GESLayer * layer)
 
   g_return_val_if_fail (GES_IS_TIMELINE (timeline), FALSE);
   g_return_val_if_fail (GES_IS_LAYER (layer), FALSE);
-  CHECK_THREAD (timeline);
+
+  if (!timeline->priv->disposed)
+    CHECK_THREAD (timeline);
 
   GST_DEBUG ("timeline:%p, layer:%p", timeline, layer);
 
@@ -1824,25 +2372,22 @@ ges_timeline_remove_layer (GESTimeline * timeline, GESLayer * layer)
   /* remove objects from any private data structures */
 
   layer_objects = ges_layer_get_clips (layer);
-  for (tmp = layer_objects; tmp; tmp = tmp->next) {
-    layer_object_removed_cb (layer, GES_CLIP (tmp->data), timeline);
-    gst_object_unref (G_OBJECT (tmp->data));
-    tmp->data = NULL;
-  }
-  g_list_free (layer_objects);
+  for (tmp = layer_objects; tmp; tmp = tmp->next)
+    ges_timeline_remove_clip (timeline, tmp->data);
+  g_list_free_full (layer_objects, gst_object_unref);
 
   /* Disconnect signals */
   GST_DEBUG ("Disconnecting signal callbacks");
-  g_signal_handlers_disconnect_by_func (layer, layer_object_added_cb, timeline);
-  g_signal_handlers_disconnect_by_func (layer, layer_object_removed_cb,
-      timeline);
   g_signal_handlers_disconnect_by_func (layer, layer_priority_changed_cb,
       timeline);
   g_signal_handlers_disconnect_by_func (layer,
       layer_auto_transition_changed_cb, timeline);
+  g_signal_handlers_disconnect_by_func (layer, layer_active_changed_cb,
+      timeline);
 
   timeline->layers = g_list_remove (timeline->layers, layer);
   ges_layer_set_timeline (layer, NULL);
+  /* FIXME: we should resync the layer priorities */
 
   g_signal_emit (timeline, ges_timeline_signals[LAYER_REMOVED], 0, layer);
 
@@ -1853,13 +2398,21 @@ ges_timeline_remove_layer (GESTimeline * timeline, GESLayer * layer)
 
 /**
  * ges_timeline_add_track:
- * @timeline: a #GESTimeline
- * @track: (transfer full): the #GESTrack to add
+ * @timeline: The #GESTimeline
+ * @track: (transfer full): The track to add
  *
- * Add a track to the timeline. The reference to the track will be stolen by the
- * pipeline.
+ * Add a track to the timeline.
  *
- * Returns: %TRUE if the track was properly added, else %FALSE.
+ * If the timeline already contains clips, then this may trigger the
+ * creation of their core track element children for the track, and the
+ * placement of the clip's children in the track of the timeline using
+ * #GESTimeline::select-tracks-for-object. Some errors may occur if this
+ * would break one of the configuration rules for the timeline in the
+ * track. In such cases, some track elements would fail to be added to the
+ * track, but this method would still return %TRUE. As such, it is advised
+ * that you avoid adding tracks to timelines that already contain clips.
+ *
+ * Returns: %TRUE if @track was properly added.
  */
 
 /* FIXME: create track elements for clips which have already been
@@ -1879,7 +2432,9 @@ ges_timeline_add_track (GESTimeline * timeline, GESTrack * track)
   GST_DEBUG ("timeline:%p, track:%p", timeline, track);
 
   /* make sure we don't already control it */
+  LOCK_DYN (timeline);
   if (G_UNLIKELY (g_list_find (timeline->tracks, (gconstpointer) track))) {
+    UNLOCK_DYN (timeline);
     GST_WARNING ("Track is already controlled by this timeline");
     return FALSE;
   }
@@ -1887,6 +2442,7 @@ ges_timeline_add_track (GESTimeline * timeline, GESTrack * track)
   /* Add the track to ourself (as a GstBin)
    * Reference is stolen ! */
   if (G_UNLIKELY (!gst_bin_add (GST_BIN (timeline), GST_ELEMENT (track)))) {
+    UNLOCK_DYN (timeline);
     GST_WARNING ("Couldn't add track to ourself (GST)");
     return FALSE;
   }
@@ -1894,12 +2450,16 @@ ges_timeline_add_track (GESTimeline * timeline, GESTrack * track)
   tr_priv = g_new0 (TrackPrivate, 1);
   tr_priv->timeline = timeline;
   tr_priv->track = track;
+  tr_priv->track_element_added_sigid = g_signal_connect (track,
+      "track-element-added", G_CALLBACK (track_element_added_cb), timeline);
+
+  update_stream_object (tr_priv);
+  gst_stream_collection_add_stream (timeline->priv->stream_collection,
+      gst_object_ref (tr_priv->stream));
 
   /* Add the track to the list of tracks we track */
-  LOCK_DYN (timeline);
   timeline->priv->priv_tracks = g_list_append (timeline->priv->priv_tracks,
       tr_priv);
-  UNLOCK_DYN (timeline);
   timeline->tracks = g_list_append (timeline->tracks, track);
 
   /* Inform the track that it's currently being used by ourself */
@@ -1908,6 +2468,7 @@ ges_timeline_add_track (GESTimeline * timeline, GESTrack * track)
   GST_DEBUG ("Done adding track, emitting 'track-added' signal");
 
   _ghost_track_srcpad (tr_priv);
+  UNLOCK_DYN (timeline);
 
   /* emit 'track-added' */
   g_signal_emit (timeline, ges_timeline_signals[TRACK_ADDED], 0, track);
@@ -1915,23 +2476,14 @@ ges_timeline_add_track (GESTimeline * timeline, GESTrack * track)
   /* ensure that each existing clip has the opportunity to create a
    * track element for this track*/
 
-  /* We connect to the object for the timeline editing mode management */
-  g_signal_connect (G_OBJECT (track), "track-element-added",
-      G_CALLBACK (track_element_added_cb), timeline);
-  g_signal_connect (G_OBJECT (track), "track-element-removed",
-      G_CALLBACK (track_element_removed_cb), timeline);
-
   for (tmp = timeline->layers; tmp; tmp = tmp->next) {
     GList *objects, *obj;
     objects = ges_layer_get_clips (tmp->data);
 
-    for (obj = objects; obj; obj = obj->next) {
-      GESClip *clip = obj->data;
+    for (obj = objects; obj; obj = obj->next)
+      add_object_to_tracks (timeline, obj->data, track, NULL);
 
-      add_object_to_tracks (timeline, clip, track);
-      gst_object_unref (clip);
-    }
-    g_list_free (objects);
+    g_list_free_full (objects, gst_object_unref);
   }
 
   /* FIXME Check if we should rollback if we can't sync state */
@@ -1943,14 +2495,12 @@ ges_timeline_add_track (GESTimeline * timeline, GESTrack * track)
 
 /**
  * ges_timeline_remove_track:
- * @timeline: a #GESTimeline
- * @track: the #GESTrack to remove
+ * @timeline: The #GESTimeline
+ * @track: The track to remove
  *
- * Remove the @track from the @timeline. The reference stolen when adding the
- * @track will be removed. If you wish to use the @track after calling this
- * function you must ensure that you have a reference to it.
+ * Remove a track from the timeline.
  *
- * Returns: %TRUE if the @track was properly removed, else %FALSE.
+ * Returns: %TRUE if @track was properly removed.
  */
 
 /* FIXME: release any track elements associated with this layer. currenly this
@@ -1967,7 +2517,6 @@ ges_timeline_remove_track (GESTimeline * timeline, GESTrack * track)
 
   g_return_val_if_fail (GES_IS_TRACK (track), FALSE);
   g_return_val_if_fail (GES_IS_TIMELINE (timeline), FALSE);
-  CHECK_THREAD (timeline);
 
   GST_DEBUG ("timeline:%p, track:%p", timeline, track);
 
@@ -1984,8 +2533,22 @@ ges_timeline_remove_track (GESTimeline * timeline, GESTrack * track)
   gst_object_unref (tr_priv->pad);
   priv->priv_tracks = g_list_remove (priv->priv_tracks, tr_priv);
   UNLOCK_DYN (timeline);
-  timeline->tracks = g_list_remove (timeline->tracks, track);
 
+  /* empty track of all elements that belong to the timeline's clips */
+  /* elements with no parent can stay in the track, but their timeline
+   * will be set to NULL when the track's timeline is set to NULL */
+
+  for (tmp = timeline->layers; tmp; tmp = tmp->next) {
+    GList *clips, *clip;
+    clips = ges_layer_get_clips (tmp->data);
+
+    for (clip = clips; clip; clip = clip->next)
+      ges_clip_empty_from_track (clip->data, track);
+
+    g_list_free_full (clips, gst_object_unref);
+  }
+
+  timeline->tracks = g_list_remove (timeline->tracks, track);
   ges_track_set_timeline (track, NULL);
 
   /* Remove ghost pad */
@@ -1995,12 +2558,6 @@ ges_timeline_remove_track (GESTimeline * timeline, GESTrack * track)
     gst_ghost_pad_set_target ((GstGhostPad *) tr_priv->ghostpad, NULL);
     gst_element_remove_pad (GST_ELEMENT (timeline), tr_priv->ghostpad);
   }
-
-  /* Remove pad-added/-removed handlers */
-  g_signal_handlers_disconnect_by_func (track, track_element_added_cb,
-      timeline);
-  g_signal_handlers_disconnect_by_func (track, track_element_removed_cb,
-      timeline);
 
   /* Signal track removal to all layers/objects */
   g_signal_emit (timeline, ges_timeline_signals[TRACK_REMOVED], 0, track);
@@ -2012,6 +2569,8 @@ ges_timeline_remove_track (GESTimeline * timeline, GESTrack * track)
     gst_object_unref (track);
     return FALSE;
   }
+
+  g_signal_handler_disconnect (track, tr_priv->track_element_added_sigid);
 
   /* set track state to NULL */
   gst_element_set_state (GST_ELEMENT (track), GST_STATE_NULL);
@@ -2026,12 +2585,12 @@ ges_timeline_remove_track (GESTimeline * timeline, GESTrack * track)
 /**
  * ges_timeline_get_track_for_pad:
  * @timeline: The #GESTimeline
- * @pad: The #GstPad
+ * @pad: A pad
  *
- * Search the #GESTrack corresponding to the given @timeline's @pad.
+ * Search for the #GESTrack corresponding to the given timeline's pad.
  *
- * Returns: (transfer none) (nullable): The corresponding #GESTrack if it is
- * found, or %NULL if there is an error.
+ * Returns: (transfer none) (nullable): The track corresponding to @pad,
+ * or %NULL if there is an error.
  */
 
 GESTrack *
@@ -2057,12 +2616,13 @@ ges_timeline_get_track_for_pad (GESTimeline * timeline, GstPad * pad)
 /**
  * ges_timeline_get_pad_for_track:
  * @timeline: The #GESTimeline
- * @track: The #GESTrack
+ * @track: A track
  *
- * Search the #GstPad corresponding to the given @timeline's @track.
+ * Search for the #GstPad corresponding to the given timeline's track.
+ * You can link to this pad to receive the output data of the given track.
  *
- * Returns: (transfer none) (nullable): The corresponding #GstPad if it is
- * found, or %NULL if there is an error.
+ * Returns: (transfer none) (nullable): The pad corresponding to @track,
+ * or %NULL if there is an error.
  */
 
 GstPad *
@@ -2089,31 +2649,34 @@ ges_timeline_get_pad_for_track (GESTimeline * timeline, GESTrack * track)
 
 /**
  * ges_timeline_get_tracks:
- * @timeline: a #GESTimeline
+ * @timeline: The #GESTimeline
  *
- * Returns the list of #GESTrack used by the Timeline.
+ * Get the list of #GESTrack-s used by the timeline.
  *
- * Returns: (transfer full) (element-type GESTrack): A list of #GESTrack.
- * The caller should unref each track once he is done with them.
+ * Returns: (transfer full) (element-type GESTrack): The list of tracks
+ * used by @timeline.
  */
 GList *
 ges_timeline_get_tracks (GESTimeline * timeline)
 {
+  GList *res = NULL;
   g_return_val_if_fail (GES_IS_TIMELINE (timeline), NULL);
-  CHECK_THREAD (timeline);
 
-  return g_list_copy_deep (timeline->tracks, (GCopyFunc) gst_object_ref, NULL);
+  LOCK_DYN (timeline);
+  res = g_list_copy_deep (timeline->tracks, (GCopyFunc) gst_object_ref, NULL);
+  UNLOCK_DYN (timeline);
+
+  return res;
 }
 
 /**
  * ges_timeline_get_layers:
- * @timeline: a #GESTimeline
+ * @timeline: The #GESTimeline
  *
- * Get the list of #GESLayer present in the Timeline.
+ * Get the list of #GESLayer-s present in the timeline.
  *
- * Returns: (transfer full) (element-type GESLayer): the list of
- * #GESLayer present in the Timeline sorted by priority.
- * The caller should unref each Layer once he is done with them.
+ * Returns: (transfer full) (element-type GESLayer): The list of
+ * layers present in @timeline sorted by priority.
  */
 GList *
 ges_timeline_get_layers (GESTimeline * timeline)
@@ -2171,12 +2734,26 @@ ges_timeline_commit_unlocked (GESTimeline * timeline)
   if (timeline->priv->expected_commited == 0) {
     g_signal_emit (timeline, ges_timeline_signals[COMMITED], 0);
   } else {
+    GstStreamCollection *collection = gst_stream_collection_new (NULL);
+
+    LOCK_DYN (timeline);
     for (tmp = timeline->tracks; tmp; tmp = tmp->next) {
+      TrackPrivate *tr_priv =
+          g_list_find_custom (timeline->priv->priv_tracks, tmp->data,
+          (GCompareFunc) custom_find_track)->data;
+
+      update_stream_object (tr_priv);
+      gst_stream_collection_add_stream (collection,
+          gst_object_ref (tr_priv->stream));
       g_signal_connect (tmp->data, "commited", G_CALLBACK (track_commited_cb),
           timeline);
       if (!ges_track_commit (GES_TRACK (tmp->data)))
         res = FALSE;
     }
+
+    gst_object_unref (timeline->priv->stream_collection);
+    timeline->priv->stream_collection = collection;
+    UNLOCK_DYN (timeline);
   }
 
   return res;
@@ -2184,43 +2761,48 @@ ges_timeline_commit_unlocked (GESTimeline * timeline)
 
 /**
  * ges_timeline_commit:
- * @timeline: a #GESTimeline
+ * @timeline: A #GESTimeline
  *
  * Commit all the pending changes of the clips contained in the
- * @timeline.
+ * timeline.
  *
- * When changes happen in a timeline, they are not
- * directly executed in the non-linear engine. Call this method once you are
- * done with a set of changes and want it to be executed.
+ * When changes happen in a timeline, they are not immediately executed
+ * internally, in a way that effects the output data of the timeline. You
+ * should call this method when you are done with a set of changes and you
+ * want them to be executed.
  *
- * The #GESTimeline::commited signal will be emitted when the (possibly updated)
- * #GstPipeline is ready to output data again, except if the state of the
- * timeline was #GST_STATE_READY or #GST_STATE_NULL.
- *
- * Note that all the pending changes will automatically be executed when the
- * timeline goes from #GST_STATE_READY to #GST_STATE_PAUSED, which usually is
- * triggered by corresponding state changes in a containing #GESPipeline.
- *
+ * Any pending changes will be executed in the backend. The
+ * #GESTimeline::commited signal will be emitted once this has completed.
  * You should not try to change the state of the timeline, seek it or add
- * tracks to it during a commit operation, that is between a call to this
- * function and after receiving the #GESTimeline::commited signal.
+ * tracks to it before receiving this signal. You can use
+ * ges_timeline_commit_sync() if you do not want to perform other tasks in
+ * the mean time.
  *
- * See #ges_timeline_commit_sync if you don't want to bother with waiting
- * for the signal.
+ * Note that all the pending changes will automatically be executed when
+ * the timeline goes from #GST_STATE_READY to #GST_STATE_PAUSED, which is
+ * usually triggered by a corresponding state changes in a containing
+ * #GESPipeline.
  *
- * Returns: %TRUE if pending changes were commited or %FALSE if nothing needed
- * to be commited
+ * Returns: %TRUE if pending changes were committed, or %FALSE if nothing
+ * needed to be committed.
  */
 gboolean
 ges_timeline_commit (GESTimeline * timeline)
 {
   gboolean ret;
+  GstStreamCollection *pcollection = timeline->priv->stream_collection;
 
   g_return_val_if_fail (GES_IS_TIMELINE (timeline), FALSE);
 
   LOCK_DYN (timeline);
   ret = ges_timeline_commit_unlocked (timeline);
   UNLOCK_DYN (timeline);
+
+  if (pcollection != timeline->priv->stream_collection) {
+    gst_element_post_message ((GstElement *) timeline,
+        gst_message_new_stream_collection ((GstObject *) timeline,
+            timeline->priv->stream_collection));
+  }
 
   ges_timeline_emit_snapping (timeline, NULL, NULL, GST_CLOCK_TIME_NONE);
   return ret;
@@ -2236,24 +2818,15 @@ commited_cb (GESTimeline * timeline)
 
 /**
  * ges_timeline_commit_sync:
- * @timeline: a #GESTimeline
+ * @timeline: A #GESTimeline
  *
- * Commit all the pending changes of the #GESClips contained in the
- * @timeline.
+ * Commit all the pending changes of the clips contained in the
+ * timeline and wait for the changes to complete.
  *
- * Will return once the update is complete, that is when the
- * (possibly updated) #GstPipeline is ready to output data again, or if the
- * state of the timeline was #GST_STATE_READY or #GST_STATE_NULL.
+ * See ges_timeline_commit().
  *
- * This function will wait for any pending state change of the timeline by
- * calling #gst_element_get_state with a #GST_CLOCK_TIME_NONE timeout, you
- * should not try to change the state from another thread before this function
- * has returned.
- *
- * See #ges_timeline_commit for more information.
- *
- * Returns: %TRUE if pending changes were commited or %FALSE if nothing needed
- * to be commited
+ * Returns: %TRUE if pending changes were committed, or %FALSE if nothing
+ * needed to be committed.
  */
 gboolean
 ges_timeline_commit_sync (GESTimeline * timeline)
@@ -2294,11 +2867,11 @@ ges_timeline_commit_sync (GESTimeline * timeline)
 
 /**
  * ges_timeline_get_duration:
- * @timeline: a #GESTimeline
+ * @timeline: The #GESTimeline
  *
- * Get the current duration of @timeline
+ * Get the current #GESTimeline:duration of the timeline
  *
- * Returns: The current duration of @timeline
+ * Returns: The current duration of @timeline.
  */
 GstClockTime
 ges_timeline_get_duration (GESTimeline * timeline)
@@ -2311,12 +2884,11 @@ ges_timeline_get_duration (GESTimeline * timeline)
 
 /**
  * ges_timeline_get_auto_transition:
- * @timeline: a #GESTimeline
+ * @timeline: The #GESTimeline
  *
- * Gets whether transitions are automatically added when objects
- * overlap or not.
+ * Gets #GESTimeline:auto-transition for the timeline.
  *
- * Returns: %TRUE if transitions are automatically added, else %FALSE.
+ * Returns: The auto-transition of @self.
  */
 gboolean
 ges_timeline_get_auto_transition (GESTimeline * timeline)
@@ -2329,11 +2901,14 @@ ges_timeline_get_auto_transition (GESTimeline * timeline)
 
 /**
  * ges_timeline_set_auto_transition:
- * @timeline: a #GESLayer
- * @auto_transition: whether the auto_transition is active
+ * @timeline: The #GESTimeline
+ * @auto_transition: Whether transitions should be automatically added
+ * to @timeline's layers
  *
- * Sets the layer to the given @auto_transition. See the documentation of the
- * property auto_transition for more information.
+ * Sets #GESTimeline:auto-transition for the timeline. This will also set
+ * the corresponding #GESLayer:auto-transition for all of the timeline's
+ * layers to the same value. See ges_layer_set_auto_transition() if you
+ * wish to set the layer's #GESLayer:auto-transition individually.
  */
 void
 ges_timeline_set_auto_transition (GESTimeline * timeline,
@@ -2357,13 +2932,11 @@ ges_timeline_set_auto_transition (GESTimeline * timeline,
 
 /**
  * ges_timeline_get_snapping_distance:
- * @timeline: a #GESTimeline
+ * @timeline: The #GESTimeline
  *
- * Gets the configured snapping distance of the timeline. See
- * the documentation of the property snapping_distance for more
- * information.
+ * Gets the #GESTimeline:snapping-distance for the timeline.
  *
- * Returns: The @snapping_distance property of the timeline
+ * Returns: The snapping distance (in nanoseconds) of @timeline.
  */
 GstClockTime
 ges_timeline_get_snapping_distance (GESTimeline * timeline)
@@ -2377,11 +2950,12 @@ ges_timeline_get_snapping_distance (GESTimeline * timeline)
 
 /**
  * ges_timeline_set_snapping_distance:
- * @timeline: a #GESLayer
- * @snapping_distance: whether the snapping_distance is active
+ * @timeline: The #GESTimeline
+ * @snapping_distance: The snapping distance to use (in nanoseconds)
  *
- * Sets the @snapping_distance of the timeline. See the documentation of the
- * property snapping_distance for more information.
+ * Sets #GESTimeline:snapping-distance for the timeline. This new value
+ * will only effect future snappings and will not be used to snap the
+ * current element positions within the timeline.
  */
 void
 ges_timeline_set_snapping_distance (GESTimeline * timeline,
@@ -2395,12 +2969,13 @@ ges_timeline_set_snapping_distance (GESTimeline * timeline,
 
 /**
  * ges_timeline_get_element:
- * @timeline: a #GESTimeline
+ * @timeline: The #GESTimeline
+ * @name: The name of the element to find
  *
- * Gets a #GESTimelineElement contained in the timeline
+ * Gets the element contained in the timeline with the given name.
  *
- * Returns: (transfer full) (nullable): The #GESTimelineElement or %NULL if
- * not found.
+ * Returns: (transfer full) (nullable): The timeline element in @timeline
+ * with the given @name, or %NULL if it was not found.
  */
 GESTimelineElement *
 ges_timeline_get_element (GESTimeline * timeline, const gchar * name)
@@ -2410,6 +2985,7 @@ ges_timeline_get_element (GESTimeline * timeline, const gchar * name)
   g_return_val_if_fail (GES_IS_TIMELINE (timeline), NULL);
   CHECK_THREAD (timeline);
 
+  /* FIXME: handle NULL name */
   ret = g_hash_table_lookup (timeline->priv->all_elements, name);
 
   if (ret)
@@ -2434,11 +3010,11 @@ ges_timeline_get_element (GESTimeline * timeline, const gchar * name)
 
 /**
  * ges_timeline_is_empty:
- * @timeline: a #GESTimeline
+ * @timeline: The #GESTimeline
  *
- * Check whether a #GESTimeline is empty or not
+ * Check whether the timeline is empty or not.
  *
- * Returns: %TRUE if the timeline is empty %FALSE otherwize
+ * Returns: %TRUE if @timeline is empty.
  */
 gboolean
 ges_timeline_is_empty (GESTimeline * timeline)
@@ -2464,13 +3040,14 @@ ges_timeline_is_empty (GESTimeline * timeline)
 
 /**
  * ges_timeline_get_layer:
- * @timeline: The #GESTimeline to retrive a layer from
- * @priority: The priority of the layer to find
+ * @timeline: The #GESTimeline to retrieve a layer from
+ * @priority: The priority/index of the layer to find
  *
- * Retrieve the layer with @priority as a priority
+ * Retrieve the layer whose index in the timeline matches the given
+ * priority.
  *
- * Returns: (transfer full) (nullable): A #GESLayer or %NULL if no layer with
- * @priority was found
+ * Returns: (transfer full) (nullable): The layer with the given
+ * @priority, or %NULL if none was found.
  *
  * Since 1.6
  */
@@ -2497,20 +3074,54 @@ ges_timeline_get_layer (GESTimeline * timeline, guint priority)
   return layer;
 }
 
+gboolean
+ges_timeline_layer_priority_in_gap (GESTimeline * timeline, guint priority)
+{
+  GList *tmp;
+
+  CHECK_THREAD (timeline);
+
+  for (tmp = timeline->layers; tmp; tmp = tmp->next) {
+    GESLayer *layer = GES_LAYER (tmp->data);
+    guint tmp_priority = ges_layer_get_priority (layer);
+
+    if (tmp_priority == priority)
+      return FALSE;
+    else if (tmp_priority > priority)
+      return TRUE;
+  }
+
+  return FALSE;
+}
+
 /**
  * ges_timeline_paste_element:
- * @timeline: The #GESTimeline onto which the #GESTimelineElement should be pasted
- * @element: The #GESTimelineElement to paste
- * @position: The position in the timeline the element should
- * be pasted to, meaning it will become the start of @element
- * @layer_priority: The #GESLayer to which the element should be pasted to.
- * -1 means paste to the same layer from which the @element has been copied from.
+ * @timeline: The #GESTimeline onto which @element should be pasted
+ * @element: The element to paste
+ * @position: The position in the timeline @element should be pasted to,
+ * i.e. the #GESTimelineElement:start value for the pasted element.
+ * @layer_priority: The layer into which the element should be pasted.
+ * -1 means paste to the same layer from which @element has been copied from
  *
- * Paste @element inside the timeline. @element must have been
- * created using ges_timeline_element_copy with deep=TRUE set,
- * i.e. it must be a deep copy, otherwise it will fail.
+ * Paste an element inside the timeline. @element **must** be the return of
+ * ges_timeline_element_copy() with `deep=TRUE`,
+ * and it should not be changed before pasting. @element itself is not
+ * placed in the timeline, instead a new element is created, alike to the
+ * originally copied element. Note that the originally copied element must
+ * also lie within @timeline, at both the point of copying and pasting.
  *
- * Returns: (transfer none): Shallow copy of the @element pasted
+ * Pasting may fail if it would place the timeline in an unsupported
+ * configuration.
+ *
+ * After calling this function @element should not be used. In particular,
+ * @element can **not** be pasted again. Instead, you can copy the
+ * returned element and paste that copy (although, this is only possible
+ * if the paste was successful).
+ *
+ * See also ges_timeline_element_paste().
+ *
+ * Returns: (transfer full) (nullable): The newly created element, or
+ * %NULL if pasting fails.
  */
 GESTimelineElement *
 ges_timeline_paste_element (GESTimeline * timeline,
@@ -2524,6 +3135,7 @@ ges_timeline_paste_element (GESTimeline * timeline,
   CHECK_THREAD (timeline);
 
   element_class = GES_TIMELINE_ELEMENT_GET_CLASS (element);
+  /* steal ownership of the copied element */
   copied_from = ges_timeline_element_get_copied_from (element);
 
   if (!copied_from) {
@@ -2534,7 +3146,7 @@ ges_timeline_paste_element (GESTimeline * timeline,
 
   if (!element_class->paste) {
     GST_ERROR_OBJECT (element, "No paste vmethod implemented");
-
+    gst_object_unref (copied_from);
     return NULL;
   }
 
@@ -2545,26 +3157,28 @@ ges_timeline_paste_element (GESTimeline * timeline,
   if (layer_priority != -1) {
     GST_WARNING_OBJECT (timeline,
         "Only -1 value for layer priority is supported");
+    gst_object_unref (copied_from);
+    return NULL;
   }
 
   res = element_class->paste (element, copied_from, position);
 
-  g_clear_object (&copied_from);
+  gst_object_unref (copied_from);
 
-  return g_object_ref (res);
+  return res ? g_object_ref_sink (res) : res;
 }
 
 /**
  * ges_timeline_move_layer:
- * @timeline: The timeline in which @layer must be
- * @layer: The layer to move at @new_layer_priority
- * @new_layer_priority: The index at which @layer should land
+ * @timeline: A #GESTimeline
+ * @layer: A layer within @timeline, whose priority should be changed
+ * @new_layer_priority: The new index for @layer
  *
- * Moves @layer at @new_layer_priority meaning that @layer
- * we land at that position in the stack of layers inside
- * the timeline. If @new_layer_priority is superior than the number
- * of layers present in the time, it will move to the end of the
- * stack of layers.
+ * Moves a layer within the timeline to the index given by
+ * @new_layer_priority.
+ * An index of 0 corresponds to the layer with the highest priority in a
+ * timeline. If @new_layer_priority is greater than the number of layers
+ * present in the timeline, it will become the lowest priority layer.
  *
  * Since: 1.16
  */
@@ -2595,4 +3209,59 @@ ges_timeline_move_layer (GESTimeline * timeline, GESLayer * layer,
   _resync_layers (timeline);
 
   return TRUE;
+}
+
+/**
+ * ges_timeline_get_frame_time:
+ * @self: The self on which to retrieve the timestamp for @frame_number
+ * @frame_number: The frame number to get the corresponding timestamp of in the
+ *                timeline coordinates
+ *
+ * This method allows you to convert a timeline output frame number into a
+ * timeline #GstClockTime. For example, this time could be used to seek to a
+ * particular frame in the timeline's output, or as the edit position for
+ * an element within the timeline.
+ *
+ * Returns: The timestamp corresponding to @frame_number in the output of @self.
+ *
+ * Since: 1.18
+ */
+GstClockTime
+ges_timeline_get_frame_time (GESTimeline * self, GESFrameNumber frame_number)
+{
+  gint fps_n, fps_d;
+
+  g_return_val_if_fail (GES_IS_TIMELINE (self), GST_CLOCK_TIME_NONE);
+  g_return_val_if_fail (GES_FRAME_NUMBER_IS_VALID (frame_number),
+      GST_CLOCK_TIME_NONE);
+
+  timeline_get_framerate (self, &fps_n, &fps_d);
+
+  return gst_util_uint64_scale_ceil (frame_number, fps_d * GST_SECOND, fps_n);
+}
+
+/**
+ * ges_timeline_get_frame_at:
+ * @self: A #GESTimeline
+ * @timestamp: The timestamp to get the corresponding frame number of
+ *
+ * This method allows you to convert a timeline #GstClockTime into its
+ * corresponding #GESFrameNumber in the timeline's output.
+ *
+ * Returns: The frame number @timestamp corresponds to.
+ *
+ * Since: 1.18
+ */
+GESFrameNumber
+ges_timeline_get_frame_at (GESTimeline * self, GstClockTime timestamp)
+{
+  gint fps_n, fps_d;
+
+  g_return_val_if_fail (GES_IS_TIMELINE (self), GES_FRAME_NUMBER_NONE);
+  g_return_val_if_fail (GST_CLOCK_TIME_IS_VALID (timestamp),
+      GES_FRAME_NUMBER_NONE);
+
+  timeline_get_framerate (self, &fps_n, &fps_d);
+
+  return gst_util_uint64_scale (timestamp, fps_n, fps_d * GST_SECOND);
 }

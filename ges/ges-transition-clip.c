@@ -108,12 +108,14 @@ ges_transition_clip_update_vtype_internal (GESClip *
 }
 
 /* GESExtractable interface overrides */
+G_GNUC_BEGIN_IGNORE_DEPRECATIONS;       /* Start ignoring GParameter deprecation */
 static GParameter *
 extractable_get_parameters_from_id (const gchar * id, guint * n_params)
 {
   GEnumClass *enum_class =
       g_type_class_peek (GES_VIDEO_STANDARD_TRANSITION_TYPE_TYPE);
   GParameter *params = g_new0 (GParameter, 1);
+
   GEnumValue *value = g_enum_get_value_by_nick (enum_class, id);
 
   params[0].name = "vtype";
@@ -124,6 +126,7 @@ extractable_get_parameters_from_id (const gchar * id, guint * n_params)
   return params;
 }
 
+G_GNUC_END_IGNORE_DEPRECATIONS; /* End ignoring GParameter deprecation */
 static gchar *
 extractable_check_id (GType type, const gchar * id)
 {
@@ -162,6 +165,8 @@ extractable_set_asset (GESExtractable * self, GESAsset * asset)
   GESVideoStandardTransitionType value;
   GESTransitionClip *trans = GES_TRANSITION_CLIP (self);
   const gchar *vtype = ges_asset_get_id (asset);
+  GESAsset *prev_asset = ges_extractable_get_asset (self);
+  GList *tmp;
 
   if (!(ges_clip_get_supported_formats (GES_CLIP (self)) &
           GES_TRACK_TYPE_VIDEO)) {
@@ -183,6 +188,14 @@ extractable_set_asset (GESExtractable * self, GESAsset * asset)
       }
     }
     ges_transition_clip_update_vtype_internal (GES_CLIP (self), value, FALSE);
+  }
+
+  if (!prev_asset)
+    return TRUE;
+
+  for (tmp = GES_CONTAINER_CHILDREN (self); tmp; tmp = tmp->next) {
+    if (ges_track_element_get_creator_asset (tmp->data) == prev_asset)
+      ges_track_element_set_creator_asset (tmp->data, asset);
   }
 
   return TRUE;
@@ -300,6 +313,9 @@ _child_removed (GESContainer * container, GESTimelineElement * element)
     priv->video_transitions = g_slist_remove (priv->video_transitions, element);
     gst_object_unref (element);
   }
+  /* call parent method */
+  GES_CONTAINER_CLASS (ges_transition_clip_parent_class)->child_removed
+      (container, element);
 }
 
 static void
@@ -319,6 +335,9 @@ _child_added (GESContainer * container, GESTimelineElement * element)
     ges_timeline_element_add_child_property (GES_TIMELINE_ELEMENT (container),
         g_object_class_find_property (eklass, "border"), G_OBJECT (element));
   }
+  /* call parent method */
+  GES_CONTAINER_CLASS (ges_transition_clip_parent_class)->child_added
+      (container, element);
 }
 
 static GESTrackElement *

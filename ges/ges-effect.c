@@ -20,8 +20,17 @@
 /**
  * SECTION:geseffect
  * @title: GESEffect
- * @short_description: adds an effect build from a parse-launch style
- * bin description to a stream in a GESSourceClip or a GESLayer
+ * @short_description: adds an effect build from a parse-launch style bin
+ * description to a stream in a GESSourceClip or a GESLayer
+ *
+ * Currently we only support effects with N sinkpads and one single srcpad.
+ * Apart from `gesaudiomixer` and `gescompositor` which can be used as effects
+ * and where sinkpads will be requested as needed based on the timeline topology
+ * GES will always request at most one sinkpad per effect (when required).
+ *
+ * > Note: GES always adds converters (`audioconvert ! audioresample !
+ * > audioconvert` for audio effects and `videoconvert` for video effects) to
+ * > make it simpler for end users.
  */
 #ifdef HAVE_CONFIG_H
 #include "config.h"
@@ -63,7 +72,7 @@ extractable_check_id (GType type, const gchar * id, GError ** error)
   gchar *bin_desc, *real_id;
   GESTrackType ttype;
 
-  bin_desc = ges_effect_assect_id_get_type_and_bindesc (id, &ttype, error);
+  bin_desc = ges_effect_asset_id_get_type_and_bindesc (id, &ttype, error);
 
   if (bin_desc == NULL)
     return NULL;
@@ -80,6 +89,7 @@ extractable_check_id (GType type, const gchar * id, GError ** error)
   return real_id;
 }
 
+G_GNUC_BEGIN_IGNORE_DEPRECATIONS;       /* Start ignoring GParameter deprecation */
 static GParameter *
 extractable_get_parameters_from_id (const gchar * id, guint * n_params)
 {
@@ -87,7 +97,7 @@ extractable_get_parameters_from_id (const gchar * id, guint * n_params)
   gchar *bin_desc;
   GESTrackType ttype;
 
-  bin_desc = ges_effect_assect_id_get_type_and_bindesc (id, &ttype, NULL);
+  bin_desc = ges_effect_asset_id_get_type_and_bindesc (id, &ttype, NULL);
 
   params[0].name = "bin-description";
   g_value_init (&params[0].value, G_TYPE_STRING);
@@ -102,6 +112,8 @@ extractable_get_parameters_from_id (const gchar * id, guint * n_params)
   g_free (bin_desc);
   return params;
 }
+
+G_GNUC_END_IGNORE_DEPRECATIONS; /* End ignoring GParameter deprecation */
 
 static gchar *
 extractable_get_id (GESExtractable * self)
@@ -122,33 +134,6 @@ static int
 property_name_compare (gconstpointer s1, gconstpointer s2)
 {
   return g_strcmp0 ((const gchar *) s1, (const gchar *) s2);
-}
-
-static void
-_set_child_property (GESTimelineElement * self G_GNUC_UNUSED, GObject * child,
-    GParamSpec * pspec, GValue * value)
-{
-  GESEffectClass *klass = GES_EFFECT_GET_CLASS (self);
-  gchar *full_property_name;
-
-  GES_TIMELINE_ELEMENT_CLASS
-      (ges_effect_parent_class)->set_child_property (self, child, pspec, value);
-
-  full_property_name = g_strdup_printf ("%s::%s", G_OBJECT_TYPE_NAME (child),
-      pspec->name);
-
-  if (g_list_find_custom (klass->rate_properties, full_property_name,
-          property_name_compare)) {
-    GstElement *nleobject =
-        ges_track_element_get_nleobject (GES_TRACK_ELEMENT (self));
-    gdouble media_duration_factor =
-        ges_timeline_element_get_media_duration_factor (self);
-
-    g_object_set (nleobject, "media-duration-factor", media_duration_factor,
-        NULL);
-  }
-
-  g_free (full_property_name);
 }
 
 static void
@@ -186,11 +171,9 @@ ges_effect_class_init (GESEffectClass * klass)
 {
   GObjectClass *object_class;
   GESTrackElementClass *obj_bg_class;
-  GESTimelineElementClass *element_class;
 
   object_class = G_OBJECT_CLASS (klass);
   obj_bg_class = GES_TRACK_ELEMENT_CLASS (klass);
-  element_class = GES_TIMELINE_ELEMENT_CLASS (klass);
 
   object_class->get_property = ges_effect_get_property;
   object_class->set_property = ges_effect_set_property;
@@ -198,7 +181,6 @@ ges_effect_class_init (GESEffectClass * klass)
   object_class->finalize = ges_effect_finalize;
 
   obj_bg_class->create_element = ges_effect_create_element;
-  element_class->set_child_property = _set_child_property;
 
   klass->rate_properties = NULL;
   ges_effect_class_register_rate_property (klass, "scaletempo", "rate");
@@ -244,45 +226,80 @@ ges_effect_finalize (GObject * object)
   G_OBJECT_CLASS (ges_effect_parent_class)->finalize (object);
 }
 
-static void
-ghost_compatible_pads (GstElement * bin, GstElement * child,
-    GstCaps * valid_caps, gint * n_src, gint * n_sink)
+static gdouble
+_get_rate_factor (GESBaseEffect * effect, GHashTable * rate_values)
 {
-  GList *tmp;
+  GHashTableIter iter;
+  gpointer key, val;
+  gdouble factor = 1.0;
 
-  for (tmp = child->pads; tmp; tmp = tmp->next) {
-    GstCaps *caps;
-    GstPad *pad = tmp->data;
+  g_hash_table_iter_init (&iter, rate_values);
+  while (g_hash_table_iter_next (&iter, &key, &val)) {
+    GValue *value = val;
+    gchar *prop_name = key;
+    gdouble rate = 1.0;
 
-    if (GST_PAD_PEER (pad))
-      continue;
-
-    caps = gst_pad_query_caps (pad, NULL);
-
-    if (gst_caps_can_intersect (caps, valid_caps)) {
-      gchar *name =
-          g_strdup_printf ("%s_%d", GST_PAD_IS_SINK (pad) ? "sink" : "src",
-          GST_PAD_IS_SINK (pad) ? *n_sink++ : *n_src++);
-
-      GST_DEBUG_OBJECT (bin, "Ghosting pad: %" GST_PTR_FORMAT, pad);
-      gst_element_add_pad (GST_ELEMENT (bin), gst_ghost_pad_new (name, pad));
-      g_free (name);
-    } else {
-      GST_DEBUG_OBJECT (pad, "Can't ghost pad %" GST_PTR_FORMAT, caps);
+    switch (G_VALUE_TYPE (value)) {
+      case G_TYPE_DOUBLE:
+        rate = g_value_get_double (value);
+        break;
+      case G_TYPE_FLOAT:
+        rate = g_value_get_float (value);
+        break;
+      default:
+        GST_ERROR_OBJECT (effect, "Rate property %s has neither a gdouble "
+            "nor gfloat value", prop_name);
+        break;
     }
-
-    gst_caps_unref (caps);
+    factor *= rate;
   }
+
+  return factor;
+}
+
+static GstClockTime
+_rate_source_to_sink (GESBaseEffect * effect, GstClockTime time,
+    GHashTable * rate_values, gpointer user_data)
+{
+  /* multiply by rate factor
+   * E.g. rate=2.0, then the time 30 at the source would become
+   * 60 at the sink because we are using up twice as much data in a given
+   * time */
+  gdouble rate_factor = _get_rate_factor (effect, rate_values);
+
+  if (time == 0)
+    return 0;
+  if (rate_factor == 0.0) {
+    GST_ERROR_OBJECT (effect, "The rate effect has a rate of 0");
+    return 0;
+  }
+  return (GstClockTime) (time * rate_factor);
+}
+
+static GstClockTime
+_rate_sink_to_source (GESBaseEffect * effect, GstClockTime time,
+    GHashTable * rate_values, gpointer user_data)
+{
+  /* divide by rate factor */
+  gdouble rate_factor = _get_rate_factor (effect, rate_values);
+
+  if (time == 0)
+    return 0;
+  if (rate_factor == 0.0) {
+    GST_ERROR_OBJECT (effect, "The rate effect has a rate of 0");
+    return GST_CLOCK_TIME_NONE;
+  }
+  return (GstClockTime) (time / rate_factor);
 }
 
 static GstElement *
 ges_effect_create_element (GESTrackElement * object)
 {
   GList *tmp;
+  GESEffectClass *class;
   GstElement *effect;
-  gchar *bin_desc;
-  GstCaps *valid_caps;
-  gint n_src = 0, n_sink = 0;
+  gboolean is_rate_effect = FALSE;
+  GESBaseEffect *base_effect = GES_BASE_EFFECT (object);
 
   GError *error = NULL;
   GESEffect *self = GES_EFFECT (object);
@@ -291,44 +308,39 @@ ges_effect_create_element (GESTrackElement * object)
 
   GESTrackType type = ges_track_element_get_track_type (object);
 
-  if (type == GES_TRACK_TYPE_VIDEO) {
-    bin_desc = g_strconcat ("videoconvert name=pre_video_convert ! ",
-        self->priv->bin_description, " ! videoconvert name=post_video_convert",
-        NULL);
-    valid_caps = gst_caps_from_string ("video/x-raw(ANY)");
-  } else if (type == GES_TRACK_TYPE_AUDIO) {
-    bin_desc =
-        g_strconcat ("audioconvert ! audioresample !",
-        self->priv->bin_description, NULL);
-    valid_caps = gst_caps_from_string ("audio/x-raw(ANY)");
-  } else {
-    g_assert_not_reached ();
-  }
+  if (!g_strcmp0 (self->priv->bin_description, "gesaudiomixer") ||
+      !g_strcmp0 (self->priv->bin_description, "gescompositor"))
+    return gst_element_factory_make (self->priv->bin_description, NULL);
 
-  effect = gst_parse_bin_from_description (bin_desc, FALSE, &error);
-  g_free (bin_desc);
+  effect =
+      ges_effect_from_description (self->priv->bin_description, type, &error);
   if (error != NULL) {
-    GST_ERROR ("An error occured while creating the GstElement: %s",
+    GST_ERROR ("An error occurred while creating the GstElement: %s",
         error->message);
     g_error_free (error);
     goto fail;
   }
 
-  for (tmp = GST_BIN_CHILDREN (effect); tmp; tmp = tmp->next) {
-    ghost_compatible_pads (effect, tmp->data, valid_caps, &n_src, &n_sink);
-
-    if (n_src > 1) {
-      GST_ERROR ("More than 1 source pad in the effect, that is not possible");
-
-      goto fail;
-    }
-  }
-
   ges_track_element_add_children_props (object, effect, NULL,
       blacklisted_factories, NULL);
 
+  class = GES_EFFECT_CLASS (g_type_class_peek (GES_TYPE_EFFECT));
+
+  for (tmp = class->rate_properties; tmp; tmp = tmp->next) {
+    gchar *prop = tmp->data;
+    if (ges_timeline_element_lookup_child (GES_TIMELINE_ELEMENT (object), prop,
+            NULL, NULL)) {
+      if (!ges_base_effect_register_time_property (base_effect, prop))
+        GST_ERROR_OBJECT (object, "Failed to register rate property %s", prop);
+      is_rate_effect = TRUE;
+    }
+  }
+  if (is_rate_effect
+      && !ges_base_effect_set_time_translation_funcs (base_effect,
+          _rate_source_to_sink, _rate_sink_to_source, NULL, NULL))
+    GST_ERROR_OBJECT (object, "Failed to set rate translation functions");
+
 done:
-  gst_clear_caps (&valid_caps);
 
   return effect;
 
@@ -371,22 +383,38 @@ ges_effect_new (const gchar * bin_description)
 /**
  * ges_effect_class_register_rate_property:
  * @klass: Instance of the GESEffectClass
- * @element_name: Name of the GstElement that changes the rate
- * @property_name: Name of the property that changes the rate
+ * @element_name: The #GstElementFactory name of the element that changes
+ * the rate
+ * @property_name: The name of the property that changes the rate
  *
- * Register an element that can change the rate at which media is playing. The
- * property type must be float or double, and must be a factor of the rate,
- * i.e. a value of 2.0 must mean that the media plays twice as fast. For
- * example, this is true for the properties 'rate' and 'tempo' of the element
- * 'pitch', which is already registered by default. By registering the element,
- * timeline duration can be correctly converted into media duration, allowing
- * the right segment seeks to be sent to the sources.
+ * Register an element that can change the rate at which media is playing.
+ * The property type must be float or double, and must be a factor of the
+ * rate, i.e. a value of 2.0 must mean that the media plays twice as fast.
+ * Several properties may be registered for a single element type,
+ * provided they all contribute to the rate as independent factors. For
+ * example, this is true for the "GstPitch::rate" and "GstPitch::tempo"
+ * properties. These are already registered by default in GES, along with
+ * #videorate:rate for #videorate and #scaletempo:rate for #scaletempo.
  *
- * A reference to the GESEffectClass can be obtained as follows:
+ * If such a rate property becomes a child property of a #GESEffect upon
+ * its creation (the element is part of its #GESEffect:bin-description),
+ * it will be automatically registered as a time property (see
+ * ges_base_effect_register_time_property()) and will have its time
+ * translation functions set (see
+ * ges_base_effect_set_time_translation_funcs()) to use the overall rate
+ * of the rate properties. Note that if an effect contains a rate
+ * property as well as a non-rate time property, you should ensure to set
+ * the time translation functions to some other methods using
+ * ges_base_effect_set_time_translation_funcs().
+ *
+ * Note, you can obtain a reference to the GESEffectClass using
+ *
+ * ```
  *   GES_EFFECT_CLASS (g_type_class_ref (GES_TYPE_EFFECT));
+ * ```
  *
- * Returns: whether the rate property was succesfully registered. When this
- * method returns false, a warning is emitted with more information.
+ * Returns: %TRUE if the rate property was successfully registered. When
+ * this method returns %FALSE, a warning is emitted with more information.
  */
 gboolean
 ges_effect_class_register_rate_property (GESEffectClass * klass,

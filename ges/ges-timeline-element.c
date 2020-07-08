@@ -19,12 +19,90 @@
 /**
  * SECTION:gestimelineelement
  * @title: GESTimelineElement
- * @short_description: Base Class for all elements that will be in a way or
- * another inside a GESTimeline.
+ * @short_description: Base Class for all elements with some temporal extent
+ * within a #GESTimeline.
  *
- * The GESTimelineElement base class implements the notion of timing as well
- * as priority. A GESTimelineElement can have a parent object which will be
- * responsible for controlling its timing properties.
+ * A #GESTimelineElement will have some temporal extent in its
+ * corresponding #GESTimelineElement:timeline, controlled by its
+ * #GESTimelineElement:start and #GESTimelineElement:duration. This
+ * determines when its content will be displayed, or its effect applied,
+ * in the timeline. Several objects may overlap within a given
+ * #GESTimeline, in which case their #GESTimelineElement:priority is used
+ * to determine their ordering in the timeline. Priority is mostly handled
+ * internally by #GESLayer-s and #GESClip-s.
+ *
+ * A timeline element can have a #GESTimelineElement:parent,
+ * such as a #GESClip, which is responsible for controlling its timing.
+ *
+ * ## Editing
+ *
+ * Elements can be moved around in their #GESTimelineElement:timeline by
+ * setting their #GESTimelineElement:start and
+ * #GESTimelineElement:duration using ges_timeline_element_set_start()
+ * and ges_timeline_element_set_duration(). Additionally, which parts of
+ * the underlying content are played in the timeline can be adjusted by
+ * setting the #GESTimelineElement:in-point using
+ * ges_timeline_element_set_inpoint(). The library also provides
+ * ges_timeline_element_edit(), with various #GESEditMode-s, which can
+ * adjust these properties in a convenient way, as well as introduce
+ * similar changes in neighbouring or later elements in the timeline.
+ *
+ * However, a timeline may refuse a change in these properties if they
+ * would place the timeline in an unsupported configuration. See
+ * #GESTimeline for its overlap rules.
+ *
+ * Additionally, an edit may be refused if it would place one of the
+ * timing properties out of bounds (such as a negative time value for
+ * #GESTimelineElement:start, or having insufficient internal
+ * content to last for the desired #GESTimelineElement:duration).
+ *
+ * ## Time Coordinates
+ *
+ * There are three main sets of time coordinates to consider when using
+ * timeline elements:
+ *
+ * + Timeline coordinates: these are the time coordinates used in the
+ *   output of the timeline in its #GESTrack-s. Each track share the same
+ *   coordinates, so there is only one set of coordinates for the
+ *   timeline. These extend indefinitely from 0. The times used for
+ *   editing (including setting #GESTimelineElement:start and
+ *   #GESTimelineElement:duration) use these coordinates, since these
+ *   define when an element is present and for how long the element lasts
+ *   for in the timeline.
+ * + Internal source coordinates: these are the time coordinates used
+ *   internally at the element's output. This is only really defined for
+ *   #GESTrackElement-s, where it refers to time coordinates used at the
+ *   final source pad of the wrapped #GstElement-s. However, these
+ *   coordinates may also be used in a #GESClip in reference to its
+ *   children. In particular, these are the coordinates used for
+ *   #GESTimelineElement:in-point and #GESTimelineElement:max-duration.
+ * + Internal sink coordinates: these are the time coordinates used
+ *   internally at the element's input. A #GESSource has no input, so
+ *   these would be undefined. Otherwise, for most #GESTrackElement-s
+ *   these will be the same set of coordinates as the internal source
+ *   coordinates because the element does not change the timing
+ *   internally. Only #GESBaseEffect can support elements where these
+ *   are different. See #GESBaseEffect for more information.
+ *
+ * You can determine the timeline time for a given internal source time
+ * in a #GESTrack in a #GESClip using
+ * ges_clip_get_timeline_time_from_internal_time(), and vice versa using
+ * ges_clip_get_internal_time_from_timeline_time(), for the purposes of
+ * editing and setting timings properties.
+ *
+ * ## Children Properties
+ *
+ * If a timeline element owns another #GstObject and wishes to expose
+ * some of its properties, it can do so by registering the property as one
+ * of the timeline element's children properties using
+ * ges_timeline_element_add_child_property(). The registered property of
+ * the child can then be read and set using the
+ * ges_timeline_element_get_child_property() and
+ * ges_timeline_element_set_child_property() methods, respectively. Some
+ * sub-classed objects will be created with pre-registered children
+ * properties; for example, to expose part of an underlying #GstElement
+ * that is used internally. The registered properties can be listed with
+ * ges_timeline_element_list_children_properties().
  */
 #ifdef HAVE_CONFIG_H
 #include "config.h"
@@ -73,6 +151,8 @@ enum
 enum
 {
   DEEP_NOTIFY,
+  CHILD_PROPERTY_ADDED,
+  CHILD_PROPERTY_REMOVED,
   LAST_SIGNAL
 };
 
@@ -83,7 +163,9 @@ static GParamSpec *properties[PROP_LAST] = { NULL, };
 typedef struct
 {
   GObject *child;
+  GESTimelineElement *owner;
   gulong handler_id;
+  GESTimelineElement *self;
 } ChildPropHandler;
 
 struct _GESTimelineElementPrivate
@@ -112,11 +194,27 @@ G_DEFINE_ABSTRACT_TYPE_WITH_CODE (GESTimelineElement, ges_timeline_element,
     G_IMPLEMENT_INTERFACE (GES_TYPE_EXTRACTABLE, ges_extractable_interface_init)
     G_IMPLEMENT_INTERFACE (GES_TYPE_META_CONTAINER, NULL));
 
+/*********************************************
+ *      Virtual methods implementation       *
+ *********************************************/
 static void
 _set_child_property (GESTimelineElement * self G_GNUC_UNUSED, GObject * child,
     GParamSpec * pspec, GValue * value)
 {
-  g_object_set_property (child, pspec->name, value);
+  if (G_VALUE_TYPE (value) != pspec->value_type
+      && G_VALUE_TYPE (value) == G_TYPE_STRING)
+    gst_util_set_object_arg (child, pspec->name, g_value_get_string (value));
+  else
+    g_object_set_property (child, pspec->name, value);
+}
+
+static gboolean
+_set_child_property_full (GESTimelineElement * self, GObject * child,
+    GParamSpec * pspec, const GValue * value, GError ** error)
+{
+  GES_TIMELINE_ELEMENT_GET_CLASS (self)->set_child_property (self, child,
+      pspec, (GValue *) value);
+  return TRUE;
 }
 
 static gboolean
@@ -164,8 +262,8 @@ _lookup_child (GESTimelineElement * self, const gchar * prop_name,
   return res;
 }
 
-static GParamSpec **
-default_list_children_properties (GESTimelineElement * self,
+GParamSpec **
+ges_timeline_element_get_children_properties (GESTimelineElement * self,
     guint * n_properties)
 {
   GParamSpec **pspec, *spec;
@@ -297,8 +395,20 @@ _child_prop_handler_free (ChildPropHandler * handler)
   if (handler->handler_id)
     g_signal_handler_disconnect (handler->child, handler->handler_id);
   g_object_thaw_notify (handler->child);
-  gst_object_unref (handler->child);
+
+  if (handler->child != (GObject *) handler->self &&
+      handler->child != (GObject *) handler->owner)
+    gst_object_unref (handler->child);
   g_slice_free (ChildPropHandler, handler);
+}
+
+static gboolean
+_get_natural_framerate (GESTimelineElement * self, gint * framerate_n,
+    gint * framerate_d)
+{
+  GST_INFO_OBJECT (self, "No natural framerate");
+
+  return FALSE;
 }
 
 static void
@@ -325,7 +435,7 @@ ges_timeline_element_class_init (GESTimelineElementClass * klass)
   /**
    * GESTimelineElement:parent:
    *
-   * The parent container of the object
+   * The parent container of the element.
    */
   properties[PROP_PARENT] =
       g_param_spec_object ("parent", "Parent",
@@ -335,59 +445,92 @@ ges_timeline_element_class_init (GESTimelineElementClass * klass)
   /**
    * GESTimelineElement:timeline:
    *
-   * The timeline in which @element is
+   * The timeline that the element lies within.
    */
   properties[PROP_TIMELINE] =
       g_param_spec_object ("timeline", "Timeline",
-      "The timeline the object is in", GES_TYPE_TIMELINE, G_PARAM_READWRITE);
+      "The timeline the object is in", GES_TYPE_TIMELINE,
+      G_PARAM_READWRITE | G_PARAM_EXPLICIT_NOTIFY);
 
   /**
    * GESTimelineElement:start:
    *
-   * The position of the object in its container (in nanoseconds).
+   * The starting position of the element in the timeline (in nanoseconds
+   * and in the time coordinates of the timeline). For example, for a
+   * source element, this would determine the time at which it should
+   * start outputting its internal content. For an operation element, this
+   * would determine the time at which it should start applying its effect
+   * to any source content.
    */
   properties[PROP_START] = g_param_spec_uint64 ("start", "Start",
-      "The position in the container", 0, G_MAXUINT64, 0, G_PARAM_READWRITE);
+      "The position in the timeline", 0, G_MAXUINT64, 0,
+      G_PARAM_READWRITE | G_PARAM_EXPLICIT_NOTIFY);
 
   /**
    * GESTimelineElement:in-point:
    *
-   * The in-point at which this #GESTimelineElement will start outputting data
-   * from its contents (in nanoseconds).
+   * The initial offset to use internally when outputting content (in
+   * nanoseconds, but in the time coordinates of the internal content).
    *
-   * Ex : an in-point of 5 seconds means that the first outputted buffer will
-   * be the one located 5 seconds in the controlled resource.
+   * For example, for a #GESVideoUriSource that references some media
+   * file, the "internal content" is the media file data, and the
+   * in-point would correspond to some timestamp in the media file.
+   * When playing the timeline, and when the element is first reached at
+   * timeline-time #GESTimelineElement:start, it will begin outputting the
+   * data from the timestamp in-point **onwards**, until it reaches the
+   * end of its #GESTimelineElement:duration in the timeline.
+   *
+   * For elements that have no internal content, this should be kept
+   * as 0.
    */
   properties[PROP_INPOINT] =
       g_param_spec_uint64 ("in-point", "In-point", "The in-point", 0,
-      G_MAXUINT64, 0, G_PARAM_READWRITE);
+      G_MAXUINT64, 0, G_PARAM_READWRITE | G_PARAM_EXPLICIT_NOTIFY);
 
   /**
    * GESTimelineElement:duration:
    *
-   * The duration (in nanoseconds) which will be used in the container
+   * The duration that the element is in effect for in the timeline (a
+   * time difference in nanoseconds using the time coordinates of the
+   * timeline). For example, for a source element, this would determine
+   * for how long it should output its internal content for. For an
+   * operation element, this would determine for how long its effect
+   * should be applied to any source content.
    */
   properties[PROP_DURATION] =
-      g_param_spec_uint64 ("duration", "Duration", "The duration to use", 0,
-      G_MAXUINT64, GST_CLOCK_TIME_NONE, G_PARAM_READWRITE);
+      g_param_spec_uint64 ("duration", "Duration", "The play duration", 0,
+      G_MAXUINT64, GST_CLOCK_TIME_NONE,
+      G_PARAM_READWRITE | G_PARAM_EXPLICIT_NOTIFY);
 
   /**
    * GESTimelineElement:max-duration:
    *
-   * The maximum duration (in nanoseconds) of the #GESTimelineElement.
+   * The full duration of internal content that is available (a time
+   * difference in nanoseconds using the time coordinates of the internal
+   * content).
+   *
+   * This will act as a cap on the #GESTimelineElement:in-point of the
+   * element (which is in the same time coordinates), and will sometimes
+   * be used to limit the #GESTimelineElement:duration of the element in
+   * the timeline.
+   *
+   * For example, for a #GESVideoUriSource that references some media
+   * file, this would be the length of the media file.
+   *
+   * For elements that have no internal content, or whose content is
+   * indefinite, this should be kept as #GST_CLOCK_TIME_NONE.
    */
   properties[PROP_MAX_DURATION] =
       g_param_spec_uint64 ("max-duration", "Maximum duration",
       "The maximum duration of the object", 0, G_MAXUINT64, GST_CLOCK_TIME_NONE,
-      G_PARAM_READWRITE | G_PARAM_CONSTRUCT);
+      G_PARAM_READWRITE | G_PARAM_CONSTRUCT | G_PARAM_EXPLICIT_NOTIFY);
 
   /**
    * GESTimelineElement:priority:
    *
-   * The priority of the object.
+   * The priority of the element.
    *
-   * Setting GESTimelineElement priorities is deprecated
-   * as all priority management is done by GES itself now.
+   * Deprecated: 1.10: Priority management is now done by GES itself.
    */
   properties[PROP_PRIORITY] = g_param_spec_uint ("priority", "Priority",
       "The priority of the object", 0, G_MAXUINT, 0, G_PARAM_READWRITE);
@@ -395,7 +538,7 @@ ges_timeline_element_class_init (GESTimelineElementClass * klass)
   /**
    * GESTimelineElement:name:
    *
-   * The name of the object
+   * The name of the element. This should be unique within its timeline.
    */
   properties[PROP_NAME] =
       g_param_spec_string ("name", "Name", "The name of the timeline object",
@@ -414,18 +557,57 @@ ges_timeline_element_class_init (GESTimelineElementClass * klass)
 
   /**
    * GESTimelineElement::deep-notify:
-   * @timeline_element: a #GESTtimelineElement
-   * @prop_object: the object that originated the signal
-   * @prop: the property that changed
+   * @timeline_element: A #GESTtimelineElement
+   * @prop_object: The child whose property has been set
+   * @prop: The specification for the property that been set
    *
-   * The deep notify signal is used to be notified of property changes of all
-   * the childs of @timeline_element
+   * Emitted when a child of the element has one of its registered
+   * properties set. See ges_timeline_element_add_child_property().
+   * Note that unlike #GObject::notify, a child property name can not be
+   * used as a signal detail.
    */
   ges_timeline_element_signals[DEEP_NOTIFY] =
       g_signal_new ("deep-notify", G_TYPE_FROM_CLASS (klass),
       G_SIGNAL_RUN_FIRST | G_SIGNAL_NO_RECURSE | G_SIGNAL_DETAILED |
-      G_SIGNAL_NO_HOOKS, 0, NULL, NULL, g_cclosure_marshal_generic,
+      G_SIGNAL_NO_HOOKS, 0, NULL, NULL, NULL,
       G_TYPE_NONE, 2, G_TYPE_OBJECT, G_TYPE_PARAM);
+
+  /**
+   * GESTimelineElement::child-property-added:
+   * @timeline_element: A #GESTtimelineElement
+   * @prop_object: The child whose property has been registered
+   * @prop: The specification for the property that has been registered
+   *
+   * Emitted when the element has a new child property registered. See
+   * ges_timeline_element_add_child_property().
+   *
+   * Note that some GES elements will be automatically created with
+   * pre-registered children properties. You can use
+   * ges_timeline_element_list_children_properties() to list these.
+   *
+   * Since: 1.18
+   */
+  ges_timeline_element_signals[CHILD_PROPERTY_ADDED] =
+      g_signal_new ("child-property-added", G_TYPE_FROM_CLASS (klass),
+      G_SIGNAL_RUN_FIRST, 0, NULL, NULL, NULL, G_TYPE_NONE, 2,
+      G_TYPE_OBJECT, G_TYPE_PARAM);
+
+  /**
+   * GESTimelineElement::child-property-removed:
+   * @timeline_element: A #GESTimelineElement
+   * @prop_object: The child whose property has been unregistered
+   * @prop: The specification for the property that has been unregistered
+   *
+   * Emitted when the element has a child property unregistered. See
+   * ges_timeline_element_remove_child_property().
+   *
+   * Since: 1.18
+   */
+  ges_timeline_element_signals[CHILD_PROPERTY_REMOVED] =
+      g_signal_new ("child-property-removed", G_TYPE_FROM_CLASS (klass),
+      G_SIGNAL_RUN_FIRST, 0, NULL, NULL, NULL, G_TYPE_NONE, 2,
+      G_TYPE_OBJECT, G_TYPE_PARAM);
+
 
   object_class->dispose = ges_timeline_element_dispose;
   object_class->finalize = ges_timeline_element_finalize;
@@ -443,9 +625,12 @@ ges_timeline_element_class_init (GESTimelineElementClass * klass)
   klass->roll_end = NULL;
   klass->trim = NULL;
 
-  klass->list_children_properties = default_list_children_properties;
+  klass->list_children_properties =
+      ges_timeline_element_get_children_properties;
   klass->lookup_child = _lookup_child;
   klass->set_child_property = _set_child_property;
+  klass->set_child_property_full = _set_child_property_full;
+  klass->get_natural_framerate = _get_natural_framerate;
 }
 
 static void
@@ -488,6 +673,13 @@ _set_name (GESTimelineElement * self, const gchar * wanted_name)
     /* If the wanted name uses the same 'namespace' as default, make
      * sure it does not badly interfere with our counting system */
 
+    /* FIXME: should we really be allowing a user to set the name
+     * "uriclip1" for, say, a GESTransition? The below code *does not*
+     * capture this case (because the prefix does not match "transition").
+     * If the user subsequently calls _set_name with name == NULL, on a
+     * GESClip *for the first time*, then the GES library will
+     * automatically choose the *same* name "uriclip1", but this is not
+     * unique! */
     if (g_str_has_prefix (wanted_name, lowcase_type)) {
       guint64 tmpcount =
           g_ascii_strtoull (&wanted_name[strlen (lowcase_type)], NULL, 10);
@@ -497,6 +689,11 @@ _set_name (GESTimelineElement * self, const gchar * wanted_name)
         GST_DEBUG_OBJECT (self, "Using same naming %s but updated count to %i",
             wanted_name, count);
       } else if (tmpcount < count) {
+        /* FIXME: this can unexpectedly change names given by the user
+         * E.g. if "transition2" already exists, and a user then wants to
+         * set a GESTransition to have the name "transition-custom" or
+         * "transition 1 too many" then tmpcount would in fact be 0 or 1,
+         * and the name would then be changed to "transition3"! */
         name = g_strdup_printf ("%s%d", lowcase_type, count);
         count++;
         GST_DEBUG_OBJECT (self, "Name %s already allocated, giving: %s instead"
@@ -519,19 +716,189 @@ _set_name (GESTimelineElement * self, const gchar * wanted_name)
 }
 
 /*********************************************
+ *       Internal and private helpers        *
+ *********************************************/
+
+GESTimelineElement *
+ges_timeline_element_peak_toplevel (GESTimelineElement * self)
+{
+  GESTimelineElement *toplevel = self;
+
+  while (toplevel->parent)
+    toplevel = toplevel->parent;
+
+  return toplevel;
+}
+
+GESTimelineElement *
+ges_timeline_element_get_copied_from (GESTimelineElement * self)
+{
+  GESTimelineElement *copied_from = self->priv->copied_from;
+  self->priv->copied_from = NULL;
+  return copied_from;
+}
+
+GESTimelineElementFlags
+ges_timeline_element_flags (GESTimelineElement * self)
+{
+  return self->priv->flags;
+}
+
+void
+ges_timeline_element_set_flags (GESTimelineElement * self,
+    GESTimelineElementFlags flags)
+{
+  self->priv->flags = flags;
+
+}
+
+static gboolean
+emit_deep_notify_in_idle (EmitDeepNotifyInIdleData * data)
+{
+  g_signal_emit (data->self, ges_timeline_element_signals[DEEP_NOTIFY], 0,
+      data->child, data->arg);
+
+  gst_object_unref (data->child);
+  g_param_spec_unref (data->arg);
+  gst_object_unref (data->self);
+  g_slice_free (EmitDeepNotifyInIdleData, data);
+
+  return FALSE;
+}
+
+static void
+child_prop_changed_cb (GObject * child, GParamSpec * arg,
+    GESTimelineElement * self)
+{
+  EmitDeepNotifyInIdleData *data;
+
+  /* Emit "deep-notify" right away if in main thread */
+  if (g_main_context_acquire (g_main_context_default ())) {
+    g_main_context_release (g_main_context_default ());
+    g_signal_emit (self, ges_timeline_element_signals[DEEP_NOTIFY], 0,
+        child, arg);
+    return;
+  }
+
+  data = g_slice_new (EmitDeepNotifyInIdleData);
+
+  data->child = gst_object_ref (child);
+  data->arg = g_param_spec_ref (arg);
+  data->self = gst_object_ref (self);
+
+  ges_idle_add ((GSourceFunc) emit_deep_notify_in_idle, data, NULL);
+}
+
+static gboolean
+set_child_property_by_pspec (GESTimelineElement * self,
+    GParamSpec * pspec, const GValue * value, GError ** error)
+{
+  GESTimelineElementClass *klass;
+  GESTimelineElement *setter = self;
+  ChildPropHandler *handler =
+      g_hash_table_lookup (self->priv->children_props, pspec);
+
+  if (!handler) {
+    GST_ERROR_OBJECT (self, "The %s property doesn't exist", pspec->name);
+    return FALSE;
+  }
+
+  if (handler->owner) {
+    klass = GES_TIMELINE_ELEMENT_GET_CLASS (handler->owner);
+    setter = handler->owner;
+  } else {
+    klass = GES_TIMELINE_ELEMENT_GET_CLASS (self);
+  }
+
+  if (klass->set_child_property_full)
+    return klass->set_child_property_full (setter, handler->child, pspec,
+        value, error);
+
+  g_assert (klass->set_child_property);
+  klass->set_child_property (setter, handler->child, pspec, (GValue *) value);
+
+  return TRUE;
+}
+
+gboolean
+ges_timeline_element_add_child_property_full (GESTimelineElement * self,
+    GESTimelineElement * owner, GParamSpec * pspec, GObject * child)
+{
+  gchar *signame;
+  ChildPropHandler *handler;
+
+  /* FIXME: allow the same pspec, provided the child is different. This
+   * is important for containers that may have duplicate children
+   * If this is changed, _remove_childs_child_property in ges-container.c
+   * should be changed to reflect this.
+   * We could hack around this by copying the pspec into a new instance
+   * of GParamSpec, but there is no such GLib method, and it would break
+   * the usage of get_..._from_pspec and set_..._from_pspec */
+  if (g_hash_table_contains (self->priv->children_props, pspec)) {
+    GST_INFO_OBJECT (self, "Child property already exists: %s", pspec->name);
+    return FALSE;
+  }
+
+  GST_DEBUG_OBJECT (self, "Adding child property: %" GST_PTR_FORMAT "::%s",
+      child, pspec->name);
+
+  signame = g_strconcat ("notify::", pspec->name, NULL);
+  handler = (ChildPropHandler *) g_slice_new0 (ChildPropHandler);
+  handler->self = self;
+  if (child == G_OBJECT (self) || child == G_OBJECT (owner))
+    handler->child = child;
+  else
+    handler->child = gst_object_ref (child);
+  handler->owner = owner;
+  handler->handler_id =
+      g_signal_connect (child, signame, G_CALLBACK (child_prop_changed_cb),
+      self);
+  g_hash_table_insert (self->priv->children_props, g_param_spec_ref (pspec),
+      handler);
+
+  g_signal_emit (self, ges_timeline_element_signals[CHILD_PROPERTY_ADDED], 0,
+      child, pspec);
+
+  g_free (signame);
+  return TRUE;
+}
+
+GObject *
+ges_timeline_element_get_child_from_child_property (GESTimelineElement * self,
+    GParamSpec * pspec)
+{
+  ChildPropHandler *handler =
+      g_hash_table_lookup (self->priv->children_props, pspec);
+  if (handler)
+    return handler->child;
+  return NULL;
+}
+
+
+/*********************************************
  *            API implementation             *
  *********************************************/
 
 /**
  * ges_timeline_element_set_parent:
- * @self: a #GESTimelineElement
- * @parent: new parent of self
+ * @self: A #GESTimelineElement
+ * @parent (nullable): New parent of @self
  *
- * Sets the parent of @self to @parent. The parents needs to already
- * own a hard reference on @self.
+ * Sets the #GESTimelineElement:parent for the element.
  *
- * Returns: %TRUE if @parent could be set or %FALSE when @self
- * already had a parent or @self and @parent are the same.
+ * This is used internally and you should normally not call this. A
+ * #GESContainer will set the #GESTimelineElement:parent of its children
+ * in ges_container_add() and ges_container_remove().
+ *
+ * Note, if @parent is not %NULL, @self must not already have a parent
+ * set. Therefore, if you wish to switch parents, you will need to call
+ * this function twice: first to set the parent to %NULL, and then to the
+ * new parent.
+ *
+ * If @parent is not %NULL, you must ensure it already has a
+ * (non-floating) reference to @self before calling this.
+ *
+ * Returns: %TRUE if @parent could be set for @self.
  */
 gboolean
 ges_timeline_element_set_parent (GESTimelineElement * self,
@@ -544,6 +911,8 @@ ges_timeline_element_set_parent (GESTimelineElement * self,
   if (self == parent) {
     GST_INFO_OBJECT (self, "Trying to add %p in itself, not a good idea!",
         self);
+    /* FIXME: why are we sinking and then unreffing self when we do not
+     * own it? */
     gst_object_ref_sink (self);
     gst_object_unref (self);
     return FALSE;
@@ -568,6 +937,8 @@ ges_timeline_element_set_parent (GESTimelineElement * self,
 had_parent:
   {
     GST_WARNING_OBJECT (self, "set parent failed, object already had a parent");
+    /* FIXME: why are we sinking and then unreffing self when we do not
+     * own it? */
     gst_object_ref_sink (self);
     gst_object_unref (self);
     return FALSE;
@@ -576,13 +947,12 @@ had_parent:
 
 /**
  * ges_timeline_element_get_parent:
- * @self: a #GESTimelineElement
+ * @self: A #GESTimelineElement
  *
- * Returns the parent of @self. This function increases the refcount
- * of the parent object so you should gst_object_unref() it after usage.
+ * Gets the #GESTimelineElement:parent for the element.
  *
- * Returns: (transfer full) (nullable): parent of @self, this can be %NULL if
- * @self has no parent. unref after usage.
+ * Returns: (transfer full) (nullable): The parent of @self, or %NULL if
+ * @self has no parent.
  */
 GESTimelineElement *
 ges_timeline_element_get_parent (GESTimelineElement * self)
@@ -600,13 +970,25 @@ ges_timeline_element_get_parent (GESTimelineElement * self)
 
 /**
  * ges_timeline_element_set_timeline:
- * @self: a #GESTimelineElement
- * @timeline: The #GESTimeline @self is in
+ * @self: A #GESTimelineElement
+ * @timeline (nullable): The #GESTimeline @self should be in
  *
- * Sets the timeline of @self to @timeline.
+ * Sets the #GESTimelineElement:timeline of the element.
  *
- * Returns: %TRUE if @timeline could be set or %FALSE when @timeline
- * already had a timeline.
+ * This is used internally and you should normally not call this. A
+ * #GESClip will have its #GESTimelineElement:timeline set through its
+ * #GESLayer. A #GESTrack will similarly take care of setting the
+ * #GESTimelineElement:timeline of its #GESTrackElement-s. A #GESGroup
+ * will adopt the same #GESTimelineElement:timeline as its children.
+ *
+ * If @timeline is %NULL, this will stop its current
+ * #GESTimelineElement:timeline from tracking it, otherwise @timeline will
+ * start tracking @self. Note, in the latter case, @self must not already
+ * have a timeline set. Therefore, if you wish to switch timelines, you
+ * will need to call this function twice: first to set the timeline to
+ * %NULL, and then to the new timeline.
+ *
+ * Returns: %TRUE if @timeline could be set for @self.
  */
 gboolean
 ges_timeline_element_set_timeline (GESTimelineElement * self,
@@ -616,6 +998,9 @@ ges_timeline_element_set_timeline (GESTimelineElement * self,
   g_return_val_if_fail (timeline == NULL || GES_IS_TIMELINE (timeline), FALSE);
 
   GST_DEBUG_OBJECT (self, "set timeline to %" GST_PTR_FORMAT, timeline);
+
+  if (self->timeline == timeline)
+    return TRUE;
 
   if (timeline != NULL && G_UNLIKELY (self->timeline != NULL))
     goto had_timeline;
@@ -652,13 +1037,12 @@ had_timeline:
 
 /**
  * ges_timeline_element_get_timeline:
- * @self: a #GESTimelineElement
+ * @self: A #GESTimelineElement
  *
- * Returns the timeline of @self. This function increases the refcount
- * of the timeline so you should gst_object_unref() it after usage.
+ * Gets the #GESTimelineElement:timeline for the element.
  *
- * Returns: (transfer full) (nullable): timeline of @self, this can be %NULL if
- * @self has no timeline. unref after usage.
+ * Returns: (transfer full) (nullable): The timeline of @self, or %NULL
+ * if @self has no timeline.
  */
 GESTimeline *
 ges_timeline_element_get_timeline (GESTimelineElement * self)
@@ -676,15 +1060,20 @@ ges_timeline_element_get_timeline (GESTimelineElement * self)
 
 /**
  * ges_timeline_element_set_start:
- * @self: a #GESTimelineElement
- * @start: the position in #GstClockTime
+ * @self: A #GESTimelineElement
+ * @start: The desired start position of the element in its timeline
  *
- * Set the position of the object in its containing layer.
+ * Sets #GESTimelineElement:start for the element. If the element has a
+ * parent, this will also move its siblings with the same shift.
  *
- * Note that if the snapping-distance property of the timeline containing
- * @self is set, @self will properly snap to the edges around @start.
+ * Whilst the element is part of a #GESTimeline, this is the same as
+ * editing the element with ges_timeline_element_edit() under
+ * #GES_EDIT_MODE_NORMAL with #GES_EDGE_NONE. In particular, the
+ * #GESTimelineElement:start of the element may be snapped to a different
+ * timeline time from the one given. In addition, setting may fail if it
+ * would place the timeline in an unsupported configuration.
  *
- * Returns: %TRUE if @start could be set.
+ * Returns: %TRUE if @start could be set for @self.
  */
 gboolean
 ges_timeline_element_set_start (GESTimelineElement * self, GstClockTime start)
@@ -697,17 +1086,21 @@ ges_timeline_element_set_start (GESTimelineElement * self, GstClockTime start)
   if (self->start == start)
     return TRUE;
 
-  klass = GES_TIMELINE_ELEMENT_GET_CLASS (self);
-
   GST_DEBUG_OBJECT (self, "current start: %" GST_TIME_FORMAT
       " new start: %" GST_TIME_FORMAT,
       GST_TIME_ARGS (GES_TIMELINE_ELEMENT_START (self)), GST_TIME_ARGS (start));
 
-  toplevel_container = ges_timeline_element_get_toplevel_parent (self);
+  if (self->timeline && !GES_TIMELINE_ELEMENT_BEING_EDITED (self))
+    return ges_timeline_element_edit (self, NULL, -1, GES_EDIT_MODE_NORMAL,
+        GES_EDGE_NONE, start);
+
+  toplevel_container = ges_timeline_element_peak_toplevel (self);
   parent = self->parent;
 
   /* FIXME This should not belong to GESTimelineElement */
-  if (toplevel_container &&
+  /* only check if no timeline, otherwise the timeline-tree will handle this
+   * check */
+  if (!self->timeline && toplevel_container &&
       ((gint64) (_START (toplevel_container) + start - _START (self))) < 0 &&
       parent
       && GES_CONTAINER (parent)->children_control_mode == GES_CHILDREN_UPDATE) {
@@ -715,21 +1108,23 @@ ges_timeline_element_set_start (GESTimelineElement * self, GstClockTime start)
         "Can not move the object as it would imply its "
         "container to have a negative start value");
 
-    gst_object_unref (toplevel_container);
     return FALSE;
   }
 
-  gst_object_unref (toplevel_container);
+  klass = GES_TIMELINE_ELEMENT_GET_CLASS (self);
   if (klass->set_start) {
-    gboolean res = klass->set_start (self, start);
-    if (res) {
+    gint res = klass->set_start (self, start);
+    if (res == FALSE)
+      return FALSE;
+    if (res == TRUE) {
       self->start = start;
       g_object_notify_by_pspec (G_OBJECT (self), properties[PROP_START]);
     }
 
     GST_DEBUG_OBJECT (self, "New start: %" GST_TIME_FORMAT,
         GST_TIME_ARGS (GES_TIMELINE_ELEMENT_START (self)));
-    return res;
+
+    return TRUE;
   }
 
   GST_WARNING_OBJECT (self, "No set_start virtual method implementation"
@@ -740,13 +1135,14 @@ ges_timeline_element_set_start (GESTimelineElement * self, GstClockTime start)
 
 /**
  * ges_timeline_element_set_inpoint:
- * @self: a #GESTimelineElement
- * @inpoint: the in-point in #GstClockTime
+ * @self: A #GESTimelineElement
+ * @inpoint: The in-point, in internal time coordinates
  *
- * Set the in-point, that is the moment at which the @self will start
- * outputting data from its contents.
+ * Sets #GESTimelineElement:in-point for the element. If the new in-point
+ * is above the current #GESTimelineElement:max-duration of the element,
+ * this method will fail.
  *
- * Returns: %TRUE if @inpoint could be set.
+ * Returns: %TRUE if @inpoint could be set for @self.
  */
 gboolean
 ges_timeline_element_set_inpoint (GESTimelineElement * self,
@@ -757,19 +1153,33 @@ ges_timeline_element_set_inpoint (GESTimelineElement * self,
   g_return_val_if_fail (GES_IS_TIMELINE_ELEMENT (self), FALSE);
 
   GST_DEBUG_OBJECT (self, "current inpoint: %" GST_TIME_FORMAT
-      " new inpoint: %" GST_TIME_FORMAT, GST_TIME_ARGS (inpoint),
-      GST_TIME_ARGS (GES_TIMELINE_ELEMENT_INPOINT (self)));
+      " new inpoint: %" GST_TIME_FORMAT, GST_TIME_ARGS (self->inpoint),
+      GST_TIME_ARGS (inpoint));
+
+  if (G_UNLIKELY (inpoint == self->inpoint))
+    return TRUE;
+
+  if (GES_CLOCK_TIME_IS_LESS (self->maxduration, inpoint)) {
+    GST_WARNING_OBJECT (self, "Can not set an in-point of %" GST_TIME_FORMAT
+        " because it exceeds the element's max-duration: %" GST_TIME_FORMAT,
+        GST_TIME_ARGS (inpoint), GST_TIME_ARGS (self->maxduration));
+    return FALSE;
+  }
 
   klass = GES_TIMELINE_ELEMENT_GET_CLASS (self);
 
   if (klass->set_inpoint) {
-    gboolean res = klass->set_inpoint (self, inpoint);
-    if (res) {
-      self->inpoint = inpoint;
-      g_object_notify_by_pspec (G_OBJECT (self), properties[PROP_INPOINT]);
-    }
+    /* FIXME: Could we instead use g_object_freeze_notify() to prevent
+     * duplicate notify signals? Rather than relying on the return value
+     * being -1 for setting that succeeds but does not want a notify
+     * signal because it will call this method on itself a second time. */
+    if (!klass->set_inpoint (self, inpoint))
+      return FALSE;
 
-    return res;
+    self->inpoint = inpoint;
+    g_object_notify_by_pspec (G_OBJECT (self), properties[PROP_INPOINT]);
+
+    return TRUE;
   }
 
   GST_DEBUG_OBJECT (self, "No set_inpoint virtual method implementation"
@@ -781,12 +1191,14 @@ ges_timeline_element_set_inpoint (GESTimelineElement * self,
 
 /**
  * ges_timeline_element_set_max_duration:
- * @self: a #GESTimelineElement
- * @maxduration: the maximum duration in #GstClockTime
+ * @self: A #GESTimelineElement
+ * @maxduration: The maximum duration, in internal time coordinates
  *
- * Set the maximun duration of the object
+ * Sets #GESTimelineElement:max-duration for the element. If the new
+ * maximum duration is below the current #GESTimelineElement:in-point of
+ * the element, this method will fail.
  *
- * Returns: %TRUE if @maxduration could be set.
+ * Returns: %TRUE if @maxduration could be set for @self.
  */
 gboolean
 ges_timeline_element_set_max_duration (GESTimelineElement * self,
@@ -796,34 +1208,56 @@ ges_timeline_element_set_max_duration (GESTimelineElement * self,
 
   g_return_val_if_fail (GES_IS_TIMELINE_ELEMENT (self), FALSE);
 
-  klass = GES_TIMELINE_ELEMENT_GET_CLASS (self);
+  GST_DEBUG_OBJECT (self, "current max-duration: %" GST_TIME_FORMAT
+      " new max-duration: %" GST_TIME_FORMAT,
+      GST_TIME_ARGS (self->maxduration), GST_TIME_ARGS (maxduration));
 
-  GST_DEBUG_OBJECT (self, "current duration: %" GST_TIME_FORMAT
-      " new duration: %" GST_TIME_FORMAT,
-      GST_TIME_ARGS (GES_TIMELINE_ELEMENT_MAX_DURATION (self)),
-      GST_TIME_ARGS (maxduration));
+  if (G_UNLIKELY (maxduration == self->maxduration))
+    return TRUE;
 
-  if (klass->set_max_duration) {
-    if (klass->set_max_duration (self, maxduration) == FALSE)
-      return FALSE;
+  if (GES_CLOCK_TIME_IS_LESS (maxduration, self->inpoint)) {
+    GST_WARNING_OBJECT (self, "Can not set a max-duration of %"
+        GST_TIME_FORMAT " because it lies below the element's in-point: %"
+        GST_TIME_FORMAT, GST_TIME_ARGS (maxduration),
+        GST_TIME_ARGS (self->inpoint));
+    return FALSE;
   }
 
-  self->maxduration = maxduration;
-  g_object_notify_by_pspec (G_OBJECT (self), properties[PROP_MAX_DURATION]);
-  return TRUE;
+  klass = GES_TIMELINE_ELEMENT_GET_CLASS (self);
+
+  if (klass->set_max_duration) {
+    if (!klass->set_max_duration (self, maxduration))
+      return FALSE;
+    self->maxduration = maxduration;
+    g_object_notify_by_pspec (G_OBJECT (self), properties[PROP_MAX_DURATION]);
+
+    return TRUE;
+  }
+
+  GST_DEBUG_OBJECT (self, "No set_max_duration virtual method implementation"
+      " on class %s. Can not set max-duration  %" GST_TIME_FORMAT,
+      G_OBJECT_CLASS_NAME (klass), GST_TIME_ARGS (maxduration));
+
+  return FALSE;
 }
 
 /**
  * ges_timeline_element_set_duration:
- * @self: a #GESTimelineElement
- * @duration: the duration in #GstClockTime
+ * @self: A #GESTimelineElement
+ * @duration: The desired duration in its timeline
  *
- * Set the duration of the object
+ * Sets #GESTimelineElement:duration for the element.
  *
- * Note that if the timeline snap-distance property of the timeline containing
- * @self is set, @self will properly snap to its neighboors.
+ * Whilst the element is part of a #GESTimeline, this is the same as
+ * editing the element with ges_timeline_element_edit() under
+ * #GES_EDIT_MODE_TRIM with #GES_EDGE_END. In particular, the
+ * #GESTimelineElement:duration of the element may be snapped to a
+ * different timeline time difference from the one given. In addition,
+ * setting may fail if it would place the timeline in an unsupported
+ * configuration, or the element does not have enough internal content to
+ * last the desired duration.
  *
- * Returns: %TRUE if @duration could be set.
+ * Returns: %TRUE if @duration could be set for @self.
  */
 gboolean
 ges_timeline_element_set_duration (GESTimelineElement * self,
@@ -833,21 +1267,29 @@ ges_timeline_element_set_duration (GESTimelineElement * self,
 
   g_return_val_if_fail (GES_IS_TIMELINE_ELEMENT (self), FALSE);
 
-  klass = GES_TIMELINE_ELEMENT_GET_CLASS (self);
+  if (duration == self->duration)
+    return TRUE;
+
+  if (self->timeline && !GES_TIMELINE_ELEMENT_BEING_EDITED (self))
+    return ges_timeline_element_edit (self, NULL, -1, GES_EDIT_MODE_TRIM,
+        GES_EDGE_END, self->start + duration);
 
   GST_DEBUG_OBJECT (self, "current duration: %" GST_TIME_FORMAT
       " new duration: %" GST_TIME_FORMAT,
       GST_TIME_ARGS (GES_TIMELINE_ELEMENT_DURATION (self)),
       GST_TIME_ARGS (duration));
 
+  klass = GES_TIMELINE_ELEMENT_GET_CLASS (self);
   if (klass->set_duration) {
-    gboolean res = klass->set_duration (self, duration);
-    if (res) {
+    gint res = klass->set_duration (self, duration);
+    if (res == FALSE)
+      return FALSE;
+    if (res == TRUE) {
       self->duration = duration;
       g_object_notify_by_pspec (G_OBJECT (self), properties[PROP_DURATION]);
     }
 
-    return res;
+    return TRUE;
   }
 
   GST_WARNING_OBJECT (self, "No set_duration virtual method implementation"
@@ -858,9 +1300,11 @@ ges_timeline_element_set_duration (GESTimelineElement * self,
 
 /**
  * ges_timeline_element_get_start:
- * @self: a #GESTimelineElement
+ * @self: A #GESTimelineElement
  *
- * Returns: The @start of @self
+ * Gets the #GESTimelineElement:start for the element.
+ *
+ * Returns: The start of @self (in nanoseconds).
  */
 GstClockTime
 ges_timeline_element_get_start (GESTimelineElement * self)
@@ -872,9 +1316,11 @@ ges_timeline_element_get_start (GESTimelineElement * self)
 
 /**
  * ges_timeline_element_get_inpoint:
- * @self: a #GESTimelineElement
+ * @self: A #GESTimelineElement
  *
- * Returns: The @inpoint of @self
+ * Gets the #GESTimelineElement:in-point for the element.
+ *
+ * Returns: The in-point of @self (in nanoseconds).
  */
 GstClockTime
 ges_timeline_element_get_inpoint (GESTimelineElement * self)
@@ -886,9 +1332,11 @@ ges_timeline_element_get_inpoint (GESTimelineElement * self)
 
 /**
  * ges_timeline_element_get_duration:
- * @self: a #GESTimelineElement
+ * @self: A #GESTimelineElement
  *
- * Returns: The @duration of @self
+ * Gets the #GESTimelineElement:duration for the element.
+ *
+ * Returns: The duration of @self (in nanoseconds).
  */
 GstClockTime
 ges_timeline_element_get_duration (GESTimelineElement * self)
@@ -900,9 +1348,11 @@ ges_timeline_element_get_duration (GESTimelineElement * self)
 
 /**
  * ges_timeline_element_get_max_duration:
- * @self: a #GESTimelineElement
+ * @self: A #GESTimelineElement
  *
- * Returns: The @maxduration of @self
+ * Gets the #GESTimelineElement:max-duration for the element.
+ *
+ * Returns: The max-duration of @self (in nanoseconds).
  */
 GstClockTime
 ges_timeline_element_get_max_duration (GESTimelineElement * self)
@@ -914,9 +1364,11 @@ ges_timeline_element_get_max_duration (GESTimelineElement * self)
 
 /**
  * ges_timeline_element_get_priority:
- * @self: a #GESTimelineElement
+ * @self: A #GESTimelineElement
  *
- * Returns: The @priority of @self
+ * Gets the #GESTimelineElement:priority for the element.
+ *
+ * Returns: The priority of @self.
  */
 guint32
 ges_timeline_element_get_priority (GESTimelineElement * self)
@@ -928,16 +1380,16 @@ ges_timeline_element_get_priority (GESTimelineElement * self)
 
 /**
  * ges_timeline_element_set_priority:
- * @self: a #GESTimelineElement
- * @priority: the priority
+ * @self: A #GESTimelineElement
+ * @priority: The priority
  *
- * Sets the priority of the object within the containing layer
+ * Sets the priority of the element within the containing layer.
  *
- * Deprecated: All priority management is done by GES itself now.
+ * Deprecated:1.10: All priority management is done by GES itself now.
  * To set #GESEffect priorities #ges_clip_set_top_effect_index should
  * be used.
  *
- * Returns: %TRUE if @priority could be set.
+ * Returns: %TRUE if @priority could be set for @self.
  */
 gboolean
 ges_timeline_element_set_priority (GESTimelineElement * self, guint32 priority)
@@ -969,15 +1421,15 @@ ges_timeline_element_set_priority (GESTimelineElement * self, guint32 priority)
 
 /**
  * ges_timeline_element_ripple:
- * @self: The #GESTimelineElement to ripple.
- * @start: The new start of @self in ripple mode.
+ * @self: The #GESTimelineElement to ripple
+ * @start: The new start time of @self in ripple mode
  *
- * Edits @self in ripple mode. It allows you to modify the
- * start of @self and move the following neighbours accordingly.
- * This will change the overall timeline duration.
+ * Edits the start time of an element within its timeline in ripple mode.
+ * See ges_timeline_element_edit() with #GES_EDIT_MODE_RIPPLE and
+ * #GES_EDGE_NONE.
  *
- * Returns: %TRUE if the self as been rippled properly, %FALSE if an error
- * occured
+ * Returns: %TRUE if the ripple edit of @self completed, %FALSE on
+ * failure.
  */
 gboolean
 ges_timeline_element_ripple (GESTimelineElement * self, GstClockTime start)
@@ -991,25 +1443,23 @@ ges_timeline_element_ripple (GESTimelineElement * self, GstClockTime start)
   if (klass->ripple)
     return klass->ripple (self, start);
 
-  GST_WARNING_OBJECT (self, "No ripple virtual method implementation"
-      " on class %s. Can not ripple to %" GST_TIME_FORMAT,
-      G_OBJECT_CLASS_NAME (klass), GST_TIME_ARGS (start));
+  return ges_timeline_element_edit (self, NULL, -1, GES_EDIT_MODE_RIPPLE,
+      GES_EDGE_NONE, start);
 
   return FALSE;
 }
 
 /**
  * ges_timeline_element_ripple_end:
- * @self: The #GESTimelineElement to ripple.
- * @end: The new end (start + duration) of @self in ripple mode. It will
- *       basically only change the duration of @self.
+ * @self: The #GESTimelineElement to ripple
+ * @end: The new end time of @self in ripple mode
  *
- * Edits @self in ripple mode. It allows you to modify the
- * duration of a @self and move the following neighbours accordingly.
- * This will change the overall timeline duration.
+ * Edits the end time of an element within its timeline in ripple mode.
+ * See ges_timeline_element_edit() with #GES_EDIT_MODE_RIPPLE and
+ * #GES_EDGE_END.
  *
- * Returns: %TRUE if the self as been rippled properly, %FALSE if an error
- * occured
+ * Returns: %TRUE if the ripple edit of @self completed, %FALSE on
+ * failure.
  */
 gboolean
 ges_timeline_element_ripple_end (GESTimelineElement * self, GstClockTime end)
@@ -1020,30 +1470,23 @@ ges_timeline_element_ripple_end (GESTimelineElement * self, GstClockTime end)
 
   klass = GES_TIMELINE_ELEMENT_GET_CLASS (self);
 
-  if (klass->ripple_end) {
+  if (klass->ripple_end)
     return klass->ripple_end (self, end);
-  }
 
-  GST_WARNING_OBJECT (self, "No ripple virtual method implementation"
-      " on class %s. Can not ripple end to %" GST_TIME_FORMAT,
-      G_OBJECT_CLASS_NAME (klass), GST_TIME_ARGS (end));
-
-  return FALSE;
+  return ges_timeline_element_edit (self, NULL, -1, GES_EDIT_MODE_RIPPLE,
+      GES_EDGE_END, end);
 }
 
 /**
  * ges_timeline_element_roll_start:
  * @self: The #GESTimelineElement to roll
- * @start: The new start of @self in roll mode, it will also adapat
- * the in-point of @self according
+ * @start: The new start time of @self in roll mode
  *
- * Edits @self in roll mode. It allows you to modify the
- * start and inpoint of a @self and "resize" (basicly change the duration
- * in this case) of the previous neighbours accordingly.
- * This will not change the overall timeline duration.
+ * Edits the start time of an element within its timeline in roll mode.
+ * See ges_timeline_element_edit() with #GES_EDIT_MODE_ROLL and
+ * #GES_EDGE_START.
  *
- * Returns: %TRUE if the self as been roll properly, %FALSE if an error
- * occured
+ * Returns: %TRUE if the roll edit of @self completed, %FALSE on failure.
  */
 gboolean
 ges_timeline_element_roll_start (GESTimelineElement * self, GstClockTime start)
@@ -1054,29 +1497,23 @@ ges_timeline_element_roll_start (GESTimelineElement * self, GstClockTime start)
 
   klass = GES_TIMELINE_ELEMENT_GET_CLASS (self);
 
-  if (klass->roll_start) {
+  if (klass->roll_start)
     return klass->roll_start (self, start);
-  }
 
-  GST_WARNING_OBJECT (self, "No ripple virtual method implementation"
-      " on class %s. Can not roll to %" GST_TIME_FORMAT,
-      G_OBJECT_CLASS_NAME (klass), GST_TIME_ARGS (start));
-
-  return FALSE;
+  return ges_timeline_element_edit (self, NULL, -1, GES_EDIT_MODE_ROLL,
+      GES_EDGE_START, start);
 }
 
 /**
  * ges_timeline_element_roll_end:
- * @self: The #GESTimelineElement to roll.
- * @end: The new end (start + duration) of @self in roll mode
+ * @self: The #GESTimelineElement to roll
+ * @end: The new end time of @self in roll mode
  *
- * Edits @self in roll mode. It allows you to modify the
- * duration of a @self and trim (basicly change the start + inpoint
- * in this case) the following neighbours accordingly.
- * This will not change the overall timeline duration.
+ * Edits the end time of an element within its timeline in roll mode.
+ * See ges_timeline_element_edit() with #GES_EDIT_MODE_ROLL and
+ * #GES_EDGE_END.
  *
- * Returns: %TRUE if the self as been rolled properly, %FALSE if an error
- * occured
+ * Returns: %TRUE if the roll edit of @self completed, %FALSE on failure.
  */
 gboolean
 ges_timeline_element_roll_end (GESTimelineElement * self, GstClockTime end)
@@ -1090,29 +1527,20 @@ ges_timeline_element_roll_end (GESTimelineElement * self, GstClockTime end)
   if (klass->roll_end)
     return klass->roll_end (self, end);
 
-  GST_WARNING_OBJECT (self, "No ripple virtual method implementation"
-      " on class %s. Can not roll end to %" GST_TIME_FORMAT,
-      G_OBJECT_CLASS_NAME (klass), GST_TIME_ARGS (end));
-
-  return FALSE;
+  return ges_timeline_element_edit (self, NULL, -1, GES_EDIT_MODE_ROLL,
+      GES_EDGE_END, end);
 }
 
 /**
  * ges_timeline_element_trim:
- * @self: The #GESTimelineElement to trim.
- * @start: The new start of @self in trim mode, will adapt the inpoint
- * of @self accordingly
+ * @self: The #GESTimelineElement to trim
+ * @start: The new start time of @self in trim mode
  *
- * Edits @self in trim mode. It allows you to modify the
- * inpoint and start of @self.
- * This will not change the overall timeline duration.
+ * Edits the start time of an element within its timeline in trim mode.
+ * See ges_timeline_element_edit() with #GES_EDIT_MODE_TRIM and
+ * #GES_EDGE_START.
  *
- * Note that to trim the end of an self you can just set its duration. The same way
- * as this method, it will take into account the snapping-distance property of the
- * timeline in which @self is.
- *
- * Returns: %TRUE if the self as been trimmed properly, %FALSE if an error
- * occured
+ * Returns: %TRUE if the trim edit of @self completed, %FALSE on failure.
  */
 gboolean
 ges_timeline_element_trim (GESTimelineElement * self, GstClockTime start)
@@ -1126,88 +1554,69 @@ ges_timeline_element_trim (GESTimelineElement * self, GstClockTime start)
   if (klass->trim)
     return klass->trim (self, start);
 
-  GST_WARNING_OBJECT (self, "No ripple virtual method implementation"
-      " on class %s. Can not trim to %" GST_TIME_FORMAT,
-      G_OBJECT_CLASS_NAME (klass), GST_TIME_ARGS (start));
-
-  return FALSE;
+  return ges_timeline_element_edit (self, NULL, -1, GES_EDIT_MODE_TRIM,
+      GES_EDGE_START, start);
 }
 
 /**
  * ges_timeline_element_copy:
  * @self: The #GESTimelineElement to copy
- * @deep: whether we want to create the elements @self contains or not
+ * @deep: Whether the copy is needed for pasting
  *
- * Copies @self
+ * Create a copy of @self. All the properties of @self are copied into
+ * a new element, with the exception of #GESTimelineElement:parent,
+ * #GESTimelineElement:timeline and #GESTimelineElement:name. Other data,
+ * such the list of a #GESContainer's children, is **not** copied.
  *
- * Returns: (transfer floating): The newly create #GESTimelineElement, copied from @self
+ * If @deep is %TRUE, then the new element is prepared so that it can be
+ * used in ges_timeline_element_paste() or ges_timeline_paste_element().
+ * In the case of copying a #GESContainer, this ensures that the children
+ * of @self will also be pasted. The new element should not be used for
+ * anything else and can only be used **once** in a pasting operation. In
+ * particular, the new element itself is not an actual 'deep' copy of
+ * @self, but should be thought of as an intermediate object used for a
+ * single paste operation.
+ *
+ * Returns: (transfer floating): The newly create element,
+ * copied from @self.
  */
+G_GNUC_BEGIN_IGNORE_DEPRECATIONS;       /* Start ignoring GParameter deprecation */
 GESTimelineElement *
 ges_timeline_element_copy (GESTimelineElement * self, gboolean deep)
 {
   GESAsset *asset;
-  GParameter *params;
   GParamSpec **specs;
   GESTimelineElementClass *klass;
-  guint n, n_specs, n_params;
+  guint n, n_specs;
 
   GESTimelineElement *ret = NULL;
 
-  g_return_val_if_fail (GES_IS_TIMELINE_ELEMENT (self), FALSE);
+  g_return_val_if_fail (GES_IS_TIMELINE_ELEMENT (self), NULL);
 
   klass = GES_TIMELINE_ELEMENT_GET_CLASS (self);
 
   specs = g_object_class_list_properties (G_OBJECT_GET_CLASS (self), &n_specs);
-  params = g_new0 (GParameter, n_specs);
-  n_params = 0;
 
+  asset = ges_extractable_get_asset (GES_EXTRACTABLE (self));
+  g_assert (asset);
+  ret = GES_TIMELINE_ELEMENT (ges_asset_extract (asset, NULL));
   for (n = 0; n < n_specs; ++n) {
     /* We do not want the timeline or the name to be copied */
     if (g_strcmp0 (specs[n]->name, "parent") &&
         g_strcmp0 (specs[n]->name, "timeline") &&
         g_strcmp0 (specs[n]->name, "name") &&
-        (specs[n]->flags & G_PARAM_READWRITE) == G_PARAM_READWRITE) {
-      params[n_params].name = g_intern_string (specs[n]->name);
-      g_value_init (&params[n_params].value, specs[n]->value_type);
-      g_object_get_property (G_OBJECT (self), specs[n]->name,
-          &params[n_params].value);
-      ++n_params;
+        (specs[n]->flags & G_PARAM_READWRITE) == G_PARAM_READWRITE &&
+        (specs[n]->flags & G_PARAM_CONSTRUCT_ONLY) == 0) {
+      GValue v = G_VALUE_INIT;
+      g_value_init (&v, specs[n]->value_type);
+      g_object_get_property (G_OBJECT (self), specs[n]->name, &v);
+
+      g_object_set_property (G_OBJECT (ret), specs[n]->name, &v);
+      g_value_reset (&v);
     }
   }
-
-#if GLIB_CHECK_VERSION(2, 53, 1)
-  {
-    gint i;
-    GValue *values;
-    const gchar **names;
-    values = g_malloc0 (sizeof (GValue) * n_specs);
-    names = g_malloc0 (sizeof (gchar *) * n_specs);
-
-    for (i = 0; i < n_params; i++) {
-      values[i] = params[i].value;
-      names[i] = params[i].name;
-    }
-
-    ret =
-        GES_TIMELINE_ELEMENT (g_object_new_with_properties (G_OBJECT_TYPE
-            (self), n_params, names, values));
-    g_free (names);
-    g_free (values);
-  }
-#else
-  ret = g_object_newv (G_OBJECT_TYPE (self), n_params, params);
-#endif
-
-  while (n_params--)
-    g_value_unset (&params[n_params].value);
 
   g_free (specs);
-  g_free (params);
-
-
-  asset = ges_extractable_get_asset (GES_EXTRACTABLE (self));
-  if (asset)
-    ges_extractable_set_asset (GES_EXTRACTABLE (ret), asset);
   if (deep) {
     if (klass->deep_copy)
       klass->deep_copy (self, ret);
@@ -1223,35 +1632,35 @@ ges_timeline_element_copy (GESTimelineElement * self, gboolean deep)
   return ret;
 }
 
+G_GNUC_END_IGNORE_DEPRECATIONS; /* End ignoring GParameter deprecation */
+
 /**
  * ges_timeline_element_get_toplevel_parent:
  * @self: The #GESTimelineElement to get the toplevel parent from
  *
- * Gets the toplevel #GESTimelineElement controlling @self
+ * Gets the toplevel #GESTimelineElement:parent of the element.
  *
- * Returns: (transfer full): The toplevel controlling parent of @self
+ * Returns: (transfer full): The toplevel parent of @self.
  */
 GESTimelineElement *
 ges_timeline_element_get_toplevel_parent (GESTimelineElement * self)
 {
-  GESTimelineElement *toplevel = self;
+  GESTimelineElement *toplevel;
 
   g_return_val_if_fail (GES_IS_TIMELINE_ELEMENT (self), NULL);
 
-  while (GES_TIMELINE_ELEMENT_PARENT (toplevel))
-    toplevel = GES_TIMELINE_ELEMENT_PARENT (toplevel);
+  toplevel = ges_timeline_element_peak_toplevel (self);
 
   return gst_object_ref (toplevel);
 }
 
 /**
  * ges_timeline_element_get_name:
- * @self: a #GESTimelineElement
+ * @self: A #GESTimelineElement
  *
- * Returns a copy of the name of @self.
- * Caller should g_free() the return value after usage.
+ * Gets the #GESTimelineElement:name for the element.
  *
- * Returns: (transfer full): The name of @self
+ * Returns: (transfer full): The name of @self.
  */
 gchar *
 ges_timeline_element_get_name (GESTimelineElement * self)
@@ -1263,12 +1672,28 @@ ges_timeline_element_get_name (GESTimelineElement * self)
 
 /**
  * ges_timeline_element_set_name:
- * @self: a #GESTimelineElement
- * @name: (allow-none): The name @self should take (if avalaible<)
+ * @self: A #GESTimelineElement
+ * @name: (allow-none): The name @self should take
  *
- * Sets the name of object, or gives @self a guaranteed unique name (if name is NULL).
- * This function makes a copy of the provided name, so the caller retains ownership
- * of the name it sent.
+ * Sets the #GESTimelineElement:name for the element. If %NULL is given
+ * for @name, then the library will instead generate a new name based on
+ * the type name of the element, such as the name "uriclip3" for a
+ * #GESUriClip, and will set that name instead.
+ *
+ * If @self already has a #GESTimelineElement:timeline, you should not
+ * call this function with @name set to %NULL.
+ *
+ * You should ensure that, within each #GESTimeline, every element has a
+ * unique name. If you call this function with @name as %NULL, then
+ * the library should ensure that the set generated name is unique from
+ * previously **generated** names. However, if you choose a @name that
+ * interferes with the naming conventions of the library, the library will
+ * attempt to ensure that the generated names will not conflict with the
+ * chosen name, which may lead to a different name being set instead, but
+ * the uniqueness between generated and user-chosen names is not
+ * guaranteed.
+ *
+ * Returns: %TRUE if @name or a generated name for @self could be set.
  */
 gboolean
 ges_timeline_element_set_name (GESTimelineElement * self, const gchar * name)
@@ -1286,6 +1711,8 @@ ges_timeline_element_set_name (GESTimelineElement * self, const gchar * name)
   if (self->timeline != NULL && name) {
     GESTimelineElement *tmp = ges_timeline_get_element (self->timeline, name);
 
+    /* FIXME: if tmp == self then this means that we setting the name of
+     * self to its existing name. There is no need to throw an error */
     if (tmp) {
       gst_object_unref (tmp);
       goto had_timeline;
@@ -1294,9 +1721,15 @@ ges_timeline_element_set_name (GESTimelineElement * self, const gchar * name)
     timeline_remove_element (self->timeline, self);
     readd_to_timeline = TRUE;
   }
+  /* FIXME: if self already has a timeline and name is NULL, then it also
+   * needs to be re-added to the timeline (or, at least its entry in
+   * timeline->priv->all_elements needs its key to be updated) using the
+   * new generated name */
 
   _set_name (self, name);
 
+  /* FIXME: the set name may not always be unique in a given timeline, see
+   * _set_name(). This can cause timeline_add_element to fail! */
   if (readd_to_timeline)
     timeline_add_element (self->timeline, self);
 
@@ -1305,85 +1738,51 @@ ges_timeline_element_set_name (GESTimelineElement * self, const gchar * name)
   /* error */
 had_timeline:
   {
+    /* FIXME: message is misleading. We are here if some other object in
+     * the timeline was added under @name (see above) */
     GST_WARNING ("Object %s already in a timeline can't be renamed to %s",
         self->name, name);
     return FALSE;
   }
 }
 
-static gboolean
-emit_deep_notify_in_idle (EmitDeepNotifyInIdleData * data)
-{
-  g_signal_emit (data->self, ges_timeline_element_signals[DEEP_NOTIFY], 0,
-      data->child, data->arg);
-
-  gst_object_unref (data->child);
-  g_param_spec_unref (data->arg);
-  gst_object_unref (data->self);
-  g_slice_free (EmitDeepNotifyInIdleData, data);
-
-  return FALSE;
-}
-
-static void
-child_prop_changed_cb (GObject * child, GParamSpec * arg
-    G_GNUC_UNUSED, GESTimelineElement * self)
-{
-  EmitDeepNotifyInIdleData *data;
-
-  /* Emit "deep-notify" right away if in main thread */
-  if (g_main_context_acquire (g_main_context_default ())) {
-    g_main_context_release (g_main_context_default ());
-    g_signal_emit (self, ges_timeline_element_signals[DEEP_NOTIFY], 0,
-        child, arg);
-    return;
-  }
-
-  data = g_slice_new (EmitDeepNotifyInIdleData);
-
-  data->child = gst_object_ref (child);
-  data->arg = g_param_spec_ref (arg);
-  data->self = gst_object_ref (self);
-
-  g_idle_add ((GSourceFunc) emit_deep_notify_in_idle, data);
-}
-
+/**
+ * ges_timeline_element_add_child_property:
+ * @self: A #GESTimelineElement
+ * @pspec: The specification for the property to add
+ * @child: The #GstObject who the property belongs to
+ *
+ * Register a property of a child of the element to allow it to be
+ * written with ges_timeline_element_set_child_property() and read with
+ * ges_timeline_element_get_child_property(). A change in the property
+ * will also appear in the #GESTimelineElement::deep-notify signal.
+ *
+ * @pspec should be unique from other children properties that have been
+ * registered on @self.
+ *
+ * Returns: %TRUE if the property was successfully registered.
+ */
 gboolean
 ges_timeline_element_add_child_property (GESTimelineElement * self,
     GParamSpec * pspec, GObject * child)
 {
-  gchar *signame;
-  ChildPropHandler *handler;
+  g_return_val_if_fail (GES_IS_TIMELINE_ELEMENT (self), FALSE);
+  g_return_val_if_fail (G_IS_PARAM_SPEC (pspec), FALSE);
+  g_return_val_if_fail (G_IS_OBJECT (child), FALSE);
 
-  if (g_hash_table_contains (self->priv->children_props, pspec)) {
-    GST_INFO_OBJECT (self, "Child property already exists: %s", pspec->name);
-    return FALSE;
-  }
-
-  GST_DEBUG_OBJECT (self, "Adding child property: %" GST_PTR_FORMAT "::%s",
-      child, pspec->name);
-
-  signame = g_strconcat ("notify::", pspec->name, NULL);
-  handler = (ChildPropHandler *) g_slice_new0 (ChildPropHandler);
-  handler->child = gst_object_ref (child);
-  handler->handler_id =
-      g_signal_connect (child, signame, G_CALLBACK (child_prop_changed_cb),
-      self);
-  g_hash_table_insert (self->priv->children_props, g_param_spec_ref (pspec),
-      handler);
-
-  g_free (signame);
-
-  return TRUE;
+  return ges_timeline_element_add_child_property_full (self, NULL, pspec,
+      child);
 }
 
 /**
  * ges_timeline_element_get_child_property_by_pspec:
- * @self: a #GESTrackElement
- * @pspec: The #GParamSpec that specifies the property you want to get
- * @value: (out): return location for the value
+ * @self: A #GESTimelineElement
+ * @pspec: The specification of a registered child property to get
+ * @value: (out): The return location for the value
  *
- * Gets a property of a child of @self.
+ * Gets the property of a child of the element. Specifically, the property
+ * corresponding to the @pspec used in
+ * ges_timeline_element_add_child_property() is copied into @value.
  */
 void
 ges_timeline_element_get_child_property_by_pspec (GESTimelineElement * self,
@@ -1392,6 +1791,7 @@ ges_timeline_element_get_child_property_by_pspec (GESTimelineElement * self,
   ChildPropHandler *handler;
 
   g_return_if_fail (GES_IS_TIMELINE_ELEMENT (self));
+  g_return_if_fail (G_IS_PARAM_SPEC (pspec));
 
   handler = g_hash_table_lookup (self->priv->children_props, pspec);
   if (!handler)
@@ -1410,74 +1810,63 @@ not_found:
 
 /**
  * ges_timeline_element_set_child_property_by_pspec:
- * @self: a #GESTimelineElement
- * @pspec: The #GParamSpec that specifies the property you want to set
- * @value: the value
+ * @self: A #GESTimelineElement
+ * @pspec: The specification of a registered child property to set
+ * @value: The value to set the property to
  *
- * Sets a property of a child of @self.
+ * Sets the property of a child of the element. Specifically, the property
+ * corresponding to the @pspec used in
+ * ges_timeline_element_add_child_property() is set to @value.
  */
 void
 ges_timeline_element_set_child_property_by_pspec (GESTimelineElement * self,
     GParamSpec * pspec, const GValue * value)
 {
-  ChildPropHandler *handler;
-  GESTimelineElementClass *klass;
+  g_return_if_fail (GES_IS_TIMELINE_ELEMENT (self));
+  g_return_if_fail (G_IS_PARAM_SPEC (pspec));
 
-  g_return_if_fail (GES_IS_TRACK_ELEMENT (self));
-
-  handler = g_hash_table_lookup (self->priv->children_props, pspec);
-
-  if (!handler)
-    goto not_found;
-
-  klass = GES_TIMELINE_ELEMENT_GET_CLASS (self);
-  g_assert (klass->set_child_property);
-  klass->set_child_property (self, handler->child, pspec, (GValue *) value);
-
-  return;
-
-not_found:
-  {
-    GST_ERROR ("The %s property doesn't exist", pspec->name);
-    return;
-  }
+  set_child_property_by_pspec (self, pspec, value, NULL);
 }
 
 /**
- * ges_timeline_element_set_child_property:
- * @self: The origin #GESTimelineElement
- * @property_name: The name of the property
- * @value: the value
+ * ges_timeline_element_set_child_property_full:
+ * @self: A #GESTimelineElement
+ * @property_name: The name of the child property to set
+ * @value: The value to set the property to
+ * @error: (nullable): Return location for an error
  *
- * Sets a property of a child of @self
+ * Sets the property of a child of the element.
  *
- * Note that #ges_timeline_element_set_child_property is really
- * intended for language bindings, #ges_timeline_element_set_child_properties
- * is much more convenient for C programming.
+ * @property_name can either be in the format "prop-name" or
+ * "TypeName::prop-name", where "prop-name" is the name of the property
+ * to set (as used in g_object_set()), and "TypeName" is the type name of
+ * the child (as returned by G_OBJECT_TYPE_NAME()). The latter format is
+ * useful when two children of different types share the same property
+ * name.
  *
- * Returns: %TRUE if the property was set, %FALSE otherwize
+ * The first child found with the given "prop-name" property that was
+ * registered with ges_timeline_element_add_child_property() (and of the
+ * type "TypeName", if it was given) will have the corresponding
+ * property set to @value. Other children that may have also matched the
+ * property name (and type name) are left unchanged!
+ *
+ * Returns: %TRUE if the property was found and set.
+ * Since: 1.18
  */
 gboolean
-ges_timeline_element_set_child_property (GESTimelineElement * self,
-    const gchar * property_name, const GValue * value)
+ges_timeline_element_set_child_property_full (GESTimelineElement * self,
+    const gchar * property_name, const GValue * value, GError ** error)
 {
   GParamSpec *pspec;
-  GESTimelineElementClass *klass;
   GObject *child;
 
   g_return_val_if_fail (GES_IS_TIMELINE_ELEMENT (self), FALSE);
+  g_return_val_if_fail (!error || !*error, FALSE);
 
   if (!ges_timeline_element_lookup_child (self, property_name, &child, &pspec))
     goto not_found;
 
-  klass = GES_TIMELINE_ELEMENT_GET_CLASS (self);
-  g_assert (klass->set_child_property);
-  klass->set_child_property (self, child, pspec, (GValue *) value);
-
-  gst_object_unref (child);
-  g_param_spec_unref (pspec);
-
-  return TRUE;
+  return set_child_property_by_pspec (self, pspec, value, error);
 
 not_found:
   {
@@ -1488,24 +1877,52 @@ not_found:
 }
 
 /**
-* ges_timeline_element_get_child_property:
-* @self: The origin #GESTimelineElement
-* @property_name: The name of the property
-* @value: (out): return location for the property value, it will
-* be initialized if it is initialized with 0
-*
-* In general, a copy is made of the property contents and
-* the caller is responsible for freeing the memory by calling
-* g_value_unset().
-*
-* Gets a property of a GstElement contained in @object.
-*
-* Note that #ges_timeline_element_get_child_property is really
-* intended for language bindings, #ges_timeline_element_get_child_properties
-* is much more convenient for C programming.
-*
-* Returns: %TRUE if the property was found, %FALSE otherwize
-*/
+ * ges_timeline_element_set_child_property:
+ * @self: A #GESTimelineElement
+ * @property_name: The name of the child property to set
+ * @value: The value to set the property to
+ *
+ * See ges_timeline_element_set_child_property_full(), which also gives an
+ * error.
+ *
+ * Note that ges_timeline_element_set_child_properties() may be more
+ * convenient for C programming.
+ *
+ * Returns: %TRUE if the property was found and set.
+ */
+gboolean
+ges_timeline_element_set_child_property (GESTimelineElement * self,
+    const gchar * property_name, const GValue * value)
+{
+  return ges_timeline_element_set_child_property_full (self, property_name,
+      value, NULL);
+}
+
+/**
+ * ges_timeline_element_get_child_property:
+ * @self: A #GESTimelineElement
+ * @property_name: The name of the child property to get
+ * @value: (out): The return location for the value
+ *
+ * Gets the property of a child of the element.
+ *
+ * @property_name can either be in the format "prop-name" or
+ * "TypeName::prop-name", where "prop-name" is the name of the property
+ * to get (as used in g_object_get()), and "TypeName" is the type name of
+ * the child (as returned by G_OBJECT_TYPE_NAME()). The latter format is
+ * useful when two children of different types share the same property
+ * name.
+ *
+ * The first child found with the given "prop-name" property that was
+ * registered with ges_timeline_element_add_child_property() (and of the
+ * type "TypeName", if it was given) will have the corresponding
+ * property copied into @value.
+ *
+ * Note that ges_timeline_element_get_child_properties() may be more
+ * convenient for C programming.
+ *
+ * Returns: %TRUE if the property was found and copied to @value.
+ */
 gboolean
 ges_timeline_element_get_child_property (GESTimelineElement * self,
     const gchar * property_name, GValue * value)
@@ -1518,6 +1935,8 @@ ges_timeline_element_get_child_property (GESTimelineElement * self,
   if (!ges_timeline_element_lookup_child (self, property_name, &child, &pspec))
     goto not_found;
 
+  /* FIXME: since GLib 2.60, g_object_get_property() will automatically
+   * initialize the type */
   if (G_VALUE_TYPE (value) == G_TYPE_INVALID)
     g_value_init (value, pspec->value_type);
 
@@ -1538,24 +1957,29 @@ not_found:
 
 /**
  * ges_timeline_element_lookup_child:
- * @self: object to lookup the property in
- * @prop_name: name of the property to look up. You can specify the name of the
- *     class as such: "ClassName::property-name", to guarantee that you get the
- *     proper GParamSpec in case various GstElement-s contain the same property
- *     name. If you don't do so, you will get the first element found, having
- *     this property and the and the corresponding GParamSpec.
- * @child: (out) (allow-none) (transfer full): pointer to a #GstElement that
- *     takes the real object to set property on
- * @pspec: (out) (allow-none) (transfer full): pointer to take the #GParamSpec
- *     describing the property
+ * @self: A #GESTimelineElement
+ * @prop_name: The name of a child property
+ * @child: (out) (optional) (transfer full): The return location for the
+ * found child
+ * @pspec: (out) (optional) (transfer full): The return location for the
+ * specification of the child property
  *
- * Looks up which @element and @pspec would be effected by the given @name. If various
- * contained elements have this property name you will get the first one, unless you
- * specify the class name in @name.
+ * Looks up a child property of the element.
  *
- * Returns: TRUE if @element and @pspec could be found. FALSE otherwise. In that
- * case the values for @pspec and @element are not modified. Unref @element after
- * usage.
+ * @prop_name can either be in the format "prop-name" or
+ * "TypeName::prop-name", where "prop-name" is the name of the property
+ * to look up (as used in g_object_get()), and "TypeName" is the type name
+ * of the child (as returned by G_OBJECT_TYPE_NAME()). The latter format is
+ * useful when two children of different types share the same property
+ * name.
+ *
+ * The first child found with the given "prop-name" property that was
+ * registered with ges_timeline_element_add_child_property() (and of the
+ * type "TypeName", if it was given) will be passed to @child, and the
+ * registered specification of this property will be passed to @pspec.
+ *
+ * Returns: %TRUE if a child corresponding to the property was found, in
+ * which case @child and @pspec are set.
  */
 gboolean
 ges_timeline_element_lookup_child (GESTimelineElement * self,
@@ -1572,15 +1996,13 @@ ges_timeline_element_lookup_child (GESTimelineElement * self,
 
 /**
  * ges_timeline_element_set_child_property_valist:
- * @self: The #GESTimelineElement parent object
- * @first_property_name: The name of the first property to set
- * @var_args: value for the first property, followed optionally by more
- * name/return location pairs, followed by NULL
+ * @self: A #GESTimelineElement
+ * @first_property_name: The name of the first child property to set
+ * @var_args: The value for the first property, followed optionally by more
+ * name/value pairs, followed by %NULL
  *
- * Sets a property of a child of @self. If there are various child elements
- * that have the same property name, you can distinguish them using the following
- * syntax: 'ClasseName::property_name' as property name. If you don't, the
- * corresponding property of the first element found will be set.
+ * Sets several of the children properties of the element. See
+ * ges_timeline_element_set_child_property().
  */
 void
 ges_timeline_element_set_child_property_valist (GESTimelineElement * self,
@@ -1588,7 +2010,6 @@ ges_timeline_element_set_child_property_valist (GESTimelineElement * self,
 {
   const gchar *name;
   GParamSpec *pspec;
-  GObject *child;
 
   gchar *error = NULL;
   GValue value = { 0, };
@@ -1602,7 +2023,7 @@ ges_timeline_element_set_child_property_valist (GESTimelineElement * self,
 
   /* iterate over pairs */
   while (name) {
-    if (!ges_timeline_element_lookup_child (self, name, &child, &pspec))
+    if (!ges_timeline_element_lookup_child (self, name, NULL, &pspec))
       goto not_found;
 
     G_VALUE_COLLECT_INIT (&value, pspec->value_type, var_args,
@@ -1611,9 +2032,8 @@ ges_timeline_element_set_child_property_valist (GESTimelineElement * self,
     if (error)
       goto cant_copy;
 
-    g_object_set_property (child, pspec->name, &value);
+    set_child_property_by_pspec (self, pspec, &value, NULL);
 
-    gst_object_unref (child);
     g_param_spec_unref (pspec);
     g_value_unset (&value);
 
@@ -1631,7 +2051,6 @@ cant_copy:
     GST_WARNING_OBJECT (self, "error copying value %s in %p: %s", pspec->name,
         self, error);
 
-    gst_object_unref (child);
     g_param_spec_unref (pspec);
     g_value_unset (&value);
     return;
@@ -1640,15 +2059,13 @@ cant_copy:
 
 /**
  * ges_timeline_element_set_child_properties:
- * @self: The #GESTimelineElement parent object
- * @first_property_name: The name of the first property to set
- * @...: value for the first property, followed optionally by more
- * name/return location pairs, followed by NULL
+ * @self: A #GESTimelineElement
+ * @first_property_name: The name of the first child property to set
+ * @...: The value for the first property, followed optionally by more
+ * name/value pairs, followed by %NULL
  *
- * Sets a property of a child of @self. If there are various child elements
- * that have the same property name, you can distinguish them using the following
- * syntax: 'ClasseName::property_name' as property name. If you don't, the
- * corresponding property of the first element found will be set.
+ * Sets several of the children properties of the element. See
+ * ges_timeline_element_set_child_property().
  */
 void
 ges_timeline_element_set_child_properties (GESTimelineElement * self,
@@ -1666,15 +2083,13 @@ ges_timeline_element_set_child_properties (GESTimelineElement * self,
 
 /**
  * ges_timeline_element_get_child_property_valist:
- * @self: The #GESTimelineElement parent object
- * @first_property_name: The name of the first property to get
- * @var_args: value for the first property, followed optionally by more
- * name/return location pairs, followed by NULL
+ * @self: A #GESTimelineElement
+ * @first_property_name: The name of the first child property to get
+ * @var_args: The return location for the first property, followed
+ * optionally by more name/return location pairs, followed by %NULL
  *
- * Gets a property of a child of @self. If there are various child elements
- * that have the same property name, you can distinguish them using the following
- * syntax: 'ClasseName::property_name' as property name. If you don't, the
- * corresponding property of the first element found will be set.
+ * Gets several of the children properties of the element. See
+ * ges_timeline_element_get_child_property().
  */
 void
 ges_timeline_element_get_child_property_valist (GESTimelineElement * self,
@@ -1732,14 +2147,17 @@ compare_gparamspec (GParamSpec ** a, GParamSpec ** b, gpointer udata)
 
 /**
  * ges_timeline_element_list_children_properties:
- * @self: The #GESTimelineElement to get the list of children properties from
- * @n_properties: (out): return location for the length of the returned array
+ * @self: A #GESTimelineElement
+ * @n_properties: (out): The return location for the length of the
+ * returned array
  *
- * Gets an array of #GParamSpec* for all configurable properties of the
- * children of @self.
+ * Get a list of children properties of the element, which is a list of
+ * all the specifications passed to
+ * ges_timeline_element_add_child_property().
  *
- * Returns: (transfer full) (array length=n_properties): an array of #GParamSpec* which should be freed after use or
- * %NULL if something went wrong
+ * Returns: (transfer full) (array length=n_properties): An array of
+ * #GParamSpec corresponding to the child properties of @self, or %NULL if
+ * something went wrong.
  */
 GParamSpec **
 ges_timeline_element_list_children_properties (GESTimelineElement * self,
@@ -1769,12 +2187,13 @@ ges_timeline_element_list_children_properties (GESTimelineElement * self,
 
 /**
  * ges_timeline_element_get_child_properties:
- * @self: The origin #GESTimelineElement
- * @first_property_name: The name of the first property to get
- * @...: return location for the first property, followed optionally by more
- * name/return location pairs, followed by NULL
+ * @self: A #GESTimelineElement
+ * @first_property_name: The name of the first child property to get
+ * @...: The return location for the first property, followed
+ * optionally by more name/return location pairs, followed by %NULL
  *
- * Gets properties of a child of @self.
+ * Gets several of the children properties of the element. See
+ * ges_timeline_element_get_child_property().
  */
 void
 ges_timeline_element_get_child_properties (GESTimelineElement * self,
@@ -1790,18 +2209,56 @@ ges_timeline_element_get_child_properties (GESTimelineElement * self,
   va_end (var_args);
 }
 
+/**
+ * ges_timeline_element_remove_child_property:
+ * @self: A #GESTimelineElement
+ * @pspec: The specification for the property to remove
+ *
+ * Remove a child property from the element. @pspec should be a
+ * specification that was passed to
+ * ges_timeline_element_add_child_property(). The corresponding property
+ * will no longer be registered as a child property for the element.
+ *
+ * Returns: %TRUE if the property was successfully un-registered for @self.
+ */
 gboolean
 ges_timeline_element_remove_child_property (GESTimelineElement * self,
     GParamSpec * pspec)
 {
-  return g_hash_table_remove (self->priv->children_props, pspec);
+  gpointer key, value;
+  GParamSpec *found_pspec;
+  ChildPropHandler *handler;
+
+  g_return_val_if_fail (GES_IS_TIMELINE_ELEMENT (self), FALSE);
+  g_return_val_if_fail (G_IS_PARAM_SPEC (pspec), FALSE);
+
+  if (!g_hash_table_lookup_extended (self->priv->children_props, pspec,
+          &key, &value)) {
+    GST_WARNING_OBJECT (self, "No child property with pspec %p (%s) found",
+        pspec, pspec->name);
+    return FALSE;
+  }
+  g_hash_table_steal (self->priv->children_props, pspec);
+  found_pspec = G_PARAM_SPEC (key);
+  handler = (ChildPropHandler *) value;
+
+  g_signal_emit (self, ges_timeline_element_signals[CHILD_PROPERTY_REMOVED], 0,
+      handler->child, found_pspec);
+
+  g_param_spec_unref (found_pspec);
+  _child_prop_handler_free (handler);
+
+  return TRUE;
 }
 
 /**
  * ges_timeline_element_get_track_types:
  * @self: A #GESTimelineElement
  *
- * Gets all the TrackTypes @self will interact with
+ * Gets the track types that the element can interact with, i.e. the type
+ * of #GESTrack it can exist in, or will create #GESTrackElement-s for.
+ *
+ * Returns: The track types that @self supports.
  *
  * Since: 1.6.0
  */
@@ -1818,15 +2275,29 @@ ges_timeline_element_get_track_types (GESTimelineElement * self)
 /**
  * ges_timeline_element_paste:
  * @self: The #GESTimelineElement to paste
- * @paste_position: The position in the timeline the element should
- * be copied to, meaning it will become the start of @self
+ * @paste_position: The position in the timeline @element should be pasted
+ * to, i.e. the #GESTimelineElement:start value for the pasted element.
  *
- * Paste @self inside the timeline. @self must have been created
- * using ges_timeline_element_copy with recurse=TRUE set,
- * otherwise it will fail.
+ * Paste an element inside the same timeline and layer as @self. @self
+ * **must** be the return of ges_timeline_element_copy() with `deep=TRUE`,
+ * and it should not be changed before pasting.
+ * @self is not placed in the timeline, instead a new element is created,
+ * alike to the originally copied element. Note that the originally
+ * copied element must stay within the same timeline and layer, at both
+ * the point of copying and pasting.
  *
- * Returns: (transfer full): New element resulting of pasting @self
- * or %NULL
+ * Pasting may fail if it would place the timeline in an unsupported
+ * configuration.
+ *
+ * After calling this function @element should not be used. In particular,
+ * @element can **not** be pasted again. Instead, you can copy the
+ * returned element and paste that copy (although, this is only possible
+ * if the paste was successful).
+ *
+ * See also ges_timeline_paste_element().
+ *
+ * Returns: (transfer full) (nullable): The newly created element, or
+ * %NULL if pasting fails.
  *
  * Since: 1.6.0
  */
@@ -1854,16 +2325,20 @@ ges_timeline_element_paste (GESTimelineElement * self,
 
   g_clear_object (&self->priv->copied_from);
 
-  return res ? g_object_ref (res) : res;
+  return res ? g_object_ref_sink (res) : res;
 }
 
 /**
  * ges_timeline_element_get_layer_priority:
  * @self: A #GESTimelineElement
  *
- * Returns: The priority of the first layer the element is in (note that only
- * groups can span over several layers). %GES_TIMELINE_ELEMENT_NO_LAYER_PRIORITY
- * means that the element is not in a layer.
+ * Gets the priority of the layer the element is in. A #GESGroup may span
+ * several layers, so this would return the highest priority (numerically,
+ * the smallest) amongst them.
+ *
+ * Returns: The priority of the layer @self is in, or
+ * #GES_TIMELINE_ELEMENT_NO_LAYER_PRIORITY if @self does not exist in a
+ * layer.
  *
  * Since: 1.16
  */
@@ -1879,69 +2354,140 @@ ges_timeline_element_get_layer_priority (GESTimelineElement * self)
   return GES_TIMELINE_ELEMENT_GET_CLASS (self)->get_layer_priority (self);
 }
 
-/* Internal */
-gdouble
-ges_timeline_element_get_media_duration_factor (GESTimelineElement * self)
+/**
+ * ges_timeline_element_edit_full:
+ * @self: The #GESTimelineElement to edit
+ * @new_layer_priority: The priority/index of the layer @self should be
+ * moved to. -1 means no move
+ * @mode: The edit mode
+ * @edge: The edge of @self where the edit should occur
+ * @position: The edit position: a new location for the edge of @self
+ * (in nanoseconds) in the timeline coordinates
+ * @error: (nullable): Return location for an error
+ *
+ * Edits the element within its timeline by adjusting its
+ * #GESTimelineElement:start, #GESTimelineElement:duration or
+ * #GESTimelineElement:in-point, and potentially doing the same for
+ * other elements in the timeline. See #GESEditMode for details about each
+ * edit mode. An edit may fail if it would place one of these properties
+ * out of bounds, or if it would place the timeline in an unsupported
+ * configuration.
+ *
+ * Note that if you act on a #GESTrackElement, this will edit its parent
+ * #GESClip instead. Moreover, for any #GESTimelineElement, if you select
+ * #GES_EDGE_NONE for #GES_EDIT_MODE_NORMAL or #GES_EDIT_MODE_RIPPLE, this
+ * will edit the toplevel instead, but still in such a way as to make the
+ * #GESTimelineElement:start of @self reach the edit @position.
+ *
+ * Note that if the element's timeline has a
+ * #GESTimeline:snapping-distance set, then the edit position may be
+ * snapped to the edge of some element under the edited element.
+ *
+ * @new_layer_priority can be used to switch @self, and other elements
+ * moved by the edit, to a new layer. New layers may be be created if the
+ * the corresponding layer priority/index does not yet exist for the
+ * timeline.
+ *
+ * Returns: %TRUE if the edit of @self completed, %FALSE on failure.
+ * Since: 1.18
+ */
+
+gboolean
+ges_timeline_element_edit_full (GESTimelineElement * self,
+    gint64 new_layer_priority, GESEditMode mode, GESEdge edge, guint64 position,
+    GError ** error)
 {
-  gdouble media_duration_factor;
-  GESEffectClass *class;
-  GList *props;
+  GESTimeline *timeline;
+  guint32 layer_prio;
 
-  media_duration_factor = 1.0;
+  g_return_val_if_fail (GES_IS_TIMELINE_ELEMENT (self), FALSE);
+  g_return_val_if_fail (GST_CLOCK_TIME_IS_VALID (position), FALSE);
+  g_return_val_if_fail (!error || !*error, FALSE);
 
-  class = GES_EFFECT_CLASS (g_type_class_ref (GES_TYPE_EFFECT));
+  timeline = GES_TIMELINE_ELEMENT_TIMELINE (self);
+  g_return_val_if_fail (timeline, FALSE);
 
-  for (props = class->rate_properties; props != NULL; props = props->next) {
-    GObject *child;
-    GParamSpec *pspec;
-    if (ges_timeline_element_lookup_child (self, props->data, &child, &pspec)) {
-      if (G_PARAM_SPEC_VALUE_TYPE (pspec) == G_TYPE_FLOAT) {
-        gfloat rate_change;
-        g_object_get (child, pspec->name, &rate_change, NULL);
-        media_duration_factor *= rate_change;
-      } else if (G_PARAM_SPEC_VALUE_TYPE (pspec) == G_TYPE_DOUBLE) {
-        gdouble rate_change;
-        g_object_get (child, pspec->name, &rate_change, NULL);
-        media_duration_factor *= rate_change;
-      } else {
-        GST_WARNING_OBJECT (self,
-            "Rate property %s in child %" GST_PTR_FORMAT
-            " is of unsupported type %s", pspec->name, child,
-            G_VALUE_TYPE_NAME (pspec->value_type));
-      }
+  layer_prio = GES_TIMELINE_ELEMENT_LAYER_PRIORITY (self);
 
-      gst_object_unref (child);
-      g_param_spec_unref (pspec);
+  if (new_layer_priority < 0)
+    new_layer_priority = layer_prio;
 
-      GST_DEBUG_OBJECT (self,
-          "Added rate changing property %s, set to value %lf",
-          (const char *) props->data, media_duration_factor);
-    }
-  }
+  GST_DEBUG_OBJECT (self, "Editing %s at edge %s to position %"
+      GST_TIME_FORMAT " under %s mode, and to layer %" G_GINT64_FORMAT,
+      self->name, ges_edge_name (edge), GST_TIME_ARGS (position),
+      ges_edit_mode_name (mode), new_layer_priority);
 
-  g_type_class_unref (class);
-  return media_duration_factor;
+  return ges_timeline_edit (timeline, self, new_layer_priority, mode,
+      edge, position, error);
 }
 
-/* Internal */
-GESTimelineElement *
-ges_timeline_element_get_copied_from (GESTimelineElement * self)
+/**
+ * ges_timeline_element_edit:
+ * @self: The #GESTimelineElement to edit
+ * @layers: (element-type GESLayer) (nullable): A whitelist of layers
+ * where the edit can be performed, %NULL allows all layers in the
+ * timeline.
+ * @new_layer_priority: The priority/index of the layer @self should be
+ * moved to. -1 means no move
+ * @mode: The edit mode
+ * @edge: The edge of @self where the edit should occur
+ * @position: The edit position: a new location for the edge of @self
+ * (in nanoseconds) in the timeline coordinates
+ *
+ * See ges_timeline_element_edit_full(), which also gives an error.
+ *
+ * Note that the @layers argument is currently ignored, so you should
+ * just pass %NULL.
+ *
+ * Returns: %TRUE if the edit of @self completed, %FALSE on failure.
+ *
+ * Since: 1.18
+ */
+
+/* FIXME: handle the layers argument. Currently we always treat it as if
+ * it is NULL in the ges-timeline code */
+gboolean
+ges_timeline_element_edit (GESTimelineElement * self, GList * layers,
+    gint64 new_layer_priority, GESEditMode mode, GESEdge edge, guint64 position)
 {
-  GESTimelineElement *copied_from = self->priv->copied_from;
-  self->priv->copied_from = NULL;
-  return copied_from;
+  return ges_timeline_element_edit_full (self, new_layer_priority, mode, edge,
+      position, NULL);
 }
 
-GESTimelineElementFlags
-ges_timeline_element_flags (GESTimelineElement * self)
+/**
+ * ges_timeline_element_get_natural_framerate:
+ * @self: The #GESTimelineElement to get "natural" framerate from
+ * @framerate_n: (out): The framerate numerator
+ * @framerate_d: (out): The framerate denominator
+ *
+ * Get the "natural" framerate of @self. This is to say, for example
+ * for a #GESVideoUriSource the framerate of the source.
+ *
+ * Note that a #GESAudioSource may also have a natural framerate if it derives
+ * from the same #GESSourceClip asset as a #GESVideoSource, and its value will
+ * be that of the video source. For example, if the uri of a #GESUriClip points
+ * to a file that contains both a video and audio stream, then the corresponding
+ * #GESAudioUriSource will share the natural framerate of the corresponding
+ * #GESVideoUriSource.
+ *
+ * Returns: Whether @self has a natural framerate or not, @framerate_n
+ * and @framerate_d will be set to, respectively, 0 and -1 if it is
+ * not the case.
+ *
+ * Since: 1.18
+ */
+gboolean
+ges_timeline_element_get_natural_framerate (GESTimelineElement * self,
+    gint * framerate_n, gint * framerate_d)
 {
-  return self->priv->flags;
-}
+  GESTimelineElementClass *klass;
 
-void
-ges_timeline_element_set_flags (GESTimelineElement * self,
-    GESTimelineElementFlags flags)
-{
-  self->priv->flags = flags;
+  g_return_val_if_fail (GES_IS_TIMELINE_ELEMENT (self), FALSE);
+  g_return_val_if_fail (framerate_n && framerate_d, FALSE);
 
+  klass = GES_TIMELINE_ELEMENT_GET_CLASS (self);
+
+  *framerate_n = 0;
+  *framerate_d = -1;
+  return klass->get_natural_framerate (self, framerate_n, framerate_d);
 }

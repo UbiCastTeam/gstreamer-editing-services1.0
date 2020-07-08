@@ -20,16 +20,43 @@
 /**
  * SECTION:gesgroup
  * @title: GESGroup
- * @short_description: Class that permits to group GESClip-s in a timeline,
- * letting the user manage it a single GESTimelineElement
+ * @short_description: Class for a collection of #GESContainer-s within
+ * a single timeline.
  *
- * A #GESGroup is an object which controls one or more
- * #GESClips in one or more #GESLayer(s).
+ * A #GESGroup controls one or more #GESContainer-s (usually #GESClip-s,
+ * but it can also control other #GESGroup-s). Its children must share
+ * the same #GESTimeline, but can otherwise lie in separate #GESLayer-s
+ * and have different timings.
  *
- * To instanciate a group, you should use the ges_container_group method,
- * this will be responsible for deciding what subclass of #GESContainer
- * should be instaciated to group the various #GESTimelineElement passed
- * in parametter.
+ * To initialise a group, you may want to use ges_container_group(),
+ * and similarly use ges_container_ungroup() to dispose of it.
+ *
+ * A group will maintain the relative #GESTimelineElement:start times of
+ * its children, as well as their relative layer #GESLayer:priority.
+ * Therefore, if one of its children has its #GESTimelineElement:start
+ * set, all other children will have their #GESTimelineElement:start
+ * shifted by the same amount. Similarly, if one of its children moves to
+ * a new layer, the other children will also change layers to maintain the
+ * difference in their layer priorities. For example, if a child moves
+ * from a layer with #GESLayer:priority 1 to a layer with priority 3, then
+ * another child that was in a layer with priority 0 will move to the
+ * layer with priority 2.
+ *
+ * The #GESGroup:start of a group refers to the earliest start
+ * time of its children. If the group's #GESGroup:start is set, all the
+ * children will be shifted equally such that the earliest start time
+ * will match the set value. The #GESGroup:duration of a group is the
+ * difference between the earliest start time and latest end time of its
+ * children. If the group's #GESGroup:duration is increased, the children
+ * whose end time matches the end of the group will be extended
+ * accordingly. If it is decreased, then any child whose end time exceeds
+ * the new end time will also have their duration decreased accordingly.
+ *
+ * A group may span several layers, but for methods such as
+ * ges_timeline_element_get_layer_priority() and
+ * ges_timeline_element_edit() a group is considered to have a layer
+ * priority that is the highest #GESLayer:priority (numerically, the
+ * smallest) of all the layers it spans.
  */
 #ifdef HAVE_CONFIG_H
 #include "config.h"
@@ -42,8 +69,6 @@
 #include <string.h>
 
 #define parent_class ges_group_parent_class
-#define GES_CHILDREN_INIBIT_SIGNAL_EMISSION (GES_CHILDREN_LAST + 1)
-#define GES_GROUP_SIGNALS_IDS_DATA_KEY_FORMAT "ges-group-signals-ids-%p"
 
 struct _GESGroupPrivate
 {
@@ -51,9 +76,11 @@ struct _GESGroupPrivate
 
   guint32 max_layer_prio;
 
+  gboolean updating_priority;
   /* This is used while were are setting ourselve a proper timing value,
    * in this case the value should always be kept */
   gboolean setting_value;
+  GHashTable *child_sigids;
 };
 
 typedef struct
@@ -89,12 +116,12 @@ _update_our_values (GESGroup * group)
   GESContainer *container = GES_CONTAINER (group);
   guint32 min_layer_prio = G_MAXINT32, max_layer_prio = 0;
 
-  for (tmp = GES_CONTAINER_CHILDREN (group); tmp; tmp = tmp->next) {
+  for (tmp = container->children; tmp; tmp = tmp->next) {
     GESContainer *child = tmp->data;
 
     if (GES_IS_CLIP (child)) {
       GESLayer *layer = ges_clip_get_layer (GES_CLIP (child));
-      gint32 prio;
+      guint32 prio;
 
       if (!layer)
         continue;
@@ -103,257 +130,120 @@ _update_our_values (GESGroup * group)
 
       min_layer_prio = MIN (prio, min_layer_prio);
       max_layer_prio = MAX (prio, max_layer_prio);
+      gst_object_unref (layer);
     } else if (GES_IS_GROUP (child)) {
-      gint32 prio = _PRIORITY (child), height = GES_CONTAINER_HEIGHT (child);
+      guint32 prio = _PRIORITY (child), height = GES_CONTAINER_HEIGHT (child);
 
       min_layer_prio = MIN (prio, min_layer_prio);
-      max_layer_prio = MAX ((prio + height), max_layer_prio);
+      max_layer_prio = MAX ((prio + height - 1), max_layer_prio);
     }
   }
 
   if (min_layer_prio != _PRIORITY (group)) {
-    group->priv->setting_value = TRUE;
+    group->priv->updating_priority = TRUE;
     _set_priority0 (GES_TIMELINE_ELEMENT (group), min_layer_prio);
-    group->priv->setting_value = FALSE;
-    for (tmp = GES_CONTAINER_CHILDREN (group); tmp; tmp = tmp->next) {
-      GESTimelineElement *child = tmp->data;
-      guint32 child_prio = GES_IS_CLIP (child) ?
-          GES_TIMELINE_ELEMENT_LAYER_PRIORITY (child) : _PRIORITY (child);
-
-      _ges_container_set_priority_offset (container,
-          child, min_layer_prio - child_prio);
-    }
+    group->priv->updating_priority = FALSE;
   }
 
+  /* FIXME: max_layer_prio not used elsewhere
+   * We could use it to inform our parent group when our maximum has
+   * changed (which we don't currently do, to allow it to change its
+   * height) */
   group->priv->max_layer_prio = max_layer_prio;
-  _ges_container_set_height (GES_CONTAINER (group),
-      max_layer_prio - min_layer_prio + 1);
+  _ges_container_set_height (container, max_layer_prio - min_layer_prio + 1);
 }
 
+/* layer changed its priority in the timeline */
 static void
 _child_priority_changed_cb (GESLayer * layer,
     GParamSpec * arg G_GNUC_UNUSED, GESTimelineElement * clip)
 {
-  GESContainer *container = GES_CONTAINER (GES_TIMELINE_ELEMENT_PARENT (clip));
-
-  gint layer_prio = ges_layer_get_priority (layer);
-  gint offset = _ges_container_get_priority_offset (container, clip);
-
-  if (container->children_control_mode != GES_CHILDREN_UPDATE) {
-    GST_DEBUG_OBJECT (container, "Ignoring updated");
-    return;
-  }
-
-  if (layer_prio + offset == _PRIORITY (container))
-    return;
-
-  container->initiated_move = clip;
-  _set_priority0 (GES_TIMELINE_ELEMENT (container), layer_prio + offset);
-  container->initiated_move = NULL;
+  _update_our_values (GES_GROUP (clip->parent));
 }
 
 static void
-_child_clip_changed_layer_cb (GESTimelineElement * clip,
-    GParamSpec * arg G_GNUC_UNUSED, GESGroup * group)
+_child_clip_changed_layer_cb (GESClip * clip, GParamSpec * arg G_GNUC_UNUSED,
+    GESGroup * group)
 {
   ChildSignalIds *sigids;
-  gchar *signals_ids_key;
-  GESLayer *old_layer, *new_layer;
-  gint offset, layer_prio = GES_TIMELINE_ELEMENT_LAYER_PRIORITY (clip);
-  GESContainer *container = GES_CONTAINER (group);
 
-  offset = _ges_container_get_priority_offset (container, clip);
-  signals_ids_key =
-      g_strdup_printf (GES_GROUP_SIGNALS_IDS_DATA_KEY_FORMAT, clip);
-  sigids = g_object_get_data (G_OBJECT (group), signals_ids_key);
-  g_free (signals_ids_key);
-  old_layer = sigids->layer;
+  sigids = g_hash_table_lookup (group->priv->child_sigids, clip);
 
-  new_layer = ges_clip_get_layer (GES_CLIP (clip));
+  g_assert (sigids);
 
-  if (sigids->child_priority_changed_sid) {
-    g_signal_handler_disconnect (old_layer, sigids->child_priority_changed_sid);
+  if (sigids->layer) {
+    g_signal_handler_disconnect (sigids->layer,
+        sigids->child_priority_changed_sid);
     sigids->child_priority_changed_sid = 0;
+    gst_object_unref (sigids->layer);
   }
 
-  if (new_layer) {
+  sigids->layer = ges_clip_get_layer (GES_CLIP (clip));
+
+  if (sigids->layer) {
     sigids->child_priority_changed_sid =
-        g_signal_connect (new_layer, "notify::priority",
+        g_signal_connect (sigids->layer, "notify::priority",
         (GCallback) _child_priority_changed_cb, clip);
   }
-  sigids->layer = new_layer;
 
-  if (container->children_control_mode != GES_CHILDREN_UPDATE) {
-    if (container->children_control_mode == GES_CHILDREN_INIBIT_SIGNAL_EMISSION) {
-      container->children_control_mode = GES_CHILDREN_UPDATE;
-      g_signal_stop_emission_by_name (clip, "notify::layer");
-    }
-    return;
-  }
-
-  if (new_layer && old_layer && (layer_prio + offset < 0 ||
-          (GES_TIMELINE_ELEMENT_TIMELINE (group) &&
-              layer_prio + offset + GES_CONTAINER_HEIGHT (group) - 1 >
-              g_list_length (GES_TIMELINE_ELEMENT_TIMELINE (group)->layers)))) {
-
-    GST_INFO_OBJECT (container,
-        "Trying to move to a layer %" GST_PTR_FORMAT " outside of"
-        "the timeline layers, moving back to old layer (prio %i)", new_layer,
-        _PRIORITY (group) - offset);
-
-    container->children_control_mode = GES_CHILDREN_INIBIT_SIGNAL_EMISSION;
-    ges_clip_move_to_layer (GES_CLIP (clip), old_layer);
-    g_signal_stop_emission_by_name (clip, "notify::layer");
-
-    return;
-  }
-
-  if (!new_layer || !old_layer) {
-    _update_our_values (group);
-
-    return;
-  }
-
-  container->initiated_move = clip;
-  _set_priority0 (GES_TIMELINE_ELEMENT (group), layer_prio + offset);
-  container->initiated_move = NULL;
+  _update_our_values (group);
 }
 
 static void
 _child_group_priority_changed (GESTimelineElement * child,
     GParamSpec * arg G_GNUC_UNUSED, GESGroup * group)
 {
-  gint offset;
-  GESContainer *container = GES_CONTAINER (group);
-
-  if (container->children_control_mode != GES_CHILDREN_UPDATE) {
-    GST_DEBUG_OBJECT (group, "Ignoring updated");
-    return;
-  }
-
-  offset = _ges_container_get_priority_offset (container, child);
-
-  if (_PRIORITY (group) < offset ||
-      (GES_TIMELINE_ELEMENT_TIMELINE (group) &&
-          _PRIORITY (group) + offset + GES_CONTAINER_HEIGHT (group) >
-          g_list_length (GES_TIMELINE_ELEMENT_TIMELINE (group)->layers))) {
-
-    GST_WARNING_OBJECT (container, "Trying to move to a layer outside of"
-        "the timeline layers");
-
-    return;
-  }
-
-  container->initiated_move = child;
-  _set_priority0 (GES_TIMELINE_ELEMENT (group), _PRIORITY (child) + offset);
-  container->initiated_move = NULL;
+  _update_our_values (group);
 }
 
 /****************************************************
  *              GESTimelineElement vmethods         *
  ****************************************************/
-static gboolean
-_trim (GESTimelineElement * group, GstClockTime start)
-{
-  GESTimeline *timeline = GES_TIMELINE_ELEMENT_TIMELINE (group);
-
-  if (timeline == NULL) {
-    GST_DEBUG ("Not in a timeline yet");
-
-    return FALSE;
-  }
-
-  return timeline_tree_trim (timeline_get_tree (timeline), group,
-      0, GST_CLOCK_DIFF (start, _START (group)), GES_EDGE_START,
-      ges_timeline_get_snapping_distance (timeline));
-}
 
 static gboolean
 _set_priority (GESTimelineElement * element, guint32 priority)
 {
-  GList *tmp, *layers;
-  gint diff = priority - _PRIORITY (element);
-  GESContainer *container = GES_CONTAINER (element);
-  GESTimeline *timeline = GES_TIMELINE_ELEMENT_TIMELINE (element);
+  GList *layers;
+  GESTimeline *timeline = element->timeline;
 
-  if (GES_GROUP (element)->priv->setting_value == TRUE)
+  if (GES_GROUP (element)->priv->updating_priority == TRUE
+      || GES_TIMELINE_ELEMENT_BEING_EDITED (element))
     return TRUE;
 
-  container->children_control_mode = GES_CHILDREN_IGNORE_NOTIFIES;
-
-  layers = GES_TIMELINE_ELEMENT_TIMELINE (element) ?
-      GES_TIMELINE_ELEMENT_TIMELINE (element)->layers : NULL;
+  layers = timeline ? timeline->layers : NULL;
   if (layers == NULL) {
     GST_WARNING_OBJECT (element, "Not any layer in the timeline, not doing"
-        "anything, timeline: %" GST_PTR_FORMAT,
-        GES_TIMELINE_ELEMENT_TIMELINE (element));
+        "anything, timeline: %" GST_PTR_FORMAT, timeline);
 
     return FALSE;
   }
 
-  for (tmp = GES_CONTAINER_CHILDREN (element); tmp; tmp = tmp->next) {
-    GESTimelineElement *child = tmp->data;
+  /* FIXME: why are we not shifting ->max_layer_prio? */
 
-    if (child != container->initiated_move
-        || ELEMENT_FLAG_IS_SET (container, GES_TIMELINE_ELEMENT_SET_SIMPLE)) {
-      if (GES_IS_CLIP (child)) {
-        guint32 layer_prio = GES_TIMELINE_ELEMENT_LAYER_PRIORITY (child) + diff;
-        GESLayer *layer =
-            g_list_nth_data (GES_TIMELINE_GET_LAYERS (timeline), layer_prio);
-
-        if (layer == NULL) {
-          do {
-            layer = ges_timeline_append_layer (timeline);
-          } while (ges_layer_get_priority (layer) < layer_prio);
-        }
-
-        GST_DEBUG ("%" GES_FORMAT "moving from layer: %i to %i",
-            GES_ARGS (child), GES_TIMELINE_ELEMENT_LAYER_PRIORITY (child),
-            layer_prio);
-        ges_clip_move_to_layer (GES_CLIP (child), g_list_nth_data (layers,
-                layer_prio));
-      } else if (GES_IS_GROUP (child)) {
-        GST_DEBUG_OBJECT (child, "moving from %i to %i",
-            _PRIORITY (child), diff + _PRIORITY (child));
-        ges_timeline_element_set_priority (child, diff + _PRIORITY (child));
-      }
-    }
-  }
-  container->children_control_mode = GES_CHILDREN_UPDATE;
-
-  return TRUE;
+  return timeline_tree_move (timeline_get_tree (timeline),
+      element, (gint64) (element->priority) - (gint64) priority, 0,
+      GES_EDGE_NONE, 0, NULL);
 }
 
 static gboolean
 _set_start (GESTimelineElement * element, GstClockTime start)
 {
-  GList *tmp;
+  GList *tmp, *children;
   gint64 diff = start - _START (element);
-  GESTimeline *timeline;
   GESContainer *container = GES_CONTAINER (element);
-  GESTimelineElement *toplevel =
-      ges_timeline_element_get_toplevel_parent (element);;
 
-  gst_object_unref (toplevel);
   if (GES_GROUP (element)->priv->setting_value == TRUE)
     /* Let GESContainer update itself */
     return GES_TIMELINE_ELEMENT_CLASS (parent_class)->set_start (element,
         start);
 
-  if (ELEMENT_FLAG_IS_SET (element, GES_TIMELINE_ELEMENT_SET_SIMPLE) ||
-      ELEMENT_FLAG_IS_SET (toplevel, GES_TIMELINE_ELEMENT_SET_SIMPLE)) {
-    container->children_control_mode = GES_CHILDREN_IGNORE_NOTIFIES;
-    for (tmp = GES_CONTAINER_CHILDREN (element); tmp; tmp = tmp->next)
-      _set_start0 (tmp->data, _START (tmp->data) + diff);
-    container->children_control_mode = GES_CHILDREN_UPDATE;
-
-    return TRUE;
-  }
-
-  timeline = GES_TIMELINE_ELEMENT_TIMELINE (element);
-  if (timeline)
-    return ges_timeline_move_object_simple (timeline, element, NULL,
-        GES_EDGE_NONE, start);
+  /* get copy of children, since GESContainer may resort the group */
+  children = ges_container_get_children (container, FALSE);
+  container->children_control_mode = GES_CHILDREN_IGNORE_NOTIFIES;
+  for (tmp = children; tmp; tmp = tmp->next)
+    _set_start0 (tmp->data, _START (tmp->data) + diff);
+  container->children_control_mode = GES_CHILDREN_UPDATE;
+  g_list_free_full (children, gst_object_unref);
 
   return TRUE;
 }
@@ -361,13 +251,29 @@ _set_start (GESTimelineElement * element, GstClockTime start)
 static gboolean
 _set_inpoint (GESTimelineElement * element, GstClockTime inpoint)
 {
-  return FALSE;
+  if (inpoint != 0) {
+    GST_WARNING_OBJECT (element, "The in-point of a group has no meaning,"
+        " it can not be set to a non-zero value");
+    return FALSE;
+  }
+  return TRUE;
+}
+
+static gboolean
+_set_max_duration (GESTimelineElement * element, GstClockTime max_duration)
+{
+  if (GST_CLOCK_TIME_IS_VALID (max_duration)) {
+    GST_WARNING_OBJECT (element, "The max-duration of a group has no "
+        "meaning, it can not be set to a valid GstClockTime value");
+    return FALSE;
+  }
+  return TRUE;
 }
 
 static gboolean
 _set_duration (GESTimelineElement * element, GstClockTime duration)
 {
-  GList *tmp;
+  GList *tmp, *children;
   GstClockTime last_child_end = 0, new_end;
   GESContainer *container = GES_CONTAINER (element);
   GESGroupPrivate *priv = GES_GROUP (element)->priv;
@@ -377,18 +283,14 @@ _set_duration (GESTimelineElement * element, GstClockTime duration)
     return GES_TIMELINE_ELEMENT_CLASS (parent_class)->set_duration (element,
         duration);
 
-  if (element->timeline
-      && !timeline_tree_can_move_element (timeline_get_tree (element->timeline),
-          element, _PRIORITY (element), element->start, duration, NULL)) {
-    return FALSE;
-  }
-
   if (container->initiated_move == NULL) {
     gboolean expending = (_DURATION (element) < duration);
 
     new_end = _START (element) + duration;
+    /* get copy of children, since GESContainer may resort the group */
+    children = ges_container_get_children (container, FALSE);
     container->children_control_mode = GES_CHILDREN_IGNORE_NOTIFIES;
-    for (tmp = GES_CONTAINER_CHILDREN (element); tmp; tmp = tmp->next) {
+    for (tmp = children; tmp; tmp = tmp->next) {
       GESTimelineElement *child = tmp->data;
       GstClockTime n_dur;
 
@@ -399,6 +301,7 @@ _set_duration (GESTimelineElement * element, GstClockTime duration)
       }
     }
     container->children_control_mode = GES_CHILDREN_UPDATE;
+    g_list_free_full (children, gst_object_unref);
   }
 
   for (tmp = GES_CONTAINER_CHILDREN (element); tmp; tmp = tmp->next) {
@@ -411,7 +314,7 @@ _set_duration (GESTimelineElement * element, GstClockTime duration)
   _set_duration0 (element, last_child_end - _START (element));
   priv->setting_value = FALSE;
 
-  return FALSE;
+  return -1;
 }
 
 /****************************************************
@@ -423,7 +326,16 @@ _set_duration (GESTimelineElement * element, GstClockTime duration)
 static gboolean
 _add_child (GESContainer * group, GESTimelineElement * child)
 {
+  GESTimeline *timeline = GES_TIMELINE_ELEMENT_TIMELINE (group);
   g_return_val_if_fail (GES_IS_CONTAINER (child), FALSE);
+
+  if (timeline && child->timeline != timeline) {
+    GST_WARNING_OBJECT (group, "Cannot add child %" GES_FORMAT
+        " because it belongs to timeline %" GST_PTR_FORMAT
+        " rather than the group's timeline %" GST_PTR_FORMAT,
+        GES_ARGS (child), child->timeline, timeline);
+    return FALSE;
+  }
 
   return TRUE;
 }
@@ -431,69 +343,34 @@ _add_child (GESContainer * group, GESTimelineElement * child)
 static void
 _child_added (GESContainer * group, GESTimelineElement * child)
 {
-  GList *children, *tmp;
-  gchar *signals_ids_key;
-  ChildSignalIds *signals_ids;
+  GESGroup *self = GES_GROUP (group);
+  ChildSignalIds *sigids;
 
-  GESGroupPrivate *priv = GES_GROUP (group)->priv;
-  GstClockTime last_child_end = 0, first_child_start = G_MAXUINT64;
-
-  if (!GES_TIMELINE_ELEMENT_TIMELINE (group)
-      && GES_TIMELINE_ELEMENT_TIMELINE (child)) {
-    timeline_add_group (GES_TIMELINE_ELEMENT_TIMELINE (child),
-        GES_GROUP (group));
-    timeline_emit_group_added (GES_TIMELINE_ELEMENT_TIMELINE (child),
-        GES_GROUP (group));
+  /* NOTE: notifies are currently frozen by ges_container_add */
+  if (!GES_TIMELINE_ELEMENT_TIMELINE (group) && child->timeline) {
+    timeline_add_group (child->timeline, self);
+    timeline_emit_group_added (child->timeline, self);
   }
 
-  children = GES_CONTAINER_CHILDREN (group);
+  _update_our_values (self);
 
-  for (tmp = children; tmp; tmp = tmp->next) {
-    last_child_end = MAX (GES_TIMELINE_ELEMENT_END (tmp->data), last_child_end);
-    first_child_start =
-        MIN (GES_TIMELINE_ELEMENT_START (tmp->data), first_child_start);
-  }
+  sigids = g_new0 (ChildSignalIds, 1);
+  /* doesn't take a ref to child since no data */
+  g_hash_table_insert (self->priv->child_sigids, child, sigids);
 
-  priv->setting_value = TRUE;
-  ELEMENT_SET_FLAG (group, GES_TIMELINE_ELEMENT_SET_SIMPLE);
-  if (first_child_start != GES_TIMELINE_ELEMENT_START (group)) {
-    group->children_control_mode = GES_CHILDREN_IGNORE_NOTIFIES;
-    _set_start0 (GES_TIMELINE_ELEMENT (group), first_child_start);
-  }
-
-  if (last_child_end != GES_TIMELINE_ELEMENT_END (group)) {
-    _set_duration0 (GES_TIMELINE_ELEMENT (group),
-        last_child_end - first_child_start);
-  }
-  ELEMENT_UNSET_FLAG (group, GES_TIMELINE_ELEMENT_SET_SIMPLE);
-  priv->setting_value = FALSE;
-
-  group->children_control_mode = GES_CHILDREN_UPDATE;
-  _update_our_values (GES_GROUP (group));
-
-  signals_ids_key =
-      g_strdup_printf (GES_GROUP_SIGNALS_IDS_DATA_KEY_FORMAT, child);
-  signals_ids = g_malloc0 (sizeof (ChildSignalIds));
-  g_object_set_data_full (G_OBJECT (group), signals_ids_key,
-      signals_ids, g_free);
-  g_free (signals_ids_key);
   if (GES_IS_CLIP (child)) {
-    GESLayer *layer = ges_clip_get_layer (GES_CLIP (child));
+    sigids->layer = ges_clip_get_layer (GES_CLIP (child));
 
-    signals_ids->child_clip_changed_layer_sid =
-        g_signal_connect (child, "notify::layer",
-        (GCallback) _child_clip_changed_layer_cb, group);
+    sigids->child_clip_changed_layer_sid = g_signal_connect (child,
+        "notify::layer", (GCallback) _child_clip_changed_layer_cb, group);
 
-    if (layer) {
-      signals_ids->child_priority_changed_sid = g_signal_connect (layer,
+    if (sigids->layer) {
+      sigids->child_priority_changed_sid = g_signal_connect (sigids->layer,
           "notify::priority", (GCallback) _child_priority_changed_cb, child);
     }
-    signals_ids->layer = layer;
-
-  } else if (GES_IS_GROUP (child), group) {
-    signals_ids->child_group_priority_changed_sid =
-        g_signal_connect (child, "notify::priority",
-        (GCallback) _child_group_priority_changed, group);
+  } else if (GES_IS_GROUP (child)) {
+    sigids->child_group_priority_changed_sid = g_signal_connect (child,
+        "notify::priority", (GCallback) _child_group_priority_changed, group);
   }
 }
 
@@ -519,43 +396,29 @@ _disconnect_signals (GESGroup * group, GESTimelineElement * child,
   }
 }
 
-
 static void
 _child_removed (GESContainer * group, GESTimelineElement * child)
 {
-  GList *children;
-  GstClockTime first_child_start;
-  gchar *signals_ids_key;
+  GESGroup *self = GES_GROUP (group);
   ChildSignalIds *sigids;
-  GESGroupPrivate *priv = GES_GROUP (group)->priv;
 
+  /* NOTE: notifies are currently frozen by ges_container_add */
   _ges_container_sort_children (group);
 
-  children = GES_CONTAINER_CHILDREN (group);
+  sigids = g_hash_table_lookup (self->priv->child_sigids, child);
 
-  signals_ids_key =
-      g_strdup_printf (GES_GROUP_SIGNALS_IDS_DATA_KEY_FORMAT, child);
-  sigids = g_object_get_data (G_OBJECT (group), signals_ids_key);
-  _disconnect_signals (GES_GROUP (group), child, sigids);
-  g_free (signals_ids_key);
-  if (children == NULL) {
+  g_assert (sigids);
+  _disconnect_signals (self, child, sigids);
+  g_hash_table_remove (self->priv->child_sigids, child);
+
+  if (group->children == NULL) {
     GST_FIXME_OBJECT (group, "Auto destroy myself?");
     if (GES_TIMELINE_ELEMENT_TIMELINE (group))
-      timeline_remove_group (GES_TIMELINE_ELEMENT_TIMELINE (group),
-          GES_GROUP (group));
+      timeline_remove_group (GES_TIMELINE_ELEMENT_TIMELINE (group), self);
     return;
   }
 
-  priv->setting_value = TRUE;
-  ELEMENT_SET_FLAG (group, GES_TIMELINE_ELEMENT_SET_SIMPLE);
-  first_child_start = GES_TIMELINE_ELEMENT_START (children->data);
-  if (first_child_start > GES_TIMELINE_ELEMENT_START (group)) {
-    group->children_control_mode = GES_CHILDREN_IGNORE_NOTIFIES;
-    _set_start0 (GES_TIMELINE_ELEMENT (group), first_child_start);
-    group->children_control_mode = GES_CHILDREN_UPDATE;
-  }
-  ELEMENT_UNSET_FLAG (group, GES_TIMELINE_ELEMENT_SET_SIMPLE);
-  priv->setting_value = FALSE;
+  _update_our_values (GES_GROUP (group));
 }
 
 static GList *
@@ -608,34 +471,19 @@ _group (GList * containers)
       return NULL;
     }
 
-    ges_container_add (ret, tmp->data);
+    if (!ges_container_add (ret, tmp->data)) {
+      GST_INFO ("%" GES_FORMAT " could not add child %p while"
+          " grouping", GES_ARGS (ret), tmp->data);
+      g_object_unref (ret);
+
+      return NULL;
+    }
   }
 
   /* No need to add to the timeline here, this will be done in _child_added */
 
   return ret;
 }
-
-static GESTimelineElement *
-_paste (GESTimelineElement * element, GESTimelineElement * ref,
-    GstClockTime paste_position)
-{
-  GESTimelineElement *ngroup =
-      GES_TIMELINE_ELEMENT_CLASS (parent_class)->paste (element, ref,
-      paste_position);
-
-  if (ngroup) {
-    if (GES_CONTAINER_CHILDREN (ngroup)) {
-      timeline_add_group (GES_TIMELINE_ELEMENT_TIMELINE (GES_CONTAINER_CHILDREN
-              (ngroup)->data), GES_GROUP (element));
-      timeline_emit_group_added (GES_TIMELINE_ELEMENT_TIMELINE
-          (GES_CONTAINER_CHILDREN (ngroup)->data), GES_GROUP (element));
-    }
-  }
-
-  return ngroup;
-}
-
 
 /****************************************************
  *                                                  *
@@ -697,6 +545,16 @@ ges_group_set_property (GObject * object, guint property_id,
 }
 
 static void
+ges_group_dispose (GObject * object)
+{
+  GESGroup *self = GES_GROUP (object);
+
+  g_clear_pointer (&self->priv->child_sigids, g_hash_table_unref);
+
+  G_OBJECT_CLASS (parent_class)->dispose (object);
+}
+
+static void
 ges_group_class_init (GESGroupClass * klass)
 {
   GObjectClass *object_class = G_OBJECT_CLASS (klass);
@@ -705,13 +563,13 @@ ges_group_class_init (GESGroupClass * klass)
 
   object_class->get_property = ges_group_get_property;
   object_class->set_property = ges_group_set_property;
+  object_class->dispose = ges_group_dispose;
 
-  element_class->trim = _trim;
   element_class->set_duration = _set_duration;
   element_class->set_inpoint = _set_inpoint;
+  element_class->set_max_duration = _set_max_duration;
   element_class->set_start = _set_start;
   element_class->set_priority = _set_priority;
-  element_class->paste = _paste;
 
   /* We override start, inpoint, duration and max-duration from GESTimelineElement
    * in order to makes sure those fields are not serialized.
@@ -719,7 +577,9 @@ ges_group_class_init (GESGroupClass * klass)
   /**
    * GESGroup:start:
    *
-   * The position of the object in its container (in nanoseconds).
+   * An overwrite of the #GESTimelineElement:start property. For a
+   * #GESGroup, this is the earliest #GESTimelineElement:start time
+   * amongst its children.
    */
   properties[PROP_START] = g_param_spec_uint64 ("start", "Start",
       "The position in the container", 0, G_MAXUINT64, 0,
@@ -728,11 +588,8 @@ ges_group_class_init (GESGroupClass * klass)
   /**
    * GESGroup:in-point:
    *
-   * The in-point at which this #GESGroup will start outputting data
-   * from its contents (in nanoseconds).
-   *
-   * Ex : an in-point of 5 seconds means that the first outputted buffer will
-   * be the one located 5 seconds in the controlled resource.
+   * An overwrite of the #GESTimelineElement:in-point property. This has
+   * no meaning for a group and should not be set.
    */
   properties[PROP_INPOINT] =
       g_param_spec_uint64 ("in-point", "In-point", "The in-point", 0,
@@ -741,7 +598,11 @@ ges_group_class_init (GESGroupClass * klass)
   /**
    * GESGroup:duration:
    *
-   * The duration (in nanoseconds) which will be used in the container
+   * An overwrite of the #GESTimelineElement:duration property. For a
+   * #GESGroup, this is the difference between the earliest
+   * #GESTimelineElement:start time and the latest end time (given by
+   * #GESTimelineElement:start + #GESTimelineElement:duration) amongst
+   * its children.
    */
   properties[PROP_DURATION] =
       g_param_spec_uint64 ("duration", "Duration", "The duration to use", 0,
@@ -751,7 +612,8 @@ ges_group_class_init (GESGroupClass * klass)
   /**
    * GESGroup:max-duration:
    *
-   * The maximum duration (in nanoseconds) of the #GESGroup.
+   * An overwrite of the #GESTimelineElement:max-duration property. This
+   * has no meaning for a group and should not be set.
    */
   properties[PROP_MAX_DURATION] =
       g_param_spec_uint64 ("max-duration", "Maximum duration",
@@ -759,9 +621,11 @@ ges_group_class_init (GESGroupClass * klass)
       G_PARAM_READWRITE | G_PARAM_CONSTRUCT | GES_PARAM_NO_SERIALIZATION);
 
   /**
-   * GESTGroup:priority:
+   * GESGroup:priority:
    *
-   * The priority of the object.
+   * An overwrite of the #GESTimelineElement:priority property.
+   * Setting #GESTimelineElement priorities is deprecated as all priority
+   * management is now done by GES itself.
    */
   properties[PROP_PRIORITY] = g_param_spec_uint ("priority", "Priority",
       "The priority of the object", 0, G_MAXUINT, 0,
@@ -778,11 +642,20 @@ ges_group_class_init (GESGroupClass * klass)
 }
 
 static void
+_free_sigid (gpointer mem)
+{
+  ChildSignalIds *sigids = mem;
+  gst_clear_object (&sigids->layer);
+  g_free (mem);
+}
+
+static void
 ges_group_init (GESGroup * self)
 {
   self->priv = ges_group_get_instance_private (self);
 
-  self->priv->setting_value = FALSE;
+  self->priv->child_sigids =
+      g_hash_table_new_full (NULL, NULL, NULL, _free_sigid);
 }
 
 /****************************************************
@@ -794,14 +667,20 @@ ges_group_init (GESGroup * self)
 /**
  * ges_group_new:
  *
- * Created a new empty #GESGroup, if you want to group several container
- * together, it is recommanded to use the #ges_container_group method so the
- * proper subclass is selected.
+ * Created a new empty group. You may wish to use
+ * ges_container_group() instead, which can return a different
+ * #GESContainer subclass if possible.
  *
  * Returns: (transfer floating): The new empty group.
  */
 GESGroup *
 ges_group_new (void)
 {
-  return g_object_new (GES_TYPE_GROUP, NULL);
+  GESGroup *res;
+  GESAsset *asset = ges_asset_request (GES_TYPE_GROUP, NULL, NULL);
+
+  res = GES_GROUP (ges_asset_extract (asset, NULL));
+  gst_object_unref (asset);
+
+  return res;
 }

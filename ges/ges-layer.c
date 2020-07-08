@@ -23,12 +23,26 @@
 /**
  * SECTION:geslayer
  * @title: GESLayer
- * @short_description: Non-overlapping sequence of GESClip
+ * @short_description: Non-overlapping sequence of #GESClip
  *
- * Responsible for the ordering of the various contained Clip(s). A
- * timeline layer has a "priority" property, which is used to manage the
- * priorities of individual Clips. Two layers should not have the
- * same priority within a given timeline.
+ * #GESLayer-s are responsible for collecting and ordering #GESClip-s.
+ *
+ * A layer within a timeline will have an associated priority,
+ * corresponding to their index within the timeline. A layer with the
+ * index/priority 0 will have the highest priority and the layer with the
+ * largest index will have the lowest priority (the order of priorities,
+ * in this sense, is the _reverse_ of the numerical ordering of the
+ * indices). ges_timeline_move_layer() should be used if you wish to
+ * change how layers are prioritised in a timeline.
+ *
+ * Layers with higher priorities will have their content priorities
+ * over content from lower priority layers, similar to how layers are
+ * used in image editing. For example, if two separate layers both
+ * display video content, then the layer with the higher priority will
+ * have its images shown first. The other layer will only have its image
+ * shown if the higher priority layer has no content at the given
+ * playtime, or is transparent in some way. Audio content in separate
+ * layers will simply play in addition.
  */
 #ifdef HAVE_CONFIG_H
 #include "config.h"
@@ -51,6 +65,8 @@ struct _GESLayerPrivate
   guint32 priority;             /* The priority of the layer within the
                                  * containing timeline */
   gboolean auto_transition;
+
+  GHashTable *tracks_activness;
 };
 
 typedef struct
@@ -58,6 +74,43 @@ typedef struct
   GESClip *clip;
   GESLayer *layer;
 } NewAssetUData;
+
+typedef struct
+{
+  GESTrack *track;
+  GESLayer *layer;
+  gboolean active;
+  gboolean track_disposed;
+} LayerActivnessData;
+
+static void
+_track_disposed_cb (LayerActivnessData * data, GObject * disposed_track)
+{
+  data->track_disposed = TRUE;
+  g_hash_table_remove (data->layer->priv->tracks_activness, data->track);
+}
+
+static void
+layer_activness_data_free (LayerActivnessData * data)
+{
+  if (!data->track_disposed)
+    g_object_weak_unref ((GObject *) data->track,
+        (GWeakNotify) _track_disposed_cb, data);
+  g_free (data);
+}
+
+static LayerActivnessData *
+layer_activness_data_new (GESTrack * track, GESLayer * layer, gboolean active)
+{
+  LayerActivnessData *data = g_new0 (LayerActivnessData, 1);
+
+  data->layer = layer;
+  data->track = track;
+  data->active = active;
+  g_object_weak_ref (G_OBJECT (track), (GWeakNotify) _track_disposed_cb, data);
+
+  return data;
+}
 
 enum
 {
@@ -71,14 +124,15 @@ enum
 {
   OBJECT_ADDED,
   OBJECT_REMOVED,
+  ACTIVE_CHANGED,
   LAST_SIGNAL
 };
 
 static guint ges_layer_signals[LAST_SIGNAL] = { 0 };
 
 G_DEFINE_TYPE_WITH_CODE (GESLayer, ges_layer,
-    G_TYPE_INITIALLY_UNOWNED, G_IMPLEMENT_INTERFACE (GES_TYPE_EXTRACTABLE, NULL)
-    G_ADD_PRIVATE (GESLayer)
+    G_TYPE_INITIALLY_UNOWNED, G_ADD_PRIVATE (GESLayer)
+    G_IMPLEMENT_INTERFACE (GES_TYPE_EXTRACTABLE, NULL)
     G_IMPLEMENT_INTERFACE (GES_TYPE_META_CONTAINER,
         ges_meta_container_interface_init));
 
@@ -131,6 +185,8 @@ ges_layer_dispose (GObject * object)
   while (priv->clips_start)
     ges_layer_remove_clip (layer, (GESClip *) priv->clips_start->data);
 
+  g_clear_pointer (&layer->priv->tracks_activness, g_hash_table_unref);
+
   G_OBJECT_CLASS (ges_layer_parent_class)->dispose (object);
 }
 
@@ -162,11 +218,11 @@ ges_layer_class_init (GESLayerClass * klass)
    * GESLayer:priority:
    *
    * The priority of the layer in the #GESTimeline. 0 is the highest
-   * priority. Conceptually, a #GESTimeline is a stack of GESLayers,
+   * priority. Conceptually, a timeline is a stack of layers,
    * and the priority of the layer represents its position in the stack. Two
    * layers should not have the same priority within a given GESTimeline.
    *
-   * Note that the timeline needs to be commited (with #ges_timeline_commit)
+   * Note that the timeline needs to be committed (with #ges_timeline_commit)
    * for the change to be taken into account.
    *
    * Deprecated:1.16.0: use #ges_timeline_move_layer instead. This deprecation means
@@ -180,7 +236,13 @@ ges_layer_class_init (GESLayerClass * klass)
   /**
    * GESLayer:auto-transition:
    *
-   * Sets whether transitions are added automagically when clips overlap.
+   * Whether to automatically create a #GESTransitionClip whenever two
+   * #GESSource-s that both belong to a #GESClip in the layer overlap.
+   * See #GESTimeline for what counts as an overlap.
+   *
+   * When a layer is added to a #GESTimeline, if this property is left as
+   * %FALSE, but the timeline's #GESTimeline:auto-transition is %TRUE, it
+   * will be set to %TRUE as well.
    */
   g_object_class_install_property (object_class, PROP_AUTO_TRANSITION,
       g_param_spec_boolean ("auto-transition", "Auto-Transition",
@@ -188,28 +250,44 @@ ges_layer_class_init (GESLayerClass * klass)
 
   /**
    * GESLayer::clip-added:
-   * @layer: the #GESLayer
-   * @clip: the #GESClip that was added.
+   * @layer: The #GESLayer
+   * @clip: The clip that was added
    *
-   * Will be emitted after the clip was added to the layer.
+   * Will be emitted after the clip is added to the layer.
    */
   ges_layer_signals[OBJECT_ADDED] =
       g_signal_new ("clip-added", G_TYPE_FROM_CLASS (klass),
       G_SIGNAL_RUN_FIRST, G_STRUCT_OFFSET (GESLayerClass, object_added),
-      NULL, NULL, g_cclosure_marshal_generic, G_TYPE_NONE, 1, GES_TYPE_CLIP);
+      NULL, NULL, NULL, G_TYPE_NONE, 1, GES_TYPE_CLIP);
 
   /**
    * GESLayer::clip-removed:
-   * @layer: the #GESLayer
-   * @clip: the #GESClip that was removed
+   * @layer: The #GESLayer
+   * @clip: The clip that was removed
    *
-   * Will be emitted after the clip was removed from the layer.
+   * Will be emitted after the clip is removed from the layer.
    */
   ges_layer_signals[OBJECT_REMOVED] =
       g_signal_new ("clip-removed", G_TYPE_FROM_CLASS (klass),
       G_SIGNAL_RUN_FIRST, G_STRUCT_OFFSET (GESLayerClass,
-          object_removed), NULL, NULL, g_cclosure_marshal_generic, G_TYPE_NONE,
-      1, GES_TYPE_CLIP);
+          object_removed), NULL, NULL, NULL, G_TYPE_NONE, 1, GES_TYPE_CLIP);
+
+  /**
+   * GESLayer::active-changed:
+   * @layer: The #GESLayer
+   * @active: Whether @layer has been made active or de-active in the @tracks
+   * @tracks: (element-type GESTrack) (transfer none): A list of #GESTrack
+   * which have been activated or deactivated
+   *
+   * Will be emitted whenever the layer is activated or deactivated
+   * for some #GESTrack. See ges_layer_set_active_for_tracks().
+   *
+   * Since: 1.18
+   */
+  ges_layer_signals[ACTIVE_CHANGED] =
+      g_signal_new ("active-changed", G_TYPE_FROM_CLASS (klass),
+      G_SIGNAL_RUN_FIRST, 0, NULL, NULL, NULL, G_TYPE_NONE, 2,
+      G_TYPE_BOOLEAN, G_TYPE_PTR_ARRAY);
 }
 
 static void
@@ -221,6 +299,10 @@ ges_layer_init (GESLayer * self)
   self->priv->auto_transition = FALSE;
   self->min_nle_priority = MIN_NLE_PRIO;
   self->max_nle_priority = LAYER_HEIGHT + MIN_NLE_PRIO;
+
+  self->priv->tracks_activness =
+      g_hash_table_new_full (g_direct_hash, g_direct_equal,
+      NULL, (GDestroyNotify) layer_activness_data_free);
 
   _register_metas (self);
 }
@@ -268,7 +350,7 @@ ges_layer_resync_priorities_by_type (GESLayer * layer,
 
 /**
  * ges_layer_resync_priorities:
- * @layer: a #GESLayer
+ * @layer: The #GESLayer
  *
  * Resyncs the priorities of the clips controlled by @layer.
  */
@@ -357,12 +439,13 @@ new_asset_cb (GESAsset * source, GAsyncResult * res, NewAssetUData * udata)
 
 /**
  * ges_layer_get_duration:
- * @layer: The #GESLayer to get the duration from
+ * @layer: The layer to get the duration from
  *
- * Lets you retrieve the duration of the layer, which means
- * the end time of the last clip inside it
+ * Retrieves the duration of the layer, which is the difference
+ * between the start of the layer (always time 0) and the end (which will
+ * be the end time of the final clip).
  *
- * Returns: The duration of a layer
+ * Returns: The duration of @layer.
  */
 GstClockTime
 ges_layer_get_duration (GESLayer * layer)
@@ -384,6 +467,8 @@ ges_layer_remove_clip_internal (GESLayer * layer, GESClip * clip,
     gboolean emit_removed)
 {
   GESLayer *current_layer;
+  GList *tmp;
+  GESTimeline *timeline = layer->timeline;
 
   GST_DEBUG ("layer:%p, clip:%p", layer, clip);
 
@@ -409,8 +494,11 @@ ges_layer_remove_clip_internal (GESLayer * layer, GESClip * clip,
   /* inform the clip it's no longer in a layer */
   ges_clip_set_layer (clip, NULL);
   /* so neither in a timeline */
-  if (layer->timeline)
-    ges_timeline_element_set_timeline (GES_TIMELINE_ELEMENT (clip), NULL);
+  if (timeline)
+    ges_timeline_remove_clip (timeline, clip);
+
+  for (tmp = GES_CONTAINER_CHILDREN (clip); tmp; tmp = tmp->next)
+    ges_track_element_set_layer_active (tmp->data, TRUE);
 
   /* Remove our reference to the clip */
   gst_object_unref (clip);
@@ -421,16 +509,13 @@ ges_layer_remove_clip_internal (GESLayer * layer, GESClip * clip,
 /* Public methods */
 /**
  * ges_layer_remove_clip:
- * @layer: a #GESLayer
- * @clip: the #GESClip to remove
+ * @layer: The #GESLayer
+ * @clip: The clip to remove
  *
- * Removes the given @clip from the @layer and unparents it.
- * Unparenting it means the reference owned by @layer on the @clip will be
- * removed. If you wish to use the @clip after this function, make sure you
- * call gst_object_ref() before removing it from the @layer.
+ * Removes the given clip from the layer.
  *
- * Returns: %TRUE if the clip could be removed, %FALSE if the layer does
- * not want to remove the clip.
+ * Returns: %TRUE if @clip was removed from @layer, or %FALSE if the
+ * operation failed.
  */
 gboolean
 ges_layer_remove_clip (GESLayer * layer, GESClip * clip)
@@ -443,11 +528,10 @@ ges_layer_remove_clip (GESLayer * layer, GESClip * clip)
 
 /**
  * ges_layer_set_priority:
- * @layer: a #GESLayer
- * @priority: the priority to set
+ * @layer: The #GESLayer
+ * @priority: The priority to set
  *
- * Sets the layer to the given @priority. See the documentation of the
- * priority property for more information.
+ * Sets the layer to the given priority. See #GESLayer:priority.
  *
  * Deprecated:1.16.0: use #ges_timeline_move_layer instead. This deprecation means
  * that you will not need to handle layer priorities at all yourself, GES
@@ -465,12 +549,11 @@ ges_layer_set_priority (GESLayer * layer, guint priority)
 
 /**
  * ges_layer_get_auto_transition:
- * @layer: a #GESLayer
+ * @layer: The #GESLayer
  *
- * Gets whether transitions are automatically added when objects
- * overlap or not.
+ * Gets the #GESLayer:auto-transition of the layer.
  *
- * Returns: %TRUE if transitions are automatically added, else %FALSE.
+ * Returns: %TRUE if transitions are automatically added to @layer.
  */
 gboolean
 ges_layer_get_auto_transition (GESLayer * layer)
@@ -482,11 +565,16 @@ ges_layer_get_auto_transition (GESLayer * layer)
 
 /**
  * ges_layer_set_auto_transition:
- * @layer: a #GESLayer
- * @auto_transition: whether the auto_transition is active
+ * @layer: The #GESLayer
+ * @auto_transition: Whether transitions should be automatically added to
+ * the layer
  *
- * Sets the layer to the given @auto_transition. See the documentation of the
- * property auto_transition for more information.
+ * Sets #GESLayer:auto-transition for the layer. Use
+ * ges_timeline_set_auto_transition() if you want all layers within a
+ * #GESTimeline to have #GESLayer:auto-transition set to %TRUE. Use this
+ * method if you want different values for different layers (and make sure
+ * to keep #GESTimeline:auto-transition as %FALSE for the corresponding
+ * timeline).
  */
 void
 ges_layer_set_auto_transition (GESLayer * layer, gboolean auto_transition)
@@ -494,17 +582,21 @@ ges_layer_set_auto_transition (GESLayer * layer, gboolean auto_transition)
 
   g_return_if_fail (GES_IS_LAYER (layer));
 
+  if (layer->priv->auto_transition == auto_transition)
+    return;
+
   layer->priv->auto_transition = auto_transition;
   g_object_notify (G_OBJECT (layer), "auto-transition");
 }
 
 /**
  * ges_layer_get_priority:
- * @layer: a #GESLayer
+ * @layer: The #GESLayer
  *
- * Get the priority of @layer within the timeline.
+ * Get the priority of the layer. When inside a timeline, this is its
+ * index in the timeline. See ges_timeline_move_layer().
  *
- * Returns: The priority of the @layer within the timeline.
+ * Returns: The priority of @layer within its timeline.
  */
 guint
 ges_layer_get_priority (GESLayer * layer)
@@ -516,13 +608,12 @@ ges_layer_get_priority (GESLayer * layer)
 
 /**
  * ges_layer_get_clips:
- * @layer: a #GESLayer
+ * @layer: The #GESLayer
  *
- * Get the clips this layer contains.
+ * Get the #GESClip-s contained in this layer.
  *
- * Returns: (transfer full) (element-type GESClip): a #GList of
- * clips. The user is responsible for
- * unreffing the contained objects and freeing the list.
+ * Returns: (transfer full) (element-type GESClip): A list of clips in
+ * @layer.
  */
 
 GList *
@@ -547,11 +638,11 @@ ges_layer_get_clips (GESLayer * layer)
  * ges_layer_is_empty:
  * @layer: The #GESLayer to check
  *
- * Convenience method to check if @layer is empty (doesn't contain any clip),
- * or not.
+ * Convenience method to check if the layer is empty (doesn't contain
+ * any #GESClip), or not.
  *
- * Returns: %TRUE if @layer is empty, %FALSE if it already contains at least
- * one #GESClip
+ * Returns: %TRUE if @layer is empty, %FALSE if it contains at least
+ * one clip.
  */
 gboolean
 ges_layer_is_empty (GESLayer * layer)
@@ -562,51 +653,70 @@ ges_layer_is_empty (GESLayer * layer)
 }
 
 /**
- * ges_layer_add_clip:
- * @layer: a #GESLayer
- * @clip: (transfer floating): the #GESClip to add.
+ * ges_layer_add_clip_full:
+ * @layer: The #GESLayer
+ * @clip: (transfer floating): The clip to add
+ * @error: (nullable): Return location for an error
  *
- * Adds the given clip to the layer. Sets the clip's parent, and thus
- * takes ownership of the clip.
+ * Adds the given clip to the layer. If the method succeeds, the layer
+ * will take ownership of the clip.
  *
- * An clip can only be added to one layer.
+ * This method will fail and return %FALSE if @clip already resides in
+ * some layer. It can also fail if the additional clip breaks some
+ * compositional rules (see #GESTimelineElement).
  *
- * Calling this method will construct and properly set all the media related
- * elements on @clip. If you need to know when those objects (actually #GESTrackElement)
- * are constructed, you should connect to the container::child-added signal which
- * is emited right after those elements are ready to be used.
- *
- * Returns: %TRUE if the clip was properly added to the layer, or %FALSE
- * if the @layer refuses to add the clip.
+ * Returns: %TRUE if @clip was properly added to @layer, or %FALSE
+ * if @layer refused to add @clip.
+ * Since: 1.18
  */
 gboolean
-ges_layer_add_clip (GESLayer * layer, GESClip * clip)
+ges_layer_add_clip_full (GESLayer * layer, GESClip * clip, GError ** error)
 {
+  GList *tmp, *prev_children, *new_children;
   GESAsset *asset;
   GESLayerPrivate *priv;
   GESLayer *current_layer;
+  GESTimeline *timeline;
+  GESContainer *container;
+  GError *timeline_error = NULL;
 
   g_return_val_if_fail (GES_IS_LAYER (layer), FALSE);
   g_return_val_if_fail (GES_IS_CLIP (clip), FALSE);
+  g_return_val_if_fail (!error || !*error, FALSE);
+
+  timeline = GES_TIMELINE_ELEMENT_TIMELINE (clip);
+  container = GES_CONTAINER (clip);
 
   GST_DEBUG_OBJECT (layer, "adding clip:%p", clip);
+  gst_object_ref_sink (clip);
 
   priv = layer->priv;
   current_layer = ges_clip_get_layer (clip);
   if (G_UNLIKELY (current_layer)) {
-    GST_WARNING ("Clip %p already belongs to another layer", clip);
-    gst_object_ref_sink (clip);
+    GST_WARNING_OBJECT (layer, "Clip %" GES_FORMAT " already belongs to "
+        "another layer", GES_ARGS (clip));
+    gst_object_unref (clip);
     gst_object_unref (current_layer);
-
     return FALSE;
   }
+
+  if (timeline && timeline != layer->timeline) {
+    /* if a clip is not in any layer, its timeline should not be set */
+    GST_ERROR_OBJECT (layer, "Clip %" GES_FORMAT " timeline %"
+        GST_PTR_FORMAT " does not match that of the layer %"
+        GST_PTR_FORMAT, GES_ARGS (clip), timeline, layer->timeline);
+    gst_object_unref (clip);
+    return FALSE;
+  }
+
+  timeline = layer->timeline;
 
   asset = ges_extractable_get_asset (GES_EXTRACTABLE (clip));
   if (asset == NULL) {
     gchar *id;
     NewAssetUData *mudata = g_slice_new (NewAssetUData);
 
-    mudata->clip = gst_object_ref_sink (clip);
+    mudata->clip = clip;
     mudata->layer = layer;
 
     GST_DEBUG_OBJECT (layer, "%" GST_PTR_FORMAT " as no reference to any "
@@ -635,8 +745,6 @@ ges_layer_add_clip (GESLayer * layer, GESClip * clip)
 
     g_slice_free (NewAssetUData, mudata);
     gst_clear_object (&asset);
-  } else {
-    gst_object_ref_sink (clip);
   }
 
   /* Take a reference to the clip and store it stored by start/priority */
@@ -660,51 +768,104 @@ ges_layer_add_clip (GESLayer * layer, GESClip * clip)
 
   ges_layer_resync_priorities (layer);
 
-  ges_timeline_element_set_timeline (GES_TIMELINE_ELEMENT (clip),
-      layer->timeline);
-
-  /* emit 'clip-added' */
+  /* FIXME: ideally we would only emit if we are going to return TRUE.
+   * However, for backward-compatibility, we ensure the "clip-added"
+   * signal is released before the clip's "child-added" signal, which is
+   * invoked by ges_timeline_add_clip */
   g_signal_emit (layer, ges_layer_signals[OBJECT_ADDED], 0, clip);
 
-  if (!ELEMENT_FLAG_IS_SET (clip, GES_CLIP_IS_MOVING) && layer->timeline
-      && !timeline_tree_can_move_element (timeline_get_tree (layer->timeline),
-          GES_TIMELINE_ELEMENT (clip),
-          GES_TIMELINE_ELEMENT_LAYER_PRIORITY (clip),
-          GES_TIMELINE_ELEMENT_START (clip),
-          GES_TIMELINE_ELEMENT_DURATION (clip), NULL)) {
-    GST_INFO_OBJECT (layer, "Clip %" GES_FORMAT, GES_ARGS (clip));
+  prev_children = ges_container_get_children (container, FALSE);
+
+  if (timeline && !ges_timeline_add_clip (timeline, clip, &timeline_error)) {
+    GST_INFO_OBJECT (layer, "Could not add the clip %" GES_FORMAT
+        " to the timeline %" GST_PTR_FORMAT, GES_ARGS (clip), timeline);
+
+    if (timeline_error) {
+      if (error) {
+        *error = timeline_error;
+      } else {
+        GST_WARNING_OBJECT (timeline, "Adding the clip %" GES_FORMAT
+            " to the timeline failed: %s", GES_ARGS (clip),
+            timeline_error->message);
+        g_error_free (timeline_error);
+      }
+    }
+
+    /* remove any track elements that were newly created */
+    new_children = ges_container_get_children (container, FALSE);
+    for (tmp = new_children; tmp; tmp = tmp->next) {
+      if (!g_list_find (prev_children, tmp->data))
+        ges_container_remove (container, tmp->data);
+    }
+    g_list_free_full (prev_children, gst_object_unref);
+    g_list_free_full (new_children, gst_object_unref);
+
+    /* FIXME: change emit signal to FALSE once we are able to delay the
+     * "clip-added" signal until after ges_timeline_add_clip */
     ges_layer_remove_clip_internal (layer, clip, TRUE);
     return FALSE;
+  }
+
+  g_list_free_full (prev_children, gst_object_unref);
+
+  for (tmp = container->children; tmp; tmp = tmp->next) {
+    GESTrack *track = ges_track_element_get_track (tmp->data);
+
+    if (track)
+      ges_track_element_set_layer_active (tmp->data,
+          ges_layer_get_active_for_track (layer, track));
   }
 
   return TRUE;
 }
 
 /**
- * ges_layer_add_asset:
- * @layer: a #GESLayer
- * @asset: The asset to add to
- * @start: The start value to set on the new #GESClip,
- * if @start == GST_CLOCK_TIME_NONE, it will be set to
- * the current duration of @layer
- * @inpoint: The inpoint value to set on the new #GESClip
- * @duration: The duration value to set on the new #GESClip
- * @track_types: The #GESTrackType to set on the the new #GESClip
+ * ges_layer_add_clip:
+ * @layer: The #GESLayer
+ * @clip: (transfer floating): The clip to add
  *
- * Creates Clip from asset, adds it to layer and
- * returns a reference to it.
+ * See ges_layer_add_clip_full(), which also gives an error.
  *
- * Returns: (transfer none): Created #GESClip
+ * Returns: %TRUE if @clip was properly added to @layer, or %FALSE
+ * if @layer refused to add @clip.
+ */
+gboolean
+ges_layer_add_clip (GESLayer * layer, GESClip * clip)
+{
+  return ges_layer_add_clip_full (layer, clip, NULL);
+}
+
+/**
+ * ges_layer_add_asset_full:
+ * @layer: The #GESLayer
+ * @asset: The asset to extract the new clip from
+ * @start: The #GESTimelineElement:start value to set on the new clip
+ * If `start == #GST_CLOCK_TIME_NONE`, it will be added to the end
+ * of @layer, i.e. it will be set to @layer's duration
+ * @inpoint: The #GESTimelineElement:in-point value to set on the new
+ * clip
+ * @duration: The #GESTimelineElement:duration value to set on the new
+ * clip
+ * @track_types: The #GESClip:supported-formats to set on the the new
+ * clip, or #GES_TRACK_TYPE_UNKNOWN to use the default
+ * @error: (nullable): Return location for an error
+ *
+ * Extracts a new clip from an asset and adds it to the layer with
+ * the given properties.
+ *
+ * Returns: (transfer none): The newly created clip.
+ * Since: 1.18
  */
 GESClip *
-ges_layer_add_asset (GESLayer * layer,
+ges_layer_add_asset_full (GESLayer * layer,
     GESAsset * asset, GstClockTime start, GstClockTime inpoint,
-    GstClockTime duration, GESTrackType track_types)
+    GstClockTime duration, GESTrackType track_types, GError ** error)
 {
   GESClip *clip;
 
   g_return_val_if_fail (GES_IS_LAYER (layer), NULL);
   g_return_val_if_fail (GES_IS_ASSET (asset), NULL);
+  g_return_val_if_fail (!error || !*error, NULL);
   g_return_val_if_fail (g_type_is_a (ges_asset_get_extractable_type
           (asset), GES_TYPE_CLIP), NULL);
 
@@ -733,7 +894,7 @@ ges_layer_add_asset (GESLayer * layer,
     _set_duration0 (GES_TIMELINE_ELEMENT (clip), duration);
   }
 
-  if (!ges_layer_add_clip (layer, clip)) {
+  if (!ges_layer_add_clip_full (layer, clip, error)) {
     return NULL;
   }
 
@@ -741,11 +902,38 @@ ges_layer_add_asset (GESLayer * layer,
 }
 
 /**
+ * ges_layer_add_asset:
+ * @layer: The #GESLayer
+ * @asset: The asset to extract the new clip from
+ * @start: The #GESTimelineElement:start value to set on the new clip
+ * If `start == #GST_CLOCK_TIME_NONE`, it will be added to the end
+ * of @layer, i.e. it will be set to @layer's duration
+ * @inpoint: The #GESTimelineElement:in-point value to set on the new
+ * clip
+ * @duration: The #GESTimelineElement:duration value to set on the new
+ * clip
+ * @track_types: The #GESClip:supported-formats to set on the the new
+ * clip, or #GES_TRACK_TYPE_UNKNOWN to use the default
+ *
+ * See ges_layer_add_asset_full(), which also gives an error.
+ *
+ * Returns: (transfer none): The newly created clip.
+ */
+GESClip *
+ges_layer_add_asset (GESLayer * layer,
+    GESAsset * asset, GstClockTime start, GstClockTime inpoint,
+    GstClockTime duration, GESTrackType track_types)
+{
+  return ges_layer_add_asset_full (layer, asset, start, inpoint, duration,
+      track_types, NULL);
+}
+
+/**
  * ges_layer_new:
  *
- * Creates a new #GESLayer.
+ * Creates a new layer.
  *
- * Returns: (transfer floating): A new #GESLayer
+ * Returns: (transfer floating): A new layer.
  */
 GESLayer *
 ges_layer_new (void)
@@ -755,12 +943,13 @@ ges_layer_new (void)
 
 /**
  * ges_layer_get_timeline:
- * @layer: The #GESLayer to get the parent #GESTimeline from
+ * @layer: The #GESLayer
  *
- * Get the #GESTimeline in which #GESLayer currently is.
+ * Gets the timeline that the layer is a part of.
  *
- * Returns: (transfer none) (nullable): the #GESTimeline in which #GESLayer
- * currently is or %NULL if not in any timeline yet.
+ * Returns: (transfer none) (nullable): The timeline that @layer
+ * is currently part of, or %NULL if it is not associated with any
+ * timeline.
  */
 GESTimeline *
 ges_layer_get_timeline (GESLayer * layer)
@@ -788,13 +977,14 @@ ges_layer_set_timeline (GESLayer * layer, GESTimeline * timeline)
 
 /**
  * ges_layer_get_clips_in_interval:
- * @layer: a #GESLayer
- * @start: start of the interval
- * @end: end of the interval
+ * @layer: The #GESLayer
+ * @start: Start of the interval
+ * @end: End of the interval
  *
- * Gets the clips which appear between @start and @end on @layer.
+ * Gets the clips within the layer that appear between @start and @end.
  *
- * Returns: (transfer full) (element-type GESClip): a #GList of clips intersecting [@start, @end) interval on @layer.
+ * Returns: (transfer full) (element-type GESClip): A list of #GESClip-s
+ * that intersect the interval `[start, end)` in @layer.
  */
 GList *
 ges_layer_get_clips_in_interval (GESLayer * layer, GstClockTime start,
@@ -827,4 +1017,92 @@ ges_layer_get_clips_in_interval (GESLayer * layer, GstClockTime start,
           gst_object_ref (tmp->data), (GCompareFunc) element_start_compare);
   }
   return intersecting_clips;
+}
+
+/**
+ * ges_layer_get_active_for_track:
+ * @layer: The #GESLayer
+ * @track: The #GESTrack to check if @layer is currently active for
+ *
+ * Gets whether the layer is active for the given track. See
+ * ges_layer_set_active_for_tracks().
+ *
+ * Returns: %TRUE if @layer is active for @track, or %FALSE otherwise.
+ *
+ * Since: 1.18
+ */
+gboolean
+ges_layer_get_active_for_track (GESLayer * layer, GESTrack * track)
+{
+  LayerActivnessData *d;
+
+  g_return_val_if_fail (GES_IS_LAYER (layer), FALSE);
+  g_return_val_if_fail (GES_IS_TRACK (track), FALSE);
+  g_return_val_if_fail (layer->timeline == ges_track_get_timeline (track),
+      FALSE);
+
+  d = g_hash_table_lookup (layer->priv->tracks_activness, track);
+
+  return d ? d->active : TRUE;
+}
+
+/**
+ * ges_layer_set_active_for_tracks:
+ * @layer: The #GESLayer
+ * @active: Whether elements in @tracks should be active or not
+ * @tracks: (transfer none) (element-type GESTrack) (allow-none): The list of
+ * tracks @layer should be (de-)active in, or %NULL to include all the tracks
+ * in the @layer's timeline
+ *
+ * Activate or deactivate track elements in @tracks (or in all tracks if @tracks
+ * is %NULL).
+ *
+ * When a layer is deactivated for a track, all the #GESTrackElement-s in
+ * the track that belong to a #GESClip in the layer will no longer be
+ * active in the track, regardless of their individual
+ * #GESTrackElement:active value.
+ *
+ * Note that by default a layer will be active for all of its
+ * timeline's tracks.
+ *
+ * Returns: %TRUE if the operation worked %FALSE otherwise.
+ *
+ * Since: 1.18
+ */
+gboolean
+ges_layer_set_active_for_tracks (GESLayer * layer, gboolean active,
+    GList * tracks)
+{
+  GList *tmp, *owned_tracks = NULL;
+  GPtrArray *changed_tracks = NULL;
+
+  g_return_val_if_fail (GES_IS_LAYER (layer), FALSE);
+
+  if (!tracks && layer->timeline)
+    owned_tracks = tracks = ges_timeline_get_tracks (layer->timeline);
+
+  for (tmp = tracks; tmp; tmp = tmp->next) {
+    GESTrack *track = tmp->data;
+
+    /* Handle setting timeline later */
+    g_return_val_if_fail (layer->timeline == ges_track_get_timeline (track),
+        FALSE);
+
+    if (ges_layer_get_active_for_track (layer, track) != active) {
+      if (changed_tracks == NULL)
+        changed_tracks = g_ptr_array_new ();
+      g_ptr_array_add (changed_tracks, track);
+    }
+    g_hash_table_insert (layer->priv->tracks_activness, track,
+        layer_activness_data_new (track, layer, active));
+  }
+
+  if (changed_tracks) {
+    g_signal_emit (layer, ges_layer_signals[ACTIVE_CHANGED], 0, active,
+        changed_tracks);
+    g_ptr_array_unref (changed_tracks);
+  }
+  g_list_free_full (owned_tracks, gst_object_unref);
+
+  return TRUE;
 }

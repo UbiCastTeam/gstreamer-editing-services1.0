@@ -18,12 +18,13 @@
  * Boston, MA 02110-1301, USA.
  */
 
-/* TODO
- * Add a deinit function
+/**
+ * SECTION: ges.h
+ * @title: Initialization
+ * @short_description: GStreamer editing services initialization functions
  *
- * Do not forget to
- *  + g_ptr_array_unref (new_paths);
- *  + g_hash_table_unref (tried_uris);
+ * GES needs to be initialized after GStreamer itself. This section
+ * contains the various functions to do so.
  */
 
 #ifdef HAVE_CONFIG_H
@@ -33,6 +34,8 @@
 #include <stdlib.h>
 #include <ges/ges.h>
 #include "ges/gstframepositioner.h"
+#include "ges/ges-smart-adder.h"
+#include "ges/ges-smart-video-mixer.h"
 #include "ges-internal.h"
 
 #ifndef DISABLE_XPTV
@@ -99,6 +102,13 @@ ges_init_post (GOptionContext * context, GOptionGroup * group, gpointer data,
 {
   GESUriClipAssetClass *uriasset_klass = NULL;
   GstElementFactory *nlecomposition_factory = NULL;
+  static GstValueTable gstvtable = {
+    G_TYPE_NONE,
+    (GstValueCompareFunc) NULL,
+    (GstValueSerializeFunc) ges_marker_list_serialize,
+    (GstValueDeserializeFunc) ges_marker_list_deserialize
+  };
+  static gboolean marker_list_registered = FALSE;
 
   if (initialized_thread) {
     GST_DEBUG ("already initialized ges");
@@ -107,6 +117,7 @@ ges_init_post (GOptionContext * context, GOptionGroup * group, gpointer data,
 
   uriasset_klass = g_type_class_ref (GES_TYPE_URI_CLIP_ASSET);
 
+  _init_formatter_assets ();
   if (!_ges_uri_asset_ensure_setup (uriasset_klass)) {
     GST_ERROR ("cannot setup uri asset");
     goto failed;
@@ -123,8 +134,6 @@ ges_init_post (GOptionContext * context, GOptionGroup * group, gpointer data,
   }
   gst_object_unref (nlecomposition_factory);
 
-
-
   /* register clip classes with the system */
 
   g_type_class_ref (GES_TYPE_TEST_CLIP);
@@ -133,27 +142,29 @@ ges_init_post (GOptionContext * context, GOptionGroup * group, gpointer data,
   g_type_class_ref (GES_TYPE_TRANSITION_CLIP);
   g_type_class_ref (GES_TYPE_OVERLAY_CLIP);
   g_type_class_ref (GES_TYPE_OVERLAY_TEXT_CLIP);
+  g_type_class_ref (GES_TYPE_EFFECT_CLIP);
 
   g_type_class_ref (GES_TYPE_GROUP);
-
-  /* register formatter types with the system */
-#ifndef DISABLE_XPTV
-  g_type_class_ref (GES_TYPE_PITIVI_FORMATTER);
-#endif
-  g_type_class_ref (GES_TYPE_COMMAND_LINE_FORMATTER);
-  g_type_class_ref (GES_TYPE_XML_FORMATTER);
 
   /* Register track elements */
   g_type_class_ref (GES_TYPE_EFFECT);
 
   ges_asset_cache_init ();
 
+  gst_element_register (NULL, "gesaudiomixer", 0, GES_TYPE_SMART_ADDER);
+  gst_element_register (NULL, "gescompositor", 0, GES_TYPE_SMART_MIXER);
   gst_element_register (NULL, "framepositioner", 0, GST_TYPE_FRAME_POSITIONNER);
   gst_element_register (NULL, "gespipeline", 0, GES_TYPE_PIPELINE);
 
   /* TODO: user-defined types? */
   initialized_thread = g_thread_self ();
   g_type_class_unref (uriasset_klass);
+
+  if (!marker_list_registered) {
+    gstvtable.type = GES_TYPE_MARKER_LIST;
+    gst_value_register (&gstvtable);
+    marker_list_registered = TRUE;
+  }
 
   GST_DEBUG ("GStreamer Editing Services initialized");
 
@@ -231,21 +242,14 @@ ges_deinit (void)
   g_type_class_unref (g_type_class_peek (GES_TYPE_TRANSITION_CLIP));
   g_type_class_unref (g_type_class_peek (GES_TYPE_OVERLAY_CLIP));
   g_type_class_unref (g_type_class_peek (GES_TYPE_OVERLAY_TEXT_CLIP));
+  g_type_class_unref (g_type_class_peek (GES_TYPE_EFFECT_CLIP));
 
   g_type_class_unref (g_type_class_peek (GES_TYPE_GROUP));
-
-  /* register formatter types with the system */
-#ifndef DISABLE_XPTV
-  g_type_class_unref (g_type_class_peek (GES_TYPE_PITIVI_FORMATTER));
-#endif
-
-  g_type_class_unref (g_type_class_peek (GES_TYPE_COMMAND_LINE_FORMATTER));
-  g_type_class_unref (g_type_class_peek (GES_TYPE_XML_FORMATTER));
-
   /* Register track elements */
   g_type_class_unref (g_type_class_peek (GES_TYPE_EFFECT));
 
   ges_asset_cache_deinit ();
+  ges_xml_formatter_deinit ();
 
   initialized_thread = NULL;
   G_UNLOCK (init_lock);
