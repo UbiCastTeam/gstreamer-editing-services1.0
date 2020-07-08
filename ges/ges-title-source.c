@@ -25,67 +25,6 @@
  *
  * #GESTitleSource is a GESTimelineElement that implements the notion
  * of titles in GES.
- *
- * ## Children Properties
- *
- * You can use the following children properties through the
- * #ges_track_element_set_child_property and alike set of methods:
- * <informaltable frame="none">
- * <tgroup cols="3">
- * <colspec colname="properties_type" colwidth="150px"/>
- * <colspec colname="properties_name" colwidth="200px"/>
- * <colspec colname="properties_flags" colwidth="400px"/>
- * <tbody>
- * <row>
- *  <entry role="property_type"><link linkend="guint"><type>guint</type></link></entry>
- *  <entry role="property_name"><link linkend="GESTileSource--background">background</link></entry>
- *  <entry>The color of the background</entry>
- * </row>
- * <row>
- *  <entry role="property_type"><link linkend="guint"><type>guint</type></link></entry>
- *  <entry role="property_name"><link linkend="GESTileSource--color">color</link></entry>
- *  <entry>The color of the text</entry>
- * </row>
- * <row>
- *   <entry role="property_type"><link linkend="gchar"><type>gchar</type></link></entry>
- *   <entry role="property_name"><link linkend="GESTileSource--font-desc">font-desc</link></entry>
- *   <entry>Pango font description string</entry>
- * </row>
- * <row>
- *  <entry role="property_type"><link linkend="GESTextHAlign"><type>GESTextHAlign</type></link></entry>
- *  <entry role="property_name"><link linkend="GESTileSource--halignment">halignment</link></entry>
- *  <entry>Horizontal alignment of the text</entry>
- * </row>
- * <row>
- *  <entry role="property_type"><link linkend="gchar"><type>gchar</type></link></entry>
- *  <entry role="property_name"><link linkend="GESTileSource--text">text</link></entry>
- *  <entry>The text to be rendered</entry>
- * </row>
- * <row>
- *  <entry role="property_type"><link linkend="GESTextVAlign"><type>GESTextVAlign</type></link>
- *  </entry><entry role="property_name"><link linkend="GESTileSource--valignment">valignment</link>
- *  </entry><entry>Vertical alignent of the text</entry>
- * </row>
- * <row>
- *  <entry role="property_type"><link linkend="gdouble"><type>gdouble</type></link></entry>
- *  <entry role="property_name"><link linkend="GESTileSource--xpos">xpos</link></entry>
- *  <entry>The horizontal position of the text</entry>
- * </row>
- * <row><entry role="property_type"><link linkend="gdouble"><type>gdouble</type></link></entry>
- *  <entry role="property_name"><link linkend="GESTileSource--ypos">ypos</link></entry>
- *  <entry>The vertical position of the text</entry>
- * </row>
- * <row><entry role="property_type"><link linkend="gboolean"><type>gboolean</type></link></entry>
- *  <entry role="property_name"><link linkend="GESTileSource--shaded-background">shaded-background</link></entry>
- *  <entry>Whether to shade the background under the text area</entry>
- * </row>
- * <row><entry role="property_type"><link linkend="guint"><type>guint</type></link></entry>
- *  <entry role="property_name"><link linkend="GESTileSource--outline-color">outline-color</link></entry>
- *  <entry>Color to use for outline the text (big-endian ARGB).</entry>
- * </row>
- * </tbody>
- * </tgroup>
- * </informaltable>
  */
 #ifdef HAVE_CONFIG_H
 #include "config.h"
@@ -167,10 +106,11 @@ ges_title_source_class_init (GESTitleSourceClass * klass)
   object_class->set_property = ges_title_source_set_property;
   object_class->dispose = ges_title_source_dispose;
 
-  timeline_element_class->set_inpoint = NULL;
   timeline_element_class->lookup_child = _lookup_child;
   source_class->ABI.abi.disable_scale_in_compositor = TRUE;
   source_class->create_source = ges_title_source_create_source;
+
+  GES_TRACK_ELEMENT_CLASS_DEFAULT_HAS_INTERNAL_SOURCE (klass) = FALSE;
 }
 
 static void
@@ -451,7 +391,7 @@ ges_title_source_set_ypos (GESTitleSource * self, gdouble position)
  * Get the text currently set on the @source.
  *
  * Returns: (transfer full): The text currently set on the @source.
- * 
+ *
  * Deprecated: 1.16: Use ges_timeline_element_get_child_property instead
  * (this actually returns a newly allocated string)
  */
@@ -474,7 +414,7 @@ ges_title_source_get_text (GESTitleSource * source)
  *
  * Returns: (transfer full): The pango font description used by this
  * @source.
- * 
+ *
  * Deprecated: 1.16: Use ges_timeline_element_get_child_property instead
  * (this actually returns a newly allocated string)
  */
@@ -603,8 +543,7 @@ ges_title_source_get_ypos (GESTitleSource * source)
   return ypos;
 }
 
-/**
- * ges_title_source_new:
+/* ges_title_source_new:
  *
  * Creates a new #GESTitleSource.
  *
@@ -614,6 +553,11 @@ ges_title_source_get_ypos (GESTitleSource * source)
 GESTitleSource *
 ges_title_source_new (void)
 {
-  return g_object_new (GES_TYPE_TITLE_SOURCE, "track-type",
-      GES_TRACK_TYPE_VIDEO, NULL);
+  GESTitleSource *res;
+  GESAsset *asset = ges_asset_request (GES_TYPE_TITLE_SOURCE, NULL, NULL);
+
+  res = GES_TITLE_SOURCE (ges_asset_extract (asset, NULL));
+  gst_object_unref (asset);
+
+  return res;
 }

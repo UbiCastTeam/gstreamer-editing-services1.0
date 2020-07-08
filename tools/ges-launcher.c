@@ -32,29 +32,6 @@
 #include "ges-validate.h"
 #include "utils.h"
 
-typedef struct
-{
-  gboolean mute;
-  gboolean disable_mixing;
-  gchar *save_path;
-  gchar *save_only_path;
-  gchar *load_path;
-  GESTrackType track_types;
-  gboolean needs_set_state;
-  gboolean smartrender;
-  gchar *scenario;
-  gchar *format;
-  gchar *outputuri;
-  gchar *encoding_profile;
-  gchar *videosink;
-  gchar *audiosink;
-  gboolean list_transitions;
-  gboolean inspect_action_type;
-  gchar *sanitized_timeline;
-  const gchar *video_track_caps;
-  const gchar *audio_track_caps;
-} ParsedOptions;
-
 struct _GESLauncherPrivate
 {
   GESTimeline *timeline;
@@ -63,32 +40,27 @@ struct _GESLauncherPrivate
 #ifdef G_OS_UNIX
   guint signal_watch_id;
 #endif
-  ParsedOptions parsed_options;
+  GESLauncherParsedOptions parsed_options;
 };
 
 G_DEFINE_TYPE_WITH_PRIVATE (GESLauncher, ges_launcher, G_TYPE_APPLICATION);
 
 static const gchar *HELP_SUMMARY =
-    "ges-launch-1.0 creates a multimedia timeline and plays it back,\n"
+    "  `ges-launch-1.0` creates a multimedia timeline and plays it back,\n"
     "  or renders it to the specified format.\n\n"
-    " It can load a timeline from an existing project, or create one\n"
-    " from the specified commands.\n\n"
-    " Updating an existing project can be done through --set-scenario\n"
-    " if ges-launch-1.0 has been compiled with gst-validate, see\n"
-    " ges-launch-1.0 --inspect-action-type for the available commands.\n\n"
-    " You can learn more about individual ges-launch-1.0 commands with\n"
-    " \"ges-launch-1.0 help command\".\n\n"
-    " By default, ges-launch-1.0 is in \"playback-mode\".";
+    "  It can load a timeline from an existing project, or create one\n"
+    "  using the 'Timeline description format', specified in the section\n"
+    "  of the same name.\n\n"
+    "  Updating an existing project can be done through `--set-scenario`\n"
+    "  if ges-launch-1.0 has been compiled with gst-validate, see\n"
+    "  `ges-launch-1.0 --inspect-action-type` for the available commands.\n\n"
+    "  By default, ges-launch-1.0 is in \"playback-mode\".";
 
 static gboolean
 _parse_track_type (const gchar * option_name, const gchar * value,
-    GESLauncher * self, GError ** error)
+    GESLauncherParsedOptions * opts, GError ** error)
 {
-  ParsedOptions *opts = &self->priv->parsed_options;
-
-  opts->track_types = get_flags_from_string (GES_TYPE_TRACK_TYPE, value);
-
-  if (opts->track_types == 0)
+  if (!get_flags_from_string (GES_TYPE_TRACK_TYPE, value, &opts->track_types))
     return FALSE;
 
   return TRUE;
@@ -105,7 +77,7 @@ _set_track_restriction_caps (GESTrack * track, const gchar * caps_str)
   caps = gst_caps_from_string (caps_str);
 
   if (!caps) {
-    g_printerr ("Could not create caps for %s from: %s",
+    g_error ("Could not create caps for %s from: %s",
         G_OBJECT_TYPE_NAME (track), caps_str);
 
     return FALSE;
@@ -117,6 +89,22 @@ _set_track_restriction_caps (GESTrack * track, const gchar * caps_str)
   return TRUE;
 }
 
+static void
+_set_restriction_caps (GESTimeline * timeline, GESLauncherParsedOptions * opts)
+{
+  GList *tmp, *tracks = ges_timeline_get_tracks (timeline);
+
+  for (tmp = tracks; tmp; tmp = tmp->next) {
+    if (GES_TRACK (tmp->data)->type == GES_TRACK_TYPE_VIDEO)
+      _set_track_restriction_caps (tmp->data, opts->video_track_caps);
+    else if (GES_TRACK (tmp->data)->type == GES_TRACK_TYPE_AUDIO)
+      _set_track_restriction_caps (tmp->data, opts->audio_track_caps);
+  }
+
+  g_list_free_full (tracks, gst_object_unref);
+
+}
+
 static gboolean
 _timeline_set_user_options (GESLauncher * self, GESTimeline * timeline,
     const gchar * load_path)
@@ -124,7 +112,7 @@ _timeline_set_user_options (GESLauncher * self, GESTimeline * timeline,
   GList *tmp;
   GESTrack *tracka, *trackv;
   gboolean has_audio = FALSE, has_video = FALSE;
-  ParsedOptions *opts = &self->priv->parsed_options;
+  GESLauncherParsedOptions *opts = &self->priv->parsed_options;
 
 retry:
   for (tmp = timeline->tracks; tmp; tmp = tmp->next) {
@@ -143,7 +131,7 @@ retry:
     }
   }
 
-  if (opts->scenario && !load_path) {
+  if ((opts->scenario || opts->testfile) && !load_path) {
     if (!has_video && opts->track_types & GES_TRACK_TYPE_VIDEO) {
       trackv = GES_TRACK (ges_video_track_new ());
 
@@ -169,9 +157,21 @@ retry:
       if (!(ges_timeline_add_track (timeline, tracka)))
         return FALSE;
     }
+  } else {
+    _set_restriction_caps (timeline, opts);
   }
 
   return TRUE;
+}
+
+static void
+_project_loading_error_cb (GESProject * project, GESTimeline * timeline,
+    GError * error, GESLauncher * self)
+{
+  printerr ("Error loading timeline: '%s'\n", error->message);
+  self->priv->seenerrors = TRUE;
+
+  g_application_quit (G_APPLICATION (self));
 }
 
 static void
@@ -179,7 +179,7 @@ _project_loaded_cb (GESProject * project, GESTimeline * timeline,
     GESLauncher * self)
 {
   gchar *project_uri = NULL;
-  ParsedOptions *opts = &self->priv->parsed_options;
+  GESLauncherParsedOptions *opts = &self->priv->parsed_options;
   GST_INFO ("Project loaded, playing it");
 
   if (opts->save_path) {
@@ -208,15 +208,18 @@ _project_loaded_cb (GESProject * project, GESTimeline * timeline,
   }
 
   project_uri = ges_project_get_uri (project);
-  _timeline_set_user_options (self, timeline, project_uri);
 
   if (self->priv->parsed_options.load_path && project_uri
       && ges_validate_activate (GST_PIPELINE (self->priv->pipeline),
-          opts->scenario, &opts->needs_set_state) == FALSE) {
-    g_error ("Could not activate scenario %s", opts->scenario);
+          self, opts) == FALSE) {
+    if (opts->scenario)
+      g_error ("Could not activate scenario %s", opts->scenario);
+    else
+      g_error ("Could not activate testfile %s", opts->testfile);
     self->priv->seenerrors = TRUE;
     g_application_quit (G_APPLICATION (self));
   }
+  _timeline_set_user_options (self, timeline, project_uri);
 
   g_free (project_uri);
 
@@ -231,7 +234,7 @@ static void
 _error_loading_asset_cb (GESProject * project, GError * error,
     const gchar * failed_id, GType extractable_type, GESLauncher * self)
 {
-  g_printerr ("Error loading asset %s: %s\n", failed_id, error->message);
+  printerr ("Error loading asset %s: %s\n", failed_id, error->message);
   self->priv->seenerrors = TRUE;
 
   g_application_quit (G_APPLICATION (self));
@@ -239,7 +242,7 @@ _error_loading_asset_cb (GESProject * project, GError * error,
 
 static gboolean
 _create_timeline (GESLauncher * self, const gchar * serialized_timeline,
-    const gchar * proj_uri, const gchar * scenario)
+    const gchar * proj_uri, gboolean validate)
 {
   GESProject *project;
 
@@ -247,7 +250,7 @@ _create_timeline (GESLauncher * self, const gchar * serialized_timeline,
 
   if (proj_uri != NULL) {
     project = ges_project_new (proj_uri);
-  } else if (scenario == NULL) {
+  } else if (!validate) {
     GST_INFO ("serialized timeline is %s", serialized_timeline);
     project = ges_project_new (serialized_timeline);
   } else {
@@ -257,12 +260,15 @@ _create_timeline (GESLauncher * self, const gchar * serialized_timeline,
   g_signal_connect (project, "error-loading-asset",
       G_CALLBACK (_error_loading_asset_cb), self);
   g_signal_connect (project, "loaded", G_CALLBACK (_project_loaded_cb), self);
+  g_signal_connect (project, "error-loading",
+      G_CALLBACK (_project_loading_error_cb), self);
 
   self->priv->timeline =
       GES_TIMELINE (ges_asset_extract (GES_ASSET (project), &error));
+  gst_object_unref (project);
 
   if (error) {
-    g_printerr ("\nERROR: Could not create timeline because: %s\n\n",
+    printerr ("\nERROR: Could not create timeline because: %s\n\n",
         error->message);
     g_error_free (error);
     return FALSE;
@@ -280,7 +286,8 @@ _set_sink (GESLauncher * self, const gchar * sink_desc,
 {
   if (sink_desc != NULL) {
     GError *err = NULL;
-    GstElement *sink = gst_parse_bin_from_description (sink_desc, TRUE, &err);
+    GstElement *sink = gst_parse_bin_from_description_full (sink_desc, TRUE,
+        NULL, GST_PARSE_FLAG_NO_SINGLE_ELEMENT_BINS, &err);
     if (sink == NULL) {
       GST_ERROR ("could not create the requested videosink %s (err: %s), "
           "exiting", err ? err->message : "", sink_desc);
@@ -296,7 +303,7 @@ _set_sink (GESLauncher * self, const gchar * sink_desc,
 static gboolean
 _set_playback_details (GESLauncher * self)
 {
-  ParsedOptions *opts = &self->priv->parsed_options;
+  GESLauncherParsedOptions *opts = &self->priv->parsed_options;
 
   if (!_set_sink (self, opts->videosink, ges_pipeline_preview_set_video_sink) ||
       !_set_sink (self, opts->audiosink, ges_pipeline_preview_set_audio_sink))
@@ -321,9 +328,9 @@ bus_message_cb (GstBus * bus, GstMessage * message, GESLauncher * self)
       gst_message_parse_error (message, &err, &dbg_info);
       GST_DEBUG_BIN_TO_DOT_FILE_WITH_TS (GST_BIN (self->priv->pipeline),
           GST_DEBUG_GRAPH_SHOW_ALL, "ges-launch-error");
-      g_printerr ("ERROR from element %s: %s\n", GST_OBJECT_NAME (message->src),
+      printerr ("ERROR from element %s: %s\n", GST_OBJECT_NAME (message->src),
           err->message);
-      g_printerr ("Debugging info: %s\n", (dbg_info) ? dbg_info : "none");
+      printerr ("Debugging info: %s\n", (dbg_info) ? dbg_info : "none");
       g_clear_error (&err);
       g_free (dbg_info);
       self->priv->seenerrors = TRUE;
@@ -331,8 +338,10 @@ bus_message_cb (GstBus * bus, GstMessage * message, GESLauncher * self)
       break;
     }
     case GST_MESSAGE_EOS:
-      g_printerr ("\nDone\n");
-      g_application_quit (G_APPLICATION (self));
+      if (!self->priv->parsed_options.ignore_eos) {
+        ok ("\nDone\n");
+        g_application_quit (G_APPLICATION (self));
+      }
       break;
     case GST_MESSAGE_STATE_CHANGED:
       if (GST_MESSAGE_SRC (message) == GST_OBJECT_CAST (self->priv->pipeline)) {
@@ -368,7 +377,7 @@ intr_handler (GESLauncher * self)
   g_print ("interrupt received.\n");
 
   GST_DEBUG_BIN_TO_DOT_FILE_WITH_TS (GST_BIN (self->priv->pipeline),
-      GST_DEBUG_GRAPH_SHOW_ALL, "ges-launch.interupted");
+      GST_DEBUG_GRAPH_SHOW_ALL, "ges-launch.interrupted");
 
   g_application_quit (G_APPLICATION (self));
 
@@ -380,7 +389,30 @@ intr_handler (GESLauncher * self)
 static gboolean
 _save_timeline (GESLauncher * self)
 {
-  ParsedOptions *opts = &self->priv->parsed_options;
+  GESLauncherParsedOptions *opts = &self->priv->parsed_options;
+
+
+  if (opts->embed_nesteds) {
+    GList *tmp, *assets;
+    GESProject *proj =
+        GES_PROJECT (ges_extractable_get_asset (GES_EXTRACTABLE (self->
+                priv->timeline)));
+
+    assets = ges_project_list_assets (proj, GES_TYPE_URI_CLIP);
+    for (tmp = assets; tmp; tmp = tmp->next) {
+      gboolean is_nested;
+
+      g_object_get (tmp->data, "is-nested-timeline", &is_nested, NULL);
+      if (is_nested) {
+        GESAsset *subproj =
+            ges_asset_request (GES_TYPE_TIMELINE, ges_asset_get_id (tmp->data),
+            NULL);
+
+        ges_project_add_asset (proj, subproj);
+      }
+    }
+    g_list_free_full (assets, gst_object_unref);
+  }
 
   if (opts->save_only_path) {
     gchar *uri;
@@ -412,17 +444,17 @@ static gboolean
 _run_pipeline (GESLauncher * self)
 {
   GstBus *bus;
-  ParsedOptions *opts = &self->priv->parsed_options;
+  GESLauncherParsedOptions *opts = &self->priv->parsed_options;
 
   if (!opts->load_path) {
     if (ges_validate_activate (GST_PIPELINE (self->priv->pipeline),
-            opts->scenario, &opts->needs_set_state) == FALSE) {
+            self, opts) == FALSE) {
       g_error ("Could not activate scenario %s", opts->scenario);
       return FALSE;
     }
 
     if (!_timeline_set_user_options (self, self->priv->timeline, NULL)) {
-      g_printerr ("Could not properly set tracks\n");
+      printerr ("Could not properly set tracks\n");
       return FALSE;
     }
   }
@@ -447,12 +479,11 @@ _run_pipeline (GESLauncher * self)
 static gboolean
 _set_rendering_details (GESLauncher * self)
 {
-  ParsedOptions *opts = &self->priv->parsed_options;
+  GESLauncherParsedOptions *opts = &self->priv->parsed_options;
 
   /* Setup profile/encoding if needed */
-  if (opts->smartrender || opts->outputuri) {
+  if (opts->outputuri) {
     GstEncodingProfile *prof = NULL;
-
     if (!opts->format) {
       GESProject *proj =
           GES_PROJECT (ges_extractable_get_asset (GES_EXTRACTABLE (self->
@@ -470,16 +501,35 @@ _set_rendering_details (GESLauncher * self)
     }
 
     if (!prof) {
-      if (opts->format == NULL)
+      if (opts->format == NULL) {
+        opts->format = get_file_extension (opts->outputuri);
+
+        prof = parse_encoding_profile (opts->format);
+      } else {
+        prof = parse_encoding_profile (opts->format);
+        if (!prof)
+          g_error ("Invalid format specified: %s", opts->format);
+      }
+
+      if (!prof) {
+        warn ("No format specified and couldn't find one from output file extension, " "falling back to theora+vorbis in ogg.");
+        g_free (opts->format);
+
         opts->format =
             g_strdup ("application/ogg:video/x-theora:audio/x-vorbis");
+        prof = parse_encoding_profile (opts->format);
+      }
 
-      prof = parse_encoding_profile (opts->format);
+      if (!prof) {
+        printerr ("Could not find any encoding format for %s\n", opts->format);
+        return FALSE;
+      }
+
+      g_print ("Encoding to:\n\n");
+      describe_encoding_profile (prof);
     }
 
-    if (opts->outputuri)
-      opts->outputuri = ensure_uri (opts->outputuri);
-
+    opts->outputuri = ensure_uri (opts->outputuri);
     if (!prof
         || !ges_pipeline_set_render_settings (self->priv->pipeline,
             opts->outputuri, prof)
@@ -501,7 +551,7 @@ _create_pipeline (GESLauncher * self, const gchar * serialized_timeline)
 {
   gchar *uri = NULL;
   gboolean res = TRUE;
-  ParsedOptions *opts = &self->priv->parsed_options;
+  GESLauncherParsedOptions *opts = &self->priv->parsed_options;
 
   /* Timeline creation */
   if (opts->load_path) {
@@ -515,7 +565,8 @@ _create_pipeline (GESLauncher * self, const gchar * serialized_timeline)
 
   self->priv->pipeline = ges_pipeline_new ();
 
-  if (!_create_timeline (self, serialized_timeline, uri, opts->scenario)) {
+  if (!_create_timeline (self, serialized_timeline, uri, opts->scenario
+          || opts->testfile)) {
     GST_ERROR ("Could not create the timeline");
     goto failure;
   }
@@ -576,10 +627,9 @@ _print_transition_list (void)
 }
 
 static GOptionGroup *
-ges_launcher_get_project_option_group (GESLauncher * self)
+ges_launcher_get_project_option_group (GESLauncherParsedOptions * opts)
 {
   GOptionGroup *group;
-  ParsedOptions *opts = &self->priv->parsed_options;
 
   GOptionEntry options[] = {
     {"load", 'l', 0, G_OPTION_ARG_STRING, &opts->load_path,
@@ -605,10 +655,9 @@ ges_launcher_get_project_option_group (GESLauncher * self)
 }
 
 static GOptionGroup *
-ges_launcher_get_info_option_group (GESLauncher * self)
+ges_launcher_get_info_option_group (GESLauncherParsedOptions * opts)
 {
   GOptionGroup *group;
-  ParsedOptions *opts = &self->priv->parsed_options;
 
   GOptionEntry options[] = {
 #ifdef HAVE_GST_VALIDATE
@@ -634,15 +683,16 @@ ges_launcher_get_info_option_group (GESLauncher * self)
 }
 
 static GOptionGroup *
-ges_launcher_get_rendering_option_group (GESLauncher * self)
+ges_launcher_get_rendering_option_group (GESLauncherParsedOptions * opts)
 {
   GOptionGroup *group;
-  ParsedOptions *opts = &self->priv->parsed_options;
 
   GOptionEntry options[] = {
     {"outputuri", 'o', 0, G_OPTION_ARG_STRING, &opts->outputuri,
           "If set, ges-launch-1.0 will render the timeline instead of playing "
-          "it back. The default rendering format is ogv, containing theora and vorbis.",
+          "it back. If no format `--format` is specified, the outputuri extension"
+          " will be used to determine an encoding format, or default to theora+vorbis"
+          " in ogg if that doesn't work out.",
         "<URI>"},
     {"format", 'f', 0, G_OPTION_ARG_STRING, &opts->format,
           "Set an encoding profile on the command line. "
@@ -666,10 +716,9 @@ ges_launcher_get_rendering_option_group (GESLauncher * self)
 }
 
 static GOptionGroup *
-ges_launcher_get_playback_option_group (GESLauncher * self)
+ges_launcher_get_playback_option_group (GESLauncherParsedOptions * opts)
 {
   GOptionGroup *group;
-  ParsedOptions *opts = &self->priv->parsed_options;
 
   GOptionEntry options[] = {
     {"videosink", 'v', 0, G_OPTION_ARG_STRING, &opts->videosink,
@@ -689,107 +738,201 @@ ges_launcher_get_playback_option_group (GESLauncher * self)
   return group;
 }
 
-static gboolean
-_local_command_line (GApplication * application, gchar ** arguments[],
-    gint * exit_status)
+gboolean
+ges_launcher_parse_options (GESLauncher * self,
+    gchar ** arguments[], gint * argc, GOptionContext * ctx, GError ** error)
 {
-  GESLauncher *self = GES_LAUNCHER (application);
-  GError *error = NULL;
-  gchar **argv;
-  gint argc;
-  GOptionContext *ctx;
-  ParsedOptions *opts = &self->priv->parsed_options;
+  gboolean res;
   GOptionGroup *main_group;
+  gint nargs = 0, tmpargc;
+  gchar **commands = NULL, *help, *tmp;
+  GError *err = NULL;
+  gboolean owns_ctx = ctx == NULL;
+  GESLauncherParsedOptions *opts = &self->priv->parsed_options;
+  gchar *prev_videosink = opts->videosink, *prev_audiosink = opts->audiosink;
   GOptionEntry options[] = {
     {"disable-mixing", 0, 0, G_OPTION_ARG_NONE, &opts->disable_mixing,
-        "Do not use mixing elements to mix layers together.", NULL},
+        "Do not use mixing elements to mix layers together.", NULL}
+    ,
     {"track-types", 't', 0, G_OPTION_ARG_CALLBACK, &_parse_track_type,
           "Specify the track types to be created. "
-          "When loading a project, only relevant tracks will be added to the timeline.",
-        "<track-types>"},
-    {"video-caps", 0, 0, G_OPTION_ARG_STRING, &opts->video_track_caps,
-        "Specify the track restriction caps of the video track.",},
-    {"audio-caps", 0, 0, G_OPTION_ARG_STRING, &opts->audio_track_caps,
-        "Specify the track restriction caps of the audio track.",},
-    {"track-types", 't', 0, G_OPTION_ARG_CALLBACK, &_parse_track_type,
-          "Specify the track types to be created. "
-          "When loading a project, only relevant tracks will be added to the timeline.",
-        "<track-types>"},
+          "When loading a project, only relevant tracks will be added to the "
+          "timeline.",
+        "<track-types>"}
+    ,
+    {
+          "video-caps",
+          0,
+          0,
+          G_OPTION_ARG_STRING,
+          &opts->video_track_caps,
+          "Specify the track restriction caps of the video track.",
+        }
+    ,
+    {
+          "audio-caps",
+          0,
+          0,
+          G_OPTION_ARG_STRING,
+          &opts->audio_track_caps,
+          "Specify the track restriction caps of the audio track.",
+        }
+    ,
 #ifdef HAVE_GST_VALIDATE
+    {"set-test-file", 0, 0, G_OPTION_ARG_STRING, &opts->testfile,
+          "ges-launch-1.0 exposes gst-validate functionalities, such as test files and scenarios."
+          " Scenarios describe actions to execute, such as seeks or setting of "
+          "properties. "
+          "GES implements editing-specific actions such as adding or removing "
+          "clips. "
+          "See gst-validate-1.0 --help for more info about validate and "
+          "scenarios, " "and --inspect-action-type.",
+        "</test/file/path>"}
+    ,
     {"set-scenario", 0, 0, G_OPTION_ARG_STRING, &opts->scenario,
           "ges-launch-1.0 exposes gst-validate functionalities, such as scenarios."
-          " Scenarios describe actions to execute, such as seeks or setting of properties. "
-          "GES implements editing-specific actions such as adding or removing clips. "
-          "See gst-validate-1.0 --help for more info about validate and scenarios, "
-          "and --inspect-action-type.",
-        "<scenario_name>"},
+          " Scenarios describe actions to execute, such as seeks or setting of "
+          "properties. "
+          "GES implements editing-specific actions such as adding or removing "
+          "clips. "
+          "See gst-validate-1.0 --help for more info about validate and "
+          "scenarios, " "and --inspect-action-type.",
+        "<scenario_name>"}
+    ,
+    {"disable-validate", 'n', 0, G_OPTION_ARG_NONE, &opts->disable_validate,
+          "Do not run inside GstValidate.",
+        "<scenario_name>"}
+    ,
 #endif
+    {
+          "embed-nesteds",
+          0,
+          0,
+          G_OPTION_ARG_NONE,
+          &opts->embed_nesteds,
+          "Embed nested timelines when saving.",
+        }
+    ,
     {NULL}
   };
 
-  ctx = g_option_context_new ("- plays or renders a timeline.");
-  g_option_context_set_summary (ctx, HELP_SUMMARY);
+  if (owns_ctx) {
+    opts->videosink = opts->audiosink = NULL;
+    ctx = g_option_context_new ("- plays or renders a timeline.");
+  }
+  tmpargc = argc ? *argc : g_strv_length (*arguments);
+
+  if (tmpargc > 2) {
+    nargs = tmpargc - 2;
+    commands = &(*arguments)[2];
+  }
+
+  tmp = ges_command_line_formatter_get_help (nargs, commands);
+  help =
+      g_strdup_printf ("%s\n\nTimeline description format:\n\n%s", HELP_SUMMARY,
+      tmp);
+  g_free (tmp);
+  g_option_context_set_summary (ctx, help);
+  g_free (help);
 
   main_group =
       g_option_group_new ("launcher", "launcher options",
-      "Main launcher options", self, NULL);
+      "Main launcher options", opts, NULL);
   g_option_group_add_entries (main_group, options);
   g_option_context_set_main_group (ctx, main_group);
   g_option_context_add_group (ctx, gst_init_get_option_group ());
   g_option_context_add_group (ctx, ges_init_get_option_group ());
   g_option_context_add_group (ctx,
-      ges_launcher_get_project_option_group (self));
+      ges_launcher_get_project_option_group (opts));
   g_option_context_add_group (ctx,
-      ges_launcher_get_rendering_option_group (self));
+      ges_launcher_get_rendering_option_group (opts));
   g_option_context_add_group (ctx,
-      ges_launcher_get_playback_option_group (self));
-  g_option_context_add_group (ctx, ges_launcher_get_info_option_group (self));
+      ges_launcher_get_playback_option_group (opts));
+  g_option_context_add_group (ctx, ges_launcher_get_info_option_group (opts));
   g_option_context_set_ignore_unknown_options (ctx, TRUE);
 
-  argv = *arguments;
-  argc = g_strv_length (argv);
-  *exit_status = 0;
+  res = g_option_context_parse_strv (ctx, arguments, &err);
+  if (argc)
+    *argc = tmpargc;
 
-  if (!g_option_context_parse (ctx, &argc, &argv, &error)) {
+  if (err)
+    g_propagate_error (error, err);
+
+  if (owns_ctx) {
+    g_option_context_free (ctx);
+    /* sinks passed in the command line are preferred. */
+    if (prev_videosink) {
+      g_free (opts->videosink);
+      opts->videosink = prev_videosink;
+    }
+
+    if (prev_audiosink) {
+      g_free (opts->audiosink);
+      opts->audiosink = prev_audiosink;
+    }
+    _set_playback_details (self);
+  }
+
+  return res;
+}
+
+static gboolean
+_local_command_line (GApplication * application, gchar ** arguments[],
+    gint * exit_status)
+{
+  gboolean res = TRUE;
+  gint argc;
+  GError *error = NULL;
+  GESLauncher *self = GES_LAUNCHER (application);
+  GESLauncherParsedOptions *opts = &self->priv->parsed_options;
+  GOptionContext *ctx = g_option_context_new ("- plays or renders a timeline.");
+
+  *exit_status = 0;
+  argc = g_strv_length (*arguments);
+
+  gst_init (&argc, arguments);
+  if (!ges_launcher_parse_options (self, arguments, &argc, ctx, &error)) {
     gst_init (NULL, NULL);
-    g_printerr ("Error initializing: %s\n", error->message);
+    printerr ("Error initializing: %s\n", error->message);
     g_option_context_free (ctx);
     g_error_free (error);
     *exit_status = 1;
-    return TRUE;
+    goto done;
   }
 
   if (opts->inspect_action_type) {
-    ges_validate_print_action_types ((const gchar **) argv + 1, argc - 1);
-    return TRUE;
+    ges_validate_print_action_types ((const gchar **) &((*arguments)[1]),
+        argc - 1);
+    goto done;
   }
 
-  if (!opts->load_path && !opts->scenario && !opts->list_transitions
-      && (argc <= 1)) {
+  if (!opts->load_path && !opts->scenario && !opts->testfile
+      && !opts->list_transitions && (argc <= 1)) {
     g_printf ("%s", g_option_context_get_help (ctx, TRUE, NULL));
     g_option_context_free (ctx);
     *exit_status = 1;
-    return TRUE;
+    goto done;
   }
 
   g_option_context_free (ctx);
 
-  opts->sanitized_timeline = sanitize_timeline_description (argc, argv);
+  opts->sanitized_timeline = sanitize_timeline_description (*arguments);
 
   if (!g_application_register (application, NULL, &error)) {
     *exit_status = 1;
     g_clear_error (&error);
-    return FALSE;
+    res = FALSE;
   }
 
-  return TRUE;
+done:
+  return res;
 }
 
 static void
 _startup (GApplication * application)
 {
   GESLauncher *self = GES_LAUNCHER (application);
-  ParsedOptions *opts = &self->priv->parsed_options;
+  GESLauncherParsedOptions *opts = &self->priv->parsed_options;
 
 #ifdef G_OS_UNIX
   self->priv->signal_watch_id =
@@ -798,7 +941,7 @@ _startup (GApplication * application)
 
   /* Initialize the GStreamer Editing Services */
   if (!ges_init ()) {
-    g_printerr ("Error initializing GES\n");
+    printerr ("Error initializing GES\n");
     goto done;
   }
 
@@ -838,7 +981,7 @@ _shutdown (GApplication * application)
 {
   gint validate_res = 0;
   GESLauncher *self = GES_LAUNCHER (application);
-  ParsedOptions *opts = &self->priv->parsed_options;
+  GESLauncherParsedOptions *opts = &self->priv->parsed_options;
 
   _save_timeline (self);
 
@@ -860,11 +1003,35 @@ _shutdown (GApplication * application)
 }
 
 static void
+_finalize (GObject * object)
+{
+  GESLauncher *self = GES_LAUNCHER (object);
+  GESLauncherParsedOptions *opts = &self->priv->parsed_options;
+
+  g_free (opts->load_path);
+  g_free (opts->save_path);
+  g_free (opts->save_only_path);
+  g_free (opts->outputuri);
+  g_free (opts->format);
+  g_free (opts->encoding_profile);
+  g_free (opts->videosink);
+  g_free (opts->audiosink);
+  g_free (opts->video_track_caps);
+  g_free (opts->audio_track_caps);
+  g_free (opts->scenario);
+  g_free (opts->testfile);
+
+  G_OBJECT_CLASS (ges_launcher_parent_class)->finalize (object);
+}
+
+static void
 ges_launcher_class_init (GESLauncherClass * klass)
 {
   G_APPLICATION_CLASS (klass)->local_command_line = _local_command_line;
   G_APPLICATION_CLASS (klass)->startup = _startup;
   G_APPLICATION_CLASS (klass)->shutdown = _shutdown;
+
+  G_OBJECT_CLASS (klass)->finalize = _finalize;
 }
 
 static void

@@ -139,6 +139,7 @@ ges_video_transition_class_init (GESVideoTransitionClass * klass)
   GObjectClass *object_class;
   GESTrackElementClass *toclass;
   GESTimelineElementClass *element_class = GES_TIMELINE_ELEMENT_CLASS (klass);
+  GESTrackElementClass *track_element_class = GES_TRACK_ELEMENT_CLASS (klass);
 
   object_class = G_OBJECT_CLASS (klass);
 
@@ -146,6 +147,8 @@ ges_video_transition_class_init (GESVideoTransitionClass * klass)
   object_class->set_property = ges_video_transition_set_property;
   object_class->dispose = ges_video_transition_dispose;
   object_class->finalize = ges_video_transition_finalize;
+
+  track_element_class->ABI.abi.default_track_type = GES_TRACK_TYPE_VIDEO;
 
   /**
    * GESVideoTransition:border:
@@ -364,9 +367,13 @@ ges_video_transition_create_element (GESTrackElement * object)
       mixer, GES_VIDEO_STANDARD_TRANSITION_TYPE_BAR_WIPE_LR, &priv->smpte,
       priv, &priv->mixer_ghostb);
   g_object_set (priv->mixer_sinka, "zorder", 0, NULL);
-  gst_util_set_object_arg (G_OBJECT (priv->mixer_sinka), "operator", "source");
   g_object_set (priv->mixer_sinkb, "zorder", 1, NULL);
-  gst_util_set_object_arg (G_OBJECT (priv->mixer_sinkb), "operator", "add");
+  gst_util_set_object_arg (G_OBJECT (priv->mixer_sinka), "operator",
+      priv->type ==
+      GES_VIDEO_STANDARD_TRANSITION_TYPE_CROSSFADE ? "source" : "over");
+  gst_util_set_object_arg (G_OBJECT (priv->mixer_sinkb), "operator",
+      priv->type ==
+      GES_VIDEO_STANDARD_TRANSITION_TYPE_CROSSFADE ? "add" : "over");
 
   fast_element_link (mixer, priv->positioner);
   fast_element_link (priv->positioner, oconv);
@@ -539,6 +546,13 @@ ges_video_transition_set_transition_type_internal (GESVideoTransition
     g_object_set (priv->smpte, "type", (gint) type, NULL);
   }
 
+  gst_util_set_object_arg (G_OBJECT (priv->mixer_sinka), "operator",
+      priv->type ==
+      GES_VIDEO_STANDARD_TRANSITION_TYPE_CROSSFADE ? "source" : "over");
+  gst_util_set_object_arg (G_OBJECT (priv->mixer_sinkb), "operator",
+      priv->type ==
+      GES_VIDEO_STANDARD_TRANSITION_TYPE_CROSSFADE ? "add" : "over");
+
   return TRUE;
 }
 
@@ -661,8 +675,7 @@ ges_video_transition_get_transition_type (GESVideoTransition * trans)
   return trans->priv->type;
 }
 
-/**
- * ges_video_transition_new:
+/* ges_video_transition_new:
  *
  * Creates a new #GESVideoTransition.
  *
@@ -672,6 +685,11 @@ ges_video_transition_get_transition_type (GESVideoTransition * trans)
 GESVideoTransition *
 ges_video_transition_new (void)
 {
-  return g_object_new (GES_TYPE_VIDEO_TRANSITION, "track-type",
-      GES_TRACK_TYPE_VIDEO, NULL);
+  GESVideoTransition *res;
+  GESAsset *asset = ges_asset_request (GES_TYPE_VIDEO_TRANSITION, NULL, NULL);
+
+  res = GES_VIDEO_TRANSITION (ges_asset_extract (asset, NULL));
+  gst_object_unref (asset);
+
+  return res;
 }

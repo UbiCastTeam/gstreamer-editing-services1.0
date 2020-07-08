@@ -99,25 +99,10 @@ ges_extractable_check_id (GType type, const gchar * id, GError ** error)
 }
 
 static void
-extractable_set_asset (GESExtractable * self, GESAsset * asset)
-{
-  /* FIXME That should go into #GESTrackElement, but
-   * some work is needed to make sure it works properly */
-
-  if (ges_track_element_get_track_type (GES_TRACK_ELEMENT (self)) ==
-      GES_TRACK_TYPE_UNKNOWN) {
-    ges_track_element_set_track_type (GES_TRACK_ELEMENT (self),
-        ges_track_element_asset_get_track_type (GES_TRACK_ELEMENT_ASSET
-            (asset)));
-  }
-}
-
-static void
 ges_extractable_interface_init (GESExtractableInterface * iface)
 {
   iface->asset_type = GES_TYPE_URI_SOURCE_ASSET;
   iface->check_id = ges_extractable_check_id;
-  iface->set_asset = extractable_set_asset;
 }
 
 G_DEFINE_TYPE_WITH_CODE (GESAudioUriSource, ges_audio_uri_source,
@@ -127,6 +112,17 @@ G_DEFINE_TYPE_WITH_CODE (GESAudioUriSource, ges_audio_uri_source,
 
 
 /* GObject VMethods */
+
+static gboolean
+_get_natural_framerate (GESTimelineElement * self, gint * framerate_n,
+    gint * framerate_d)
+{
+  if (self->parent)
+    return ges_timeline_element_get_natural_framerate (self->parent,
+        framerate_n, framerate_d);
+
+  return FALSE;
+}
 
 static void
 ges_audio_uri_source_get_property (GObject * object, guint property_id,
@@ -177,6 +173,7 @@ static void
 ges_audio_uri_source_class_init (GESAudioUriSourceClass * klass)
 {
   GObjectClass *object_class = G_OBJECT_CLASS (klass);
+  GESTimelineElementClass *element_class = GES_TIMELINE_ELEMENT_CLASS (klass);
   GESAudioSourceClass *source_class = GES_AUDIO_SOURCE_CLASS (klass);
 
   object_class->get_property = ges_audio_uri_source_get_property;
@@ -191,6 +188,8 @@ ges_audio_uri_source_class_init (GESAudioUriSourceClass * klass)
   g_object_class_install_property (object_class, PROP_URI,
       g_param_spec_string ("uri", "URI", "uri of the resource",
           NULL, G_PARAM_READWRITE | G_PARAM_CONSTRUCT_ONLY));
+
+  element_class->get_natural_framerate = _get_natural_framerate;
 
   source_class->create_source = ges_audio_uri_source_create_source;
 }

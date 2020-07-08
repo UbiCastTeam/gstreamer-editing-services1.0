@@ -47,8 +47,6 @@ static void ges_extractable_interface_init (GESExtractableInterface * iface);
 
 #define parent_class ges_uri_clip_parent_class
 
-GESExtractableInterface *parent_extractable_iface;
-
 struct _GESUriClipPrivate
 {
   gchar *uri;
@@ -73,8 +71,6 @@ G_DEFINE_TYPE_WITH_CODE (GESUriClip, ges_uri_clip,
 
 static GList *ges_uri_clip_create_track_elements (GESClip *
     clip, GESTrackType type);
-static GESTrackElement
-    * ges_uri_clip_create_track_element (GESClip * clip, GESTrackType type);
 static void ges_uri_clip_set_uri (GESUriClip * self, gchar * uri);
 
 gboolean
@@ -145,7 +141,7 @@ static void
 ges_uri_clip_class_init (GESUriClipClass * klass)
 {
   GObjectClass *object_class = G_OBJECT_CLASS (klass);
-  GESClipClass *timobj_class = GES_CLIP_CLASS (klass);
+  GESClipClass *clip_class = GES_CLIP_CLASS (klass);
   GESTimelineElementClass *element_class = GES_TIMELINE_ELEMENT_CLASS (klass);
 
   object_class->get_property = ges_uri_clip_get_property;
@@ -192,55 +188,19 @@ ges_uri_clip_class_init (GESUriClipClass * klass)
 
   element_class->set_max_duration = uri_clip_set_max_duration;
 
-  timobj_class->create_track_elements = ges_uri_clip_create_track_elements;
-  timobj_class->create_track_element = ges_uri_clip_create_track_element;
+  clip_class->create_track_elements = ges_uri_clip_create_track_elements;
 }
 
 static gchar *
 extractable_check_id (GType type, const gchar * id)
 {
-  const gchar *testing_directory;
-
-  testing_directory = g_getenv ("GES_TESTING_ASSETS_DIRECTORY");
-
-  /* Testing purposes, user can specify a directory to look up for script */
-  if (testing_directory != NULL) {
-    gchar **tokens;
-    gchar *location = NULL;
-    guint i;
-
-    GST_DEBUG ("Checking if the testing directory contains needed media");
-
-    tokens = g_strsplit (id, "media", 2);
-    for (i = 0; tokens[i]; i++)
-      if (i == 1)
-        location = tokens[1];
-
-    if (location == NULL)
-      GST_WARNING ("The provided id doesn't have a media subdirectory");
-    else {
-      gchar *actual_id =
-          g_strconcat ("file://", testing_directory, "/media/", location, NULL);
-
-      if (gst_uri_is_valid (actual_id)) {
-        GST_DEBUG ("Returning new id %s instead of id %s", actual_id, id);
-        g_strfreev (tokens);
-        return (actual_id);
-      } else
-        GST_WARNING ("The constructed id %s was not valid, trying %s anyway",
-            actual_id, id);
-
-      g_free (actual_id);
-    }
-
-    g_strfreev (tokens);
-  }
-
   if (gst_uri_is_valid (id))
     return g_strdup (id);
 
   return NULL;
 }
+
+G_GNUC_BEGIN_IGNORE_DEPRECATIONS;       /* Start ignoring GParameter deprecation */
 
 static GParameter *
 extractable_get_parameters_from_id (const gchar * id, guint * n_params)
@@ -256,6 +216,8 @@ extractable_get_parameters_from_id (const gchar * id, guint * n_params)
   return params;
 }
 
+G_GNUC_END_IGNORE_DEPRECATIONS; /* End ignoring GParameter deprecation */
+
 static gchar *
 extractable_get_id (GESExtractable * self)
 {
@@ -265,41 +227,43 @@ extractable_get_id (GESExtractable * self)
 static gboolean
 extractable_set_asset (GESExtractable * self, GESAsset * asset)
 {
-  gboolean res = TRUE;
+  gboolean res = TRUE, contains_core;
   GESUriClip *uriclip = GES_URI_CLIP (self);
   GESUriClipAsset *uri_clip_asset;
   GESClip *clip = GES_CLIP (self);
+  GESContainer *container = GES_CONTAINER (clip);
+  GESTimelineElement *element = GES_TIMELINE_ELEMENT (self);
   GESLayer *layer = ges_clip_get_layer (clip);
-  GList *tmp;
-  GESTimelineElement *audio_source = NULL, *video_source = NULL;
+  GList *tmp, *children;
+  GHashTable *source_by_track;
+  GstClockTime max_duration;
+  GESAsset *prev_asset;
 
   g_return_val_if_fail (GES_IS_URI_CLIP_ASSET (asset), FALSE);
 
   uri_clip_asset = GES_URI_CLIP_ASSET (asset);
-  if (GST_CLOCK_TIME_IS_VALID (GES_TIMELINE_ELEMENT_DURATION (self)) &&
-      ges_uri_clip_asset_get_duration (uri_clip_asset) <
-      GES_TIMELINE_ELEMENT_INPOINT (self) +
-      GES_TIMELINE_ELEMENT_DURATION (self)) {
-    GST_INFO_OBJECT (self,
-        "Can not set asset to %p as its duration is %" GST_TIME_FORMAT
-        " < to inpoint %" GST_TIME_FORMAT " + %" GST_TIME_FORMAT " = %"
-        GST_TIME_FORMAT, asset,
-        GST_TIME_ARGS (ges_uri_clip_asset_get_duration (uri_clip_asset)),
-        GST_TIME_ARGS (GES_TIMELINE_ELEMENT_INPOINT (self)),
-        GST_TIME_ARGS (GES_TIMELINE_ELEMENT_DURATION (self)),
-        GST_TIME_ARGS (GES_TIMELINE_ELEMENT_INPOINT (self) +
-            GES_TIMELINE_ELEMENT_DURATION (self)));
 
+  /* new sources elements will have their max-duration set to
+   * max_duration. Check that this is possible with the new uri
+   * NOTE: we are assuming that all the new core children will end up
+   * in the same tracks as the previous core children */
+  max_duration = ges_uri_clip_asset_get_max_duration (uri_clip_asset);
+  if (!ges_clip_can_set_max_duration_of_all_core (clip, max_duration, NULL)) {
+    GST_INFO_OBJECT (self, "Can not set asset to %p as its max-duration %"
+        GST_TIME_FORMAT " is too low", asset, GST_TIME_ARGS (max_duration));
 
     return FALSE;
   }
 
-  if (GST_CLOCK_TIME_IS_VALID (GES_TIMELINE_ELEMENT_DURATION (clip)) == FALSE)
-    _set_duration0 (GES_TIMELINE_ELEMENT (uriclip),
-        ges_uri_clip_asset_get_duration (uri_clip_asset));
+  if (!container->children && !GST_CLOCK_TIME_IS_VALID (element->duration)) {
+    if (!ges_timeline_element_set_duration (element,
+            ges_uri_clip_asset_get_duration (uri_clip_asset))) {
+      GST_ERROR_OBJECT (self, "Failed to set the duration using a new "
+          "uri asset when we have no children. This should not happen");
+      return FALSE;
+    }
+  }
 
-  ges_timeline_element_set_max_duration (GES_TIMELINE_ELEMENT (uriclip),
-      ges_uri_clip_asset_get_duration (uri_clip_asset));
   ges_uri_clip_set_is_image (uriclip,
       ges_uri_clip_asset_is_image (uri_clip_asset));
 
@@ -308,57 +272,113 @@ extractable_set_asset (GESExtractable * self, GESAsset * asset)
         ges_clip_asset_get_supported_formats (GES_CLIP_ASSET (uri_clip_asset)));
   }
 
-  GES_TIMELINE_ELEMENT (uriclip)->asset = asset;
+  prev_asset = element->asset;
+  element->asset = asset;
 
-  if (layer) {
-    GList *children = ges_container_get_children (GES_CONTAINER (self), TRUE);
+  /* FIXME: it would be much better if we could have a way to replace
+   * each source one-to-one with a new source in the same track, e.g.
+   * a user supplied
+   * GESSource * ges_uri_clip_swap_source (
+   *   GESClip * clip, GESSource * replace, GList * new_sources,
+   *   gpointer user_data)
+   *
+   * and they select a new source from new_sources to replace @replace, or
+   * %NULL to remove it without a replacement. The default would swap
+   * one video for another video, etc.
+   *
+   * Then we could use this information with
+   * ges_clip_can_update_duration_limit, using the new max-duration and
+   * replacing each source in the same track, to test that the operation
+   * can succeed (basically extending
+   * ges_clip_can_set_max_duration_of_all_core, but with the added
+   * information that sources without a replacement will not contribute
+   * to the duration-limit, and all of the siblings in the same track will
+   * also be removed from the track).
+   *
+   * Then we can perform the replacement, whilst avoiding track-selection
+   * (similar to GESClip's _transfer_child). */
 
-    for (tmp = children; tmp; tmp = tmp->next) {
-      if (GES_IS_SOURCE (tmp->data)) {
-        GESTrack *track = ges_track_element_get_track (tmp->data);
+  source_by_track = g_hash_table_new_full (NULL, NULL,
+      gst_object_unref, gst_object_unref);
+  children = ges_container_get_children (container, FALSE);
 
-        if (track->type == GES_TRACK_TYPE_AUDIO)
-          audio_source = gst_object_ref (tmp->data);
-        else if (track->type == GES_TRACK_TYPE_VIDEO)
-          video_source = gst_object_ref (tmp->data);
+  for (tmp = children; tmp; tmp = tmp->next) {
+    GESTrackElement *child = tmp->data;
+    GESTrack *track = ges_track_element_get_track (child);
+    /* remove our core children */
+    if (ges_track_element_is_core (child)) {
+      if (track)
+        g_hash_table_insert (source_by_track, gst_object_ref (track),
+            gst_object_ref (child));
 
-        ges_track_remove_element (track, tmp->data);
-        ges_container_remove (GES_CONTAINER (self), tmp->data);
-      }
+      /* removing the track element from its clip whilst it is in a
+       * timeline will remove it from its track */
+      /* removing the core element will also empty its non-core siblings
+       * from the same track */
+      ges_container_remove (container, GES_TIMELINE_ELEMENT (child));
     }
-    g_list_free_full (children, g_object_unref);
+  }
+  g_list_free_full (children, g_object_unref);
 
-    gst_object_ref (clip);
+  contains_core = FALSE;
 
-    ges_layer_remove_clip (layer, clip);
-    res = ges_layer_add_clip (layer, clip);
+  /* keep alive */
+  gst_object_ref (self);
+  if (layer) {
 
-    for (tmp = GES_CONTAINER_CHILDREN (self); tmp; tmp = tmp->next) {
-      if (GES_IS_SOURCE (tmp->data)) {
-        GESTrack *track = ges_track_element_get_track (tmp->data);
+    res = ges_layer_remove_clip (layer, clip);
 
-        if (track->type == GES_TRACK_TYPE_AUDIO && audio_source) {
-          ges_track_element_copy_properties (audio_source, tmp->data);
-          ges_track_element_copy_bindings (GES_TRACK_ELEMENT (audio_source),
-              tmp->data, GST_CLOCK_TIME_NONE);
-        } else if (track->type == GES_TRACK_TYPE_VIDEO && video_source) {
-          ges_track_element_copy_properties (video_source, tmp->data);
-          ges_track_element_copy_bindings (GES_TRACK_ELEMENT (video_source),
-              tmp->data, GST_CLOCK_TIME_NONE);
+    if (res) {
+      /* adding back to the layer will trigger the re-creation of the core
+       * children */
+      res = ges_layer_add_clip (layer, clip);
+
+      if (!res)
+        GST_ERROR_OBJECT (self, "Failed to add the uri clip %s back into "
+            "its layer. This is likely caused by track-selection for the "
+            "core sources and effects failing because the core sources "
+            "were not replaced in the same tracks", element->name);
+
+      /* NOTE: assume that core children in the same tracks correspond to
+       * the same source! */
+      for (tmp = container->children; tmp; tmp = tmp->next) {
+        GESTrackElement *child = tmp->data;
+        if (ges_track_element_is_core (child)) {
+          GESTrackElement *orig_source = g_hash_table_lookup (source_by_track,
+              ges_track_element_get_track (child));
+          contains_core = TRUE;
+
+          if (orig_source) {
+            ges_track_element_copy_properties (GES_TIMELINE_ELEMENT
+                (orig_source), GES_TIMELINE_ELEMENT (child));
+            ges_track_element_copy_bindings (orig_source, child,
+                GST_CLOCK_TIME_NONE);
+          }
         }
       }
+    } else {
+      GST_ERROR_OBJECT (self, "Failed to remove from the layer. This "
+          "should not happen");
     }
-
-    g_clear_object (&audio_source);
-    g_clear_object (&video_source);
-    gst_object_unref (clip);
     gst_object_unref (layer);
   }
+  g_hash_table_unref (source_by_track);
 
   if (res) {
     g_free (uriclip->priv->uri);
     uriclip->priv->uri = g_strdup (ges_asset_get_id (asset));
+
+    if (!contains_core) {
+      if (!ges_timeline_element_set_max_duration (element, max_duration))
+        GST_ERROR_OBJECT (self, "Failed to set the max-duration on the uri "
+            "clip when it has no children. This should not happen");
+    }
+  } else {
+    element->asset = prev_asset;
   }
+
+  /* if re-adding failed, clip may be destroyed */
+  gst_object_unref (self);
 
   return res;
 }
@@ -404,9 +424,9 @@ ges_uri_clip_set_mute (GESUriClip * self, gboolean mute)
   /* Go over tracked objects, and update 'active' status on all audio objects */
   for (tmp = GES_CONTAINER_CHILDREN (self); tmp; tmp = g_list_next (tmp)) {
     GESTrackElement *trackelement = (GESTrackElement *) tmp->data;
+    GESTrack *track = ges_track_element_get_track (trackelement);
 
-    if (ges_track_element_get_track (trackelement)->type ==
-        GES_TRACK_TYPE_AUDIO)
+    if (track && track->type == GES_TRACK_TYPE_AUDIO)
       ges_track_element_set_active (trackelement, !mute);
   }
 }
@@ -415,13 +435,17 @@ gboolean
 uri_clip_set_max_duration (GESTimelineElement * element,
     GstClockTime maxduration)
 {
-  if (_DURATION (element) == GST_CLOCK_TIME_NONE || _DURATION (element) == 0)
-    /* If we don't have a valid duration, use the max duration */
-    _set_duration0 (element, maxduration - _INPOINT (element));
-
-  return
+  gboolean ret =
       GES_TIMELINE_ELEMENT_CLASS (parent_class)->set_max_duration (element,
       maxduration);
+
+  if (ret) {
+    GstClockTime limit = ges_clip_get_duration_limit (GES_CLIP (element));
+    if (GST_CLOCK_TIME_IS_VALID (limit) && (element->duration == 0))
+      _set_duration0 (element, limit);
+  }
+
+  return ret;
 }
 
 /**
@@ -484,56 +508,29 @@ ges_uri_clip_create_track_elements (GESClip * clip, GESTrackType type)
 {
   GList *res = NULL;
   const GList *tmp, *stream_assets;
+  GESAsset *asset = GES_TIMELINE_ELEMENT (clip)->asset;
+  GESUriClipAsset *uri_asset;
+  GstClockTime max_duration;
 
-  g_return_val_if_fail (GES_TIMELINE_ELEMENT (clip)->asset, NULL);
+  g_return_val_if_fail (asset, NULL);
 
-  stream_assets =
-      ges_uri_clip_asset_get_stream_assets (GES_URI_CLIP_ASSET
-      (GES_TIMELINE_ELEMENT (clip)->asset));
+  uri_asset = GES_URI_CLIP_ASSET (asset);
+
+  max_duration = ges_uri_clip_asset_get_max_duration (uri_asset);
+  stream_assets = ges_uri_clip_asset_get_stream_assets (uri_asset);
+
   for (tmp = stream_assets; tmp; tmp = tmp->next) {
-    GESTrackElementAsset *asset = GES_TRACK_ELEMENT_ASSET (tmp->data);
+    GESTrackElementAsset *element_asset = GES_TRACK_ELEMENT_ASSET (tmp->data);
 
-    if (ges_track_element_asset_get_track_type (asset) == type)
-      res = g_list_prepend (res, ges_asset_extract (GES_ASSET (asset), NULL));
-  }
-
-  return res;
-}
-
-static GESTrackElement *
-ges_uri_clip_create_track_element (GESClip * clip, GESTrackType type)
-{
-  GESUriClipPrivate *priv = GES_URI_CLIP (clip)->priv;
-  GESTrackElement *res = NULL;
-
-  if (g_str_has_prefix (priv->uri, GES_MULTI_FILE_URI_PREFIX)) {
-    GST_DEBUG ("Creating a GESMultiFileSource for %s", priv->uri);
-    res = (GESTrackElement *) ges_multi_file_source_new (priv->uri);
-  } else if (priv->is_image) {
-    if (type != GES_TRACK_TYPE_VIDEO) {
-      GST_DEBUG ("Object is still image, not adding any audio source");
-      return NULL;
-    } else {
-      GST_DEBUG ("Creating a GESImageSource");
-      res = (GESTrackElement *) ges_image_source_new (priv->uri);
+    if (ges_track_element_asset_get_track_type (element_asset) == type) {
+      GESTrackElement *element =
+          GES_TRACK_ELEMENT (ges_asset_extract (GES_ASSET (element_asset),
+              NULL));
+      ges_timeline_element_set_max_duration (GES_TIMELINE_ELEMENT (element),
+          max_duration);
+      res = g_list_prepend (res, element);
     }
-
-  } else {
-    GST_DEBUG ("Creating a GESUriSource");
-
-    /* FIXME : Implement properly ! */
-    if (type == GES_TRACK_TYPE_VIDEO)
-      res = (GESTrackElement *) ges_video_uri_source_new (priv->uri);
-    else if (type == GES_TRACK_TYPE_AUDIO)
-      res = (GESTrackElement *) ges_audio_uri_source_new (priv->uri);
-
-    /* If mute and track is audio, deactivate the track element */
-    if (type == GES_TRACK_TYPE_AUDIO && priv->mute)
-      ges_track_element_set_active (res, FALSE);
   }
-
-  if (res)
-    ges_track_element_set_track_type (res, type);
 
   return res;
 }
@@ -543,6 +540,11 @@ ges_uri_clip_create_track_element (GESClip * clip, GESTrackType type)
  * @uri: the URI the source should control
  *
  * Creates a new #GESUriClip for the provided @uri.
+ *
+ * > **WARNING**: This function might 'discover` @uri **synchrounously**, it is
+ * > an IO and processing intensive task that you probably don't want to run in
+ * > an application mainloop. Have a look at #ges_asset_request_async to see how
+ * > to make that operation happen **asynchronously**.
  *
  * Returns: (transfer floating) (nullable): The newly created #GESUriClip, or
  * %NULL if there was an error.

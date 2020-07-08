@@ -27,6 +27,7 @@
 import sys
 from ..overrides import override
 from ..importer import modules
+from gi.repository import GObject
 
 
 if sys.version_info >= (3, 0):
@@ -50,37 +51,45 @@ python module to use with GES 0.10"
 
     warnings.warn(warn_msg, RuntimeWarning)
 
+def __timeline_element__repr__(self):
+    return "%s [%s (%s) %s]" % (
+        self.props.name,
+        Gst.TIME_ARGS(self.props.start),
+        Gst.TIME_ARGS(self.props.in_point),
+        Gst.TIME_ARGS(self.props.duration),
+    )
 
-class TrackElement(GES.TrackElement):
-    def set_child_property(self, prop_name, prop_value):
-        return TimelineElement.set_child_property(self, prop_name, prop_value)
-
-
-TrackElement = override(TrackElement)
-__all__.append('TrackElement')
-
-
-class TimelineElement(GES.TimelineElement):
-    def __repr__(self):
-        return "%s [%s (%s) %s]" % (
-            self.props.name,
-            Gst.TIME_ARGS(self.props.start),
-            Gst.TIME_ARGS(self.props.in_point),
-            Gst.TIME_ARGS(self.props.duration),
-        )
-
-    def set_child_property(self, prop_name, prop_value):
-        res, child, unused_pspec = GES.TimelineElement.lookup_child(self, prop_name)
-        if not res:
-            return res
-
-        child.set_property(prop_name, prop_value)
+__prev_set_child_property = GES.TimelineElement.set_child_property
+def __timeline_element_set_child_property(self, prop_name, prop_value):
+    res, _, pspec = GES.TimelineElement.lookup_child(self, prop_name)
+    if not res:
         return res
 
+    v = GObject.Value()
+    v.init(pspec.value_type)
+    v.set_value(prop_value)
 
-TimelineElement = override(TimelineElement)
-__all__.append('TimelineElement')
+    return __prev_set_child_property(self, prop_name, v)
 
+
+GES.TimelineElement.__repr__ = __timeline_element__repr__
+GES.TimelineElement.set_child_property = __timeline_element_set_child_property
+GES.TrackElement.set_child_property = GES.TimelineElement.set_child_property
+GES.Container.edit = GES.TimelineElement.edit
+
+__prev_asset_repr = GES.Asset.__repr__
+def __asset__repr__(self):
+    return "%s(%s)" % (__prev_asset_repr(self), self.props.id)
+
+GES.Asset.__repr__ = __asset__repr__
+
+def __timeline_iter_clips(self):
+    """Iterate all clips in a timeline"""
+    for layer in self.get_layers():
+        for clip in layer.get_clips():
+            yield clip
+
+GES.Timeline.iter_clips = __timeline_iter_clips
 
 try:
     from gi.repository import Gst

@@ -21,8 +21,17 @@
 /**
  * SECTION:gescontainer
  * @title: GESContainer
- * @short_description: Base Class for objects responsible for controlling other
- * GESTimelineElement-s
+ * @short_description: Base Class for elements responsible for controlling
+ * other #GESTimelineElement-s
+ *
+ * A #GESContainer is a timeline element that controls other
+ * #GESTimelineElement-s, which are its children. In particular, it is
+ * responsible for maintaining the relative #GESTimelineElement:start and
+ * #GESTimelineElement:duration times of its children. Therefore, if a
+ * container is temporally adjusted or moved to a new layer, it may
+ * accordingly adjust and move its children. Similarly, a change in one of
+ * its children may prompt the parent to correspondingly change its
+ * siblings.
  */
 #ifdef HAVE_CONFIG_H
 #include "config.h"
@@ -49,12 +58,11 @@ typedef struct
 
   GstClockTime start_offset;
   GstClockTime duration_offset;
-  GstClockTime inpoint_offset;
-  gint32 priority_offset;
 
-  guint start_notifyid;
-  guint duration_notifyid;
-  guint inpoint_notifyid;
+  gulong start_notifyid;
+  gulong duration_notifyid;
+  gulong child_property_added_notifyid;
+  gulong child_property_removed_notifyid;
 } ChildMapping;
 
 enum
@@ -109,10 +117,16 @@ _free_mapping (ChildMapping * mapping)
     g_signal_handler_disconnect (child, mapping->start_notifyid);
   if (mapping->duration_notifyid)
     g_signal_handler_disconnect (child, mapping->duration_notifyid);
-  if (mapping->inpoint_notifyid)
-    g_signal_handler_disconnect (child, mapping->inpoint_notifyid);
+  if (mapping->child_property_added_notifyid)
+    g_signal_handler_disconnect (child, mapping->child_property_added_notifyid);
+  if (mapping->child_property_removed_notifyid)
+    g_signal_handler_disconnect (child,
+        mapping->child_property_removed_notifyid);
+  if (child) {
+    ges_timeline_element_set_parent (child, NULL);
+    gst_object_unref (child);
+  }
 
-  ges_timeline_element_set_parent (child, NULL);
   g_slice_free (ChildMapping, mapping);
 }
 
@@ -137,10 +151,11 @@ compare_grouping_prio (GType * a, GType * b)
 }
 
 static void
-_resync_start_offsets (GESTimelineElement * child,
+_resync_position_offsets (GESTimelineElement * child,
     ChildMapping * map, GESContainer * container)
 {
   map->start_offset = _START (container) - _START (child);
+  map->duration_offset = _DURATION (container) - _DURATION (child);
 }
 
 /*****************************************************
@@ -171,22 +186,6 @@ _set_start (GESTimelineElement * element, GstClockTime start)
 }
 
 static gboolean
-_set_inpoint (GESTimelineElement * element, GstClockTime inpoint)
-{
-  GList *tmp;
-  GESContainer *container = GES_CONTAINER (element);
-
-  for (tmp = container->children; tmp; tmp = g_list_next (tmp)) {
-    GESTimelineElement *child = (GESTimelineElement *) tmp->data;
-    ChildMapping *map = g_hash_table_lookup (container->priv->mappings, child);
-
-    map->inpoint_offset = inpoint - _INPOINT (child);
-  }
-
-  return TRUE;
-}
-
-static gboolean
 _set_duration (GESTimelineElement * element, GstClockTime duration)
 {
   GList *tmp;
@@ -204,32 +203,81 @@ _set_duration (GESTimelineElement * element, GstClockTime duration)
 }
 
 static void
+_add_childs_child_property (GESTimelineElement * container_child,
+    GObject * prop_child, GParamSpec * property, GESContainer * container)
+{
+  /* the container_child is kept as the owner of this child property when
+   * we register it on ourselves, but we use the same GObject child
+   * instance who the property comes from */
+  gboolean res =
+      ges_timeline_element_add_child_property_full (GES_TIMELINE_ELEMENT
+      (container), container_child, property, prop_child);
+  if (!res)
+    GST_INFO_OBJECT (container, "Could not register the child property '%s' "
+        "of our child %" GES_FORMAT " for the object %" GST_PTR_FORMAT,
+        property->name, GES_ARGS (container_child), prop_child);
+}
+
+static void
 _ges_container_add_child_properties (GESContainer * container,
     GESTimelineElement * child)
 {
   guint n_props, i;
 
+  /* use get_children_properties, rather than list_children_properties
+   * to ensure we are getting all the properties, without any interference
+   * from the ->list_children_properties vmethods */
   GParamSpec **child_props =
-      ges_timeline_element_list_children_properties (child,
+      ges_timeline_element_get_children_properties (child,
       &n_props);
 
   for (i = 0; i < n_props; i++) {
-    GObject *prop_child;
-    gchar *prop_name = g_strdup_printf ("%s::%s",
-        g_type_name (child_props[i]->owner_type),
-        child_props[i]->name);
-
-    if (ges_timeline_element_lookup_child (child, prop_name, &prop_child, NULL)) {
-      ges_timeline_element_add_child_property (GES_TIMELINE_ELEMENT (container),
-          child_props[i], prop_child);
-      gst_object_unref (prop_child);
-
-    }
-    g_free (prop_name);
-    g_param_spec_unref (child_props[i]);
+    GParamSpec *property = child_props[i];
+    GObject *prop_child =
+        ges_timeline_element_get_child_from_child_property (child, property);
+    if (prop_child)
+      _add_childs_child_property (child, prop_child, property, container);
+    g_param_spec_unref (property);
   }
 
   g_free (child_props);
+}
+
+static void
+_remove_childs_child_property (GESTimelineElement * container_child,
+    GObject * prop_child, GParamSpec * property, GESContainer * container)
+{
+  /* NOTE: some children may share the same GParamSpec. Currently, only
+   * the first such child added will have its children properties
+   * successfully registered for the container (even though the GObject
+   * child who the properties belong to will be a different instance). As
+   * such, we only want to remove the child property if it corresponds to
+   * the same instance that the parent container has.
+   * E.g. if we add child1 and child2, that have the same (or some
+   * overlapping) children properties. And child1 is added before child2,
+   * then child2's overlapping children properties would not be registered.
+   * If we remove child2, we do *not* want to removed the child properties
+   * for child1 because they belong to a GObject instance that we still
+   * have in our control.
+   * If we remove child1, we *do* want to remove the child properties for
+   * child1, even though child2 may overlap with some of them, because we
+   * are loosing the specific GObject instance that it belongs to!
+   * We could try and register the ones that match for the other children.
+   * However, it is probably simpler to change
+   * ges_timeline_element_add_child_property_full to accept the same
+   * GParamSpec, for different instances.
+   */
+  GESTimelineElement *element = GES_TIMELINE_ELEMENT (container);
+  GObject *our_prop_child =
+      ges_timeline_element_get_child_from_child_property (element, property);
+  if (our_prop_child == prop_child)
+    ges_timeline_element_remove_child_property (element, property);
+  else
+    GST_INFO_OBJECT (container, "Not removing child property '%s' for child"
+        " %" GES_FORMAT " because it derives from the object %" GST_PTR_FORMAT
+        "(%p) rather than the object %" GST_PTR_FORMAT "(%p)", property->name,
+        GES_ARGS (container_child), prop_child, prop_child, our_prop_child,
+        our_prop_child);
 }
 
 static void
@@ -238,42 +286,23 @@ _ges_container_remove_child_properties (GESContainer * container,
 {
   guint n_props, i;
 
+  /* use get_children_properties, rather than list_children_properties
+   * to ensure we are getting all the properties, without any interference
+   * from the ->list_children_properties vmethods */
   GParamSpec **child_props =
-      ges_timeline_element_list_children_properties (child,
+      ges_timeline_element_get_children_properties (child,
       &n_props);
 
   for (i = 0; i < n_props; i++) {
-    GObject *prop_child;
-    gchar *prop_name = g_strdup_printf ("%s::%s",
-        g_type_name (child_props[i]->owner_type),
-        child_props[i]->name);
-
-    if (ges_timeline_element_lookup_child (child, prop_name, &prop_child, NULL)) {
-      ges_timeline_element_remove_child_property (GES_TIMELINE_ELEMENT
-          (container), child_props[i]);
-      gst_object_unref (prop_child);
-
-    }
-
-    g_free (prop_name);
-    g_param_spec_unref (child_props[i]);
+    GParamSpec *property = child_props[i];
+    GObject *prop_child =
+        ges_timeline_element_get_child_from_child_property (child, property);
+    if (prop_child)
+      _remove_childs_child_property (child, prop_child, property, container);
+    g_param_spec_unref (property);
   }
 
   g_free (child_props);
-}
-
-static GParamSpec **
-_list_children_properties (GESTimelineElement * self, guint * n_properties)
-{
-  GList *tmp;
-
-  for (tmp = GES_CONTAINER_CHILDREN (self); tmp; tmp = tmp->next)
-    _ges_container_add_child_properties (GES_CONTAINER (self), tmp->data);
-
-  return
-      GES_TIMELINE_ELEMENT_CLASS
-      (ges_container_parent_class)->list_children_properties (self,
-      n_properties);
 }
 
 static gboolean
@@ -316,15 +345,11 @@ _deep_copy (GESTimelineElement * element, GESTimelineElement * copy)
   GESContainer *self = GES_CONTAINER (element), *ccopy = GES_CONTAINER (copy);
 
   for (tmp = GES_CONTAINER_CHILDREN (element); tmp; tmp = tmp->next) {
-    ChildMapping *map;
-
-    map =
-        g_slice_dup (ChildMapping, g_hash_table_lookup (self->priv->mappings,
-            tmp->data));
+    ChildMapping *map, *orig_map;
+    orig_map = g_hash_table_lookup (self->priv->mappings, tmp->data);
+    map = g_slice_new0 (ChildMapping);
     map->child = ges_timeline_element_copy (tmp->data, TRUE);
-    map->start_notifyid = 0;
-    map->inpoint_notifyid = 0;
-    map->duration_notifyid = 0;
+    map->start_offset = orig_map->start_offset;
 
     ccopy->priv->copied_children = g_list_prepend (ccopy->priv->copied_children,
         map);
@@ -357,9 +382,10 @@ _paste (GESTimelineElement * element, GESTimelineElement * ref,
       return NULL;
     }
 
-    ges_timeline_element_set_timeline (GES_TIMELINE_ELEMENT (ncontainer),
-        GES_TIMELINE_ELEMENT_TIMELINE (ref));
-    ges_container_add (ncontainer, nchild);
+    /* for GESGroups, this may register the group on the timeline */
+    if (!ges_container_add (ncontainer, nchild))
+      GST_ERROR ("%" GES_FORMAT " could not add child %p while"
+          " copying, this should never happen", GES_ARGS (ncontainer), nchild);
   }
 
   return GES_TIMELINE_ELEMENT (ncontainer);
@@ -446,7 +472,10 @@ ges_container_class_init (GESContainerClass * klass)
   /**
    * GESContainer:height:
    *
-   * The span of priorities which this container occupies.
+   * The span of the container's children's #GESTimelineElement:priority
+   * values, which is the number of integers that lie between (inclusive)
+   * the minimum and maximum priorities found amongst the container's
+   * children (maximum - minimum + 1).
    */
   properties[PROP_HEIGHT] = g_param_spec_uint ("height", "Height",
       "The span of priorities this container occupies", 0, G_MAXUINT, 1,
@@ -456,38 +485,33 @@ ges_container_class_init (GESContainerClass * klass)
 
   /**
    * GESContainer::child-added:
-   * @container: the #GESContainer
-   * @element: the #GESTimelineElement that was added.
+   * @container: The #GESContainer
+   * @element: The child that was added
    *
-   * Will be emitted after a child was added to @container.
-   * Usually you should connect with #g_signal_connect_after
-   * as in the first emission stage, the signal emission might
-   * get stopped internally.
+   * Will be emitted after a child is added to the container. Usually,
+   * you should connect with g_signal_connect_after() since the signal
+   * may be stopped internally.
    */
   ges_container_signals[CHILD_ADDED_SIGNAL] =
       g_signal_new ("child-added", G_TYPE_FROM_CLASS (klass),
       G_SIGNAL_RUN_FIRST, G_STRUCT_OFFSET (GESContainerClass, child_added),
-      NULL, NULL, g_cclosure_marshal_generic,
-      G_TYPE_NONE, 1, GES_TYPE_TIMELINE_ELEMENT);
+      NULL, NULL, NULL, G_TYPE_NONE, 1, GES_TYPE_TIMELINE_ELEMENT);
 
   /**
    * GESContainer::child-removed:
-   * @container: the #GESContainer
-   * @element: the #GESTimelineElement that was removed.
+   * @container: The #GESContainer
+   * @element: The child that was removed
    *
-   * Will be emitted after a child was removed from @container.
+   * Will be emitted after a child is removed from the container.
    */
   ges_container_signals[CHILD_REMOVED_SIGNAL] =
       g_signal_new ("child-removed", G_TYPE_FROM_CLASS (klass),
       G_SIGNAL_RUN_LAST, G_STRUCT_OFFSET (GESContainerClass, child_removed),
-      NULL, NULL, g_cclosure_marshal_generic, G_TYPE_NONE, 1,
-      GES_TYPE_TIMELINE_ELEMENT);
+      NULL, NULL, NULL, G_TYPE_NONE, 1, GES_TYPE_TIMELINE_ELEMENT);
 
 
   element_class->set_start = _set_start;
   element_class->set_duration = _set_duration;
-  element_class->set_inpoint = _set_inpoint;
-  element_class->list_children_properties = _list_children_properties;
   element_class->lookup_child = _lookup_child;
   element_class->get_track_types = _get_track_types;
   element_class->paste = _paste;
@@ -523,46 +547,82 @@ ges_container_init (GESContainer * self)
  *    Property notifications from Children    *
  *                                            *
  **********************************************/
+
+static void
+_update_start_duration (GESContainer * container, GESTimelineElement * child)
+{
+  GList *tmp;
+  GstClockTime duration, end = 0, start = G_MAXUINT64;
+  gboolean was_being_edited = GES_TIMELINE_ELEMENT_BEING_EDITED (container);
+
+  if (!container->children) {
+    /* If we are now empty, keep the same duration and start. This works
+     * well for a clip. For a group, the duration should probably be set
+     * to 0, but it gets automatically removed from the timeline when it
+     * is emptied */
+    return;
+  }
+
+  GES_TIMELINE_ELEMENT_SET_BEING_EDITED (container);
+
+  for (tmp = container->children; tmp; tmp = tmp->next) {
+    start = MIN (start, _START (tmp->data));
+    end = MAX (end, _END (tmp->data));
+  }
+
+  if (end < start)
+    duration = 0;
+  else
+    duration = end - start;
+
+  if (start != _START (container) || duration != _DURATION (container)) {
+    GstClockTime prev_dur = _DURATION (container);
+    GstClockTime prev_start = _START (container);
+
+    _DURATION (container) = duration;
+    _START (container) = start;
+
+    GST_INFO ("%" GES_FORMAT " child %" GES_FORMAT " move made us move",
+        GES_ARGS (container), GES_ARGS (child));
+
+    if (prev_start != start)
+      g_object_notify (G_OBJECT (container), "start");
+    if (prev_dur != duration)
+      g_object_notify (G_OBJECT (container), "duration");
+  }
+  if (!was_being_edited)
+    GES_TIMELINE_ELEMENT_UNSET_BEING_EDITED (container);
+
+  g_hash_table_foreach (container->priv->mappings,
+      (GHFunc) _resync_position_offsets, container);
+}
+
 static void
 _child_start_changed_cb (GESTimelineElement * child,
     GParamSpec * arg G_GNUC_UNUSED, GESContainer * container)
 {
   ChildMapping *map;
-  GstClockTime start;
 
   GESContainerPrivate *priv = container->priv;
   GESTimelineElement *element = GES_TIMELINE_ELEMENT (container);
-  GESChildrenControlMode pmode = container->children_control_mode;
+  GESChildrenControlMode mode = container->children_control_mode;
+
+  if (mode == GES_CHILDREN_IGNORE_NOTIFIES)
+    return;
+
+  if (GES_TIMELINE_ELEMENT_BEING_EDITED (child))
+    mode = GES_CHILDREN_UPDATE_ALL_VALUES;
 
   map = g_hash_table_lookup (priv->mappings, child);
   g_assert (map);
 
-  if (ELEMENT_FLAG_IS_SET (child, GES_TIMELINE_ELEMENT_SET_SIMPLE))
-    container->children_control_mode = GES_CHILDREN_UPDATE_ALL_VALUES;
-
-  switch (container->children_control_mode) {
-    case GES_CHILDREN_IGNORE_NOTIFIES:
-      return;
+  switch (mode) {
     case GES_CHILDREN_UPDATE_ALL_VALUES:
-      _ges_container_sort_children (container);
-      start = container->children ?
-          _START (container->children->data) : _START (container);
-
-      if (start != _START (container)) {
-        _DURATION (container) = _END (container) - start;
-        _START (container) = start;
-
-        GST_DEBUG_OBJECT (container, "Child move made us move %" GES_FORMAT,
-            GES_ARGS (container));
-
-        g_object_notify (G_OBJECT (container), "start");
-      }
-
-      /* Falltrough! */
+      _update_start_duration (container, child);
+      break;
     case GES_CHILDREN_UPDATE_OFFSETS:
       map->start_offset = _START (container) - _START (child);
       break;
-
     case GES_CHILDREN_UPDATE:
       /* We update all the children calling our set_start method */
       container->initiated_move = child;
@@ -572,37 +632,6 @@ _child_start_changed_cb (GESTimelineElement * child,
     default:
       break;
   }
-
-  if (ELEMENT_FLAG_IS_SET (child, GES_TIMELINE_ELEMENT_SET_SIMPLE))
-    container->children_control_mode = pmode;
-}
-
-static void
-_child_inpoint_changed_cb (GESTimelineElement * child,
-    GParamSpec * arg G_GNUC_UNUSED, GESContainer * container)
-{
-  ChildMapping *map;
-
-  GESContainerPrivate *priv = container->priv;
-  GESTimelineElement *element = GES_TIMELINE_ELEMENT (container);
-
-  if (container->children_control_mode == GES_CHILDREN_IGNORE_NOTIFIES)
-    return;
-
-  map = g_hash_table_lookup (priv->mappings, child);
-  g_assert (map);
-
-  if (container->children_control_mode == GES_CHILDREN_UPDATE_OFFSETS
-      || ELEMENT_FLAG_IS_SET (child, GES_TIMELINE_ELEMENT_SET_SIMPLE)) {
-    map->inpoint_offset = _START (container) - _START (child);
-
-    return;
-  }
-
-  /* We update all the children calling our set_inpoint method */
-  container->initiated_move = child;
-  _set_inpoint0 (element, _INPOINT (child) + map->inpoint_offset);
-  container->initiated_move = NULL;
 }
 
 static void
@@ -611,50 +640,38 @@ _child_duration_changed_cb (GESTimelineElement * child,
 {
   ChildMapping *map;
 
-  GList *tmp;
-  GstClockTime end = 0;
   GESContainerPrivate *priv = container->priv;
   GESTimelineElement *element = GES_TIMELINE_ELEMENT (container);
-  GESChildrenControlMode pmode = container->children_control_mode;
+  GESChildrenControlMode mode = container->children_control_mode;
 
-  if (container->children_control_mode == GES_CHILDREN_IGNORE_NOTIFIES)
+  if (mode == GES_CHILDREN_IGNORE_NOTIFIES)
     return;
 
-  if (ELEMENT_FLAG_IS_SET (child, GES_TIMELINE_ELEMENT_SET_SIMPLE))
-    container->children_control_mode = GES_CHILDREN_UPDATE_ALL_VALUES;
+  if (GES_TIMELINE_ELEMENT_BEING_EDITED (child))
+    mode = GES_CHILDREN_UPDATE_ALL_VALUES;
 
   map = g_hash_table_lookup (priv->mappings, child);
   g_assert (map);
 
-  switch (container->children_control_mode) {
-    case GES_CHILDREN_IGNORE_NOTIFIES:
-      break;
+  switch (mode) {
     case GES_CHILDREN_UPDATE_ALL_VALUES:
-      _ges_container_sort_children_by_end (container);
-
-      for (tmp = container->children; tmp; tmp = tmp->next)
-        end = MAX (end, _END (tmp->data));
-
-      if (end != _END (container)) {
-        _DURATION (container) = end - _START (container);
-        g_object_notify (G_OBJECT (container), "duration");
-      }
-      /* Falltrough */
+      _update_start_duration (container, child);
+      break;
     case GES_CHILDREN_UPDATE_OFFSETS:
-      map->inpoint_offset = _START (container) - _START (child);
+      map->duration_offset = _DURATION (container) - _DURATION (child);
       break;
     case GES_CHILDREN_UPDATE:
       /* We update all the children calling our set_duration method */
       container->initiated_move = child;
+      /* FIXME: this is *not* the correct duration for a group!
+       * the ->set_duration method for GESGroup tries to hack around
+       * this by calling set_duration on itself to the actual value */
       _set_duration0 (element, _DURATION (child) + map->duration_offset);
       container->initiated_move = NULL;
       break;
     default:
       break;
   }
-
-  if (ELEMENT_FLAG_IS_SET (child, GES_TIMELINE_ELEMENT_SET_SIMPLE))
-    container->children_control_mode = pmode;
 }
 
 /****************************************************
@@ -671,13 +688,6 @@ _ges_container_sort_children (GESContainer * container)
 }
 
 void
-_ges_container_sort_children_by_end (GESContainer * container)
-{
-  container->children = g_list_sort (container->children,
-      (GCompareFunc) element_end_compare);
-}
-
-void
 _ges_container_set_height (GESContainer * container, guint32 height)
 {
   if (container->height != height) {
@@ -685,28 +695,6 @@ _ges_container_set_height (GESContainer * container, guint32 height)
     GST_DEBUG_OBJECT (container, "Updating height %i", container->height);
     g_object_notify (G_OBJECT (container), "height");
   }
-}
-
-gint
-_ges_container_get_priority_offset (GESContainer * container,
-    GESTimelineElement * elem)
-{
-  ChildMapping *map = g_hash_table_lookup (container->priv->mappings, elem);
-
-  g_return_val_if_fail (map, 0);
-
-  return map->priority_offset;
-}
-
-void
-_ges_container_set_priority_offset (GESContainer * container,
-    GESTimelineElement * elem, gint32 priority_offset)
-{
-  ChildMapping *map = g_hash_table_lookup (container->priv->mappings, elem);
-
-  g_return_if_fail (map);
-
-  map->priority_offset = priority_offset;
 }
 
 /**********************************************
@@ -717,19 +705,29 @@ _ges_container_set_priority_offset (GESContainer * container,
 
 /**
  * ges_container_add:
- * @container: a #GESContainer
- * @child: the #GESTimelineElement
+ * @container: A #GESContainer
+ * @child: The element to add as a child
  *
- * Add the #GESTimelineElement to the container.
+ * Adds a timeline element to the container. The element will now be a
+ * child of the container (and the container will be the
+ * #GESTimelineElement:parent of the added element), which means that it
+ * is now controlled by the container. This may change the properties of
+ * the child or the container, depending on the subclass.
  *
- * Returns: %TRUE on success, %FALSE on failure.
+ * Additionally, the children properties of the newly added element will
+ * be shared with the container, meaning they can also be read and set
+ * using ges_timeline_element_get_child_property() and
+ * ges_timeline_element_set_child_property() on the container.
+ *
+ * Returns: %TRUE if @child was successfully added to @container.
  */
 gboolean
 ges_container_add (GESContainer * container, GESTimelineElement * child)
 {
   ChildMapping *mapping;
-  gboolean notify_start = FALSE;
+  gboolean ret = FALSE;
   GESContainerClass *class;
+  GList *current_children, *tmp;
   GESContainerPrivate *priv;
 
   g_return_val_if_fail (GES_IS_CONTAINER (container), FALSE);
@@ -742,35 +740,28 @@ ges_container_add (GESContainer * container, GESTimelineElement * child)
   GST_DEBUG_OBJECT (container, "adding timeline element %" GST_PTR_FORMAT,
       child);
 
-  container->children_control_mode = GES_CHILDREN_IGNORE_NOTIFIES;
+  /* freeze all notifies */
+  g_object_freeze_notify (G_OBJECT (container));
+  /* copy to use at end, since container->children may have child
+   * added to it */
+  current_children = g_list_copy_deep (container->children,
+      (GCopyFunc) gst_object_ref, NULL);
+  for (tmp = current_children; tmp; tmp = tmp->next)
+    g_object_freeze_notify (G_OBJECT (tmp->data));
+  g_object_freeze_notify (G_OBJECT (child));
+  gst_object_ref_sink (child);
+
   if (class->add_child) {
     if (class->add_child (container, child) == FALSE) {
-      container->children_control_mode = GES_CHILDREN_UPDATE;
-      GST_WARNING_OBJECT (container, "Erreur adding child %p", child);
-      return FALSE;
+      GST_WARNING_OBJECT (container, "Error adding child %p", child);
+      goto done;
     }
-  }
-  container->children_control_mode = GES_CHILDREN_UPDATE;
-
-  if (_START (container) > _START (child)) {
-    _START (container) = _START (child);
-
-    g_hash_table_foreach (priv->mappings, (GHFunc) _resync_start_offsets,
-        container);
-    notify_start = TRUE;
   }
 
   mapping = g_slice_new0 (ChildMapping);
   mapping->child = gst_object_ref (child);
-  mapping->start_offset = _START (container) - _START (child);
-  mapping->duration_offset = _DURATION (container) - _DURATION (child);
-  mapping->inpoint_offset = _INPOINT (container) - _INPOINT (child);
-
   g_hash_table_insert (priv->mappings, child, mapping);
-
   container->children = g_list_prepend (container->children, child);
-
-  _ges_container_sort_children (container);
 
   /* Listen to all property changes */
   mapping->start_notifyid =
@@ -779,9 +770,6 @@ ges_container_add (GESContainer * container, GESTimelineElement * child)
   mapping->duration_notifyid =
       g_signal_connect (G_OBJECT (child), "notify::duration",
       G_CALLBACK (_child_duration_changed_cb), container);
-  mapping->inpoint_notifyid =
-      g_signal_connect (G_OBJECT (child), "notify::in-point",
-      G_CALLBACK (_child_inpoint_changed_cb), container);
 
   if (ges_timeline_element_set_parent (child, GES_TIMELINE_ELEMENT (container))
       == FALSE) {
@@ -790,38 +778,60 @@ ges_container_add (GESContainer * container, GESTimelineElement * child)
 
     g_hash_table_remove (priv->mappings, child);
     container->children = g_list_remove (container->children, child);
-    _ges_container_sort_children (container);
 
-    return FALSE;
+    goto done;
   }
 
+  _update_start_duration (container, child);
+  _ges_container_sort_children (container);
+
   _ges_container_add_child_properties (container, child);
+  mapping->child_property_added_notifyid =
+      g_signal_connect (G_OBJECT (child), "child-property-added",
+      G_CALLBACK (_add_childs_child_property), container);
+  mapping->child_property_removed_notifyid =
+      g_signal_connect (G_OBJECT (child), "child-property-removed",
+      G_CALLBACK (_remove_childs_child_property), container);
 
   priv->adding_children = g_list_prepend (priv->adding_children, child);
   g_signal_emit (container, ges_container_signals[CHILD_ADDED_SIGNAL], 0,
       child);
   priv->adding_children = g_list_remove (priv->adding_children, child);
 
-  if (notify_start)
-    g_object_notify (G_OBJECT (container), "start");
+  ret = TRUE;
 
-  return TRUE;
+done:
+  /* thaw all notifies */
+  /* Ignore notifies for the start and duration since the child should
+   * already be correctly set up */
+  container->children_control_mode = GES_CHILDREN_IGNORE_NOTIFIES;
+  g_object_thaw_notify (G_OBJECT (container));
+  for (tmp = current_children; tmp; tmp = tmp->next)
+    g_object_thaw_notify (G_OBJECT (tmp->data));
+  g_object_thaw_notify (G_OBJECT (child));
+  g_list_free_full (current_children, gst_object_unref);
+  gst_object_unref (child);
+  container->children_control_mode = GES_CHILDREN_UPDATE;
+  return ret;
 }
 
 /**
  * ges_container_remove:
- * @container: a #GESContainer
- * @child: the #GESTimelineElement to release
+ * @container: A #GESContainer
+ * @child: The child to remove
  *
- * Release the @child from the control of @container.
+ * Removes a timeline element from the container. The element will no
+ * longer be controlled by the container.
  *
- * Returns: %TRUE if the @child was properly released, else %FALSE.
+ * Returns: %TRUE if @child was successfully removed from @container.
  */
 gboolean
 ges_container_remove (GESContainer * container, GESTimelineElement * child)
 {
   GESContainerClass *klass;
   GESContainerPrivate *priv;
+  GList *current_children, *tmp;
+  gboolean ret = FALSE;
 
   g_return_val_if_fail (GES_IS_CONTAINER (container), FALSE);
   g_return_val_if_fail (GES_IS_TIMELINE_ELEMENT (child), FALSE);
@@ -837,13 +847,25 @@ ges_container_remove (GESContainer * container, GESTimelineElement * child)
     return FALSE;
   }
 
+  /* ref the container since it might be destroyed when the child is
+   * removed! (see GESGroup ->child_removed) */
+  gst_object_ref (container);
+  /* freeze all notifies */
+  g_object_freeze_notify (G_OBJECT (container));
+  /* copy to use at end, since container->children may have child
+   * removed from it */
+  current_children = g_list_copy_deep (container->children,
+      (GCopyFunc) gst_object_ref, NULL);
+  for (tmp = current_children; tmp; tmp = tmp->next)
+    g_object_freeze_notify (G_OBJECT (tmp->data));
+
+
   if (klass->remove_child) {
     if (klass->remove_child (container, child) == FALSE)
-      return FALSE;
+      goto done;
   }
 
   container->children = g_list_remove (container->children, child);
-  /* Let it live removing from our mappings */
   g_hash_table_remove (priv->mappings, child);
 
   _ges_container_remove_child_properties (container, child);
@@ -852,12 +874,30 @@ ges_container_remove (GESContainer * container, GESTimelineElement * child)
     g_signal_emit (container, ges_container_signals[CHILD_REMOVED_SIGNAL], 0,
         child);
   } else {
-    GST_INFO_OBJECT (container, "Not emitting 'child-removed' signal as child"
+    GESContainerClass *klass = GES_CONTAINER_GET_CLASS (container);
+
+    if (klass->child_removed)
+      klass->child_removed (container, child);
+
+    GST_INFO_OBJECT (container,
+        "Not emitting 'child-removed' signal as child"
         " removal happend during 'child-added' signal emission");
   }
-  gst_object_unref (child);
 
-  return TRUE;
+  _update_start_duration (container, child);
+
+  ret = TRUE;
+
+done:
+  /* thaw all notifies */
+  g_object_thaw_notify (G_OBJECT (container));
+  for (tmp = current_children; tmp; tmp = tmp->next)
+    g_object_thaw_notify (G_OBJECT (tmp->data));
+  g_list_free_full (current_children, gst_object_unref);
+
+  gst_object_unref (container);
+
+  return ret;
 }
 
 static void
@@ -879,15 +919,16 @@ _get_children_recursively (GESContainer * container, GList ** children)
 
 /**
  * ges_container_get_children:
- * @container: a #GESContainer
+ * @container: A #GESContainer
  * @recursive:  Whether to recursively get children in @container
  *
- * Get the list of #GESTimelineElement contained in @container
- * The user is responsible for unreffing the contained objects
- * and freeing the list.
+ * Get the list of timeline elements contained in the container. If
+ * @recursive is %TRUE, and the container contains other containers as
+ * children, then their children will be added to the list, in addition to
+ * themselves, and so on.
  *
  * Returns: (transfer full) (element-type GESTimelineElement): The list of
- * timeline element contained in @container.
+ * #GESTimelineElement-s contained in @container.
  */
 GList *
 ges_container_get_children (GESContainer * container, gboolean recursive)
@@ -906,17 +947,23 @@ ges_container_get_children (GESContainer * container, gboolean recursive)
 
 /**
  * ges_container_ungroup:
- * @container: (transfer full): The #GESContainer to ungroup
- * @recursive: Wether to recursively ungroup @container
+ * @container: (transfer full): The container to ungroup
+ * @recursive: Whether to recursively ungroup @container
  *
- * Ungroups the #GESTimelineElement contained in this GESContainer,
- * creating new #GESContainer containing those #GESTimelineElement
- * apropriately.
+ * Ungroups the container by splitting it into several containers
+ * containing various children of the original. The rules for how the
+ * container splits depends on the subclass. A #GESGroup will simply split
+ * into its children. A #GESClip will split into one #GESClip per
+ * #GESTrackType it overlaps with (so an audio-video clip will split into
+ * an audio clip and a video clip), where each clip contains all the
+ * #GESTrackElement-s from the original clip with a matching
+ * #GESTrackElement:track-type.
+ *
+ * If @recursive is %TRUE, and the container contains other containers as
+ * children, then they will also be ungrouped, and so on.
  *
  * Returns: (transfer full) (element-type GESContainer): The list of
- * #GESContainer resulting from the ungrouping operation
- * The user is responsible for unreffing the contained objects
- * and freeing the list.
+ * new #GESContainer-s created from the splitting of @container.
  */
 GList *
 ges_container_ungroup (GESContainer * container, gboolean recursive)
@@ -939,18 +986,23 @@ ges_container_ungroup (GESContainer * container, gboolean recursive)
 
 /**
  * ges_container_group:
- * @containers: (transfer none)(element-type GESContainer) (allow-none): The
- * #GESContainer to group, they must all be in a same #GESTimeline
+ * @containers: (transfer none)(element-type GESContainer) (allow-none):
+ * The #GESContainer-s to group
  *
- * Groups the #GESContainer-s provided in @containers. It creates a subclass
- * of #GESContainer, depending on the containers provided in @containers.
- * Basically, if all the containers in @containers should be contained in a same
- * clip (all the #GESTrackElement they contain have the exact same
- * start/inpoint/duration and are in the same layer), it will create a #GESClip
- * otherwise a #GESGroup will be created
+ * Groups the containers into a single container by merging them. The
+ * containers must all belong to the same #GESTimelineElement:timeline.
  *
- * Returns: (transfer none): The #GESContainer (subclass) resulting of the
- * grouping
+ * If the elements are all #GESClip-s then this method will attempt to
+ * combine them all into a single #GESClip. This should succeed if they:
+ * share the same #GESTimelineElement:start, #GESTimelineElement:duration
+ * and #GESTimelineElement:in-point; exist in the same layer; and all of
+ * the sources share the same #GESAsset. If this fails, or one of the
+ * elements is not a #GESClip, this method will try to create a #GESGroup
+ * instead.
+ *
+ * Returns: (transfer floating): The container created by merging
+ * @containers, or %NULL if they could not be merged into a single
+ * container.
  */
 GESContainer *
 ges_container_group (GList * containers)
@@ -971,8 +1023,14 @@ ges_container_group (GList * containers)
     g_return_val_if_fail (timeline, NULL);
   }
 
-  if (g_list_length (containers) == 1)
+  if (g_list_length (containers) == 1) {
+    /* FIXME: Should return a floating **copy**. API specifies that the
+     * returned element is created. So users might expect to be able to
+     * freely dispose of the list, without the risk of the returned
+     * element being freed as well.
+     * TODO 2.0: (transfer full) would have been better */
     return containers->data;
+  }
 
   for (tmp = containers; tmp; tmp = tmp->next) {
     g_return_val_if_fail (GES_IS_CONTAINER (tmp->data), NULL);
@@ -982,12 +1040,15 @@ ges_container_group (GList * containers)
         NULL);
   }
 
+  /* FIXME: how can user sub-classes interact with this if
+   * ->grouping_priority is private? */
   children_types = g_type_children (GES_TYPE_CONTAINER, &n_children);
   g_qsort_with_data (children_types, n_children, sizeof (GType),
       (GCompareDataFunc) compare_grouping_prio, NULL);
 
   for (i = 0; i < n_children; i++) {
     clip_class = g_type_class_peek (children_types[i]);
+    /* FIXME: handle NULL ->group */
     ret = GES_CONTAINER_CLASS (clip_class)->group (containers);
 
     if (ret)
@@ -1000,22 +1061,22 @@ ges_container_group (GList * containers)
 
 /**
  * ges_container_edit:
- * @container: the #GESClip to edit
- * @layers: (element-type GESLayer): The layers you want the edit to
- *  happen in, %NULL means that the edition is done in all the
- *  #GESLayers contained in the current timeline.
- * @new_layer_priority: The priority of the layer @container should land in.
- *  If the layer you're trying to move the container to doesn't exist, it will
- *  be created automatically. -1 means no move.
- * @mode: The #GESEditMode in which the editition will happen.
- * @edge: The #GESEdge the edit should happen on.
- * @position: The position at which to edit @container (in nanosecond)
+ * @container: The #GESContainer to edit
+ * @layers: (element-type GESLayer) (nullable): A whitelist of layers
+ * where the edit can be performed, %NULL allows all layers in the
+ * timeline
+ * @new_layer_priority: The priority/index of the layer @container should
+ * be moved to. -1 means no move
+ * @mode: The edit mode
+ * @edge: The edge of @container where the edit should occur
+ * @position: The edit position: a new location for the edge of @container
+ * (in nanoseconds)
  *
- * Edit @container in the different exisiting #GESEditMode modes. In the case of
- * slide, and roll, you need to specify a #GESEdge
+ * Edits the container within its timeline.
  *
- * Returns: %TRUE if the container as been edited properly, %FALSE if an error
- * occured
+ * Returns: %TRUE if the edit of @container completed, %FALSE on failure.
+ *
+ * Deprecated: 1.18: use #ges_timeline_element_edit instead.
  */
 gboolean
 ges_container_edit (GESContainer * container, GList * layers,
@@ -1023,11 +1084,6 @@ ges_container_edit (GESContainer * container, GList * layers,
 {
   g_return_val_if_fail (GES_IS_CONTAINER (container), FALSE);
 
-  if (G_UNLIKELY (GES_CONTAINER_GET_CLASS (container)->edit == NULL)) {
-    GST_WARNING_OBJECT (container, "No edit vmethod implementation");
-    return FALSE;
-  }
-
-  return GES_CONTAINER_GET_CLASS (container)->edit (container, layers,
-      new_layer_priority, mode, edge, position);
+  return ges_timeline_element_edit (GES_TIMELINE_ELEMENT (container),
+      layers, new_layer_priority, mode, edge, position);
 }

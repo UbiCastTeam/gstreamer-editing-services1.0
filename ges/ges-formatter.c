@@ -36,6 +36,19 @@
 #include "ges-formatter.h"
 #include "ges-internal.h"
 #include "ges.h"
+#ifndef DISABLE_XPTV
+#include "ges-pitivi-formatter.h"
+#endif
+
+#ifdef HAS_PYTHON
+#include <Python.h>
+#include "ges-resources.h"
+#endif
+
+GST_DEBUG_CATEGORY_STATIC (ges_formatter_debug);
+#undef GST_CAT_DEFAULT
+#define GST_CAT_DEFAULT ges_formatter_debug
+static gboolean initialized = FALSE;
 
 /* TODO Add a GCancellable somewhere in the API */
 static void ges_extractable_interface_init (GESExtractableInterface * iface);
@@ -100,6 +113,10 @@ _register_metas (GESExtractableInterface * iface, GObjectClass * class,
   ges_meta_container_register_meta_string (container, GES_META_READ_WRITE,
       GES_META_FORMAT_VERSION, NULL);
 
+  /* We are leaking the metadata but we don't really have choice here
+   * as calling ges_init() after deinit() is allowed.
+   */
+
   return TRUE;
 }
 
@@ -124,11 +141,11 @@ ges_formatter_class_init (GESFormatterClass * klass)
   klass->save_to_uri = NULL;
 
   /* We set dummy  metas */
-  klass->name = "base-formatter";
-  klass->extension = "noextension";
-  klass->description = "Formatter base class, you should give"
-      " a name to your formatter";
-  klass->mimetype = "No mimetype";
+  klass->name = g_strdup ("base-formatter");
+  klass->extension = g_strdup ("noextension");
+  klass->description = g_strdup ("Formatter base class, you should give"
+      " a name to your formatter");
+  klass->mimetype = g_strdup ("No mimetype");
   klass->version = 0.0;
   klass->rank = GST_RANK_NONE;
 }
@@ -232,12 +249,24 @@ ges_formatter_can_load_uri (const gchar * uri, GError ** error)
   for (tmp = formatter_assets; tmp; tmp = tmp->next) {
     GESAsset *asset = GES_ASSET (tmp->data);
     GESFormatter *dummy_instance;
+    gchar **valid_exts =
+        g_strsplit (ges_meta_container_get_string (GES_META_CONTAINER (asset),
+            GES_META_FORMATTER_EXTENSION), ",", -1);
+    gint i;
 
-    if (extension
-        && g_strcmp0 (extension,
-            ges_meta_container_get_string (GES_META_CONTAINER (asset),
-                GES_META_FORMATTER_EXTENSION)))
-      continue;
+    if (extension) {
+      gboolean found = FALSE;
+
+      for (i = 0; valid_exts[i]; i++) {
+        if (!g_strcmp0 (extension, valid_exts[i])) {
+          found = TRUE;
+          break;
+        }
+      }
+
+      if (!found)
+        goto next;
+    }
 
     class = g_type_class_ref (ges_asset_get_extractable_type (asset));
     dummy_instance =
@@ -251,7 +280,10 @@ ges_formatter_can_load_uri (const gchar * uri, GError ** error)
     }
     g_type_class_unref (class);
     gst_object_unref (dummy_instance);
+  next:
+    g_strfreev (valid_exts);
   }
+  g_free (extension);
 
   g_list_free (formatter_assets);
   return ret;
@@ -283,7 +315,7 @@ ges_formatter_can_save_uri (const gchar * uri, GError ** error)
 
   if (!(gst_uri_has_protocol (uri, "file"))) {
     gchar *proto = gst_uri_get_protocol (uri);
-    GST_ERROR ("Unspported protocol '%s'", proto);
+    GST_ERROR ("Unsupported protocol '%s'", proto);
     g_free (proto);
     return FALSE;
   }
@@ -347,6 +379,8 @@ error:
  *
  * Returns: TRUE if the timeline data was successfully loaded from the URI,
  * else FALSE.
+ *
+ * Deprecated: 1.18: Use @ges_timeline_load_from_uri
  */
 
 gboolean
@@ -379,6 +413,8 @@ ges_formatter_load_from_uri (GESFormatter * formatter,
  *
  * Returns: TRUE if the timeline data was successfully saved to the URI
  * else FALSE.
+ *
+ * Deprecated: 1.18: Use @ges_timeline_save_to_uri
  */
 
 gboolean
@@ -438,20 +474,36 @@ ges_formatter_get_default (void)
   return ret;
 }
 
+/**
+ * ges_formatter_class_register_metas:
+ * @klass: The class to register metas on
+ * @name: The name of the formatter
+ * @description: The formatter description
+ * @extensions: A list of coma separated file extensions handled
+ * by the formatter. The order of the extensions should match the
+ * list of the structures inside @caps
+ * @caps: The caps the formatter handled, they should match what
+ * gstreamer typefind mechanism will report for the files the formatter
+ * handles.
+ * @version: The version of the formatter
+ * @rank: The rank of the formatter
+ */
 void
-ges_formatter_class_register_metas (GESFormatterClass * class,
-    const gchar * name, const gchar * description, const gchar * extension,
-    const gchar * mimetype, gdouble version, GstRank rank)
+ges_formatter_class_register_metas (GESFormatterClass * klass,
+    const gchar * name, const gchar * description, const gchar * extensions,
+    const gchar * caps, gdouble version, GstRank rank)
 {
-  class->name = name;
-  class->description = description;
-  class->extension = extension;
-  class->mimetype = mimetype;
-  class->version = version;
-  class->rank = rank;
+  g_return_if_fail (klass->name);
+  klass->name = g_strdup (name);
+  klass->description = g_strdup (description);
+  klass->extension = g_strdup (extensions);
+  klass->mimetype = g_strdup (caps);
+  klass->version = version;
+  klass->rank = rank;
 
-  if (ges_is_initialized () && g_type_class_peek (G_OBJECT_CLASS_TYPE (class)))
-    gst_object_unref (ges_asset_request (G_OBJECT_CLASS_TYPE (class), NULL,
+  if (g_atomic_int_get (&initialized)
+      && g_type_class_peek (G_OBJECT_CLASS_TYPE (klass)))
+    gst_object_unref (ges_asset_request (G_OBJECT_CLASS_TYPE (klass), NULL,
             NULL));
 }
 
@@ -493,15 +545,155 @@ _list_formatters (GType * formatters, guint n_formatters)
   }
 }
 
+static void
+load_python_formatters (void)
+{
+#ifdef HAS_PYTHON
+  PyGILState_STATE state = 0;
+  PyObject *main_module, *main_locals;
+  GError *err = NULL;
+  GResource *resource = ges_get_resource ();
+  GBytes *bytes =
+      g_resource_lookup_data (resource, "/ges/python/gesotioformatter.py",
+      G_RESOURCE_LOOKUP_FLAGS_NONE, &err);
+  PyObject *code = NULL, *res = NULL;
+  gboolean we_initialized = FALSE;
+  GModule *libpython;
+  gpointer has_python = NULL;
+
+  GST_LOG ("Checking to see if libpython is already loaded");
+  if (g_module_symbol (g_module_open (NULL, G_MODULE_BIND_LOCAL),
+          "_Py_NoneStruct", &has_python) && has_python) {
+    GST_LOG ("libpython is already loaded");
+  } else {
+    const gchar *libpython_path =
+        PY_LIB_LOC "/libpython" PYTHON_VERSION PY_ABI_FLAGS "." PY_LIB_SUFFIX;
+    GST_LOG ("loading libpython from '%s'", libpython_path);
+    libpython = g_module_open (libpython_path, 0);
+    if (!libpython) {
+      GST_ERROR ("Couldn't g_module_open libpython. Reason: %s",
+          g_module_error ());
+      return;
+    }
+  }
+
+  if (!Py_IsInitialized ()) {
+    GST_LOG ("python wasn't initialized");
+    /* set the correct plugin for registering stuff */
+    Py_Initialize ();
+    we_initialized = TRUE;
+  } else {
+    GST_LOG ("python was already initialized");
+    state = PyGILState_Ensure ();
+  }
+
+  if (!bytes) {
+    GST_DEBUG ("Could not load gesotioformatter: %s\n", err->message);
+
+    g_clear_error (&err);
+
+    goto done;
+  }
+
+  main_module = PyImport_AddModule ("__main__");
+  if (main_module == NULL) {
+    GST_WARNING ("Could not add main module");
+    PyErr_Print ();
+    PyErr_Clear ();
+    goto done;
+  }
+
+  main_locals = PyModule_GetDict (main_module);
+  /* Compiling the code ourself so it has a proper filename */
+  code =
+      Py_CompileString (g_bytes_get_data (bytes, NULL), "gesotioformatter.py",
+      Py_file_input);
+  if (PyErr_Occurred ()) {
+    PyErr_Print ();
+    PyErr_Clear ();
+    goto done;
+  }
+  res = PyEval_EvalCode ((gpointer) code, main_locals, main_locals);
+  Py_XDECREF (code);
+  Py_XDECREF (res);
+  if (PyErr_Occurred ()) {
+    PyObject *exception_backtrace;
+    PyObject *exception_type;
+    PyObject *exception_value, *exception_value_repr, *exception_value_str;
+
+    PyErr_Fetch (&exception_type, &exception_value, &exception_backtrace);
+    PyErr_NormalizeException (&exception_type, &exception_value,
+        &exception_backtrace);
+
+    exception_value_repr = PyObject_Repr (exception_value);
+    exception_value_str =
+        PyUnicode_AsEncodedString (exception_value_repr, "utf-8", "Error ~");
+    GST_INFO ("Could not load OpenTimelineIO formatter: %s",
+        PyBytes_AS_STRING (exception_value_str));
+
+    Py_XDECREF (exception_type);
+    Py_XDECREF (exception_value);
+    Py_XDECREF (exception_backtrace);
+
+    Py_XDECREF (exception_value_repr);
+    Py_XDECREF (exception_value_str);
+    PyErr_Clear ();
+  }
+
+done:
+  if (bytes)
+    g_bytes_unref (bytes);
+
+  if (we_initialized) {
+    PyEval_SaveThread ();
+  } else {
+    PyGILState_Release (state);
+  }
+#endif /* HAS_PYTHON */
+}
+
 void
 _init_formatter_assets (void)
 {
   GType *formatters;
   guint n_formatters;
+  static gsize init_debug = 0;
 
-  formatters = g_type_children (GES_TYPE_FORMATTER, &n_formatters);
-  _list_formatters (formatters, n_formatters);
-  g_free (formatters);
+  if (g_once_init_enter (&init_debug)) {
+
+    GST_DEBUG_CATEGORY_INIT (ges_formatter_debug, "gesformatter",
+        GST_DEBUG_FG_YELLOW, "ges formatter");
+    g_once_init_leave (&init_debug, TRUE);
+  }
+
+  if (g_atomic_int_compare_and_exchange (&initialized, FALSE, TRUE)) {
+    /* register formatter types with the system */
+#ifndef DISABLE_XPTV
+    g_type_class_ref (GES_TYPE_PITIVI_FORMATTER);
+#endif
+    g_type_class_ref (GES_TYPE_COMMAND_LINE_FORMATTER);
+    g_type_class_ref (GES_TYPE_XML_FORMATTER);
+
+    load_python_formatters ();
+
+    formatters = g_type_children (GES_TYPE_FORMATTER, &n_formatters);
+    _list_formatters (formatters, n_formatters);
+    g_free (formatters);
+  }
+}
+
+void
+_deinit_formatter_assets (void)
+{
+  if (g_atomic_int_compare_and_exchange (&initialized, TRUE, FALSE)) {
+
+#ifndef DISABLE_XPTV
+    g_type_class_unref (g_type_class_peek (GES_TYPE_PITIVI_FORMATTER));
+#endif
+
+    g_type_class_unref (g_type_class_peek (GES_TYPE_COMMAND_LINE_FORMATTER));
+    g_type_class_unref (g_type_class_peek (GES_TYPE_XML_FORMATTER));
+  }
 }
 
 static gint
@@ -553,4 +745,57 @@ _find_formatter_asset_for_id (const gchar * id)
   g_list_free (formatter_assets);
 
   return asset;
+}
+
+/**
+ * ges_find_formatter_for_uri:
+ *
+ * Get the best formatter for @uri. It tries to find a formatter
+ * compatible with @uri extension, if none is found, it returns the default
+ * formatter asset.
+ *
+ * Returns: (transfer none): The #GESAsset for the best formatter to save to @uri
+ *
+ * Since: 1.18
+ */
+GESAsset *
+ges_find_formatter_for_uri (const gchar * uri)
+{
+  GList *formatter_assets, *tmp;
+  GESAsset *asset = NULL;
+
+  gchar *extension = _get_extension (uri);
+  if (!extension)
+    return ges_formatter_get_default ();
+
+  formatter_assets = g_list_sort (ges_list_assets (GES_TYPE_FORMATTER),
+      (GCompareFunc) _sort_formatters);
+
+  for (tmp = formatter_assets; tmp; tmp = tmp->next) {
+    gint i;
+    gchar **valid_exts =
+        g_strsplit (ges_meta_container_get_string (GES_META_CONTAINER
+            (tmp->data),
+            GES_META_FORMATTER_EXTENSION), ",", -1);
+
+    for (i = 0; valid_exts[i]; i++) {
+      if (!g_strcmp0 (extension, valid_exts[i])) {
+        asset = GES_ASSET (tmp->data);
+        break;
+      }
+    }
+
+    g_strfreev (valid_exts);
+    if (asset)
+      break;
+  }
+  g_free (extension);
+  g_list_free (formatter_assets);
+
+  if (asset) {
+    GST_INFO_OBJECT (asset, "Using for URI %s", uri);
+    return asset;
+  }
+
+  return ges_formatter_get_default ();
 }

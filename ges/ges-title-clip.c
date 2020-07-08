@@ -106,32 +106,17 @@ static void
 ges_title_clip_set_property (GObject * object, guint property_id,
     const GValue * value, GParamSpec * pspec)
 {
-  GESTitleClip *uriclip = GES_TITLE_CLIP (object);
-
   switch (property_id) {
     case PROP_TEXT:
-      ges_title_clip_set_text (uriclip, g_value_get_string (value));
-      break;
     case PROP_FONT_DESC:
-      ges_title_clip_set_font_desc (uriclip, g_value_get_string (value));
-      break;
     case PROP_HALIGNMENT:
-      ges_title_clip_set_halignment (uriclip, g_value_get_enum (value));
-      break;
     case PROP_VALIGNMENT:
-      ges_title_clip_set_valignment (uriclip, g_value_get_enum (value));
-      break;
     case PROP_COLOR:
-      ges_title_clip_set_color (uriclip, g_value_get_uint (value));
-      break;
     case PROP_BACKGROUND:
-      ges_title_clip_set_background (uriclip, g_value_get_uint (value));
-      break;
     case PROP_XPOS:
-      ges_title_clip_set_xpos (uriclip, g_value_get_double (value));
-      break;
     case PROP_YPOS:
-      ges_title_clip_set_ypos (uriclip, g_value_get_double (value));
+      ges_timeline_element_set_child_property (GES_TIMELINE_ELEMENT (object),
+          pspec->name, value);
       break;
     default:
       G_OBJECT_WARN_INVALID_PROPERTY_ID (object, property_id, pspec);
@@ -148,8 +133,6 @@ static void
 ges_title_clip_class_init (GESTitleClipClass * klass)
 {
   GObjectClass *object_class = G_OBJECT_CLASS (klass);
-  GESTimelineElementClass *timeline_element_class =
-      GES_TIMELINE_ELEMENT_CLASS (klass);
   GESClipClass *clip_class = GES_CLIP_CLASS (klass);
   GESContainerClass *container_class = GES_CONTAINER_CLASS (klass);
 
@@ -162,8 +145,9 @@ ges_title_clip_class_init (GESTitleClipClass * klass)
    *
    * The text to diplay
    *
-   * Deprecated: use ges_track_element_get/set_children_properties on the
-   * underlying GESTrackElement instead
+   * Deprecated:1.6: use #ges_timeline_element_set_children_properties or
+   * #ges_timeline_element_get_children_properties instead.
+   * See #GESTitleSource for more information about exposed properties
    */
   g_object_class_install_property (object_class, PROP_TEXT,
       g_param_spec_string ("text", "Text", "The text to display",
@@ -175,8 +159,9 @@ ges_title_clip_class_init (GESTitleClipClass * klass)
    *
    * Pango font description string
    *
-   * Deprecated: use ges_track_element_get/set_children_properties on the
-   * underlying GESTrackElement instead
+   * Deprecated:1.6: use #ges_timeline_element_set_children_properties or
+   * #ges_timeline_element_get_children_properties instead.
+   * See #GESTitleSource for more information about exposed properties
    */
   g_object_class_install_property (G_OBJECT_CLASS (klass), PROP_FONT_DESC,
       g_param_spec_string ("font-desc", "font description",
@@ -191,8 +176,9 @@ ges_title_clip_class_init (GESTitleClipClass * klass)
    *
    * Vertical alignent of the text
    *
-   * Deprecated: use ges_track_element_get/set_children_properties on the
-   * underlying GESTrackElement instead
+   * Deprecated:1.6: use #ges_timeline_element_set_children_properties or
+   * #ges_timeline_element_get_children_properties instead.
+   * See #GESTitleSource for more information about exposed properties
    */
   g_object_class_install_property (G_OBJECT_CLASS (klass), PROP_VALIGNMENT,
       g_param_spec_enum ("valignment", "vertical alignment",
@@ -205,8 +191,9 @@ ges_title_clip_class_init (GESTitleClipClass * klass)
    *
    * Horizontal alignment of the text
    *
-   * Deprecated: use ges_track_element_get/set_children_properties on the
-   * underlying GESTrackElement instead
+   * Deprecated:1.6: use #ges_timeline_element_set_children_properties or
+   * #ges_timeline_element_get_children_properties instead.
+   * See #GESTitleSource for more information about exposed properties
    */
   g_object_class_install_property (G_OBJECT_CLASS (klass), PROP_HALIGNMENT,
       g_param_spec_enum ("halignment", "horizontal alignment",
@@ -216,7 +203,6 @@ ges_title_clip_class_init (GESTitleClipClass * klass)
           GES_PARAM_NO_SERIALIZATION));
 
   clip_class->create_track_element = ges_title_clip_create_track_element;
-  timeline_element_class->set_inpoint = NULL;
 
   container_class->child_added = _child_added;
   container_class->child_removed = _child_removed;
@@ -226,8 +212,9 @@ ges_title_clip_class_init (GESTitleClipClass * klass)
    *
    * The color of the text
    *
-   * Deprecated: use ges_track_element_get/set_children_properties on the
-   * underlying GESTrackElement instead
+   * Deprecated:1.6: use #ges_timeline_element_set_children_properties or
+   * #ges_timeline_element_get_children_properties instead.
+   * See #GESTitleSource for more information about exposed properties
    */
 
   g_object_class_install_property (object_class, PROP_COLOR,
@@ -240,8 +227,9 @@ ges_title_clip_class_init (GESTitleClipClass * klass)
    *
    * The background of the text
    *
-   * Deprecated: use ges_track_element_get/set_children_properties on the
-   * underlying GESTrackElement instead
+   * Deprecated:1.6: use #ges_timeline_element_set_children_properties or
+   * #ges_timeline_element_get_children_properties instead.
+   * See #GESTitleSource for more information about exposed properties
    */
 
   g_object_class_install_property (object_class, PROP_BACKGROUND,
@@ -254,8 +242,9 @@ ges_title_clip_class_init (GESTitleClipClass * klass)
    *
    * The horizontal position of the text
    *
-   * Deprecated: use ges_track_element_get/set_children_properties on the
-   * underlying GESTrackElement instead
+   * Deprecated:1.6: use #ges_timeline_element_set_children_properties or
+   * #ges_timeline_element_get_children_properties instead.
+   * See #GESTitleSource for more information about exposed properties
    */
 
   g_object_class_install_property (object_class, PROP_XPOS,
@@ -268,8 +257,9 @@ ges_title_clip_class_init (GESTitleClipClass * klass)
    *
    * The vertical position of the text
    *
-   * Deprecated: use ges_track_element_get/set_children_properties on the
-   * underlying GESTrackElement instead
+   * Deprecated:1.6: use #ges_timeline_element_set_children_properties or
+   * #ges_timeline_element_get_children_properties instead.
+   * See #GESTitleSource for more information about exposed properties
    */
 
   g_object_class_install_property (object_class, PROP_YPOS,
@@ -295,8 +285,8 @@ ges_title_clip_init (GESTitleClip * self)
  *
  * Sets the text this clip will render.
  *
- * Deprecated: use ges_track_element_get/set_children_properties on the
- * underlying GESTrackElement instead
+ * Deprecated:1.6: use #ges_timeline_element_set_children_properties instead.
+ * See #GESTitleSource for more information about exposed properties
  */
 void
 ges_title_clip_set_text (GESTitleClip * self, const gchar * text)
@@ -306,7 +296,7 @@ ges_title_clip_set_text (GESTitleClip * self, const gchar * text)
   GST_DEBUG_OBJECT (self, "text:%s", text);
 
   for (tmp = self->priv->track_titles; tmp; tmp = tmp->next) {
-    ges_track_element_set_child_properties (tmp->data, "text", text, NULL);
+    ges_timeline_element_set_child_properties (tmp->data, "text", text, NULL);
   }
 }
 
@@ -317,8 +307,8 @@ ges_title_clip_set_text (GESTitleClip * self, const gchar * text)
  *
  * Sets the pango font description of the text.
  *
- * Deprecated: use ges_track_element_get/set_children_properties on the
- * underlying GESTrackElement instead
+ * Deprecated:1.6: use #ges_timeline_element_set_children_properties instead.
+ * See #GESTitleSource for more information about exposed properties
  */
 void
 ges_title_clip_set_font_desc (GESTitleClip * self, const gchar * font_desc)
@@ -328,7 +318,7 @@ ges_title_clip_set_font_desc (GESTitleClip * self, const gchar * font_desc)
   GST_DEBUG_OBJECT (self, "font_desc:%s", font_desc);
 
   for (tmp = self->priv->track_titles; tmp; tmp = tmp->next) {
-    ges_track_element_set_child_properties (tmp->data,
+    ges_timeline_element_set_child_properties (tmp->data,
         "font-desc", font_desc, NULL);
   }
 }
@@ -340,8 +330,8 @@ ges_title_clip_set_font_desc (GESTitleClip * self, const gchar * font_desc)
  *
  * Sets the horizontal aligment of the text.
  *
- * Deprecated: use ges_track_element_get/set_children_properties on the
- * underlying GESTrackElement instead
+ * Deprecated:1.6: use #ges_timeline_element_set_children_properties instead.
+ * See #GESTitleSource for more information about exposed properties
  */
 void
 ges_title_clip_set_halignment (GESTitleClip * self, GESTextHAlign halign)
@@ -351,7 +341,7 @@ ges_title_clip_set_halignment (GESTitleClip * self, GESTextHAlign halign)
   GST_DEBUG_OBJECT (self, "halign:%d", halign);
 
   for (tmp = self->priv->track_titles; tmp; tmp = tmp->next) {
-    ges_track_element_set_child_properties (tmp->data,
+    ges_timeline_element_set_child_properties (tmp->data,
         "halignment", halign, NULL);
   }
 }
@@ -363,8 +353,8 @@ ges_title_clip_set_halignment (GESTitleClip * self, GESTextHAlign halign)
  *
  * Sets the vertical aligment of the text.
  *
- * Deprecated: use ges_track_element_get/set_children_properties on the
- * underlying GESTrackElement instead
+ * Deprecated:1.6: use #ges_timeline_element_set_children_properties instead.
+ * See #GESTitleSource for more information about exposed properties
  */
 void
 ges_title_clip_set_valignment (GESTitleClip * self, GESTextVAlign valign)
@@ -374,7 +364,7 @@ ges_title_clip_set_valignment (GESTitleClip * self, GESTextVAlign valign)
   GST_DEBUG_OBJECT (self, "valign:%d", valign);
 
   for (tmp = self->priv->track_titles; tmp; tmp = tmp->next) {
-    ges_track_element_set_child_properties (tmp->data,
+    ges_timeline_element_set_child_properties (tmp->data,
         "valignment", valign, NULL);
   }
 }
@@ -386,8 +376,8 @@ ges_title_clip_set_valignment (GESTitleClip * self, GESTextVAlign valign)
  *
  * Sets the color of the text.
  *
- * Deprecated: use ges_track_element_get/set_children_properties on the
- * underlying GESTrackElement instead
+ * Deprecated:1.6: use #ges_timeline_element_set_children_properties instead.
+ * See #GESTitleSource for more information about exposed properties
  */
 void
 ges_title_clip_set_color (GESTitleClip * self, guint32 color)
@@ -397,7 +387,7 @@ ges_title_clip_set_color (GESTitleClip * self, guint32 color)
   GST_DEBUG_OBJECT (self, "color:%d", color);
 
   for (tmp = self->priv->track_titles; tmp; tmp = tmp->next) {
-    ges_track_element_set_child_properties (tmp->data, "color", color, NULL);
+    ges_timeline_element_set_child_properties (tmp->data, "color", color, NULL);
   }
 }
 
@@ -408,8 +398,8 @@ ges_title_clip_set_color (GESTitleClip * self, guint32 color)
  *
  * Sets the background of the text.
  *
- * Deprecated: use ges_track_element_get/set_children_properties on the
- * underlying GESTrackElement instead
+ * Deprecated:1.6: use #ges_timeline_element_set_children_properties instead.
+ * See #GESTitleSource for more information about exposed properties
  */
 void
 ges_title_clip_set_background (GESTitleClip * self, guint32 background)
@@ -419,11 +409,10 @@ ges_title_clip_set_background (GESTitleClip * self, guint32 background)
   GST_DEBUG_OBJECT (self, "background:%d", background);
 
   for (tmp = self->priv->track_titles; tmp; tmp = tmp->next) {
-    ges_track_element_set_child_properties (tmp->data,
+    ges_timeline_element_set_child_properties (tmp->data,
         "foreground-color", background, NULL);
   }
 }
-
 
 /**
  * ges_title_clip_set_xpos:
@@ -432,8 +421,8 @@ ges_title_clip_set_background (GESTitleClip * self, guint32 background)
  *
  * Sets the horizontal position of the text.
  *
- * Deprecated: use ges_track_element_get/set_children_properties on the
- * underlying GESTrackElement instead
+ * Deprecated:1.6: use #ges_timeline_element_set_children_properties instead.
+ * See #GESTitleSource for more information about exposed properties
  */
 void
 ges_title_clip_set_xpos (GESTitleClip * self, gdouble position)
@@ -443,7 +432,8 @@ ges_title_clip_set_xpos (GESTitleClip * self, gdouble position)
   GST_DEBUG_OBJECT (self, "xpos:%f", position);
 
   for (tmp = self->priv->track_titles; tmp; tmp = tmp->next) {
-    ges_track_element_set_child_properties (tmp->data, "xpos", position, NULL);
+    ges_timeline_element_set_child_properties (tmp->data, "xpos", position,
+        NULL);
   }
 }
 
@@ -454,8 +444,8 @@ ges_title_clip_set_xpos (GESTitleClip * self, gdouble position)
  *
  * Sets the vertical position of the text.
  *
- * Deprecated: use ges_track_element_get/set_children_properties on the
- * underlying GESTrackElement instead
+ * Deprecated:1.6: use #ges_timeline_element_set_children_properties instead.
+ * See #GESTitleSource for more information about exposed properties
  */
 void
 ges_title_clip_set_ypos (GESTitleClip * self, gdouble position)
@@ -465,7 +455,8 @@ ges_title_clip_set_ypos (GESTitleClip * self, gdouble position)
   GST_DEBUG_OBJECT (self, "ypos:%f", position);
 
   for (tmp = self->priv->track_titles; tmp; tmp = tmp->next) {
-    ges_track_element_set_child_properties (tmp->data, "ypos", position, NULL);
+    ges_timeline_element_set_child_properties (tmp->data, "ypos", position,
+        NULL);
   }
 }
 
@@ -477,15 +468,15 @@ ges_title_clip_set_ypos (GESTitleClip * self, gdouble position)
  *
  * Returns: The text currently set on @self.
  *
- * Deprecated: use ges_track_element_get/set_children_properties on the
- * underlying GESTrackElement instead
+ * Deprecated:1.6: use #ges_timeline_element_get_children_properties instead.
+ * See #GESTitleSource for more information about exposed properties
  */
 const gchar *
 ges_title_clip_get_text (GESTitleClip * self)
 {
   gchar *text;
 
-  ges_track_element_get_child_properties (self->priv->track_titles->data,
+  ges_timeline_element_get_child_properties (self->priv->track_titles->data,
       "text", &text, NULL);
 
   return text;
@@ -499,15 +490,15 @@ ges_title_clip_get_text (GESTitleClip * self)
  *
  * Returns: The pango font description used by @self.
  *
- * Deprecated: use ges_track_element_get/set_children_properties on the
- * underlying GESTrackElement instead
+ * Deprecated:1.6: use #ges_timeline_element_get_children_properties instead.
+ * See #GESTitleSource for more information about exposed properties
  */
 const char *
 ges_title_clip_get_font_desc (GESTitleClip * self)
 {
   gchar *font_desc;
 
-  ges_track_element_get_child_properties (self->priv->track_titles->data,
+  ges_timeline_element_get_child_properties (self->priv->track_titles->data,
       "font-desc", &font_desc, NULL);
 
   return font_desc;
@@ -521,15 +512,15 @@ ges_title_clip_get_font_desc (GESTitleClip * self)
  *
  * Returns: The horizontal aligment used by @self.
  *
- * Deprecated: use ges_track_element_get/set_children_properties on the
- * underlying GESTrackElement instead
+ * Deprecated:1.6: use #ges_timeline_element_get_children_properties instead.
+ * See #GESTitleSource for more information about exposed properties
  */
 GESTextHAlign
 ges_title_clip_get_halignment (GESTitleClip * self)
 {
   GESTextHAlign halign;
 
-  ges_track_element_get_child_properties (self->priv->track_titles->data,
+  ges_timeline_element_get_child_properties (self->priv->track_titles->data,
       "halignment", &halign, NULL);
 
   return halign;
@@ -543,15 +534,15 @@ ges_title_clip_get_halignment (GESTitleClip * self)
  *
  * Returns: The vertical aligment used by @self.
  *
- * Deprecated: use ges_track_element_get/set_children_properties on the
- * underlying GESTrackElement instead
+ * Deprecated:1.6: use #ges_timeline_element_get_children_properties instead.
+ * See #GESTitleSource for more information about exposed properties
  */
 GESTextVAlign
 ges_title_clip_get_valignment (GESTitleClip * self)
 {
   GESTextVAlign valign;
 
-  ges_track_element_get_child_properties (self->priv->track_titles->data,
+  ges_timeline_element_get_child_properties (self->priv->track_titles->data,
       "valignment", &valign, NULL);
 
   return valign;
@@ -565,15 +556,15 @@ ges_title_clip_get_valignment (GESTitleClip * self)
  *
  * Returns: The color used by @self.
  *
- * Deprecated: use ges_track_element_get/set_children_properties on the
- * underlying GESTrackElement instead
+ * Deprecated:1.6: use #ges_timeline_element_get_children_properties instead.
+ * See #GESTitleSource for more information about exposed properties
  */
 const guint32
 ges_title_clip_get_text_color (GESTitleClip * self)
 {
   guint32 color;
 
-  ges_track_element_get_child_properties (self->priv->track_titles->data,
+  ges_timeline_element_get_child_properties (self->priv->track_titles->data,
       "color", &color, NULL);
 
   return color;
@@ -587,15 +578,15 @@ ges_title_clip_get_text_color (GESTitleClip * self)
  *
  * Returns: The color used by @self.
  *
- * Deprecated: use ges_track_element_get/set_children_properties on the
- * underlying GESTrackElement instead
+ * Deprecated:1.6: use #ges_timeline_element_get_children_properties instead.
+ * See #GESTitleSource for more information about exposed properties
  */
 const guint32
 ges_title_clip_get_background_color (GESTitleClip * self)
 {
   guint32 color;
 
-  ges_track_element_get_child_properties (self->priv->track_titles->data,
+  ges_timeline_element_get_child_properties (self->priv->track_titles->data,
       "foreground-color", &color, NULL);
 
   return color;
@@ -609,15 +600,15 @@ ges_title_clip_get_background_color (GESTitleClip * self)
  *
  * Returns: The horizontal position used by @self.
  *
- * Deprecated: use ges_track_element_get/set_children_properties on the
- * underlying GESTrackElement instead
+ * Deprecated:1.6: use #ges_timeline_element_get_children_properties instead.
+ * See #GESTitleSource for more information about exposed properties
  */
 const gdouble
 ges_title_clip_get_xpos (GESTitleClip * self)
 {
   gdouble xpos;
 
-  ges_track_element_get_child_properties (self->priv->track_titles->data,
+  ges_timeline_element_get_child_properties (self->priv->track_titles->data,
       "xpos", &xpos, NULL);
 
   return xpos;
@@ -631,15 +622,14 @@ ges_title_clip_get_xpos (GESTitleClip * self)
  *
  * Returns: The vertical position used by @self.
  *
- * Deprecated: use ges_track_element_get/set_children_properties on the
- * underlying GESTrackElement instead
+ * Deprecated:1.6: use #ges_timeline_element_get_children_property instead
  */
 const gdouble
 ges_title_clip_get_ypos (GESTitleClip * self)
 {
   gdouble ypos;
 
-  ges_track_element_get_child_properties (self->priv->track_titles->data,
+  ges_timeline_element_get_child_properties (self->priv->track_titles->data,
       "ypos", &ypos, NULL);
 
   return ypos;

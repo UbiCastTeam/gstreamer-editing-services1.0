@@ -1,6 +1,8 @@
-#!/usr/bin/env python2
+#!/usr/bin/env python3
 #
-# Copyright (c) 2013,Thibault Saunier <thibault.saunier@collabora.com>
+# Copyright (c) 2013, Thibault Saunier <thibault.saunier@collabora.com>
+# Copyright (c) 2020, Igalia S.L
+#    Author: Thibault Saunier <tsaunier@igalia.com>
 #
 # This program is free software; you can redistribute it and/or
 # modify it under the terms of the GNU Lesser General Public
@@ -116,14 +118,20 @@ class XgesProjectDescriptor(MediaDescriptor):
 
 class GESTest(GstValidateTest):
     def __init__(self, classname, options, reporter, project, scenario=None,
-                 combination=None, expected_failures=None):
+                 combination=None, expected_failures=None, nest=False, testfile=None):
 
         super(GESTest, self).__init__(GES_LAUNCH_COMMAND, classname, options, reporter,
                                       scenario=scenario)
 
         self.project = project
+        self.nested = nest
+        self.testfile = testfile
 
     def set_sample_paths(self):
+        if self.testfile:
+            # testfile should be self contained
+            return
+
         if not self.options.paths:
             if self.options.disable_recurse:
                 return
@@ -142,25 +150,47 @@ class GESTest(GstValidateTest):
             path = path.replace("\\", "/")
             if not self.options.disable_recurse:
                 self.add_arguments("--ges-sample-path-recurse", quote_uri(path))
+                self.add_arguments("--ges-sample-path-recurse", quote_uri(self.options.projects_paths))
             else:
                 self.add_arguments("--ges-sample-paths", quote_uri(path))
+
+    def set_sink_args(self):
+        if self.testfile:
+            # testfile should be self contained and --mute should give required infos.
+            if self.options.mute:
+                self.add_arguments("--mute")
+            return
+
+        if self.options.mute:
+            needs_clock = self.scenario.needs_clock_sync() \
+                if self.scenario else False
+            audiosink = utils.get_fakesink_for_media_type("audio", needs_clock)
+            videosink = utils.get_fakesink_for_media_type("video", needs_clock)
+        else:
+            audiosink = 'autoaudiosink'
+            videosink = 'autovideosink'
+        self.add_arguments("--videosink", videosink + " name=videosink")
+        self.add_arguments("--audiosink", audiosink + " name=audiosink")
 
     def build_arguments(self):
         GstValidateTest.build_arguments(self)
 
-        if self.options.mute:
-            self.add_arguments("--mute")
-
+        self.set_sink_args()
         self.set_sample_paths()
 
         if self.project:
-            self.add_arguments("-l", self.project.get_uri())
-
+            assert self.testfile is None
+            if self.nested:
+                self.add_arguments("+clip", self.project.get_uri())
+            else:
+                self.add_arguments("-l", self.project.get_uri())
+        elif self.testfile:
+            self.add_arguments("--set-test-file", self.testfile)
 
 class GESPlaybackTest(GESTest):
-    def __init__(self, classname, options, reporter, project, scenario):
+    def __init__(self, classname, options, reporter, project, scenario,nest):
         super(GESPlaybackTest, self).__init__(classname, options, reporter,
-                                      project, scenario=scenario)
+                                      project, scenario=scenario, nest=nest)
 
     def get_current_value(self):
         return self.get_current_position()
@@ -212,26 +242,8 @@ class GESRenderTest(GESTest, GstValidateEncodingTestInterface):
         self.add_arguments("-f", profile, "-o", self.dest_file)
 
     def check_results(self):
-        if self.result in [Result.PASSED, Result.NOT_RUN] and self.scenario is None:
-            if self.process.returncode != 0:
-                return super().check_results()
-
-            res, msg = self.check_encoded_file()
-            self.set_result(res, msg)
-        else:
-            if self.result == utils.Result.TIMEOUT:
-                missing_eos = False
-                try:
-                    if utils.get_duration(self.dest_file) == self.project.get_duration():
-                        missing_eos = True
-                except Exception as e:
-                    pass
-
-                if missing_eos is True:
-                    self.set_result(utils.Result.TIMEOUT, "The rendered file had right duration, MISSING EOS?\n",
-                                    "failure")
-            else:
-                GstValidateTest.check_results(self)
+        self.check_encoded_file()
+        return GstValidateTest.check_results(self)
 
     def get_current_value(self):
         size = self.get_current_size()
@@ -300,7 +312,7 @@ Available options:""")
 
     def register_defaults(self, project_paths=None, scenarios_path=None):
         projects = list()
-        all_scenarios = list()
+        all_scenarios = {}
         if not self.args:
             if project_paths == None:
                 path = self.options.projects_paths
@@ -319,9 +331,24 @@ Available options:""")
             if scenarios_path:
                 for root, dirs, files in os.walk(scenarios_path):
                     for f in files:
-                        if not f.endswith(".scenario"):
+                        name, ext = os.path.splitext(f)
+                        f = os.path.join(root, f)
+                        if ext == ".validatetest":
+                            fpath = os.path.abspath(os.path.join(root, f))
+                            pathname = os.path.abspath(os.path.join(root, name))
+                            name = pathname.replace(os.path.commonpath([scenarios_path, root]), '').replace('/', '.')
+                            self.add_test(GESTest('test' + name,
+                                                  self.options,
+                                                  self.reporter,
+                                                  None,
+                                                  testfile=fpath))
                             continue
-                        all_scenarios.append(os.path.join(root, f))
+                        elif ext != ".scenario":
+                            continue
+                        config = f + ".config"
+                        if not os.path.exists(config):
+                            config = None
+                        all_scenarios[f] = config
         else:
             for proj_uri in self.args:
                 if not utils.isuri(proj_uri):
@@ -355,8 +382,17 @@ Available options:""")
                                               self.options,
                                               self.reporter,
                                               project,
-                                              scenario=scenario)
-                                  )
+                                              scenario=scenario,
+                                              nest=False))
+                #For nested timelines
+                classname = "playback.nested.%s.%s" % (scenario.name,
+                                                    os.path.basename(proj_uri).replace(".xges", ""))
+                self.add_test(GESPlaybackTest(classname,
+                                              self.options,
+                                              self.reporter,
+                                              project,
+                                              scenario=scenario,
+                                              nest=True))
 
             # And now rendering casses
             for comb in GES_ENCODING_TARGET_COMBINATIONS:
@@ -367,9 +403,10 @@ Available options:""")
                                             combination=comb)
                                   )
         if all_scenarios:
-            for scenario in self._scenarios.discover_scenarios(all_scenarios):
+            for scenario in self._scenarios.discover_scenarios(list(all_scenarios.keys())):
+                config = all_scenarios[scenario.path]
                 classname = "scenario.%s" % scenario.name
-                self.add_test(GESScenarioTest(classname,
-                                            self.options,
-                                            self.reporter,
-                                            scenario=scenario))
+                test = GESScenarioTest(classname, self.options, self.reporter, scenario=scenario)
+                if config:
+                    test.add_validate_config(config)
+                self.add_test(test)

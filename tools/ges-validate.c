@@ -22,16 +22,17 @@
 #include "config.h"
 #endif
 
+#include "utils.h"
 #include "ges-validate.h"
 
 #include <string.h>
-#include <ges/ges.h>
 
 #ifdef HAVE_GST_VALIDATE
 #include <gst/validate/gst-validate-scenario.h>
 #include <gst/validate/validate.h>
 #include <gst/validate/gst-validate-utils.h>
 #include <gst/validate/gst-validate-element-monitor.h>
+#include <gst/validate/gst-validate-bin-monitor.h>
 
 #define MONITOR_ON_PIPELINE "validate-monitor"
 #define RUNNER_ON_PIPELINE "runner-monitor"
@@ -60,7 +61,6 @@ bin_element_added (GstTracer * runner, GstClockTime ts,
 
   if (!monitor->is_decoder)
     return;
-
 
   parent = gst_object_get_parent (GST_OBJECT (element));
   do {
@@ -100,24 +100,38 @@ ges_validate_register_issues (void)
           " in a Video track).", GST_VALIDATE_REPORT_LEVEL_CRITICAL));
 }
 
-
 gboolean
-ges_validate_activate (GstPipeline * pipeline, const gchar * scenario,
-    gboolean * needs_setting_state)
+ges_validate_activate (GstPipeline * pipeline, GESLauncher * launcher,
+    GESLauncherParsedOptions * opts)
 {
   GstValidateRunner *runner = NULL;
   GstValidateMonitor *monitor = NULL;
 
-  ges_validate_register_action_types ();
-  ges_validate_register_issues ();
+  if (opts->disable_validate) {
+    if (opts->scenario)
+      g_error ("Trying to run scenario: %s but validate is deactivated",
+          opts->scenario);
+    opts->needs_set_state = TRUE;
+    return TRUE;
+  }
 
-  if (scenario) {
-    if (g_strcmp0 (scenario, "none")) {
-      gchar *scenario_name = g_strconcat (scenario, "->gespipeline*", NULL);
+  gst_validate_init_debug ();
+
+  if (opts->testfile) {
+    if (opts->scenario)
+      g_error ("Can not specify scenario and testfile at the same time");
+    gst_validate_setup_test_file (opts->testfile, opts->mute);
+  } else if (opts->scenario) {
+    if (g_strcmp0 (opts->scenario, "none")) {
+      gchar *scenario_name =
+          g_strconcat (opts->scenario, "->gespipeline*", NULL);
       g_setenv ("GST_VALIDATE_SCENARIO", scenario_name, TRUE);
       g_free (scenario_name);
     }
   }
+
+  ges_validate_register_action_types ();
+  ges_validate_register_issues ();
 
   runner = gst_validate_runner_new ();
   gst_tracing_register_hook (GST_TRACER (runner), "bin-add-post",
@@ -127,11 +141,37 @@ ges_validate_activate (GstPipeline * pipeline, const gchar * scenario,
   monitor =
       gst_validate_monitor_factory_create (GST_OBJECT_CAST (pipeline), runner,
       NULL);
+  if (GST_VALIDATE_BIN_MONITOR (monitor)->scenario) {
+    GstStructure *metas =
+        GST_VALIDATE_BIN_MONITOR (monitor)->scenario->description;
+
+    if (metas) {
+      gchar **ges_options = gst_validate_utils_get_strv (metas, "ges-options");
+      if (!ges_options)
+        ges_options = gst_validate_utils_get_strv (metas, "args");
+
+      gst_structure_get_boolean (metas, "ignore-eos", &opts->ignore_eos);
+      if (ges_options) {
+        gint i;
+        gchar **ges_options_full =
+            g_new0 (gchar *, g_strv_length (ges_options) + 2);
+
+        ges_options_full[0] = g_strdup ("something");
+        for (i = 0; ges_options[i]; i++)
+          ges_options_full[i + 1] = g_strdup (ges_options[i]);
+
+        ges_launcher_parse_options (launcher, &ges_options_full, NULL, NULL,
+            NULL);
+        g_strfreev (ges_options_full);
+        g_strfreev (ges_options);
+      }
+    }
+  }
 
   gst_validate_reporter_set_handle_g_logs (GST_VALIDATE_REPORTER (monitor));
 
-  g_object_get (monitor, "handles-states", needs_setting_state, NULL);
-  *needs_setting_state = !*needs_setting_state;
+  g_object_get (monitor, "handles-states", &opts->needs_set_state, NULL);
+  opts->needs_set_state = !opts->needs_set_state;
   g_object_set_data (G_OBJECT (pipeline), MONITOR_ON_PIPELINE, monitor);
   g_object_set_data (G_OBJECT (pipeline), RUNNER_ON_PIPELINE, runner);
 
@@ -151,11 +191,10 @@ ges_validate_clean (GstPipeline * pipeline)
     res = gst_validate_runner_exit (runner, TRUE);
 
   gst_object_unref (pipeline);
-  if (runner) {
+  if (runner)
     gst_object_unref (runner);
-    if (monitor)
-      gst_object_unref (monitor);
-  }
+  if (monitor)
+    gst_object_unref (monitor);
 
   return res;
 }
@@ -171,7 +210,7 @@ ges_validate_handle_request_state_change (GstMessage * message,
   if (GST_IS_VALIDATE_SCENARIO (GST_MESSAGE_SRC (message))
       && state == GST_STATE_NULL) {
     gst_validate_printf (GST_MESSAGE_SRC (message),
-        "State change request NULL, " "quiting application\n");
+        "State change request NULL, " "quitting application\n");
     g_application_quit (application);
   }
 }
@@ -209,12 +248,19 @@ _print_position (GstElement * pipeline)
 }
 
 gboolean
-ges_validate_activate (GstPipeline * pipeline, const gchar * scenario,
-    gboolean * needs_setting_state)
+ges_validate_activate (GstPipeline * pipeline, GESLauncher * launcher,
+    GESLauncherParsedOptions * opts)
 {
-  if (scenario) {
+  if (opts->testfile) {
+    GST_WARNING ("Trying to run testfile %s, but gst-validate not supported",
+        opts->testfile);
+
+    return FALSE;
+  }
+
+  if (opts->scenario) {
     GST_WARNING ("Trying to run scenario %s, but gst-validate not supported",
-        scenario);
+        opts->scenario);
 
     return FALSE;
   }
@@ -223,7 +269,7 @@ ges_validate_activate (GstPipeline * pipeline, const gchar * scenario,
       GUINT_TO_POINTER (g_timeout_add (200,
               (GSourceFunc) _print_position, pipeline)));
 
-  *needs_setting_state = TRUE;
+  opts->needs_set_state = TRUE;
 
   return TRUE;
 }

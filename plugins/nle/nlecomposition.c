@@ -43,13 +43,13 @@ GST_DEBUG_CATEGORY_STATIC (nlecomposition_debug);
 #define GST_CAT_DEFAULT nlecomposition_debug
 
 #define _do_init              \
-  GST_DEBUG_CATEGORY_INIT (nlecomposition_debug,"nlecomposition", GST_DEBUG_FG_BLUE | GST_DEBUG_BOLD, "GNonLin Composition");
+  GST_DEBUG_CATEGORY_INIT (nlecomposition_debug,"nlecomposition", GST_DEBUG_FG_BLUE | GST_DEBUG_BOLD, "NLE Composition");
 #define nle_composition_parent_class parent_class
 
 enum
 {
   PROP_0,
-  PROP_DEACTIVATED_ELEMENTS_STATE,
+  PROP_ID,
   PROP_LAST,
 };
 
@@ -79,7 +79,7 @@ typedef enum
 } NleUpdateStackReason;
 
 static const char *UPDATE_PIPELINE_REASONS[] = {
-  "Initialize", "Commit", "EOS", "Seek"
+  "Initialize", "Commit", "EOS", "Seek", "None"
 };
 
 typedef struct
@@ -194,11 +194,17 @@ struct _NleCompositionPrivate
   /* 0 means that we already received the right caps or segment */
   gint seqnum_to_restart_task;
   gboolean waiting_serialized_query_or_buffer;
+  GstEvent *stack_initialization_seek;
+  volatile gboolean stack_initialization_seek_sent;
 
   gboolean tearing_down_stack;
   gboolean suppress_child_error;
 
   NleUpdateStackReason updating_reason;
+
+  guint seek_seqnum;
+
+  gchar *id;
 };
 
 #define ACTION_CALLBACK(__action) (((GCClosure*) (__action))->callback)
@@ -206,6 +212,7 @@ struct _NleCompositionPrivate
 static guint _signals[LAST_SIGNAL] = { 0 };
 
 static GParamSpec *nleobject_properties[NLEOBJECT_PROP_LAST];
+static GParamSpec *properties[PROP_LAST];
 
 G_DEFINE_TYPE_WITH_CODE (NleComposition, nle_composition, NLE_TYPE_OBJECT,
     G_ADD_PRIVATE (NleComposition)
@@ -253,14 +260,14 @@ static void _update_pipeline_func (NleComposition * comp,
 static void _commit_func (NleComposition * comp,
     UpdateCompositionData * ucompo);
 static GstEvent *get_new_seek_event (NleComposition * comp, gboolean initial,
-    gboolean updatestoponly);
+    gboolean updatestoponly, NleUpdateStackReason reason);
 static gboolean _nle_composition_add_object (NleComposition * comp,
     NleObject * object);
 static gboolean _nle_composition_remove_object (NleComposition * comp,
     NleObject * object);
 static void _deactivate_stack (NleComposition * comp,
-    gboolean flush_downstream);
-static gboolean _set_real_eos_seqnum_from_seek (NleComposition * comp,
+    NleUpdateStackReason reason);
+static void _set_real_eos_seqnum_from_seek (NleComposition * comp,
     GstEvent * event);
 static void _emit_commited_signal_func (NleComposition * comp, gpointer udata);
 static void _restart_task (NleComposition * comp);
@@ -439,11 +446,29 @@ _start_task (NleComposition * comp)
     gst_task_set_lock (task, GET_TASK_LOCK (comp));
     GST_DEBUG_OBJECT (comp, "created task %p", task);
     comp->task = task;
+    gst_object_set_parent (GST_OBJECT (task), GST_OBJECT (comp));
+    gst_object_unref (task);
     g_free (taskname);
   }
 
   gst_task_set_state (task, GST_TASK_STARTED);
   GST_OBJECT_UNLOCK (comp);
+}
+
+static gboolean
+_pause_task (NleComposition * comp)
+{
+  GST_OBJECT_LOCK (comp);
+  if (comp->task == NULL) {
+    GST_INFO_OBJECT (comp, "No task set, it must have been stopped, returning");
+    GST_OBJECT_UNLOCK (comp);
+    return FALSE;
+  }
+
+  gst_task_pause (comp->task);
+  GST_OBJECT_UNLOCK (comp);
+
+  return TRUE;
 }
 
 static gboolean
@@ -474,7 +499,7 @@ _stop_task (NleComposition * comp)
   if (!gst_task_join (task))
     goto join_failed;
 
-  gst_object_unref (task);
+  gst_object_unparent (GST_OBJECT (task));
 
   return res;
 
@@ -539,16 +564,36 @@ _seek_pipeline_func (NleComposition * comp, SeekData * seekd)
   GstSeekType cur_type, stop_type;
   gint64 cur, stop;
   NleCompositionPrivate *priv = comp->priv;
+  gboolean initializing_stack = priv->stack_initialization_seek == seekd->event;
+  NleUpdateStackReason reason =
+      initializing_stack ? COMP_UPDATE_STACK_NONE : COMP_UPDATE_STACK_ON_SEEK;
+  GstClockTime segment_start, segment_stop;
+  gboolean reverse;
 
   gst_event_parse_seek (seekd->event, &rate, &format, &flags,
       &cur_type, &cur, &stop_type, &stop);
+
+  reverse = rate < 0;
 
   GST_DEBUG_OBJECT (seekd->comp,
       "start:%" GST_TIME_FORMAT " -- stop:%" GST_TIME_FORMAT "  flags:%d",
       GST_TIME_ARGS (cur), GST_TIME_ARGS (stop), flags);
 
+  if (!initializing_stack) {
+    segment_start = cur;
+    segment_stop = stop;
+  } else {
+    /* During plain playback (no seek), the segment->stop doesn't
+     * evolve when going from stack to stack, only the start does
+     * (in reverse playback, the logic is reversed) */
+    segment_start = reverse ? priv->segment->start : cur;
+    segment_stop = reverse ? stop : priv->segment->stop;
+  }
+
   gst_segment_do_seek (priv->segment,
-      rate, format, flags, cur_type, cur, stop_type, stop, NULL);
+      rate, format, flags, cur_type, segment_start, stop_type, segment_stop,
+      NULL);
+
   gst_segment_do_seek (priv->seek_segment,
       rate, format, flags, cur_type, cur, stop_type, stop, NULL);
 
@@ -569,8 +614,9 @@ _seek_pipeline_func (NleComposition * comp, SeekData * seekd)
   }
 #endif
 
-  _post_start_composition_update (seekd->comp,
-      gst_event_get_seqnum (seekd->event), COMP_UPDATE_STACK_ON_SEEK);
+  if (!initializing_stack)
+    _post_start_composition_update (seekd->comp,
+        gst_event_get_seqnum (seekd->event), COMP_UPDATE_STACK_ON_SEEK);
 
   /* crop the segment start/stop values */
   /* Only crop segment start value if we don't have a default object */
@@ -580,18 +626,26 @@ _seek_pipeline_func (NleComposition * comp, SeekData * seekd)
   priv->segment->stop =
       MIN (priv->segment->stop, NLE_OBJECT_STOP (seekd->comp));
 
-  priv->next_base_time = 0;
 
-  seek_handling (seekd->comp, gst_event_get_seqnum (seekd->event),
-      COMP_UPDATE_STACK_ON_SEEK);
+  if (initializing_stack) {
+    GST_INFO_OBJECT (seekd->comp, "Pausing task to run initializing seek.");
+    _pause_task (seekd->comp);
+  } else {
+    priv->next_base_time = 0;
+    comp->priv->flush_seqnum = comp->priv->seek_seqnum =
+        gst_event_get_seqnum (seekd->event);
+  }
 
-  _post_start_composition_update_done (seekd->comp,
-      gst_event_get_seqnum (seekd->event), COMP_UPDATE_STACK_ON_SEEK);
+  seek_handling (seekd->comp, gst_event_get_seqnum (seekd->event), reason);
+
+  if (!initializing_stack)
+    _post_start_composition_update_done (seekd->comp,
+        gst_event_get_seqnum (seekd->event), COMP_UPDATE_STACK_ON_SEEK);
 }
 
 /*  Must be called with OBJECTS_LOCK taken */
 static void
-_process_pending_entries (NleComposition * comp)
+_process_pending_entries (NleComposition * comp, NleUpdateStackReason reason)
 {
   NleObject *object;
   GHashTableIter iter;
@@ -607,7 +661,7 @@ _process_pending_entries (NleComposition * comp)
           deactivated_stack == FALSE) {
         deactivated_stack = TRUE;
 
-        _deactivate_stack (comp, TRUE);
+        _deactivate_stack (comp, reason);
       }
 
       _nle_composition_remove_object (comp, object);
@@ -641,13 +695,13 @@ _commit_values (NleComposition * comp)
 }
 
 static gboolean
-_commit_all_values (NleComposition * comp)
+_commit_all_values (NleComposition * comp, NleUpdateStackReason reason)
 {
   NleCompositionPrivate *priv = comp->priv;
 
   priv->next_base_time = 0;
 
-  _process_pending_entries (comp);
+  _process_pending_entries (comp, reason);
 
   if (_commit_values (comp) == FALSE) {
 
@@ -671,7 +725,7 @@ _initialize_stack_func (NleComposition * comp, UpdateCompositionData * ucompo)
 
   _post_start_composition_update (comp, ucompo->seqnum, ucompo->reason);
 
-  _commit_all_values (comp);
+  _commit_all_values (comp, ucompo->reason);
   update_start_stop_duration (comp);
   comp->priv->next_base_time = 0;
   /* set ghostpad target */
@@ -829,7 +883,7 @@ _add_action_locked (NleComposition * comp, GCallback func,
   GST_INFO_OBJECT (comp, "Adding Action for function: %p:%s",
       action, GST_DEBUG_FUNCPTR_NAME (func));
 
-  if (func == G_CALLBACK (_emit_commited_signal_func))
+  if (priority == G_PRIORITY_HIGH)
     priv->actions = g_list_prepend (priv->actions, action);
   else
     priv->actions = g_list_append (priv->actions, action);
@@ -847,6 +901,17 @@ _add_action (NleComposition * comp, GCallback func,
   ACTIONS_LOCK (comp);
   _add_action_locked (comp, func, data, priority);
   ACTIONS_UNLOCK (comp);
+}
+
+static SeekData *
+create_seek_data (NleComposition * comp, GstEvent * event)
+{
+  SeekData *seekd = g_slice_new0 (SeekData);
+
+  seekd->comp = comp;
+  seekd->event = event;
+
+  return seekd;
 }
 
 static void
@@ -895,14 +960,12 @@ _add_seek_action (NleComposition * comp, GstEvent * event)
     }
   }
 
-  GST_DEBUG_OBJECT (comp, "Adding Action");
-
-  seekd = g_slice_new0 (SeekData);
-  seekd->comp = comp;
-  seekd->event = event;
+  GST_DEBUG_OBJECT (comp, "Adding seek Action");
+  seekd = create_seek_data (comp, event);
 
   comp->priv->next_eos_seqnum = 0;
   comp->priv->real_eos_seqnum = 0;
+  comp->priv->seek_seqnum = 0;
   _add_action_locked (comp, G_CALLBACK (_seek_pipeline_func), seekd,
       G_PRIORITY_DEFAULT);
 
@@ -967,6 +1030,41 @@ drop:
 }
 
 static void
+nle_composition_get_property (GObject * object, guint property_id,
+    GValue * value, GParamSpec * pspec)
+{
+  NleComposition *comp = (NleComposition *) object;
+
+  switch (property_id) {
+    case PROP_ID:
+      GST_OBJECT_LOCK (comp);
+      g_value_set_string (value, comp->priv->id);
+      GST_OBJECT_UNLOCK (comp);
+      break;
+    default:
+      G_OBJECT_WARN_INVALID_PROPERTY_ID (comp, property_id, pspec);
+  }
+}
+
+static void
+nle_composition_set_property (GObject * object, guint property_id,
+    const GValue * value, GParamSpec * pspec)
+{
+  NleComposition *comp = (NleComposition *) object;
+
+  switch (property_id) {
+    case PROP_ID:
+      GST_OBJECT_LOCK (comp);
+      g_free (comp->priv->id);
+      comp->priv->id = g_value_dup_string (value);
+      GST_OBJECT_UNLOCK (comp);
+      break;
+    default:
+      G_OBJECT_WARN_INVALID_PROPERTY_ID (comp, property_id, pspec);
+  }
+}
+
+static void
 nle_composition_class_init (NleCompositionClass * klass)
 {
   GObjectClass *gobject_class;
@@ -987,6 +1085,10 @@ nle_composition_class_init (NleCompositionClass * klass)
 
   gobject_class->dispose = GST_DEBUG_FUNCPTR (nle_composition_dispose);
   gobject_class->finalize = GST_DEBUG_FUNCPTR (nle_composition_finalize);
+  gobject_class->get_property =
+      GST_DEBUG_FUNCPTR (nle_composition_get_property);
+  gobject_class->set_property =
+      GST_DEBUG_FUNCPTR (nle_composition_set_property);
 
   gstelement_class->change_state = nle_composition_change_state;
 
@@ -1008,10 +1110,15 @@ nle_composition_class_init (NleCompositionClass * klass)
   nleobject_properties[NLEOBJECT_PROP_DURATION] =
       g_object_class_find_property (gobject_class, "duration");
 
+  properties[PROP_ID] =
+      g_param_spec_string ("id", "Id", "The stream-id of the composition",
+      NULL,
+      G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS | GST_PARAM_DOC_SHOW_DEFAULT);
+  g_object_class_install_properties (gobject_class, PROP_LAST, properties);
+
   _signals[COMMITED_SIGNAL] =
       g_signal_new ("commited", G_TYPE_FROM_CLASS (klass), G_SIGNAL_RUN_FIRST,
-      0, NULL, NULL, g_cclosure_marshal_generic, G_TYPE_NONE, 1,
-      G_TYPE_BOOLEAN);
+      0, NULL, NULL, NULL, G_TYPE_NONE, 1, G_TYPE_BOOLEAN);
 
   GST_DEBUG_REGISTER_FUNCPTR (_seek_pipeline_func);
   GST_DEBUG_REGISTER_FUNCPTR (_remove_object_func);
@@ -1059,6 +1166,8 @@ nle_composition_init (NleComposition * comp)
 
   nle_composition_reset (comp);
 
+  priv->id = gst_pad_create_stream_id (NLE_OBJECT_SRC (comp),
+      GST_ELEMENT (comp), NULL);
   priv->nle_event_pad_func = GST_PAD_EVENTFUNC (NLE_OBJECT_SRC (comp));
   gst_pad_set_event_function (NLE_OBJECT_SRC (comp),
       GST_DEBUG_FUNCPTR (nle_composition_event_handler));
@@ -1105,6 +1214,7 @@ nle_composition_dispose (GObject * object)
   g_list_free (priv->objects_stop);
 
   g_list_free_full (priv->actions, (GDestroyNotify) _remove_each_action);
+  g_clear_object (&priv->stack_initialization_seek);
 
   nle_composition_reset_target_pad (comp);
 
@@ -1137,6 +1247,7 @@ nle_composition_finalize (GObject * object)
 
   g_mutex_clear (&priv->actions_lock);
   g_cond_clear (&priv->actions_cond);
+  g_free (priv->id);
 
   G_OBJECT_CLASS (parent_class)->finalize (object);
 }
@@ -1205,8 +1316,8 @@ nle_composition_reset (NleComposition * comp)
   nle_composition_reset_target_pad (comp);
 
   priv->initialized = FALSE;
-  priv->send_stream_start = TRUE;
   priv->real_eos_seqnum = 0;
+  priv->seek_seqnum = 0;
   priv->next_eos_seqnum = 0;
   priv->flush_seqnum = 0;
 
@@ -1223,8 +1334,33 @@ ghost_event_probe_handler (GstPad * ghostpad G_GNUC_UNUSED,
   NleCompositionPrivate *priv = comp->priv;
   GstEvent *event;
 
-  if (GST_IS_BUFFER (info->data) ||
-      (GST_IS_QUERY (info->data) && GST_QUERY_IS_SERIALIZED (info->data))) {
+  if (GST_IS_BUFFER (info->data) || (GST_IS_QUERY (info->data)
+          && GST_QUERY_IS_SERIALIZED (info->data))) {
+
+    if (priv->stack_initialization_seek) {
+      if (g_atomic_int_compare_and_exchange
+          (&priv->stack_initialization_seek_sent, FALSE, TRUE)) {
+        _add_action (comp, G_CALLBACK (_seek_pipeline_func),
+            create_seek_data (comp,
+                gst_event_ref (priv->stack_initialization_seek)),
+            G_PRIORITY_HIGH);
+
+        GST_OBJECT_LOCK (comp);
+        if (comp->task)
+          gst_task_start (comp->task);
+        GST_OBJECT_UNLOCK (comp);
+
+        priv->send_stream_start =
+            priv->updating_reason == COMP_UPDATE_STACK_INITIALIZE;
+      }
+
+      GST_DEBUG_OBJECT (comp,
+          "Dropping %" GST_PTR_FORMAT " while sending initializing stack seek",
+          info->data);
+
+      return GST_PAD_PROBE_DROP;
+    }
+
     if (priv->waiting_serialized_query_or_buffer) {
       GST_INFO_OBJECT (comp, "update_pipeline DONE");
       _restart_task (comp);
@@ -1235,46 +1371,82 @@ ghost_event_probe_handler (GstPad * ghostpad G_GNUC_UNUSED,
 
   event = GST_PAD_PROBE_INFO_EVENT (info);
 
-  GST_DEBUG_OBJECT (comp, "event: %s", GST_EVENT_TYPE_NAME (event));
+  GST_LOG_OBJECT (comp, "event: %s", GST_EVENT_TYPE_NAME (event));
 
   switch (GST_EVENT_TYPE (event)) {
     case GST_EVENT_FLUSH_STOP:
       if (_is_ready_to_restart_task (comp, event))
         _restart_task (comp);
 
+      if (g_atomic_int_compare_and_exchange
+          (&priv->stack_initialization_seek_sent, TRUE, FALSE)) {
+        GST_INFO_OBJECT (comp, "Done seeking initialization stack.");
+        gst_clear_event (&priv->stack_initialization_seek);
+      }
+
       if (gst_event_get_seqnum (event) != comp->priv->flush_seqnum) {
-        GST_INFO_OBJECT (comp, "Dropping flush stop %d -- %d",
-            gst_event_get_seqnum (event), priv->seqnum_to_restart_task);
+        GST_INFO_OBJECT (comp, "Dropping FLUSH_STOP %d -- %d",
+            gst_event_get_seqnum (event), priv->flush_seqnum);
         retval = GST_PAD_PROBE_DROP;
       } else {
-        GST_INFO_OBJECT (comp, "Forwarding our flush stop with seqnum %i",
+        GST_INFO_OBJECT (comp, "Forwarding FLUSH_STOP with seqnum %i",
             comp->priv->flush_seqnum);
         gst_event_unref (event);
         event = gst_event_new_flush_stop (TRUE);
         GST_PAD_PROBE_INFO_DATA (info) = event;
-        gst_event_set_seqnum (event, comp->priv->flush_seqnum);
+        if (comp->priv->seek_seqnum) {
+          GST_EVENT_SEQNUM (event) = comp->priv->seek_seqnum;
+        } else {
+          GST_EVENT_SEQNUM (event) = comp->priv->flush_seqnum;
+        }
+        GST_INFO_OBJECT (comp, "Set FLUSH_STOP seqnum: %d",
+            GST_EVENT_SEQNUM (event));
         comp->priv->flush_seqnum = 0;
       }
       break;
     case GST_EVENT_FLUSH_START:
       if (gst_event_get_seqnum (event) != comp->priv->flush_seqnum) {
-        GST_INFO_OBJECT (comp, "Dropping flush start");
+        GST_INFO_OBJECT (comp, "Dropping FLUSH_START %d != %d",
+            gst_event_get_seqnum (event), comp->priv->flush_seqnum);
         retval = GST_PAD_PROBE_DROP;
       } else {
-        GST_INFO_OBJECT (comp, "Forwarding our flush start with seqnum %i",
+        GST_INFO_OBJECT (comp, "Forwarding FLUSH_START with seqnum %d",
             comp->priv->flush_seqnum);
+        if (comp->priv->seek_seqnum) {
+          GST_EVENT_SEQNUM (event) = comp->priv->seek_seqnum;
+          GST_INFO_OBJECT (comp, "Setting FLUSH_START seqnum: %d",
+              comp->priv->seek_seqnum);
+        }
       }
       break;
     case GST_EVENT_STREAM_START:
       if (g_atomic_int_compare_and_exchange (&priv->send_stream_start, TRUE,
               FALSE)) {
-        /* FIXME: Do we want to create a new stream ID here? */
-        GST_DEBUG_OBJECT (comp, "forward stream-start %p", event);
+
+        gst_event_unref (event);
+        event = info->data = gst_event_new_stream_start (priv->id);
+        GST_INFO_OBJECT (comp, "forward stream-start %p (%s)", event, priv->id);
       } else {
         GST_DEBUG_OBJECT (comp, "dropping stream-start %p", event);
         retval = GST_PAD_PROBE_DROP;
       }
       break;
+    case GST_EVENT_STREAM_GROUP_DONE:
+      if (GST_EVENT_SEQNUM (event) != comp->priv->real_eos_seqnum) {
+        GST_INFO_OBJECT (comp, "Dropping STREAM_GROUP_DONE %d != %d",
+            GST_EVENT_SEQNUM (event), comp->priv->real_eos_seqnum);
+        retval = GST_PAD_PROBE_DROP;
+      }
+      break;
+    case GST_EVENT_CAPS:
+    {
+      if (priv->stack_initialization_seek) {
+        GST_INFO_OBJECT (comp,
+            "Waiting for preroll to send initializing seek, dropping caps.");
+        return GST_PAD_PROBE_DROP;
+      }
+      break;
+    }
     case GST_EVENT_SEGMENT:
     {
       guint64 rstart, rstop;
@@ -1282,6 +1454,11 @@ ghost_event_probe_handler (GstPad * ghostpad G_GNUC_UNUSED,
       GstSegment copy;
       GstEvent *event2;
       /* next_base_time */
+
+      if (priv->stack_initialization_seek) {
+        GST_INFO_OBJECT (comp, "Waiting for preroll to send initializing seek");
+        return GST_PAD_PROBE_DROP;
+      }
 
       if (_is_ready_to_restart_task (comp, event))
         _restart_task (comp);
@@ -1302,7 +1479,10 @@ ghost_event_probe_handler (GstPad * ghostpad G_GNUC_UNUSED,
       comp->priv->next_base_time += rstop - rstart;
 
       event2 = gst_event_new_segment (&copy);
-      GST_EVENT_SEQNUM (event2) = GST_EVENT_SEQNUM (event);
+      if (comp->priv->seek_seqnum)
+        GST_EVENT_SEQNUM (event2) = comp->priv->seek_seqnum;
+      else
+        GST_EVENT_SEQNUM (event2) = GST_EVENT_SEQNUM (event);
 
       GST_PAD_PROBE_INFO_DATA (info) = event2;
       gst_event_unref (event);
@@ -1331,6 +1511,9 @@ ghost_event_probe_handler (GstPad * ghostpad G_GNUC_UNUSED,
 
         GST_INFO_OBJECT (comp, "Got EOS for real, seq ID is %i, fowarding it",
             seqnum);
+
+        if (comp->priv->seek_seqnum)
+          GST_EVENT_SEQNUM (event) = comp->priv->seek_seqnum;
 
         return GST_PAD_PROBE_OK;
       }
@@ -1411,7 +1594,7 @@ nle_composition_commit_func (NleObject * object, gboolean recurse)
  */
 static GstEvent *
 get_new_seek_event (NleComposition * comp, gboolean initial,
-    gboolean updatestoponly)
+    gboolean updatestoponly, NleUpdateStackReason reason)
 {
   GstSeekFlags flags = GST_SEEK_FLAG_ACCURATE | GST_SEEK_FLAG_FLUSH;
   gint64 start, stop;
@@ -1433,12 +1616,18 @@ get_new_seek_event (NleComposition * comp, gboolean initial,
       GST_TIME_FORMAT, GST_TIME_ARGS (priv->segment->stop),
       GST_TIME_ARGS (priv->current_stack_stop));
 
-  start = GST_CLOCK_TIME_IS_VALID (priv->segment->start)
-      ? MAX (priv->segment->start, priv->current_stack_start)
-      : priv->current_stack_start;
-  stop = GST_CLOCK_TIME_IS_VALID (priv->segment->stop)
-      ? MIN (priv->segment->stop, priv->current_stack_stop)
-      : priv->current_stack_stop;
+  if (reason == COMP_UPDATE_STACK_INITIALIZE
+      || reason == COMP_UPDATE_STACK_ON_EOS) {
+    start = priv->current_stack_start;
+    stop = priv->current_stack_stop;
+  } else {
+    start = GST_CLOCK_TIME_IS_VALID (priv->segment->start)
+        ? MAX (priv->segment->start, priv->current_stack_start)
+        : priv->current_stack_start;
+    stop = GST_CLOCK_TIME_IS_VALID (priv->segment->stop)
+        ? MIN (priv->segment->stop, priv->current_stack_stop)
+        : priv->current_stack_stop;
+  }
 
   if (updatestoponly) {
     starttype = GST_SEEK_TYPE_NONE;
@@ -1454,7 +1643,29 @@ get_new_seek_event (NleComposition * comp, gboolean initial,
       priv->segment->format, flags, starttype, start, GST_SEEK_TYPE_SET, stop);
 }
 
-/* OBJECTS LOCK must be taken when calling this ! */
+static gboolean
+nle_composition_needs_topelevel_initializing_seek (NleComposition * comp)
+{
+  GstObject *parent;
+
+  parent = gst_object_get_parent (GST_OBJECT (comp));
+  while (parent) {
+    if (NLE_IS_COMPOSITION (parent)
+        && NLE_COMPOSITION (parent)->priv->stack_initialization_seek) {
+      gst_object_unref (parent);
+      GST_INFO_OBJECT (comp,
+          "Not sending an initializing seek as %" GST_PTR_FORMAT
+          "is gonna seek anyway!", parent);
+      return FALSE;
+    }
+
+    gst_object_unref (parent);
+    parent = gst_object_get_parent (parent);
+  }
+
+  return TRUE;
+}
+
 static GstClockTime
 get_current_position (NleComposition * comp)
 {
@@ -1554,31 +1765,6 @@ beach:
 
 /* WITH OBJECTS LOCK TAKEN */
 static gboolean
-update_base_time (GNode * node, GstClockTime * timestamp)
-{
-  if (NLE_IS_OPERATION (node->data))
-    nle_operation_update_base_time (NLE_OPERATION (node->data), *timestamp);
-
-  return FALSE;
-}
-
-/* WITH OBJECTS LOCK TAKEN */
-static void
-update_operations_base_time (NleComposition * comp, gboolean reverse)
-{
-  GstClockTime timestamp;
-
-  if (reverse)
-    timestamp = comp->priv->segment->stop;
-  else
-    timestamp = comp->priv->segment->start;
-
-  g_node_traverse (comp->priv->current, G_IN_ORDER, G_TRAVERSE_ALL, -1,
-      (GNodeTraverseFunc) update_base_time, &timestamp);
-}
-
-/* WITH OBJECTS LOCK TAKEN */
-static gboolean
 _seek_current_stack (NleComposition * comp, GstEvent * event,
     gboolean flush_downstream)
 {
@@ -1589,6 +1775,7 @@ _seek_current_stack (NleComposition * comp, GstEvent * event,
   GST_INFO_OBJECT (comp, "Seeking itself %" GST_PTR_FORMAT, event);
 
   if (!peer) {
+    gst_event_unref (event);
     GST_ERROR_OBJECT (comp, "Can't seek because no pad available - "
         "no children in the composition ready to be used, the duration is 0, "
         "or not committed yet");
@@ -1635,13 +1822,13 @@ seek_handling (NleComposition * comp, gint32 seqnum,
       update_pipeline (comp, comp->priv->segment->stop, seqnum,
           update_stack_reason);
   } else {
-    GstEvent *toplevel_seek = get_new_seek_event (comp, FALSE, FALSE);
+    GstEvent *toplevel_seek = get_new_seek_event (comp, FALSE, FALSE,
+        update_stack_reason);
 
     gst_event_set_seqnum (toplevel_seek, seqnum);
     _set_real_eos_seqnum_from_seek (comp, toplevel_seek);
 
     _remove_update_actions (comp);
-    update_operations_base_time (comp, !(comp->priv->segment->rate >= 0.0));
     _seek_current_stack (comp, toplevel_seek,
         _have_to_flush_downstream (update_stack_reason));
   }
@@ -1789,7 +1976,6 @@ nle_composition_reset_target_pad (NleComposition * comp)
 
   nle_object_ghost_pad_set_target (NLE_OBJECT (comp),
       NLE_OBJECT_SRC (comp), NULL);
-  priv->send_stream_start = TRUE;
 }
 
 /* nle_composition_ghost_pad_set_target:
@@ -2044,8 +2230,6 @@ get_stack_list (NleComposition * comp, GstClockTime timestamp,
               GST_OBJECT_NAME (object));
           stack = g_list_insert_sorted (stack, object,
               (GCompareFunc) priority_comp);
-          if (NLE_IS_OPERATION (object))
-            nle_operation_update_base_time (NLE_OPERATION (object), timestamp);
         }
       } else {
         GST_LOG_OBJECT (comp, "too far, stopping iteration");
@@ -2071,8 +2255,6 @@ get_stack_list (NleComposition * comp, GstClockTime timestamp,
               GST_OBJECT_NAME (object));
           stack = g_list_insert_sorted (stack, object,
               (GCompareFunc) priority_comp);
-          if (NLE_IS_OPERATION (object))
-            nle_operation_update_base_time (NLE_OPERATION (object), timestamp);
         }
       } else {
         GST_LOG_OBJECT (comp, "too far, stopping iteration");
@@ -2089,8 +2271,6 @@ get_stack_list (NleComposition * comp, GstClockTime timestamp,
           GST_OBJECT_NAME (tmp->data));
       stack = g_list_insert_sorted (stack, tmp->data,
           (GCompareFunc) priority_comp);
-      if (NLE_IS_OPERATION (tmp->data))
-        nle_operation_update_base_time (NLE_OPERATION (tmp->data), timestamp);
     }
 
   /* convert that list to a stack */
@@ -2159,7 +2339,7 @@ get_clean_toplevel_stack (NleComposition * comp, GstClockTime * timestamp,
     return NULL;
   }
 
-  GST_DEBUG ("start:%" GST_TIME_FORMAT ", stop:%" GST_TIME_FORMAT,
+  GST_DEBUG_OBJECT (comp, "start:%" GST_TIME_FORMAT ", stop:%" GST_TIME_FORMAT,
       GST_TIME_ARGS (start), GST_TIME_ARGS (stop));
 
   if (stack) {
@@ -2202,7 +2382,7 @@ _drop_all_cb (GstPad * pad G_GNUC_UNUSED,
 
 /*  Must be called with OBJECTS_LOCK taken */
 static void
-_set_current_bin_to_ready (NleComposition * comp, gboolean flush_downstream)
+_set_current_bin_to_ready (NleComposition * comp, NleUpdateStackReason reason)
 {
   gint probe_id = -1;
   GstPad *ptarget = NULL;
@@ -2210,7 +2390,7 @@ _set_current_bin_to_ready (NleComposition * comp, gboolean flush_downstream)
   GstEvent *flush_event;
 
   comp->priv->tearing_down_stack = TRUE;
-  if (flush_downstream) {
+  if (_have_to_flush_downstream (reason)) {
     ptarget = gst_ghost_pad_get_target (GST_GHOST_PAD (NLE_OBJECT_SRC (comp)));
     if (ptarget) {
 
@@ -2225,7 +2405,11 @@ _set_current_bin_to_ready (NleComposition * comp, gboolean flush_downstream)
       GST_DEBUG_OBJECT (comp, "added event probe %lu", priv->ghosteventprobe);
 
       flush_event = gst_event_new_flush_start ();
-      priv->flush_seqnum = gst_event_get_seqnum (flush_event);
+      if (reason != COMP_UPDATE_STACK_ON_SEEK)
+        priv->flush_seqnum = gst_event_get_seqnum (flush_event);
+      else
+        gst_event_set_seqnum (flush_event, priv->seek_seqnum);
+
       GST_INFO_OBJECT (comp, "sending flushes downstream with seqnum %d",
           priv->flush_seqnum);
       gst_pad_push_event (ptarget, flush_event);
@@ -2238,8 +2422,9 @@ _set_current_bin_to_ready (NleComposition * comp, gboolean flush_downstream)
   gst_element_set_state (priv->current_bin, GST_STATE_READY);
 
   if (ptarget) {
-    if (flush_downstream) {
+    if (_have_to_flush_downstream (reason)) {
       flush_event = gst_event_new_flush_stop (TRUE);
+
       gst_event_set_seqnum (flush_event, priv->flush_seqnum);
 
       /* Force ad activation so that the event can actually travel.
@@ -2277,6 +2462,7 @@ _restart_task (NleComposition * comp)
 
   comp->priv->seqnum_to_restart_task = 0;
   comp->priv->waiting_serialized_query_or_buffer = FALSE;
+  gst_clear_event (&comp->priv->stack_initialization_seek);
 
   comp->priv->updating_reason = COMP_UPDATE_STACK_NONE;
   GST_OBJECT_LOCK (comp);
@@ -2335,7 +2521,7 @@ _commit_func (NleComposition * comp, UpdateCompositionData * ucompo)
    * before commiting children */
   curpos = get_current_position (comp);
 
-  if (!_commit_all_values (comp)) {
+  if (!_commit_all_values (comp, ucompo->reason)) {
     GST_DEBUG_OBJECT (comp, "Nothing to commit, leaving");
 
     g_signal_emit (comp, _signals[COMMITED_SIGNAL], 0, FALSE);
@@ -2427,6 +2613,16 @@ _update_pipeline_func (NleComposition * comp, UpdateCompositionData * ucompo)
   _post_start_composition_update_done (comp, ucompo->seqnum, ucompo->reason);
 }
 
+/* Never call when ->task runs! */
+static void
+_set_all_children_state (NleComposition * comp, GstState state)
+{
+  GList *tmp;
+
+  for (tmp = comp->priv->objects_start; tmp; tmp = tmp->next)
+    gst_element_set_state (tmp->data, state);
+}
+
 static GstStateChangeReturn
 nle_composition_change_state (GstElement * element, GstStateChange transition)
 {
@@ -2439,15 +2635,8 @@ nle_composition_change_state (GstElement * element, GstStateChange transition)
 
   switch (transition) {
     case GST_STATE_CHANGE_NULL_TO_READY:
+      _set_all_children_state (comp, GST_STATE_READY);
       _start_task (comp);
-      break;
-    case GST_STATE_CHANGE_READY_TO_PAUSED:
-      /* state-lock all elements */
-      GST_DEBUG_OBJECT (comp,
-          "Setting all children to READY and locking their state");
-
-      _add_update_compo_action (comp, G_CALLBACK (_initialize_stack_func),
-          COMP_UPDATE_STACK_INITIALIZE);
       break;
     case GST_STATE_CHANGE_PAUSED_TO_READY:
       _stop_task (comp);
@@ -2462,6 +2651,7 @@ nle_composition_change_state (GstElement * element, GstStateChange transition)
 
       _remove_update_actions (comp);
       _remove_seek_actions (comp);
+      _set_all_children_state (comp, GST_STATE_NULL);
       comp->priv->tearing_down_stack = TRUE;
       break;
     default:
@@ -2485,6 +2675,14 @@ nle_composition_change_state (GstElement * element, GstStateChange transition)
   }
 
   switch (transition) {
+    case GST_STATE_CHANGE_READY_TO_PAUSED:
+      /* state-lock all elements */
+      GST_DEBUG_OBJECT (comp,
+          "Setting all children to READY and locking their state");
+
+      _add_update_compo_action (comp, G_CALLBACK (_initialize_stack_func),
+          COMP_UPDATE_STACK_INITIALIZE);
+      break;
     case GST_STATE_CHANGE_PAUSED_TO_READY:
       comp->priv->tearing_down_stack = FALSE;
       nle_composition_reset (comp);
@@ -2543,6 +2741,8 @@ update_start_stop_duration (NleComposition * comp)
 {
   NleObject *obj;
   NleObject *cobj = (NleObject *) comp;
+  gboolean reverse = (comp->priv->segment->rate < 0);
+  GstClockTime prev_stop = NLE_OBJECT_STOP (comp);
   NleCompositionPrivate *priv = comp->priv;
 
   _assert_proper_thread (comp);
@@ -2614,7 +2814,9 @@ update_start_stop_duration (NleComposition * comp)
       }
     }
 
-    priv->segment->stop = obj->stop;
+    if (reverse || priv->segment->stop == prev_stop
+        || obj->stop < priv->segment->stop)
+      priv->segment->stop = obj->stop;
     cobj->stop = obj->stop;
     g_object_notify_by_pspec (G_OBJECT (cobj),
         nleobject_properties[NLEOBJECT_PROP_STOP]);
@@ -2714,9 +2916,7 @@ _relink_single_node (NleComposition * comp, GNode * node,
 {
   NleObject *newobj;
   NleObject *newparent;
-  GNode *node_it;
   GstPad *srcpad = NULL, *sinkpad = NULL;
-  GstEvent *translated_seek;
 
   if (G_UNLIKELY (!node))
     return;
@@ -2727,21 +2927,10 @@ _relink_single_node (NleComposition * comp, GNode * node,
   GST_DEBUG_OBJECT (comp, "newobj:%s",
       GST_ELEMENT_NAME ((GstElement *) newobj));
 
-  newobj->recursive_media_duration_factor = 1.0f;
-  for (node_it = node; node_it != NULL; node_it = node_it->parent) {
-    NleObject *object = (NleObject *) node_it->data;
-    newobj->recursive_media_duration_factor *= object->media_duration_factor;
-  }
-
   srcpad = NLE_OBJECT_SRC (newobj);
 
   gst_bin_add (GST_BIN (comp->priv->current_bin), GST_ELEMENT (newobj));
   gst_element_sync_state_with_parent (GST_ELEMENT_CAST (newobj));
-
-  translated_seek = nle_object_translate_incoming_seek (newobj,
-      gst_event_ref (toplevel_seek));
-
-  gst_element_send_event (GST_ELEMENT (newobj), translated_seek);
 
   /* link to parent if needed.  */
   if (newparent) {
@@ -2778,13 +2967,13 @@ _relink_single_node (NleComposition * comp, GNode * node,
  */
 
 static void
-_deactivate_stack (NleComposition * comp, gboolean flush_downstream)
+_deactivate_stack (NleComposition * comp, NleUpdateStackReason reason)
 {
   GstPad *ptarget;
 
-  GST_INFO_OBJECT (comp, "Deactivating current stack (flushing downstream: %d)",
-      flush_downstream);
-  _set_current_bin_to_ready (comp, flush_downstream);
+  GST_INFO_OBJECT (comp, "Deactivating current stack (reason: %s)",
+      UPDATE_PIPELINE_REASONS[reason]);
+  _set_current_bin_to_ready (comp, reason);
 
   ptarget = gst_ghost_pad_get_target (GST_GHOST_PAD (NLE_OBJECT_SRC (comp)));
   _empty_bin (GST_BIN_CAST (comp->priv->current_bin));
@@ -2875,7 +3064,7 @@ beach:
 }
 
 static inline gboolean
-_activate_new_stack (NleComposition * comp)
+_activate_new_stack (NleComposition * comp, GstEvent * toplevel_seek)
 {
   GstPad *pad;
   GstElement *topelement;
@@ -2891,10 +3080,23 @@ _activate_new_stack (NleComposition * comp)
 
     GST_DEBUG_OBJECT (comp, "Nothing else in the composition"
         ", update 'worked'");
+    gst_event_unref (toplevel_seek);
     goto resync_state;
   }
 
-  /* The stack is entirely ready, send seek out synchronously */
+  /* The stack is entirely ready, stack initializing seek once ready */
+  GST_INFO_OBJECT (comp, "Activating stack with seek: %" GST_PTR_FORMAT,
+      toplevel_seek);
+
+  if (!toplevel_seek) {
+    GST_INFO_OBJECT (comp,
+        "This is a sub composition, not seeking to initialize stack");
+    g_atomic_int_set (&priv->send_stream_start, TRUE);
+  } else {
+    GST_INFO_OBJECT (comp, "Needs seeking to initialize stack");
+    comp->priv->stack_initialization_seek = toplevel_seek;
+  }
+
   topelement = GST_ELEMENT (priv->current->data);
   /* Get toplevel object source pad */
   pad = NLE_OBJECT_SRC (topelement);
@@ -2907,6 +3109,8 @@ _activate_new_stack (NleComposition * comp)
   GST_DEBUG_OBJECT (comp, "New stack activated!");
 
 resync_state:
+  if (toplevel_seek)
+    g_atomic_int_set (&priv->stack_initialization_seek_sent, FALSE);
   gst_element_set_locked_state (priv->current_bin, FALSE);
 
   GST_DEBUG ("going back to parent state");
@@ -2928,42 +3132,52 @@ resync_state:
   return TRUE;
 }
 
-/* WITH OBJECTS LOCK TAKEN */
-static gboolean
+static void
 _set_real_eos_seqnum_from_seek (NleComposition * comp, GstEvent * event)
 {
   GList *tmp;
 
-  gboolean should_check_objects = FALSE;
   NleCompositionPrivate *priv = comp->priv;
   gboolean reverse = (priv->segment->rate < 0);
   gint stack_seqnum = gst_event_get_seqnum (event);
 
-  if (reverse && GST_CLOCK_TIME_IS_VALID (priv->current_stack_start))
-    should_check_objects = TRUE;
-  else if (!reverse && GST_CLOCK_TIME_IS_VALID (priv->current_stack_stop))
-    should_check_objects = TRUE;
+  if (reverse) {
+    if (!GST_CLOCK_TIME_IS_VALID (priv->current_stack_start))
+      goto done;
 
-  if (should_check_objects) {
-    for (tmp = priv->objects_stop; tmp; tmp = g_list_next (tmp)) {
-      NleObject *object = (NleObject *) tmp->data;
+    if (priv->segment->start != 0 &&
+        priv->current_stack_start <= priv->segment->start
+        && priv->current_stack_stop > priv->segment->start) {
+      goto done;
+    }
+  } else {
+    if (!GST_CLOCK_TIME_IS_VALID (priv->current_stack_stop))
+      goto done;
 
-      if (!NLE_IS_SOURCE (object))
-        continue;
-
-      if ((!reverse && priv->current_stack_stop < object->stop) ||
-          (reverse && priv->current_stack_start > object->start)) {
-        priv->next_eos_seqnum = stack_seqnum;
-        g_atomic_int_set (&priv->real_eos_seqnum, 0);
-        return FALSE;
-      }
+    if (GST_CLOCK_TIME_IS_VALID (priv->seek_segment->stop) &&
+        priv->current_stack_start <= priv->segment->stop
+        && priv->current_stack_stop >= priv->segment->stop) {
+      goto done;
     }
   }
 
+  for (tmp = priv->objects_stop; tmp; tmp = g_list_next (tmp)) {
+    NleObject *object = (NleObject *) tmp->data;
+
+    if (!NLE_IS_SOURCE (object))
+      continue;
+
+    if ((!reverse && priv->current_stack_stop < object->stop) ||
+        (reverse && priv->current_stack_start > object->start)) {
+      priv->next_eos_seqnum = stack_seqnum;
+      g_atomic_int_set (&priv->real_eos_seqnum, 0);
+      return;
+    }
+  }
+
+done:
   priv->next_eos_seqnum = stack_seqnum;
   g_atomic_int_set (&priv->real_eos_seqnum, stack_seqnum);
-
-  return TRUE;
 }
 
 #ifndef GST_DISABLE_GST_DEBUG
@@ -2971,10 +3185,14 @@ static gboolean
 _print_stack (GNode * node, gpointer res)
 {
   NleObject *obj = NLE_OBJECT (node->data);
+  gint i;
+
+  for (i = 0; i < (g_node_depth (node) - 1) * 4; ++i)
+    g_string_append_c ((GString *) res, ' ');
 
   g_string_append_printf ((GString *) res,
-      "%*s [s=%" GST_TIME_FORMAT " - d=%" GST_TIME_FORMAT "] prio=%d\n",
-      g_node_depth (node) * 4, GST_OBJECT_NAME (obj),
+      "%s [s=%" GST_TIME_FORMAT " - d=%" GST_TIME_FORMAT "] prio=%d\n",
+      GST_OBJECT_NAME (obj),
       GST_TIME_ARGS (NLE_OBJECT_START (obj)),
       GST_TIME_ARGS (NLE_OBJECT_STOP (obj)), obj->priority);
 
@@ -2983,7 +3201,8 @@ _print_stack (GNode * node, gpointer res)
 #endif
 
 static void
-_dump_stack (NleComposition * comp, GNode * stack)
+_dump_stack (NleComposition * comp, NleUpdateStackReason update_reason,
+    GNode * stack)
 {
 #ifndef GST_DISABLE_GST_DEBUG
   GString *res;
@@ -2995,15 +3214,33 @@ _dump_stack (NleComposition * comp, GNode * stack)
     return;
 
   res = g_string_new (NULL);
-  g_string_append_printf (res, " ====> dumping stack [%" GST_TIME_FORMAT " - %"
-      GST_TIME_FORMAT "]:\n",
-      GST_TIME_ARGS (comp->priv->current_stack_start),
-      GST_TIME_ARGS (comp->priv->current_stack_stop));
+  g_string_append_printf (res,
+      " ====> dumping stack [%" GST_TIME_FORMAT " - %" GST_TIME_FORMAT
+      "] (%s):\n", GST_TIME_ARGS (comp->priv->current_stack_start),
+      GST_TIME_ARGS (comp->priv->current_stack_stop),
+      UPDATE_PIPELINE_REASONS[update_reason]);
   g_node_traverse (stack, G_LEVEL_ORDER, G_TRAVERSE_ALL, -1, _print_stack, res);
 
   GST_INFO_OBJECT (comp, "%s", res->str);
   g_string_free (res, TRUE);
 #endif
+}
+
+static gboolean
+nle_composition_query_needs_teardown (NleComposition * comp,
+    NleUpdateStackReason reason)
+{
+  gboolean res = FALSE;
+  GstStructure *structure =
+      gst_structure_new ("NleCompositionQueryNeedsTearDown", "reason",
+      G_TYPE_STRING, UPDATE_PIPELINE_REASONS[reason], NULL);
+  GstQuery *query = gst_query_new_custom (GST_QUERY_CUSTOM, structure);
+
+  gst_pad_query (NLE_OBJECT_SRC (comp), query);
+  gst_structure_get_boolean (structure, "result", &res);
+
+  gst_query_unref (query);
+  return res;
 }
 
 /*
@@ -3027,7 +3264,7 @@ update_pipeline (NleComposition * comp, GstClockTime currenttime, gint32 seqnum,
   GstEvent *toplevel_seek;
 
   GNode *stack = NULL;
-  gboolean samestack = FALSE;
+  gboolean tear_down = FALSE;
   gboolean updatestoponly = FALSE;
   GstState state = GST_STATE (comp);
   NleCompositionPrivate *priv = comp->priv;
@@ -3065,7 +3302,8 @@ update_pipeline (NleComposition * comp, GstClockTime currenttime, gint32 seqnum,
 
   /* Get new stack and compare it to current one */
   stack = get_clean_toplevel_stack (comp, &currenttime, &new_start, &new_stop);
-  samestack = are_same_stacks (priv->current, stack);
+  tear_down = !are_same_stacks (priv->current, stack)
+      || nle_composition_query_needs_teardown (comp, update_reason);
 
   /* set new current_stack_start/stop (the current zone over which the new stack
    * is valid) */
@@ -3092,7 +3330,7 @@ update_pipeline (NleComposition * comp, GstClockTime currenttime, gint32 seqnum,
     stopchanged = priv->current_stack_stop != currenttime;
   }
 
-  if (samestack) {
+  if (!tear_down) {
     if (startchanged || stopchanged) {
       /* Update seek events need to be flushing if not in PLAYING,
        * else we will encounter deadlocks. */
@@ -3101,17 +3339,18 @@ update_pipeline (NleComposition * comp, GstClockTime currenttime, gint32 seqnum,
   }
 #endif
 
-  toplevel_seek = get_new_seek_event (comp, TRUE, updatestoponly);
+  toplevel_seek =
+      get_new_seek_event (comp, TRUE, updatestoponly, update_reason);
   gst_event_set_seqnum (toplevel_seek, seqnum);
   _set_real_eos_seqnum_from_seek (comp, toplevel_seek);
 
   _remove_update_actions (comp);
 
   /* If stacks are different, unlink/relink objects */
-  if (!samestack) {
-    _dump_stack (comp, stack);
-    _deactivate_stack (comp, _have_to_flush_downstream (update_reason));
-    _relink_new_stack (comp, stack, toplevel_seek);
+  if (tear_down) {
+    _dump_stack (comp, update_reason, stack);
+    _deactivate_stack (comp, update_reason);
+    _relink_new_stack (comp, stack, gst_event_ref (toplevel_seek));
   }
 
   /* Unlock all elements in new stack */
@@ -3133,24 +3372,31 @@ update_pipeline (NleComposition * comp, GstClockTime currenttime, gint32 seqnum,
     comp->priv->updating_reason = update_reason;
     comp->priv->seqnum_to_restart_task = seqnum;
 
-    GST_OBJECT_LOCK (comp);
-    if (comp->task == NULL) {
-      GST_INFO_OBJECT (comp,
-          "No task set, it must have been stopped, returning");
-      GST_OBJECT_UNLOCK (comp);
-      return FALSE;
-    }
+    /* Subcomposition can preroll without sending initializing seeks
+     * as the toplevel composition will send it anyway.
+     *
+     * This avoid seeking round trips (otherwise we get 1 extra seek
+     * per level of nesting)
+     */
 
-    gst_task_pause (comp->task);
-    GST_OBJECT_UNLOCK (comp);
+    if (tear_down && !nle_composition_needs_topelevel_initializing_seek (comp))
+      gst_clear_event (&toplevel_seek);
+
+    if (toplevel_seek) {
+      if (!_pause_task (comp)) {
+        gst_event_unref (toplevel_seek);
+        return FALSE;
+      }
+    } else {
+      GST_INFO_OBJECT (comp, "Not pausing composition when first initializing");
+    }
   }
 
   /* Activate stack */
-  if (!samestack)
-    return _activate_new_stack (comp);
-  else
-    return _seek_current_stack (comp, toplevel_seek,
-        _have_to_flush_downstream (update_reason));
+  if (tear_down)
+    return _activate_new_stack (comp, toplevel_seek);
+  return _seek_current_stack (comp, toplevel_seek,
+      _have_to_flush_downstream (update_reason));
 }
 
 static gboolean
@@ -3273,7 +3519,6 @@ nle_composition_remove_object (GstBin * bin, GstElement * element)
 
   object = NLE_OBJECT (element);
 
-  object->in_composition = FALSE;
   _add_remove_object_action (comp, object);
 
   return TRUE;

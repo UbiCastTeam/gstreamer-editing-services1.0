@@ -21,7 +21,16 @@
 /**
  * SECTION:gessourceclip
  * @title: GESSourceClip
- * @short_description: Base Class for sources of a GESLayer
+ * @short_description: Base Class for sources of a #GESLayer
+ *
+ * #GESSourceClip-s are clips whose core elements are #GESSource-s.
+ *
+ * ## Effects
+ *
+ * #GESSourceClip-s can also have #GESBaseEffect-s added as non-core
+ * elements. These effects are applied to the core sources of the clip
+ * that they share a #GESTrack with. See #GESClip for how to add and move
+ * these effects from the clip.
  */
 #ifdef HAVE_CONFIG_H
 #include "config.h"
@@ -44,47 +53,57 @@ enum
   PROP_0,
 };
 
-G_DEFINE_TYPE_WITH_PRIVATE (GESSourceClip, ges_source_clip, GES_TYPE_CLIP);
+static GESExtractableInterface *parent_extractable_iface = NULL;
 
-static gboolean
-_set_start (GESTimelineElement * element, GstClockTime start)
+static gchar *
+extractable_check_id (GType type, const gchar * id, GError ** error)
 {
-  GESTimelineElement *toplevel =
-      ges_timeline_element_get_toplevel_parent (element);
-
-  gst_object_unref (toplevel);
-  if (element->timeline
-      && !ELEMENT_FLAG_IS_SET (element, GES_TIMELINE_ELEMENT_SET_SIMPLE)
-      && !ELEMENT_FLAG_IS_SET (toplevel, GES_TIMELINE_ELEMENT_SET_SIMPLE)) {
-    ges_timeline_move_object_simple (element->timeline, element, NULL,
-        GES_EDGE_NONE, start);
-    return FALSE;
+  if (type == GES_TYPE_SOURCE_CLIP) {
+    g_set_error (error, GES_ERROR, GES_ERROR_ASSET_WRONG_ID,
+        "Only `time-overlay` is supported as an ID for type: `GESSourceClip`,"
+        " got: '%s'", id);
+    return NULL;
   }
 
-  return
-      GES_TIMELINE_ELEMENT_CLASS (ges_source_clip_parent_class)->set_start
-      (element, start);
+  return parent_extractable_iface->check_id (type, id, error);
 }
 
-static gboolean
-_set_duration (GESTimelineElement * element, GstClockTime duration)
+static GType
+extractable_get_real_extractable_type (GType wanted_type, const gchar * id)
 {
-  GESTimelineElement *toplevel =
-      ges_timeline_element_get_toplevel_parent (element);
+  GstStructure *structure;
 
-  gst_object_unref (toplevel);
-  if (element->timeline
-      && !ELEMENT_FLAG_IS_SET (element, GES_TIMELINE_ELEMENT_SET_SIMPLE)
-      && !ELEMENT_FLAG_IS_SET (toplevel, GES_TIMELINE_ELEMENT_SET_SIMPLE)) {
-    return !timeline_trim_object (element->timeline, element,
-        GES_TIMELINE_ELEMENT_LAYER_PRIORITY (element), NULL, GES_EDGE_END,
-        element->start + duration);
-  }
+  if (!id || (wanted_type != GES_TYPE_SOURCE_CLIP
+          && wanted_type != GES_TYPE_TEST_CLIP))
+    return wanted_type;
 
-  return
-      GES_TIMELINE_ELEMENT_CLASS (ges_source_clip_parent_class)->set_duration
-      (element, duration);
+  structure = gst_structure_new_from_string (id);
+  if (!structure)
+    return wanted_type;
+
+  if (gst_structure_has_name (structure, "time-overlay"))
+    /* Just reusing TestClip to create a GESTimeOverlayClip
+     * as it already does the job! */
+    wanted_type = GES_TYPE_TEST_CLIP;
+
+  gst_structure_free (structure);
+
+  return wanted_type;
 }
+
+static void
+extractable_interface_init (GESExtractableInterface * iface)
+{
+  iface->asset_type = GES_TYPE_SOURCE_CLIP_ASSET;
+  iface->get_real_extractable_type = extractable_get_real_extractable_type;
+  iface->check_id = extractable_check_id;
+
+  parent_extractable_iface = g_type_interface_peek_parent (iface);
+}
+
+G_DEFINE_TYPE_WITH_CODE (GESSourceClip, ges_source_clip,
+    GES_TYPE_CLIP, G_ADD_PRIVATE (GESSourceClip)
+    G_IMPLEMENT_INTERFACE (GES_TYPE_EXTRACTABLE, extractable_interface_init));
 
 static void
 ges_source_clip_get_property (GObject * object, guint property_id,
@@ -116,14 +135,12 @@ static void
 ges_source_clip_class_init (GESSourceClipClass * klass)
 {
   GObjectClass *object_class = G_OBJECT_CLASS (klass);
-  GESTimelineElementClass *element_class = GES_TIMELINE_ELEMENT_CLASS (klass);
 
   object_class->get_property = ges_source_clip_get_property;
   object_class->set_property = ges_source_clip_set_property;
   object_class->finalize = ges_source_clip_finalize;
 
-  element_class->set_start = _set_start;
-  element_class->set_duration = _set_duration;
+  GES_CLIP_CLASS_CAN_ADD_EFFECTS (klass) = TRUE;
 }
 
 static void

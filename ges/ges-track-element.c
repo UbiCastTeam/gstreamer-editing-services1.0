@@ -21,14 +21,35 @@
 /**
  * SECTION:gestrackelement
  * @title: GESTrackElement
- * @short_description: Base Class for objects contained in a GESTrack
+ * @short_description: Base Class for the elements of a #GESTrack
  *
- * #GESTrackElement is the Base Class for any object that can be contained in a
- * #GESTrack.
+ * A #GESTrackElement is a #GESTimelineElement that specifically belongs
+ * to a single #GESTrack of its #GESTimelineElement:timeline. Its
+ * #GESTimelineElement:start and #GESTimelineElement:duration specify its
+ * temporal extent in the track. Specifically, a track element wraps some
+ * nleobject, such as an #nlesource or #nleoperation, which can be
+ * retrieved with ges_track_element_get_nleobject(), and its
+ * #GESTimelineElement:start, #GESTimelineElement:duration,
+ * #GESTimelineElement:in-point, #GESTimelineElement:priority and
+ * #GESTrackElement:active properties expose the corresponding nleobject
+ * properties. When a track element is added to a track, its nleobject is
+ * added to the corresponding #nlecomposition that the track wraps.
  *
- * It contains the basic information as to the location of the object within
- * its container, like the start position, the inpoint, the duration and the
- * priority.
+ * Most users will not have to work directly with track elements since a
+ * #GESClip will automatically create track elements for its timeline's
+ * tracks and take responsibility for updating them. The only track
+ * elements that are not automatically created by clips, but a user is
+ * likely to want to create, are #GESEffect-s.
+ *
+ * ## Control Bindings for Children Properties
+ *
+ * You can set up control bindings for a track element child property
+ * using ges_track_element_set_control_source(). A
+ * #GstTimedValueControlSource should specify the timed values using the
+ * internal source coordinates (see #GESTimelineElement). By default,
+ * these will be updated to lie between the #GESTimelineElement:in-point
+ * and out-point of the element. This can be switched off by setting
+ * #GESTrackElement:auto-clamp-control-sources to %FALSE.
  */
 #ifdef HAVE_CONFIG_H
 #include "config.h"
@@ -48,12 +69,18 @@ struct _GESTrackElementPrivate
   GstElement *element;          /* The element contained in the nleobject (can be NULL) */
 
   GESTrack *track;
+  gboolean has_internal_source_forbidden;
+  gboolean has_internal_source;
 
-  gboolean locked;              /* If TRUE, then moves in sync with its controlling
-                                 * GESClip */
+  gboolean layer_active;
 
   GHashTable *bindings_hashtable;       /* We need this if we want to be able to serialize
                                            and deserialize keyframes */
+  GESAsset *creator_asset;
+
+  GstClockTime outpoint;
+  gboolean freeze_control_sources;
+  gboolean auto_clamp_control_sources;
 };
 
 enum
@@ -62,6 +89,8 @@ enum
   PROP_ACTIVE,
   PROP_TRACK_TYPE,
   PROP_TRACK,
+  PROP_HAS_INTERNAL_SOURCE,
+  PROP_AUTO_CLAMP_CONTROL_SOURCES,
   PROP_LAST
 };
 
@@ -76,8 +105,20 @@ enum
 
 static guint ges_track_element_signals[LAST_SIGNAL] = { 0 };
 
-G_DEFINE_ABSTRACT_TYPE_WITH_PRIVATE (GESTrackElement, ges_track_element,
-    GES_TYPE_TIMELINE_ELEMENT);
+static void ges_track_element_set_asset (GESExtractable * extractable,
+    GESAsset * asset);
+
+static void
+ges_extractable_interface_init (GESExtractableInterface * iface)
+{
+  iface->set_asset = ges_track_element_set_asset;
+  iface->asset_type = GES_TYPE_TRACK_ELEMENT_ASSET;
+}
+
+G_DEFINE_ABSTRACT_TYPE_WITH_CODE (GESTrackElement, ges_track_element,
+    GES_TYPE_TIMELINE_ELEMENT, G_ADD_PRIVATE (GESTrackElement)
+    G_IMPLEMENT_INTERFACE (GES_TYPE_EXTRACTABLE,
+        ges_extractable_interface_init));
 
 static GstElement *ges_track_element_create_gnl_object_func (GESTrackElement *
     object);
@@ -87,15 +128,10 @@ static gboolean _set_inpoint (GESTimelineElement * element,
     GstClockTime inpoint);
 static gboolean _set_duration (GESTimelineElement * element,
     GstClockTime duration);
+static gboolean _set_max_duration (GESTimelineElement * element,
+    GstClockTime max_duration);
 static gboolean _set_priority (GESTimelineElement * element, guint32 priority);
 GESTrackType _get_track_types (GESTimelineElement * object);
-
-static GParamSpec **default_list_children_properties (GESTrackElement * object,
-    guint * n_properties);
-
-static void
-_update_control_bindings (GESTimelineElement * element, GstClockTime inpoint,
-    GstClockTime duration);
 
 static gboolean
 _lookup_child (GESTrackElement * object,
@@ -131,6 +167,25 @@ _get_layer_priority (GESTimelineElement * element)
   return ges_timeline_element_get_layer_priority (element->parent);
 }
 
+static gboolean
+_get_natural_framerate (GESTimelineElement * self, gint * framerate_n,
+    gint * framerate_d)
+{
+  GESAsset *asset = ges_extractable_get_asset (GES_EXTRACTABLE (self));
+
+  /* FIXME: asset should **never** be NULL */
+  if (asset &&
+      ges_track_element_asset_get_natural_framerate (GES_TRACK_ELEMENT_ASSET
+          (asset), framerate_n, framerate_d))
+    return TRUE;
+
+  if (self->parent)
+    return ges_timeline_element_get_natural_framerate (self->parent,
+        framerate_n, framerate_d);
+
+  return FALSE;
+}
+
 static void
 ges_track_element_get_property (GObject * object, guint property_id,
     GValue * value, GParamSpec * pspec)
@@ -146,6 +201,14 @@ ges_track_element_get_property (GObject * object, guint property_id,
       break;
     case PROP_TRACK:
       g_value_set_object (value, track_element->priv->track);
+      break;
+    case PROP_HAS_INTERNAL_SOURCE:
+      g_value_set_boolean (value,
+          ges_track_element_has_internal_source (track_element));
+      break;
+    case PROP_AUTO_CLAMP_CONTROL_SOURCES:
+      g_value_set_boolean (value,
+          ges_track_element_get_auto_clamp_control_sources (track_element));
       break;
     default:
       G_OBJECT_WARN_INVALID_PROPERTY_ID (object, property_id, pspec);
@@ -163,7 +226,16 @@ ges_track_element_set_property (GObject * object, guint property_id,
       ges_track_element_set_active (track_element, g_value_get_boolean (value));
       break;
     case PROP_TRACK_TYPE:
-      track_element->priv->track_type = g_value_get_flags (value);
+      ges_track_element_set_track_type (track_element,
+          g_value_get_flags (value));
+      break;
+    case PROP_HAS_INTERNAL_SOURCE:
+      ges_track_element_set_has_internal_source (track_element,
+          g_value_get_boolean (value));
+      break;
+    case PROP_AUTO_CLAMP_CONTROL_SOURCES:
+      ges_track_element_set_auto_clamp_control_sources (track_element,
+          g_value_get_boolean (value));
       break;
     default:
       G_OBJECT_WARN_INVALID_PROPERTY_ID (object, property_id, pspec);
@@ -204,15 +276,18 @@ ges_track_element_dispose (GObject * object)
 }
 
 static void
-ges_track_element_constructed (GObject * gobject)
+ges_track_element_set_asset (GESExtractable * extractable, GESAsset * asset)
 {
   GESTrackElementClass *class;
   GstElement *nleobject;
-  gdouble media_duration_factor;
   gchar *tmp;
-  GESTrackElement *object = GES_TRACK_ELEMENT (gobject);
+  GESTrackElement *object = GES_TRACK_ELEMENT (extractable);
 
-  GST_DEBUG_OBJECT (object, "Creating NleObject");
+  if (ges_track_element_get_track_type (object) == GES_TRACK_TYPE_UNKNOWN) {
+    ges_track_element_set_track_type (object,
+        ges_track_element_asset_get_track_type (GES_TRACK_ELEMENT_ASSET
+            (asset)));
+  }
 
   class = GES_TRACK_ELEMENT_GET_CLASS (object);
   g_assert (class->create_gnl_object);
@@ -229,8 +304,6 @@ ges_track_element_constructed (GObject * gobject)
   gst_object_set_name (GST_OBJECT (nleobject), tmp);
   g_free (tmp);
 
-  GST_DEBUG_OBJECT (object, "Got a valid NleObject, now filling it in");
-
   object->priv->nleobject = gst_object_ref (nleobject);
   g_object_set_qdata (G_OBJECT (nleobject), NLE_OBJECT_TRACK_ELEMENT_QUARK,
       object);
@@ -241,15 +314,24 @@ ges_track_element_constructed (GObject * gobject)
       "inpoint", GES_TIMELINE_ELEMENT_INPOINT (object),
       "duration", GES_TIMELINE_ELEMENT_DURATION (object),
       "priority", GES_TIMELINE_ELEMENT_PRIORITY (object),
-      "active", object->active, NULL);
+      "active", object->active & object->priv->layer_active, NULL);
+}
 
-  media_duration_factor =
-      ges_timeline_element_get_media_duration_factor (GES_TIMELINE_ELEMENT
-      (object));
-  g_object_set (object->priv->nleobject,
-      "media-duration-factor", media_duration_factor, NULL);
+static void
+ges_track_element_constructed (GObject * object)
+{
+  GESTrackElement *self = GES_TRACK_ELEMENT (object);
 
-  G_OBJECT_CLASS (ges_track_element_parent_class)->constructed (gobject);
+  if (self->priv->track_type == GES_TRACK_TYPE_UNKNOWN)
+    ges_track_element_set_track_type (GES_TRACK_ELEMENT (object),
+        GES_TRACK_ELEMENT_GET_CLASS (object)->ABI.abi.default_track_type);
+
+  /* set the default has-internal-source */
+  ges_track_element_set_has_internal_source (self,
+      GES_TRACK_ELEMENT_CLASS_DEFAULT_HAS_INTERNAL_SOURCE
+      (GES_TRACK_ELEMENT_GET_CLASS (object)));
+
+  G_OBJECT_CLASS (ges_track_element_parent_class)->constructed (object);
 }
 
 static void
@@ -263,67 +345,155 @@ ges_track_element_class_init (GESTrackElementClass * klass)
   object_class->dispose = ges_track_element_dispose;
   object_class->constructed = ges_track_element_constructed;
 
-
   /**
    * GESTrackElement:active:
    *
-   * Whether the object should be taken into account in the #GESTrack output.
-   * If #FALSE, then its contents will not be used in the resulting track.
+   * Whether the effect of the element should be applied in its
+   * #GESTrackElement:track. If set to %FALSE, it will not be used in
+   * the output of the track.
    */
   properties[PROP_ACTIVE] =
       g_param_spec_boolean ("active", "Active", "Use object in output", TRUE,
-      G_PARAM_READWRITE);
+      G_PARAM_READWRITE | G_PARAM_EXPLICIT_NOTIFY);
   g_object_class_install_property (object_class, PROP_ACTIVE,
       properties[PROP_ACTIVE]);
 
+  /**
+   * GESTrackElement:track-type:
+   *
+   * The track type of the element, which determines the type of track the
+   * element can be added to (see #GESTrack:track-type). This should
+   * correspond to the type of data that the element can produce or
+   * process.
+   */
   properties[PROP_TRACK_TYPE] = g_param_spec_flags ("track-type", "Track Type",
       "The track type of the object", GES_TYPE_TRACK_TYPE,
-      GES_TRACK_TYPE_UNKNOWN, G_PARAM_READWRITE | G_PARAM_CONSTRUCT);
+      GES_TRACK_TYPE_UNKNOWN, G_PARAM_READWRITE | G_PARAM_CONSTRUCT |
+      G_PARAM_EXPLICIT_NOTIFY);
   g_object_class_install_property (object_class, PROP_TRACK_TYPE,
       properties[PROP_TRACK_TYPE]);
 
+  /**
+   * GESTrackElement:track:
+   *
+   * The track that this element belongs to, or %NULL if it does not
+   * belong to a track.
+   */
   properties[PROP_TRACK] = g_param_spec_object ("track", "Track",
       "The track the object is in", GES_TYPE_TRACK, G_PARAM_READABLE);
   g_object_class_install_property (object_class, PROP_TRACK,
       properties[PROP_TRACK]);
 
   /**
-   * GESTrackElement::control-binding-added:
-   * @track_element: a #GESTrackElement
-   * @control_binding: the #GstControlBinding that has been added
+   * GESTrackElement:has-internal-source:
    *
-   * The control-binding-added signal is emitted each time a control binding
-   * is added for a child property of @track_element
+   * This property is used to determine whether the 'internal time'
+   * properties of the element have any meaning. In particular, unless
+   * this is set to %TRUE, the #GESTimelineElement:in-point and
+   * #GESTimelineElement:max-duration can not be set to any value other
+   * than the default 0 and #GST_CLOCK_TIME_NONE, respectively.
+   *
+   * If an element has some *internal* *timed* source #GstElement that it
+   * reads stream data from as part of its function in a #GESTrack, then
+   * you'll likely want to set this to %TRUE to allow the
+   * #GESTimelineElement:in-point and #GESTimelineElement:max-duration to
+   * be set.
+   *
+   * The default value is determined by the #GESTrackElementClass
+   * @default_has_internal_source class property. For most
+   * #GESSourceClass-es, this will be %TRUE, with the exception of those
+   * that have a potentially *static* source, such as #GESImageSourceClass
+   * and #GESTitleSourceClass. Otherwise, this will usually be %FALSE.
+   *
+   * For most #GESOperation-s you will likely want to leave this set to
+   * %FALSE. The exception may be for an operation that reads some stream
+   * data from some private internal source as part of manipulating the
+   * input data from the usual linked upstream #GESTrackElement.
+   *
+   * For example, you may want to set this to %TRUE for a
+   * #GES_TRACK_TYPE_VIDEO operation that wraps a #textoverlay that reads
+   * from a subtitle file and places its text on top of the received video
+   * data. The #GESTimelineElement:in-point of the element would be used
+   * to shift the initial seek time on the #textoverlay away from 0, and
+   * the #GESTimelineElement:max-duration could be set to reflect the
+   * time at which the subtitle file runs out of data.
+   *
+   * Note that GES can not support track elements that have both internal
+   * content and manipulate the timing of their data streams (time
+   * effects).
+   *
+   * Since: 1.18
+   */
+  properties[PROP_HAS_INTERNAL_SOURCE] =
+      g_param_spec_boolean ("has-internal-source", "Has Internal Source",
+      "Whether the element has some internal source of stream data", FALSE,
+      G_PARAM_READWRITE | G_PARAM_EXPLICIT_NOTIFY);
+  g_object_class_install_property (object_class, PROP_HAS_INTERNAL_SOURCE,
+      properties[PROP_HAS_INTERNAL_SOURCE]);
+
+  /**
+   * GESTrackElement:auto-clamp-control-sources:
+   *
+   * Whether the control sources on the element (see
+   * ges_track_element_set_control_source()) will be automatically
+   * updated whenever the #GESTimelineElement:in-point or out-point of the
+   * element change in value.
+   *
+   * See ges_track_element_clamp_control_source() for how this is done
+   * per control source.
+   *
+   * Default value: %TRUE
+   *
+   * Since: 1.18
+   */
+  properties[PROP_AUTO_CLAMP_CONTROL_SOURCES] =
+      g_param_spec_boolean ("auto-clamp-control-sources",
+      "Auto-Clamp Control Sources", "Whether to automatically update the "
+      "control sources with a change in in-point or out-point", TRUE,
+      G_PARAM_READWRITE | G_PARAM_EXPLICIT_NOTIFY);
+  g_object_class_install_property (object_class,
+      PROP_AUTO_CLAMP_CONTROL_SOURCES,
+      properties[PROP_AUTO_CLAMP_CONTROL_SOURCES]);
+
+  /**
+   * GESTrackElement::control-binding-added:
+   * @track_element: A #GESTrackElement
+   * @control_binding: The control binding that has been added
+   *
+   * This is emitted when a control binding is added to a child property
+   * of the track element.
    */
   ges_track_element_signals[CONTROL_BINDING_ADDED] =
       g_signal_new ("control-binding-added", G_TYPE_FROM_CLASS (klass),
-      G_SIGNAL_RUN_FIRST, 0, NULL, NULL, g_cclosure_marshal_generic,
+      G_SIGNAL_RUN_FIRST, 0, NULL, NULL, NULL,
       G_TYPE_NONE, 1, GST_TYPE_CONTROL_BINDING);
 
   /**
    * GESTrackElement::control-binding-removed:
-   * @track_element: a #GESTrackElement
-   * @control_binding: the #GstControlBinding that has been removed
+   * @track_element: A #GESTrackElement
+   * @control_binding: The control binding that has been removed
    *
-   * The control-binding-removed signal is emitted each time a control binding
-   * is removed for a child property of @track_element
+   * This is emitted when a control binding is removed from a child
+   * property of the track element.
    */
   ges_track_element_signals[CONTROL_BINDING_REMOVED] =
       g_signal_new ("control-binding-removed", G_TYPE_FROM_CLASS (klass),
-      G_SIGNAL_RUN_FIRST, 0, NULL, NULL, g_cclosure_marshal_generic,
+      G_SIGNAL_RUN_FIRST, 0, NULL, NULL, NULL,
       G_TYPE_NONE, 1, GST_TYPE_CONTROL_BINDING);
 
   element_class->set_start = _set_start;
   element_class->set_duration = _set_duration;
   element_class->set_inpoint = _set_inpoint;
+  element_class->set_max_duration = _set_max_duration;
   element_class->set_priority = _set_priority;
   element_class->get_track_types = _get_track_types;
   element_class->deep_copy = ges_track_element_copy_properties;
   element_class->get_layer_priority = _get_layer_priority;
+  element_class->get_natural_framerate = _get_natural_framerate;
 
   klass->create_gnl_object = ges_track_element_create_gnl_object_func;
-  klass->list_children_properties = default_list_children_properties;
   klass->lookup_child = _lookup_child;
+  klass->ABI.abi.default_track_type = GES_TRACK_TYPE_UNKNOWN;
 }
 
 static void
@@ -338,9 +508,27 @@ ges_track_element_init (GESTrackElement * self)
   GES_TIMELINE_ELEMENT_DURATION (self) = GST_SECOND;
   GES_TIMELINE_ELEMENT_PRIORITY (self) = 0;
   self->active = TRUE;
+  self->priv->layer_active = TRUE;
 
   priv->bindings_hashtable = g_hash_table_new_full (g_str_hash, g_str_equal,
       g_free, NULL);
+
+  /* NOTE: make sure we set this flag to TRUE so that
+   *   g_object_new (, "has-internal-source", TRUE, "in-point", 10, NULL);
+   * can succeed. The problem is that "in-point" will always be set before
+   * has-internal-source is set, so we first assume that it is TRUE.
+   * Note that if we call
+   *   g_object_new (, "has-internal-source", FALSE, "in-point", 10, NULL);
+   * then "in-point" will be allowed to be set, but then when
+   * "has-internal-source" is later set to TRUE, this will set the
+   * "in-point" back to 0.
+   * This is particularly needed for the ges_timeline_element_copy method
+   * because it calls g_object_new_with_properties.
+   */
+  self->priv->has_internal_source = TRUE;
+
+  self->priv->outpoint = GST_CLOCK_TIME_NONE;
+  self->priv->auto_clamp_control_sources = TRUE;
 }
 
 static gfloat
@@ -362,6 +550,7 @@ interpolate_values_for_position (GstTimedValue * first_value,
   diff = second_value->value - first_value->value;
   interval = second_value->timestamp - first_value->timestamp;
 
+  /* FIXME: properly support non-linear timed control sources */
   if (position > first_value->timestamp)
     value_at_pos =
         first_value->value + ((float) (position -
@@ -378,98 +567,116 @@ interpolate_values_for_position (GstTimedValue * first_value,
 }
 
 static void
-_update_control_bindings (GESTimelineElement * element, GstClockTime inpoint,
-    GstClockTime duration)
+_update_control_source (GstTimedValueControlSource * source, gboolean absolute,
+    GstClockTime inpoint, GstClockTime outpoint)
 {
-  GParamSpec **specs;
-  guint n, n_specs;
-  GstControlBinding *binding;
-  GstTimedValueControlSource *source;
-  GESTrackElement *self = GES_TRACK_ELEMENT (element);
+  GList *values, *tmp;
+  GstTimedValue *last, *first, *prev = NULL, *next = NULL;
+  gfloat value_at_pos;
 
-  specs = ges_track_element_list_children_properties (self, &n_specs);
+  if (inpoint == outpoint) {
+    gst_timed_value_control_source_unset_all (source);
+    return;
+  }
 
-  for (n = 0; n < n_specs; ++n) {
-    GList *values, *tmp;
-    gboolean absolute;
-    GstTimedValue *last, *first, *prev = NULL, *next = NULL;
-    gfloat value_at_pos;
+  values = gst_timed_value_control_source_get_all (source);
 
-    binding = ges_track_element_get_control_binding (self, specs[n]->name);
+  if (g_list_length (values) == 0)
+    return;
 
-    if (!binding)
-      continue;
+  first = values->data;
 
-    g_object_get (binding, "control_source", &source, NULL);
+  for (tmp = values->next; tmp; tmp = tmp->next) {
+    next = tmp->data;
 
-    g_object_get (binding, "absolute", &absolute, NULL);
-    if (duration == 0) {
-      gst_timed_value_control_source_unset_all (GST_TIMED_VALUE_CONTROL_SOURCE
-          (source));
-      continue;
+    if (next->timestamp == inpoint) {
+      /* just leave this value in place */
+      first = NULL;
+      break;
     }
+    if (next->timestamp > inpoint)
+      break;
+  }
+  g_list_free (values);
 
-    values =
-        gst_timed_value_control_source_get_all (GST_TIMED_VALUE_CONTROL_SOURCE
-        (source));
-
-    if (g_list_length (values) == 0)
-      continue;
-
-    first = values->data;
-
-    for (tmp = values->next; tmp; tmp = tmp->next) {
-      next = tmp->data;
-
-      if (next->timestamp > inpoint)
-        break;
-    }
-    g_list_free (values);
-
+  if (first) {
     value_at_pos =
         interpolate_values_for_position (first, next, inpoint, absolute);
     gst_timed_value_control_source_unset (source, first->timestamp);
     gst_timed_value_control_source_set (source, inpoint, value_at_pos);
-
-    values =
-        gst_timed_value_control_source_get_all (GST_TIMED_VALUE_CONTROL_SOURCE
-        (source));
-
-    if (duration != GST_CLOCK_TIME_NONE) {
-      last = g_list_last (values)->data;
-
-      for (tmp = g_list_last (values)->prev; tmp; tmp = tmp->prev) {
-        prev = tmp->data;
-
-        if (prev->timestamp < duration + inpoint)
-          break;
-      }
-      g_list_free (values);
-
-      value_at_pos =
-          interpolate_values_for_position (prev, last, duration + inpoint,
-          absolute);
-
-      gst_timed_value_control_source_unset (source, last->timestamp);
-      gst_timed_value_control_source_set (source, duration + inpoint,
-          value_at_pos);
-      values =
-          gst_timed_value_control_source_get_all (GST_TIMED_VALUE_CONTROL_SOURCE
-          (source));
-    }
-
-    for (tmp = values; tmp; tmp = tmp->next) {
-      GstTimedValue *value = tmp->data;
-      if (value->timestamp < inpoint)
-        gst_timed_value_control_source_unset (source, value->timestamp);
-      else if (duration != GST_CLOCK_TIME_NONE
-          && value->timestamp > duration + inpoint)
-        gst_timed_value_control_source_unset (source, value->timestamp);
-    }
-    g_list_free (values);
   }
 
-  g_free (specs);
+  if (GST_CLOCK_TIME_IS_VALID (outpoint)) {
+    values = gst_timed_value_control_source_get_all (source);
+
+    last = g_list_last (values)->data;
+
+    for (tmp = g_list_last (values)->prev; tmp; tmp = tmp->prev) {
+      prev = tmp->data;
+
+      if (prev->timestamp == outpoint) {
+        /* leave this value in place */
+        last = NULL;
+        break;
+      }
+      if (prev->timestamp < outpoint)
+        break;
+    }
+    g_list_free (values);
+
+    if (last) {
+      value_at_pos =
+          interpolate_values_for_position (prev, last, outpoint, absolute);
+
+      gst_timed_value_control_source_unset (source, last->timestamp);
+      gst_timed_value_control_source_set (source, outpoint, value_at_pos);
+    }
+  }
+
+  values = gst_timed_value_control_source_get_all (source);
+
+  for (tmp = values; tmp; tmp = tmp->next) {
+    GstTimedValue *value = tmp->data;
+    if (value->timestamp < inpoint)
+      gst_timed_value_control_source_unset (source, value->timestamp);
+    else if (GST_CLOCK_TIME_IS_VALID (outpoint) && value->timestamp > outpoint)
+      gst_timed_value_control_source_unset (source, value->timestamp);
+  }
+  g_list_free (values);
+}
+
+static void
+_update_control_bindings (GESTrackElement * self, GstClockTime inpoint,
+    GstClockTime outpoint)
+{
+  gchar *name;
+  GstControlBinding *binding;
+  GstControlSource *source;
+  gboolean absolute;
+  gpointer value, key;
+  GHashTableIter iter;
+
+  if (self->priv->freeze_control_sources)
+    return;
+
+  g_hash_table_iter_init (&iter, self->priv->bindings_hashtable);
+  while (g_hash_table_iter_next (&iter, &key, &value)) {
+    binding = value;
+    name = key;
+    g_object_get (binding, "control-source", &source, "absolute", &absolute,
+        NULL);
+
+    if (!GST_IS_TIMED_VALUE_CONTROL_SOURCE (source)) {
+      GST_INFO_OBJECT (self, "Not updating %s because it does not have a"
+          " timed value control source", name);
+      gst_object_unref (source);
+      continue;
+    }
+
+    _update_control_source (GST_TIMED_VALUE_CONTROL_SOURCE (source), absolute,
+        inpoint, outpoint);
+    gst_object_unref (source);
+  }
 }
 
 static gboolean
@@ -479,27 +686,78 @@ _set_start (GESTimelineElement * element, GstClockTime start)
 
   g_return_val_if_fail (object->priv->nleobject, FALSE);
 
-  if (G_UNLIKELY (start == _START (object)))
-    return FALSE;
-
   g_object_set (object->priv->nleobject, "start", start, NULL);
 
   return TRUE;
+}
+
+static void
+ges_track_element_update_outpoint_full (GESTrackElement * self,
+    GstClockTime inpoint, GstClockTime duration)
+{
+  GstClockTime current_inpoint = _INPOINT (self);
+  gboolean increase = (inpoint > current_inpoint);
+  GstClockTime outpoint = GST_CLOCK_TIME_NONE;
+  GESTimelineElement *parent = GES_TIMELINE_ELEMENT_PARENT (self);
+  GESTrackElementPrivate *priv = self->priv;
+
+  if (GES_IS_CLIP (parent) && ges_track_element_get_track (self)
+      && ges_track_element_is_active (self)
+      && GST_CLOCK_TIME_IS_VALID (duration)) {
+    outpoint =
+        ges_clip_get_internal_time_from_timeline_time (GES_CLIP (parent), self,
+        _START (self) + duration, NULL);
+
+    if (!GST_CLOCK_TIME_IS_VALID (outpoint))
+      GST_ERROR_OBJECT (self, "Got an invalid out-point");
+    else if (increase)
+      outpoint += (inpoint - current_inpoint);
+    else
+      outpoint -= (current_inpoint - inpoint);
+  }
+
+  if ((priv->outpoint != outpoint || inpoint != current_inpoint)
+      && self->priv->auto_clamp_control_sources)
+    _update_control_bindings (self, inpoint, outpoint);
+
+  priv->outpoint = outpoint;
+}
+
+void
+ges_track_element_update_outpoint (GESTrackElement * self)
+{
+  GESTimelineElement *el = GES_TIMELINE_ELEMENT (self);
+  ges_track_element_update_outpoint_full (self, el->inpoint, el->duration);
 }
 
 static gboolean
 _set_inpoint (GESTimelineElement * element, GstClockTime inpoint)
 {
   GESTrackElement *object = GES_TRACK_ELEMENT (element);
+  GESTimelineElement *parent = element->parent;
+  GError *error = NULL;
 
   g_return_val_if_fail (object->priv->nleobject, FALSE);
-
-  if (G_UNLIKELY (inpoint == _INPOINT (object)))
-
+  if (inpoint && !object->priv->has_internal_source) {
+    GST_WARNING_OBJECT (element, "Cannot set an in-point for a track "
+        "element that is not registered with internal content");
     return FALSE;
+  }
+
+  if (GES_IS_CLIP (parent)
+      && !ges_clip_can_set_inpoint_of_child (GES_CLIP (parent), object,
+          inpoint, &error)) {
+    GST_WARNING_OBJECT (element, "Cannot set an in-point of %"
+        GST_TIME_FORMAT " because the parent clip %" GES_FORMAT
+        " would not allow it%s%s", GST_TIME_ARGS (inpoint),
+        GES_ARGS (parent), error ? ": " : "", error ? error->message : "");
+    g_clear_error (&error);
+    return FALSE;
+  }
 
   g_object_set (object->priv->nleobject, "inpoint", inpoint, NULL);
-  _update_control_bindings (element, inpoint, GST_CLOCK_TIME_NONE);
+
+  ges_track_element_update_outpoint_full (object, inpoint, element->duration);
 
   return TRUE;
 }
@@ -510,27 +768,50 @@ _set_duration (GESTimelineElement * element, GstClockTime duration)
   GESTrackElement *object = GES_TRACK_ELEMENT (element);
   GESTrackElementPrivate *priv = object->priv;
 
-  g_return_val_if_fail (object->priv->nleobject, FALSE);
-
-  if (GST_CLOCK_TIME_IS_VALID (_MAXDURATION (element)) &&
-      duration > _INPOINT (object) + _MAXDURATION (element))
-    duration = _MAXDURATION (element) - _INPOINT (object);
-
-  if (G_UNLIKELY (duration == _DURATION (object)))
-    return FALSE;
+  g_return_val_if_fail (priv->nleobject, FALSE);
 
   g_object_set (priv->nleobject, "duration", duration, NULL);
 
-  _update_control_bindings (element, ges_timeline_element_get_inpoint (element),
-      duration);
+  ges_track_element_update_outpoint_full (object, element->inpoint, duration);
 
   return TRUE;
 }
 
 static gboolean
+_set_max_duration (GESTimelineElement * element, GstClockTime max_duration)
+{
+  GESTrackElement *object = GES_TRACK_ELEMENT (element);
+  GESTimelineElement *parent = element->parent;
+  GError *error = NULL;
+
+  if (GST_CLOCK_TIME_IS_VALID (max_duration)
+      && !object->priv->has_internal_source) {
+    GST_WARNING_OBJECT (element, "Cannot set a max-duration for a track "
+        "element that is not registered with internal content");
+    return FALSE;
+  }
+
+  if (GES_IS_CLIP (parent)
+      && !ges_clip_can_set_max_duration_of_child (GES_CLIP (parent), object,
+          max_duration, &error)) {
+    GST_WARNING_OBJECT (element, "Cannot set a max-duration of %"
+        GST_TIME_FORMAT " because the parent clip %" GES_FORMAT
+        " would not allow it%s%s", GST_TIME_ARGS (max_duration),
+        GES_ARGS (parent), error ? ": " : "", error ? error->message : "");
+    g_clear_error (&error);
+    return FALSE;
+  }
+
+  return TRUE;
+}
+
+
+static gboolean
 _set_priority (GESTimelineElement * element, guint32 priority)
 {
   GESTrackElement *object = GES_TRACK_ELEMENT (element);
+  GESTimelineElement *parent = element->parent;
+  GError *error = NULL;
 
   g_return_val_if_fail (object->priv->nleobject, FALSE);
 
@@ -545,6 +826,17 @@ _set_priority (GESTimelineElement * element, guint32 priority)
   if (G_UNLIKELY (priority == _PRIORITY (object)))
     return FALSE;
 
+  if (GES_IS_CLIP (parent)
+      && !ges_clip_can_set_priority_of_child (GES_CLIP (parent), object,
+          priority, &error)) {
+    GST_WARNING_OBJECT (element, "Cannot set a priority of %"
+        G_GUINT32_FORMAT " because the parent clip %" GES_FORMAT
+        " would not allow it%s%s", priority, GES_ARGS (parent),
+        error ? ": " : "", error ? error->message : "");
+    g_clear_error (&error);
+    return FALSE;
+  }
+
   g_object_set (object->priv->nleobject, "priority", priority, NULL);
 
   return TRUE;
@@ -558,17 +850,18 @@ _get_track_types (GESTimelineElement * object)
 
 /**
  * ges_track_element_set_active:
- * @object: a #GESTrackElement
- * @active: visibility
+ * @object: A #GESTrackElement
+ * @active: Whether @object should be active in its track
  *
- * Sets the usage of the @object. If @active is %TRUE, the object will be used for
- * playback and rendering, else it will be ignored.
+ * Sets #GESTrackElement:active for the element.
  *
- * Returns: %TRUE if the property was toggled, else %FALSE
+ * Returns: %TRUE if the property was *toggled*.
  */
 gboolean
 ges_track_element_set_active (GESTrackElement * object, gboolean active)
 {
+  GESTimelineElement *parent;
+  GError *error = NULL;
   g_return_val_if_fail (GES_IS_TRACK_ELEMENT (object), FALSE);
   g_return_val_if_fail (object->priv->nleobject, FALSE);
 
@@ -577,17 +870,94 @@ ges_track_element_set_active (GESTrackElement * object, gboolean active)
   if (G_UNLIKELY (active == object->active))
     return FALSE;
 
-  g_object_set (object->priv->nleobject, "active", active, NULL);
-
-  if (active != object->active) {
-    object->active = active;
-    if (GES_TRACK_ELEMENT_GET_CLASS (object)->active_changed)
-      GES_TRACK_ELEMENT_GET_CLASS (object)->active_changed (object, active);
+  parent = GES_TIMELINE_ELEMENT_PARENT (object);
+  if (GES_IS_CLIP (parent)
+      && !ges_clip_can_set_active_of_child (GES_CLIP (parent), object, active,
+          &error)) {
+    GST_WARNING_OBJECT (object,
+        "Cannot set active to %i because the parent clip %" GES_FORMAT
+        " would not allow it%s%s", active, GES_ARGS (parent), error ? ": " : "",
+        error ? error->message : "");
+    g_clear_error (&error);
+    return FALSE;
   }
+
+  g_object_set (object->priv->nleobject, "active",
+      active & object->priv->layer_active, NULL);
+
+  object->active = active;
+  if (GES_TRACK_ELEMENT_GET_CLASS (object)->active_changed)
+    GES_TRACK_ELEMENT_GET_CLASS (object)->active_changed (object, active);
+
+  g_object_notify_by_pspec (G_OBJECT (object), properties[PROP_ACTIVE]);
 
   return TRUE;
 }
 
+/**
+ * ges_track_element_set_has_internal_source:
+ * @object: A #GESTrackElement
+ * @has_internal_source: Whether the @object should be allowed to have its
+ * 'internal time' properties set.
+ *
+ * Sets #GESTrackElement:has-internal-source for the element. If this is
+ * set to %FALSE, this method will also set the
+ * #GESTimelineElement:in-point of the element to 0 and its
+ * #GESTimelineElement:max-duration to #GST_CLOCK_TIME_NONE.
+ *
+ * Returns: %FALSE if @has_internal_source is forbidden for @object and
+ * %TRUE in any other case.
+ *
+ * Since: 1.18
+ */
+gboolean
+ges_track_element_set_has_internal_source (GESTrackElement * object,
+    gboolean has_internal_source)
+{
+  GESTimelineElement *element;
+
+  g_return_val_if_fail (GES_IS_TRACK_ELEMENT (object), FALSE);
+
+  GST_DEBUG_OBJECT (object, "object:%p, has-internal-source: %s", object,
+      has_internal_source ? "TRUE" : "FALSE");
+
+  if (has_internal_source && object->priv->has_internal_source_forbidden) {
+    GST_WARNING_OBJECT (object, "Setting an internal source for this "
+        "element is forbidden");
+    return FALSE;
+  }
+
+  if (G_UNLIKELY (has_internal_source == object->priv->has_internal_source))
+    return TRUE;
+
+  object->priv->has_internal_source = has_internal_source;
+
+  if (!has_internal_source) {
+    element = GES_TIMELINE_ELEMENT (object);
+    ges_timeline_element_set_inpoint (element, 0);
+    ges_timeline_element_set_max_duration (element, GST_CLOCK_TIME_NONE);
+  }
+
+  g_object_notify_by_pspec (G_OBJECT (object),
+      properties[PROP_HAS_INTERNAL_SOURCE]);
+
+  return TRUE;
+}
+
+void
+ges_track_element_set_has_internal_source_is_forbidden (GESTrackElement *
+    element)
+{
+  element->priv->has_internal_source_forbidden = TRUE;
+}
+
+/**
+ * ges_track_element_set_track_type:
+ * @object: A #GESTrackElement
+ * @type: The new track-type for @object
+ *
+ * Sets the #GESTrackElement:track-type for the element.
+ */
 void
 ges_track_element_set_track_type (GESTrackElement * object, GESTrackType type)
 {
@@ -599,6 +969,14 @@ ges_track_element_set_track_type (GESTrackElement * object, GESTrackType type)
   }
 }
 
+/**
+ * ges_track_element_get_track_type:
+ * @object: A #GESTrackElement
+ *
+ * Gets the #GESTrackElement:track-type for the element.
+ *
+ * Returns: The track-type of @object.
+ */
 GESTrackType
 ges_track_element_get_track_type (GESTrackElement * object)
 {
@@ -641,7 +1019,7 @@ ges_track_element_create_gnl_object_func (GESTrackElement * self)
     if (!gst_bin_add (GST_BIN (nleobject), child))
       goto add_failure;
 
-    GST_DEBUG ("Succesfully got the element to put in the nleobject");
+    GST_DEBUG ("Successfully got the element to put in the nleobject");
     self->priv->element = child;
   }
 
@@ -700,6 +1078,7 @@ ges_track_element_add_child_props (GESTrackElement * self,
   guint i;
 
   factory = gst_element_get_factory (child);
+  /* FIXME: handle NULL factory */
   klass = gst_element_factory_get_metadata (factory,
       GST_ELEMENT_METADATA_KLASS);
 
@@ -741,20 +1120,28 @@ ges_track_element_add_child_props (GESTrackElement * self,
 
 /**
  * ges_track_element_add_children_props:
- * @self: The #GESTrackElement to set chidlren props on
- * @element: The GstElement to retrieve properties from
+ * @self: A #GESTrackElement
+ * @element: The child object to retrieve properties from
  * @wanted_categories: (array zero-terminated=1) (transfer none) (allow-none):
- * An array of categories of GstElement to
- * take into account (as defined in the factory meta "klass" field)
+ * An array of element factory "klass" categories to whitelist, or %NULL
+ * to accept all categories
  * @blacklist: (array zero-terminated=1) (transfer none) (allow-none): A
- * blacklist of elements factory names to not take into account
- * @whitelist: (array zero-terminated=1) (transfer none) (allow-none): A list
- * of propery names to add as children properties
+ * blacklist of element factory names, or %NULL to not blacklist any
+ * element factory
+ * @whitelist: (array zero-terminated=1) (transfer none) (allow-none): A
+ * whitelist of element property names, or %NULL to whitelist all
+ * writeable properties
  *
- * Looks for the properties defines with the various parametters and add
- * them to the hashtable of children properties.
+ * Adds all the properties of a #GstElement that match the criteria as
+ * children properties of the track element. If the name of @element's
+ * #GstElementFactory is not in @blacklist, and the factory's
+ * #GST_ELEMENT_METADATA_KLASS contains at least one member of
+ * @wanted_categories (e.g. #GST_ELEMENT_FACTORY_KLASS_DECODER), then
+ * all the properties of @element that are also in @whitelist are added as
+ * child properties of @self using
+ * ges_timeline_element_add_child_property().
  *
- * To be used by subclasses only
+ * This is intended to be used by subclasses when constructing.
  */
 void
 ges_track_element_add_children_props (GESTrackElement * self,
@@ -771,7 +1158,7 @@ ges_track_element_add_children_props (GESTrackElement * self,
     return;
   }
 
-  /*  We go over child elements recursivly, and add writable properties to the
+  /*  We go over child elements recursively, and add writable properties to the
    *  hashtable */
   it = gst_bin_iterate_recurse (GST_BIN (element));
   while (!done) {
@@ -805,13 +1192,23 @@ ges_track_element_add_children_props (GESTrackElement * self,
 
 /* INTERNAL USAGE */
 gboolean
-ges_track_element_set_track (GESTrackElement * object, GESTrack * track)
+ges_track_element_set_track (GESTrackElement * object, GESTrack * track,
+    GError ** error)
 {
-  gboolean ret = TRUE;
+  GESTimelineElement *parent = GES_TIMELINE_ELEMENT_PARENT (object);
 
   g_return_val_if_fail (object->priv->nleobject, FALSE);
 
   GST_DEBUG_OBJECT (object, "new track: %" GST_PTR_FORMAT, track);
+
+  if (GES_IS_CLIP (parent)
+      && !ges_clip_can_set_track_of_child (GES_CLIP (parent), object, track,
+          error)) {
+    GST_INFO_OBJECT (object,
+        "The parent clip %" GES_FORMAT " would not allow the track to be "
+        "set to %" GST_PTR_FORMAT, GES_ARGS (parent), track);
+    return FALSE;
+  }
 
   object->priv->track = track;
 
@@ -823,15 +1220,34 @@ ges_track_element_set_track (GESTrackElement * object, GESTrack * track)
   }
 
   g_object_notify_by_pspec (G_OBJECT (object), properties[PROP_TRACK]);
-  return ret;
+  return TRUE;
+}
+
+void
+ges_track_element_set_layer_active (GESTrackElement * element, gboolean active)
+{
+  if (element->priv->layer_active == active)
+    return;
+
+  element->priv->layer_active = active;
+  g_object_set (element->priv->nleobject, "active", active & element->active,
+      NULL);
 }
 
 /**
  * ges_track_element_get_all_control_bindings
- * @trackelement: The #TrackElement from which to get all set bindings
+ * @trackelement: A #GESTrackElement
  *
- * Returns: (element-type gchar* GstControlBinding)(transfer none): A
- * #GHashTable containing all property_name: GstControlBinding
+ * Get all the control bindings that have been created for the children
+ * properties of the track element using
+ * ges_track_element_set_control_source(). The keys used in the returned
+ * hash table are the child property names that were passed to
+ * ges_track_element_set_control_source(), and their values are the
+ * corresponding created #GstControlBinding.
+ *
+ * Returns: (element-type gchar* GstControlBinding*)(transfer none): A
+ * hash table containing all child-property-name/control-binding pairs
+ * for @trackelement.
  */
 GHashTable *
 ges_track_element_get_all_control_bindings (GESTrackElement * trackelement)
@@ -843,12 +1259,12 @@ ges_track_element_get_all_control_bindings (GESTrackElement * trackelement)
 
 /**
  * ges_track_element_get_track:
- * @object: a #GESTrackElement
+ * @object: A #GESTrackElement
  *
- * Get the #GESTrack to which this object belongs.
+ * Get the #GESTrackElement:track for the element.
  *
- * Returns: (transfer none) (nullable): The #GESTrack to which this object
- * belongs. Can be %NULL if it is not in any track
+ * Returns: (transfer none) (nullable): The track that @object belongs to,
+ * or %NULL if it does not belong to a track.
  */
 GESTrack *
 ges_track_element_get_track (GESTrackElement * object)
@@ -860,11 +1276,11 @@ ges_track_element_get_track (GESTrackElement * object)
 
 /**
  * ges_track_element_get_gnlobject:
- * @object: a #GESTrackElement
+ * @object: A #GESTrackElement
  *
- * Get the NleObject object this object is controlling.
+ * Get the GNonLin object this object is controlling.
  *
- * Returns: (transfer none): the NleObject object this object is controlling.
+ * Returns: (transfer none): The GNonLin object this object is controlling.
  *
  * Deprecated: use #ges_track_element_get_nleobject instead.
  */
@@ -878,11 +1294,11 @@ ges_track_element_get_gnlobject (GESTrackElement * object)
 
 /**
  * ges_track_element_get_nleobject:
- * @object: a #GESTrackElement
+ * @object: A #GESTrackElement
  *
- * Get the GNonLin object this object is controlling.
+ * Get the nleobject that this element wraps.
  *
- * Returns: (transfer none): the GNonLin object this object is controlling.
+ * Returns: (transfer none): The nleobject that @object wraps.
  *
  * Since: 1.6
  */
@@ -896,12 +1312,13 @@ ges_track_element_get_nleobject (GESTrackElement * object)
 
 /**
  * ges_track_element_get_element:
- * @object: a #GESTrackElement
+ * @object: A #GESTrackElement
  *
- * Get the #GstElement this track element is controlling within GNonLin.
+ * Get the #GstElement that the track element's underlying nleobject
+ * controls.
  *
- * Returns: (transfer none): the #GstElement this track element is controlling
- * within GNonLin.
+ * Returns: (transfer none): The #GstElement being controlled by the
+ * nleobject that @object wraps.
  */
 GstElement *
 ges_track_element_get_element (GESTrackElement * object)
@@ -913,12 +1330,11 @@ ges_track_element_get_element (GESTrackElement * object)
 
 /**
  * ges_track_element_is_active:
- * @object: a #GESTrackElement
+ * @object: A #GESTrackElement
  *
- * Lets you know if @object will be used for playback and rendering,
- * or not.
+ * Gets #GESTrackElement:active for the element.
  *
- * Returns: %TRUE if @object is active, %FALSE otherwize
+ * Returns: %TRUE if @object is active in its track.
  */
 gboolean
 ges_track_element_is_active (GESTrackElement * object)
@@ -930,16 +1346,34 @@ ges_track_element_is_active (GESTrackElement * object)
 }
 
 /**
+ * ges_track_element_has_internal_source:
+ * @object: A #GESTrackElement
+ *
+ * Gets #GESTrackElement:has-internal-source for the element.
+ *
+ * Returns: %TRUE if @object can have its 'internal time' properties set.
+ *
+ * Since: 1.18
+ */
+gboolean
+ges_track_element_has_internal_source (GESTrackElement * object)
+{
+  g_return_val_if_fail (GES_IS_TRACK_ELEMENT (object), FALSE);
+
+  return object->priv->has_internal_source;
+}
+
+/**
  * ges_track_element_lookup_child:
- * @object: object to lookup the property in
- * @prop_name: name of the property to look up. You can specify the name of the
+ * @object: Object to lookup the property in
+ * @prop_name: Name of the property to look up. You can specify the name of the
  *     class as such: "ClassName::property-name", to guarantee that you get the
  *     proper GParamSpec in case various GstElement-s contain the same property
  *     name. If you don't do so, you will get the first element found, having
  *     this property and the and the corresponding GParamSpec.
  * @element: (out) (allow-none) (transfer full): pointer to a #GstElement that
  *     takes the real object to set property on
- * @pspec: (out) (allow-none) (transfer full): pointer to take the #GParamSpec
+ * @pspec: (out) (allow-none) (transfer full): pointer to take the specification
  *     describing the property
  *
  * Looks up which @element and @pspec would be effected by the given @name. If various
@@ -962,9 +1396,9 @@ ges_track_element_lookup_child (GESTrackElement * object,
 
 /**
  * ges_track_element_set_child_property_by_pspec: (skip):
- * @object: a #GESTrackElement
+ * @object: A #GESTrackElement
  * @pspec: The #GParamSpec that specifies the property you want to set
- * @value: the value
+ * @value: The value
  *
  * Sets a property of a child of @object.
  *
@@ -986,7 +1420,7 @@ ges_track_element_set_child_property_by_pspec (GESTrackElement * object,
  * ges_track_element_set_child_property_valist: (skip):
  * @object: The #GESTrackElement parent object
  * @first_property_name: The name of the first property to set
- * @var_args: value for the first property, followed optionally by more
+ * @var_args: Value for the first property, followed optionally by more
  * name/return location pairs, followed by NULL
  *
  * Sets a property of a child of @object. If there are various child elements
@@ -1036,7 +1470,7 @@ ges_track_element_set_child_properties (GESTrackElement * object,
  * ges_track_element_get_child_property_valist: (skip):
  * @object: The #GESTrackElement parent object
  * @first_property_name: The name of the first property to get
- * @var_args: value for the first property, followed optionally by more
+ * @var_args: Value for the first property, followed optionally by more
  * name/return location pairs, followed by NULL
  *
  * Gets a property of a child of @object. If there are various child elements
@@ -1062,8 +1496,8 @@ ges_track_element_get_child_property_valist (GESTrackElement * object,
  * Gets an array of #GParamSpec* for all configurable properties of the
  * children of @object.
  *
- * Returns: (transfer full) (array length=n_properties): an array of #GParamSpec* which should be freed after use or
- * %NULL if something went wrong
+ * Returns: (transfer full) (array length=n_properties): An array of #GParamSpec* which should be freed after use or
+ * %NULL if something went wrong.
  *
  * Deprecated: Use #ges_timeline_element_list_children_properties
  */
@@ -1103,7 +1537,7 @@ ges_track_element_get_child_properties (GESTrackElement * object,
 
 /**
  * ges_track_element_get_child_property_by_pspec: (skip):
- * @object: a #GESTrackElement
+ * @object: A #GESTrackElement
  * @pspec: The #GParamSpec that specifies the property you want to get
  * @value: (out): return location for the value
  *
@@ -1123,7 +1557,7 @@ ges_track_element_get_child_property_by_pspec (GESTrackElement * object,
  * ges_track_element_set_child_property: (skip):
  * @object: The origin #GESTrackElement
  * @property_name: The name of the property
- * @value: the value
+ * @value: The value
  *
  * Sets a property of a GstElement contained in @object.
  *
@@ -1131,7 +1565,7 @@ ges_track_element_get_child_property_by_pspec (GESTrackElement * object,
  * intended for language bindings, #ges_track_element_set_child_properties
  * is much more convenient for C programming.
  *
- * Returns: %TRUE if the property was set, %FALSE otherwize
+ * Returns: %TRUE if the property was set, %FALSE otherwise.
  *
  * Deprecated: use #ges_timeline_element_set_child_property instead
  */
@@ -1160,7 +1594,7 @@ ges_track_element_set_child_property (GESTrackElement * object,
  * intended for language bindings, #ges_track_element_get_child_properties
  * is much more convenient for C programming.
  *
- * Returns: %TRUE if the property was found, %FALSE otherwize
+ * Returns: %TRUE if the property was found, %FALSE otherwise.
  *
  * Deprecated: Use #ges_timeline_element_get_child_property
  */
@@ -1170,15 +1604,6 @@ ges_track_element_get_child_property (GESTrackElement * object,
 {
   return ges_timeline_element_get_child_property (GES_TIMELINE_ELEMENT (object),
       property_name, value);
-}
-
-static GParamSpec **
-default_list_children_properties (GESTrackElement * object,
-    guint * n_properties)
-{
-  return
-      GES_TIMELINE_ELEMENT_GET_CLASS (object)->list_children_properties
-      (GES_TIMELINE_ELEMENT (object), n_properties);
 }
 
 void
@@ -1194,7 +1619,9 @@ ges_track_element_copy_properties (GESTimelineElement * element,
       ges_track_element_list_children_properties (GES_TRACK_ELEMENT (element),
       &n_specs);
   for (n = 0; n < n_specs; ++n) {
-    if (!(specs[n]->flags & G_PARAM_WRITABLE))
+    if ((specs[n]->flags & G_PARAM_READWRITE) != G_PARAM_READWRITE)
+      continue;
+    if (specs[n]->flags & G_PARAM_CONSTRUCT_ONLY)
       continue;
     g_value_init (&val, specs[n]->value_type);
     ges_track_element_get_child_property_by_pspec (GES_TRACK_ELEMENT (element),
@@ -1204,6 +1631,19 @@ ges_track_element_copy_properties (GESTimelineElement * element,
   }
 
   g_free (specs);
+}
+
+void
+ges_track_element_set_creator_asset (GESTrackElement * self,
+    GESAsset * creator_asset)
+{
+  self->priv->creator_asset = creator_asset;
+}
+
+GESAsset *
+ges_track_element_get_creator_asset (GESTrackElement * self)
+{
+  return self->priv->creator_asset;
 }
 
 static void
@@ -1295,12 +1735,16 @@ ges_track_element_copy_bindings (GESTrackElement * element,
     if (!binding)
       continue;
 
-    /* FIXME : this should work as well with other types of control sources */
-    g_object_get (binding, "control_source", &source, NULL);
-    if (!GST_IS_TIMED_VALUE_CONTROL_SOURCE (source))
+    g_object_get (binding, "control-source", &source, "absolute", &absolute,
+        NULL);
+    if (!GST_IS_TIMED_VALUE_CONTROL_SOURCE (source)) {
+      GST_FIXME_OBJECT (element,
+          "Implement support for control source type: %s",
+          G_OBJECT_TYPE_NAME (source));
+      gst_object_unref (source);
       continue;
+    }
 
-    g_object_get (binding, "absolute", &absolute, NULL);
     g_object_get (source, "mode", &mode, NULL);
 
     new_source =
@@ -1322,6 +1766,9 @@ ges_track_element_copy_bindings (GESTrackElement * element,
     else
       ges_track_element_set_control_source (new_element,
           GST_CONTROL_SOURCE (new_source), specs[n]->name, "direct");
+
+    gst_object_unref (source);
+    gst_object_unref (new_source);
   }
 
   g_free (specs);
@@ -1329,82 +1776,45 @@ ges_track_element_copy_bindings (GESTrackElement * element,
 
 /**
  * ges_track_element_edit:
- * @object: the #GESTrackElement to edit
- * @layers: (element-type GESLayer): The layers you want the edit to
- *  happen in, %NULL means that the edition is done in all the
- *  #GESLayers contained in the current timeline.
- *      FIXME: This is not implemented yet.
- * @mode: The #GESEditMode in which the edition will happen.
- * @edge: The #GESEdge the edit should happen on.
- * @position: The position at which to edit @object (in nanosecond)
+ * @object: The #GESTrackElement to edit
+ * @layers: (element-type GESLayer) (nullable): A whitelist of layers
+ * where the edit can be performed, %NULL allows all layers in the
+ * timeline
+ * @mode: The edit mode
+ * @edge: The edge of @object where the edit should occur
+ * @position: The edit position: a new location for the edge of @object
+ * (in nanoseconds)
  *
- * Edit @object in the different exisiting #GESEditMode modes. In the case of
- * slide, and roll, you need to specify a #GESEdge
+ * Edits the element within its track.
  *
- * Returns: %TRUE if the object as been edited properly, %FALSE if an error
- * occured
+ * Returns: %TRUE if the edit of @object completed, %FALSE on failure.
+ *
+ * Deprecated: 1.18: use #ges_timeline_element_edit instead.
  */
 gboolean
 ges_track_element_edit (GESTrackElement * object,
     GList * layers, GESEditMode mode, GESEdge edge, guint64 position)
 {
-  GESTrack *track = ges_track_element_get_track (object);
-  GESTimeline *timeline;
-
   g_return_val_if_fail (GES_IS_TRACK_ELEMENT (object), FALSE);
 
-  if (G_UNLIKELY (!track)) {
-    GST_WARNING_OBJECT (object, "Trying to edit in %d mode but not in "
-        "any Track yet.", mode);
-    return FALSE;
-  }
-
-  timeline = GES_TIMELINE (ges_track_get_timeline (track));
-
-  if (G_UNLIKELY (!timeline)) {
-    GST_WARNING_OBJECT (object, "Trying to edit in %d mode but "
-        "track %p is not in any timeline yet.", mode, track);
-    return FALSE;
-  }
-
-  switch (mode) {
-    case GES_EDIT_MODE_NORMAL:
-      return timeline_move_object (timeline, GES_TIMELINE_ELEMENT (object), -1,
-          layers, edge, position);
-      break;
-    case GES_EDIT_MODE_TRIM:
-      return timeline_trim_object (timeline, GES_TIMELINE_ELEMENT (object), -1,
-          layers, edge, position);
-      break;
-    case GES_EDIT_MODE_RIPPLE:
-      return timeline_ripple_object (timeline, GES_TIMELINE_ELEMENT (object),
-          GES_TIMELINE_ELEMENT_PRIORITY (object) / LAYER_HEIGHT,
-          layers, edge, position);
-      break;
-    case GES_EDIT_MODE_ROLL:
-      return timeline_roll_object (timeline, GES_TIMELINE_ELEMENT (object),
-          layers, edge, position);
-      break;
-    case GES_EDIT_MODE_SLIDE:
-      return timeline_slide_object (timeline, object, layers, edge, position);
-      break;
-    default:
-      GST_ERROR ("Unkown edit mode: %d", mode);
-      return FALSE;
-  }
-
-  return TRUE;
+  return ges_timeline_element_edit (GES_TIMELINE_ELEMENT (object),
+      layers, -1, mode, edge, position);
 }
 
 /**
  * ges_track_element_remove_control_binding:
- * @object: the #GESTrackElement on which to set a control binding
- * @property_name: The name of the property to control.
+ * @object: A #GESTrackElement
+ * @property_name: The name of the child property to remove the control
+ * binding from
  *
- * Removes a #GstControlBinding from @object.
+ * Removes the #GstControlBinding that was created for the specified child
+ * property of the track element using
+ * ges_track_element_set_control_source(). The given @property_name must
+ * be the same name of the child property that was passed to
+ * ges_track_element_set_control_source().
  *
- * Returns: %TRUE if the binding could be removed, %FALSE if an error
- * occured
+ * Returns: %TRUE if the control binding was removed from the specified
+ * child property of @object, or %FALSE if an error occurred.
  */
 gboolean
 ges_track_element_remove_control_binding (GESTrackElement * object,
@@ -1444,28 +1854,33 @@ ges_track_element_remove_control_binding (GESTrackElement * object,
 
 /**
  * ges_track_element_set_control_source:
- * @object: the #GESTrackElement on which to set a control binding
- * @source: the #GstControlSource to set on the binding.
- * @property_name: The name of the property to control.
- * @binding_type: The type of binding to create. Currently the following values are valid:
- *   - "direct": See #gst_direct_control_binding_new
- *   - "direct-absolute": See #gst_direct_control_binding_new_absolute
+ * @object: A #GESTrackElement
+ * @source: The control source to bind the child property to
+ * @property_name: The name of the child property to control
+ * @binding_type: The type of binding to create ("direct" or
+ * "direct-absolute")
  *
- * Creates a #GstControlBinding and adds it to the #GstElement concerned by the
- * property. Use the same syntax as #ges_track_element_lookup_child for
- * the property name.
+ * Creates a #GstControlBinding for the specified child property of the
+ * track element using the given control source. The given @property_name
+ * should refer to an existing child property of the track element, as
+ * used in ges_timeline_element_lookup_child().
  *
- * Returns: %TRUE if the binding could be created and added, %FALSE if an error
- * occured
+ * If @binding_type is "direct", then the control binding is created with
+ * gst_direct_control_binding_new() using the given control source. If
+ * @binding_type is "direct-absolute", it is created with
+ * gst_direct_control_binding_new_absolute() instead.
+ *
+ * Returns: %TRUE if the specified child property could be bound to
+ * @source, or %FALSE if an error occurred.
  */
 gboolean
 ges_track_element_set_control_source (GESTrackElement * object,
     GstControlSource * source,
     const gchar * property_name, const gchar * binding_type)
 {
+  gboolean ret = FALSE;
   GESTrackElementPrivate *priv;
   GstElement *element;
-  GParamSpec *pspec;
   GstControlBinding *binding;
   gboolean direct, direct_absolute;
 
@@ -1478,7 +1893,7 @@ ges_track_element_set_control_source (GESTrackElement * object,
     return FALSE;
   }
 
-  if (!ges_track_element_lookup_child (object, property_name, &element, &pspec)) {
+  if (!ges_track_element_lookup_child (object, property_name, &element, NULL)) {
     GST_WARNING ("You need to provide a valid and controllable property name");
     return FALSE;
   }
@@ -1487,44 +1902,72 @@ ges_track_element_set_control_source (GESTrackElement * object,
   direct = !g_strcmp0 (binding_type, "direct");
   direct_absolute = !g_strcmp0 (binding_type, "direct-absolute");
 
-  if (direct || direct_absolute) {
-    /* First remove existing binding */
-    if (ges_track_element_remove_control_binding (object, property_name)) {
-      GST_LOG ("Removed old binding for property %s", property_name);
-    }
-
-    if (direct_absolute)
-      binding =
-          gst_direct_control_binding_new_absolute (GST_OBJECT (element),
-          property_name, source);
-    else
-      binding =
-          gst_direct_control_binding_new (GST_OBJECT (element), property_name,
-          source);
-
-    gst_object_add_control_binding (GST_OBJECT (element), binding);
-    g_hash_table_insert (priv->bindings_hashtable, g_strdup (property_name),
-        binding);
-    g_signal_emit (object, ges_track_element_signals[CONTROL_BINDING_ADDED],
-        0, binding);
-    return TRUE;
+  if (!direct && !direct_absolute) {
+    GST_WARNING_OBJECT (object, "Binding type must be in "
+        "[direct, direct-absolute]");
+    goto done;
   }
 
-  GST_WARNING ("Binding type must be in [direct]");
+  /* First remove existing binding */
+  if (ges_track_element_remove_control_binding (object, property_name))
+    GST_LOG_OBJECT (object, "Removed old binding for property %s",
+        property_name);
 
-  return FALSE;
+  if (direct_absolute)
+    binding = gst_direct_control_binding_new_absolute (GST_OBJECT (element),
+        property_name, source);
+  else
+    binding = gst_direct_control_binding_new (GST_OBJECT (element),
+        property_name, source);
+
+  gst_object_add_control_binding (GST_OBJECT (element), binding);
+  /* FIXME: maybe we should force the
+   * "ChildTypeName:property-name"
+   * format convention for child property names in bindings_hashtable.
+   * Currently the table may also contain
+   * "property-name"
+   * as keys.
+   */
+  g_hash_table_insert (priv->bindings_hashtable, g_strdup (property_name),
+      binding);
+
+  if (GST_IS_TIMED_VALUE_CONTROL_SOURCE (source)
+      && priv->auto_clamp_control_sources) {
+    /* Make sure we have the control source used by the binding */
+    g_object_get (binding, "control-source", &source, NULL);
+
+    _update_control_source (GST_TIMED_VALUE_CONTROL_SOURCE (source),
+        direct_absolute, _INPOINT (object), priv->outpoint);
+
+    gst_object_unref (source);
+  }
+
+  g_signal_emit (object, ges_track_element_signals[CONTROL_BINDING_ADDED],
+      0, binding);
+
+  ret = TRUE;
+
+done:
+  gst_object_unref (element);
+
+  return ret;
 }
 
 /**
  * ges_track_element_get_control_binding:
- * @object: the #GESTrackElement in which to lookup the bindings.
- * @property_name: The property_name to which the binding is associated.
+ * @object: A #GESTrackElement
+ * @property_name: The name of the child property to return the control
+ * binding of
  *
- * Looks up the various controlled properties for that #GESTrackElement,
- * and returns the #GstControlBinding which controls @property_name.
+ * Gets the control binding that was created for the specified child
+ * property of the track element using
+ * ges_track_element_set_control_source(). The given @property_name must
+ * be the same name of the child property that was passed to
+ * ges_track_element_set_control_source().
  *
- * Returns: (transfer none) (nullable): the #GstControlBinding associated with
- * @property_name, or %NULL if that property is not controlled.
+ * Returns: (transfer none) (nullable): The control binding that was
+ * created for the specified child property of @object, or %NULL if
+ * @property_name does not correspond to any control binding.
  */
 GstControlBinding *
 ges_track_element_get_control_binding (GESTrackElement * object,
@@ -1541,4 +1984,139 @@ ges_track_element_get_control_binding (GESTrackElement * object,
       (GstControlBinding *) g_hash_table_lookup (priv->bindings_hashtable,
       property_name);
   return binding;
+}
+
+/**
+ * ges_track_element_clamp_control_source:
+ * @object: A #GESTrackElement
+ * @property_name: The name of the child property to clamp the control
+ * source of
+ *
+ * Clamp the #GstTimedValueControlSource for the specified child property
+ * to lie between the #GESTimelineElement:in-point and out-point of the
+ * element. The out-point is the #GES_TIMELINE_ELEMENT_END of the element
+ * translated from the timeline coordinates to the internal source
+ * coordinates of the element.
+ *
+ * If the property does not have a #GstTimedValueControlSource set by
+ * ges_track_element_set_control_source(), nothing happens. Otherwise, if
+ * a timed value for the control source lies before the in-point of the
+ * element, or after its out-point, then it will be removed. At the
+ * in-point and out-point times, a new interpolated value will be placed.
+ *
+ * Since: 1.18
+ */
+void
+ges_track_element_clamp_control_source (GESTrackElement * object,
+    const gchar * property_name)
+{
+  GstControlBinding *binding;
+  GstControlSource *source;
+  gboolean absolute;
+
+  g_return_if_fail (GES_IS_TRACK_ELEMENT (object));
+
+  binding = ges_track_element_get_control_binding (object, property_name);
+
+  if (!binding)
+    return;
+
+  g_object_get (binding, "control-source", &source, "absolute", &absolute,
+      NULL);
+
+  if (!GST_IS_TIMED_VALUE_CONTROL_SOURCE (source)) {
+    gst_object_unref (source);
+    return;
+  }
+
+  _update_control_source (GST_TIMED_VALUE_CONTROL_SOURCE (source), absolute,
+      _INPOINT (object), object->priv->outpoint);
+  gst_object_unref (source);
+}
+
+/**
+ * ges_track_element_set_auto_clamp_control_sources:
+ * @object: A #GESTrackElement
+ * @auto_clamp: Whether to automatically clamp the control sources for the
+ * child properties of @object
+ *
+ * Sets #GESTrackElement:auto-clamp-control-sources. If set to %TRUE, this
+ * will immediately clamp all the control sources.
+ *
+ * Since: 1.18
+ */
+void
+ges_track_element_set_auto_clamp_control_sources (GESTrackElement * object,
+    gboolean auto_clamp)
+{
+  g_return_if_fail (GES_IS_TRACK_ELEMENT (object));
+
+  if (auto_clamp == object->priv->auto_clamp_control_sources)
+    return;
+
+  object->priv->auto_clamp_control_sources = auto_clamp;
+  if (auto_clamp)
+    _update_control_bindings (object, _INPOINT (object),
+        object->priv->outpoint);
+
+  g_object_notify_by_pspec (G_OBJECT (object),
+      properties[PROP_AUTO_CLAMP_CONTROL_SOURCES]);
+}
+
+/**
+ * ges_track_element_get_auto_clamp_control_sources:
+ * @object: A #GESTrackElement
+ *
+ * Gets #GESTrackElement:auto-clamp-control-sources.
+ *
+ * Returns: Whether the control sources for the child properties of
+ * @object are automatically clamped.
+ * Since: 1.18
+ */
+gboolean
+ges_track_element_get_auto_clamp_control_sources (GESTrackElement * object)
+{
+  g_return_val_if_fail (GES_IS_TRACK_ELEMENT (object), FALSE);
+
+  return object->priv->auto_clamp_control_sources;
+}
+
+void
+ges_track_element_freeze_control_sources (GESTrackElement * object,
+    gboolean freeze)
+{
+  object->priv->freeze_control_sources = freeze;
+  if (!freeze && object->priv->auto_clamp_control_sources)
+    _update_control_bindings (object, _INPOINT (object),
+        object->priv->outpoint);
+}
+
+/**
+ * ges_track_element_is_core:
+ * @object: A #GESTrackElement
+ *
+ * Get whether the given track element is a core track element. That is,
+ * it was created by the @create_track_elements #GESClipClass method for
+ * some #GESClip.
+ *
+ * Note that such a track element can only be added to a clip that shares
+ * the same #GESAsset as the clip that created it. For example, you are
+ * allowed to move core children between clips that resulted from
+ * ges_container_ungroup(), but you could not move the core child from a
+ * #GESUriClip to a #GESTitleClip or another #GESUriClip with a different
+ * #GESUriClip:uri.
+ *
+ * Moreover, if a core track element is added to a clip, it will always be
+ * added as a core child. Therefore, if this returns %TRUE, then @element
+ * will be a core child of its parent clip.
+ *
+ * Returns: %TRUE if @element is a core track element.
+ * Since: 1.18
+ */
+gboolean
+ges_track_element_is_core (GESTrackElement * object)
+{
+  g_return_val_if_fail (GES_IS_TRACK_ELEMENT (object), FALSE);
+
+  return (ges_track_element_get_creator_asset (object) != NULL);
 }

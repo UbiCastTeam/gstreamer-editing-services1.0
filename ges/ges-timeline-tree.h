@@ -1,5 +1,4 @@
-#ifndef __GES_TIMELINE_TREE__
-#define __GES_TIMELINE_TREE__
+#pragma once
 
 #include <ges/ges.h>
 #include "ges-auto-transition.h"
@@ -15,18 +14,19 @@ gboolean timeline_tree_can_move_element   (GNode *root,
                                            guint32 priority,
                                            GstClockTime start,
                                            GstClockTime duration,
-                                           GList *moving_track_elements);
+                                           GError ** error);
 
 gboolean timeline_tree_ripple             (GNode *root,
+                                           GESTimelineElement *element,
                                            gint64 layer_priority_offset,
                                            GstClockTimeDiff offset,
-                                           GESTimelineElement *rippled_element,
-                                           GESEdge moving_edge,
-                                           GstClockTime snapping_distance);
+                                           GESEdge edge,
+                                           GstClockTime snapping_distance,
+                                           GError ** error);
 
 void ges_timeline_emit_snapping           (GESTimeline * timeline,
-                                           GESTimelineElement * elem1,
-                                           GESTimelineElement * elem2,
+                                           GESTrackElement * elem1,
+                                           GESTrackElement * elem2,
                                            GstClockTime snap_time);
 
 gboolean timeline_tree_trim               (GNode *root,
@@ -34,7 +34,8 @@ gboolean timeline_tree_trim               (GNode *root,
                                            gint64 layer_priority_offset,
                                            GstClockTimeDiff offset,
                                            GESEdge edge,
-                                           GstClockTime snapping_distance);
+                                           GstClockTime snapping_distance,
+                                           GError ** error);
 
 
 gboolean timeline_tree_move               (GNode *root,
@@ -42,13 +43,15 @@ gboolean timeline_tree_move               (GNode *root,
                                            gint64 layer_priority_offset,
                                            GstClockTimeDiff offset,
                                            GESEdge edge,
-                                           GstClockTime snapping_distance);
+                                           GstClockTime snapping_distance,
+                                           GError ** error);
 
 gboolean timeline_tree_roll               (GNode * root,
                                            GESTimelineElement * element,
                                            GstClockTimeDiff offset,
                                            GESEdge edge,
-                                           GstClockTime snapping_distance);
+                                           GstClockTime snapping_distance,
+                                           GError ** error);
 
 typedef GESAutoTransition *
 (*GESTreeGetAutoTransitionFunc)           (GESTimeline * timeline,
@@ -56,6 +59,10 @@ typedef GESAutoTransition *
                                            GESTrackElement * next,
                                            GstClockTime transition_duration);
 
+void
+timeline_tree_create_transitions_for_track_element (GNode * root,
+                                                    GESTrackElement * element,
+                                                    GESTreeGetAutoTransitionFunc get_auto_transition);
 void timeline_tree_create_transitions     (GNode *root,
                                            GESTreeGetAutoTransitionFunc get_auto_transition);
 
@@ -74,6 +81,6 @@ ges_timeline_find_auto_transition         (GESTimeline * timeline, GESTrackEleme
 void
 timeline_update_duration                  (GESTimeline * timeline);
 
-void timeline_tree_init_debug             (void);
+void timeline_tree_reset_layer_active     (GNode *root, GESLayer *layer);
 
-#endif // __GES_TIMELINE_TREE__
+void timeline_tree_init_debug             (void);

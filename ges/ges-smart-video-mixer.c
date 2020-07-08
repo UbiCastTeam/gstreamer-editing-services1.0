@@ -26,14 +26,9 @@
 #include "ges-smart-video-mixer.h"
 
 #define GES_TYPE_SMART_MIXER_PAD             (ges_smart_mixer_pad_get_type ())
-#define GES_SMART_MIXER_PAD(obj)             (G_TYPE_CHECK_INSTANCE_CAST ((obj), GES_TYPE_SMART_MIXER_PAD, GESSmartMixerPad))
-#define GES_SMART_MIXER_PAD_CLASS(klass)     (G_TYPE_CHECK_CLASS_CAST ((klass), GES_TYPE_SMART_MIXER_PAD, GESSmartMixerPadClass))
-#define GES_IS_SMART_MIXER_PAD(obj)          (G_TYPE_CHECK_INSTANCE_TYPE ((obj), GES_TYPE_SMART_MIXER_PAD))
-#define GES_IS_SMART_MIXER_PAD_CLASS(klass)  (G_TYPE_CHECK_CLASS_TYPE ((klass), GES_TYPE_SMART_MIXER_PAD))
-#define GES_SMART_MIXER_PAD_GET_CLASS(obj)   (G_TYPE_INSTANCE_GET_CLASS ((obj), GES_TYPE_SMART_MIXER_PAD, GESSmartMixerPadClass))
-
 typedef struct _GESSmartMixerPad GESSmartMixerPad;
 typedef struct _GESSmartMixerPadClass GESSmartMixerPadClass;
+GES_DECLARE_TYPE (SmartMixerPad, smart_mixer_pad, SMART_MIXER_PAD);
 
 struct _GESSmartMixerPad
 {
@@ -53,8 +48,6 @@ enum
   PROP_PAD_0,
   PROP_PAD_ALPHA,
 };
-
-static GType ges_smart_mixer_pad_get_type (void);
 
 G_DEFINE_TYPE (GESSmartMixerPad, ges_smart_mixer_pad, GST_TYPE_GHOST_PAD);
 
@@ -155,6 +148,29 @@ destroy_pad (PadInfos * infos)
   g_slice_free (PadInfos, infos);
 }
 
+static gboolean
+ges_smart_mixer_sinkpad_event_func (GstPad * pad, GstObject * parent,
+    GstEvent * event)
+{
+  switch (GST_EVENT_TYPE (event)) {
+    case GST_EVENT_SEGMENT:
+    {
+      const GstSegment *seg;
+
+      gst_event_parse_segment (event, &seg);
+
+      GST_OBJECT_LOCK (pad);
+      ((GESSmartMixerPad *) pad)->segment = *seg;
+      GST_OBJECT_UNLOCK (pad);
+      break;
+    }
+    default:
+      break;
+  }
+
+  return gst_pad_event_default (pad, parent, event);
+}
+
 GstPad *
 ges_smart_mixer_get_mixer_pad (GESSmartMixer * self, GstPad ** mixerpad)
 {
@@ -198,20 +214,6 @@ parse_metadata (GstPad * mixer_pad, GstPadProbeInfo * info,
     gdouble transalpha;
 
     GST_OBJECT_LOCK (ghost);
-    if (ghost->segment.format == GST_FORMAT_UNDEFINED) {
-      const GstSegment *seg;
-      GstEvent *segev;
-
-      GST_OBJECT_UNLOCK (ghost);
-      segev = gst_pad_get_sticky_event (GST_PAD (ghost), GST_EVENT_SEGMENT, 0);
-      gst_event_parse_segment (segev, &seg);
-      gst_event_unref (segev);
-      GST_OBJECT_LOCK (ghost);
-
-      ghost->segment = *seg;
-
-    }
-
     stream_time = gst_segment_to_stream_time (&ghost->segment, GST_FORMAT_TIME,
         GST_BUFFER_PTS (info->data));
     GST_OBJECT_UNLOCK (ghost);
@@ -269,7 +271,6 @@ _request_new_pad (GstElement * element, GstPadTemplate * templ,
   gst_bin_add (GST_BIN (self), infos->bin);
   ghost = g_object_new (ges_smart_mixer_pad_get_type (), "name", name,
       "direction", GST_PAD_DIRECTION (tmpghost), NULL);
-  gst_ghost_pad_construct (GST_GHOST_PAD (ghost));
   gst_ghost_pad_set_target (GST_GHOST_PAD_CAST (ghost), tmpghost);
   gst_pad_set_active (ghost, TRUE);
   if (!gst_element_add_pad (GST_ELEMENT (self), ghost))
@@ -285,6 +286,8 @@ _request_new_pad (GstElement * element, GstPadTemplate * templ,
   infos->probe_id =
       gst_pad_add_probe (infos->mixer_pad, GST_PAD_PROBE_TYPE_BUFFER,
       (GstPadProbeCallback) parse_metadata, ghost, NULL);
+  gst_pad_set_event_function (GST_PAD (ghost),
+      ges_smart_mixer_sinkpad_event_func);
 
   LOCK (self);
   g_hash_table_insert (self->pads_infos, ghost, infos);
