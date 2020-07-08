@@ -24,7 +24,6 @@
 #include "ges-types.h"
 #include "ges-internal.h"
 #include "ges-smart-video-mixer.h"
-#include <gst/base/base.h>
 
 #define GES_TYPE_SMART_MIXER_PAD             (ges_smart_mixer_pad_get_type ())
 typedef struct _GESSmartMixerPad GESSmartMixerPad;
@@ -124,41 +123,29 @@ static GstStaticPadTemplate sink_template = GST_STATIC_PAD_TEMPLATE ("sink_%u",
 
 typedef struct _PadInfos
 {
-  volatile gint refcount;
-
   GESSmartMixer *self;
   GstPad *mixer_pad;
-  GstPad *ghostpad;
+  GstElement *bin;
+  gulong probe_id;
 } PadInfos;
 
 static void
-pad_infos_unref (PadInfos * infos)
+destroy_pad (PadInfos * infos)
 {
-  if (g_atomic_int_dec_and_test (&infos->refcount)) {
-    GST_DEBUG_OBJECT (infos->mixer_pad, "Releasing pad");
-    if (infos->mixer_pad) {
-      gst_element_release_request_pad (infos->self->mixer, infos->mixer_pad);
-      gst_object_unref (infos->mixer_pad);
-    }
+  gst_pad_remove_probe (infos->mixer_pad, infos->probe_id);
 
-    g_free (infos);
+  if (G_LIKELY (infos->bin)) {
+    gst_element_set_state (infos->bin, GST_STATE_NULL);
+    gst_element_unlink (infos->bin, infos->self->mixer);
+    gst_bin_remove (GST_BIN (infos->self), infos->bin);
   }
-}
 
-static PadInfos *
-pad_infos_new (void)
-{
-  PadInfos *info = g_new0 (PadInfos, 1);
-  info->refcount = 1;
+  if (infos->mixer_pad) {
+    gst_element_release_request_pad (infos->self->mixer, infos->mixer_pad);
+    gst_object_unref (infos->mixer_pad);
+  }
 
-  return info;
-}
-
-static PadInfos *
-pad_infos_ref (PadInfos * info)
-{
-  g_atomic_int_inc (&info->refcount);
-  return info;
+  g_slice_free (PadInfos, infos);
 }
 
 static gboolean
@@ -201,35 +188,36 @@ ges_smart_mixer_get_mixer_pad (GESSmartMixer * self, GstPad ** mixerpad)
   return sinkpad;
 }
 
-static void
-set_pad_properties_from_positioner_meta (GstPad * mixer_pad, GstSample * sample,
+/* These metadata will get set by the upstream framepositioner element,
+   added in the video sources' bin */
+static GstPadProbeReturn
+parse_metadata (GstPad * mixer_pad, GstPadProbeInfo * info,
     GESSmartMixerPad * ghost)
 {
   GstFramePositionerMeta *meta;
-  GstBuffer *buf = gst_sample_get_buffer (sample);
   GESSmartMixer *self = GES_SMART_MIXER (GST_OBJECT_PARENT (ghost));
 
   meta =
-      (GstFramePositionerMeta *) gst_buffer_get_meta (buf,
+      (GstFramePositionerMeta *) gst_buffer_get_meta ((GstBuffer *) info->data,
       gst_frame_positioner_meta_api_get_type ());
 
   if (!meta) {
     GST_WARNING ("The current source should use a framepositioner");
-    return;
+    return GST_PAD_PROBE_OK;
   }
 
-  if (!self->is_transition) {
+  if (!self->disable_zorder_alpha) {
     g_object_set (mixer_pad, "alpha", meta->alpha,
         "zorder", meta->zorder, NULL);
   } else {
     gint64 stream_time;
     gdouble transalpha;
 
-    stream_time = gst_segment_to_stream_time (gst_sample_get_segment (sample),
-        GST_FORMAT_TIME, GST_BUFFER_PTS (buf));
+    GST_OBJECT_LOCK (ghost);
+    stream_time = gst_segment_to_stream_time (&ghost->segment, GST_FORMAT_TIME,
+        GST_BUFFER_PTS (info->data));
+    GST_OBJECT_UNLOCK (ghost);
 
-    /* When used in a transition we aggregate the alpha value value if the
-     * transition pad and the alpha value from upstream frame positioner */
     if (GST_CLOCK_TIME_IS_VALID (stream_time))
       gst_object_sync_values (GST_OBJECT (ghost), stream_time);
 
@@ -239,6 +227,8 @@ set_pad_properties_from_positioner_meta (GstPad * mixer_pad, GstSample * sample,
 
   g_object_set (mixer_pad, "xpos", meta->posx, "ypos",
       meta->posy, "width", meta->width, "height", meta->height, NULL);
+
+  return GST_PAD_PROBE_OK;
 }
 
 /****************************************************
@@ -248,9 +238,11 @@ static GstPad *
 _request_new_pad (GstElement * element, GstPadTemplate * templ,
     const gchar * name, const GstCaps * caps)
 {
-  PadInfos *infos = pad_infos_new ();
+  GstPad *videoconvert_srcpad, *videoconvert_sinkpad, *tmpghost;
+  PadInfos *infos = g_slice_new0 (PadInfos);
   GESSmartMixer *self = GES_SMART_MIXER (element);
   GstPad *ghost;
+  GstElement *videoconvert;
 
   infos->mixer_pad = gst_element_request_pad (self->mixer,
       gst_element_class_get_pad_template (GST_ELEMENT_GET_CLASS (self->mixer),
@@ -258,28 +250,47 @@ _request_new_pad (GstElement * element, GstPadTemplate * templ,
 
   if (infos->mixer_pad == NULL) {
     GST_WARNING_OBJECT (element, "Could not get any pad from GstMixer");
-    pad_infos_unref (infos);
+    g_slice_free (PadInfos, infos);
 
     return NULL;
   }
 
   infos->self = self;
 
+  infos->bin = gst_bin_new (NULL);
+  videoconvert = gst_element_factory_make ("videoconvert", NULL);
+
+  gst_bin_add (GST_BIN (infos->bin), videoconvert);
+
+  videoconvert_sinkpad = gst_element_get_static_pad (videoconvert, "sink");
+  tmpghost = GST_PAD (gst_ghost_pad_new (NULL, videoconvert_sinkpad));
+  gst_object_unref (videoconvert_sinkpad);
+  gst_pad_set_active (tmpghost, TRUE);
+  gst_element_add_pad (GST_ELEMENT (infos->bin), tmpghost);
+
+  gst_bin_add (GST_BIN (self), infos->bin);
   ghost = g_object_new (ges_smart_mixer_pad_get_type (), "name", name,
-      "direction", GST_PAD_DIRECTION (infos->mixer_pad), NULL);
-  infos->ghostpad = ghost;
-  gst_ghost_pad_set_target (GST_GHOST_PAD_CAST (ghost), infos->mixer_pad);
+      "direction", GST_PAD_DIRECTION (tmpghost), NULL);
+  gst_ghost_pad_set_target (GST_GHOST_PAD_CAST (ghost), tmpghost);
   gst_pad_set_active (ghost, TRUE);
   if (!gst_element_add_pad (GST_ELEMENT (self), ghost))
     goto could_not_add;
 
+  videoconvert_srcpad = gst_element_get_static_pad (videoconvert, "src");
+  tmpghost = GST_PAD (gst_ghost_pad_new (NULL, videoconvert_srcpad));
+  gst_object_unref (videoconvert_srcpad);
+  gst_pad_set_active (tmpghost, TRUE);
+  gst_element_add_pad (GST_ELEMENT (infos->bin), tmpghost);
+  gst_pad_link (tmpghost, infos->mixer_pad);
+
+  infos->probe_id =
+      gst_pad_add_probe (infos->mixer_pad, GST_PAD_PROBE_TYPE_BUFFER,
+      (GstPadProbeCallback) parse_metadata, ghost, NULL);
   gst_pad_set_event_function (GST_PAD (ghost),
       ges_smart_mixer_sinkpad_event_func);
 
   LOCK (self);
   g_hash_table_insert (self->pads_infos, ghost, infos);
-  g_hash_table_insert (self->pads_infos, infos->mixer_pad,
-      pad_infos_ref (infos));
   UNLOCK (self);
 
   GST_DEBUG_OBJECT (self, "Returning new pad %" GST_PTR_FORMAT, ghost);
@@ -288,38 +299,19 @@ _request_new_pad (GstElement * element, GstPadTemplate * templ,
 could_not_add:
   {
     GST_ERROR_OBJECT (self, "could not add pad");
-    pad_infos_unref (infos);
+    destroy_pad (infos);
     return NULL;
   }
-}
-
-static PadInfos *
-ges_smart_mixer_find_pad_info (GESSmartMixer * self, GstPad * pad)
-{
-  PadInfos *info;
-
-  LOCK (self);
-  info = g_hash_table_lookup (self->pads_infos, pad);
-  UNLOCK (self);
-
-  if (info)
-    pad_infos_ref (info);
-
-  return info;
 }
 
 static void
 _release_pad (GstElement * element, GstPad * pad)
 {
   GstPad *peer;
-  GESSmartMixer *self = GES_SMART_MIXER (element);
-  PadInfos *info = ges_smart_mixer_find_pad_info (self, pad);
-
   GST_DEBUG_OBJECT (element, "Releasing pad %" GST_PTR_FORMAT, pad);
 
   LOCK (element);
   g_hash_table_remove (GES_SMART_MIXER (element)->pads_infos, pad);
-  g_hash_table_remove (GES_SMART_MIXER (element)->pads_infos, info->mixer_pad);
   peer = gst_pad_get_peer (pad);
   if (peer) {
     gst_pad_unlink (peer, pad);
@@ -329,45 +321,6 @@ _release_pad (GstElement * element, GstPad * pad)
   gst_pad_set_active (pad, FALSE);
   gst_element_remove_pad (element, pad);
   UNLOCK (element);
-
-  pad_infos_unref (info);
-}
-
-static gboolean
-compositor_sync_properties_with_meta (GstElement * compositor,
-    GstPad * sinkpad, GESSmartMixer * self)
-{
-  PadInfos *info = ges_smart_mixer_find_pad_info (self, sinkpad);
-  GstSample *sample;
-
-  if (!info) {
-    GST_WARNING_OBJECT (self, "Couldn't find pad info?!");
-
-    return TRUE;
-  }
-
-  sample = gst_aggregator_peek_next_sample (GST_AGGREGATOR (compositor),
-      GST_AGGREGATOR_PAD (sinkpad));
-
-  if (sample) {
-    set_pad_properties_from_positioner_meta (sinkpad,
-        sample, GES_SMART_MIXER_PAD (info->ghostpad));
-    gst_sample_unref (sample);
-  } else {
-    GST_INFO_OBJECT (sinkpad, "No sample set!");
-  }
-  pad_infos_unref (info);
-
-  return TRUE;
-}
-
-static void
-ges_smart_mixer_samples_selected_cb (GstElement * compositor,
-    GstSegment * segment, GstClockTime pts, GstClockTime dts,
-    GstClockTime duration, GstStructure * info, GESSmartMixer * self)
-{
-  gst_element_foreach_sink_pad (compositor,
-      (GstElementForeachPadFunc) compositor_sync_properties_with_meta, self);
 }
 
 /****************************************************
@@ -400,7 +353,7 @@ static void
 ges_smart_mixer_constructed (GObject * obj)
 {
   GstPad *pad;
-  GstElement *identity, *videoconvert;
+  GstElement *identity;
 
   GESSmartMixer *self = GES_SMART_MIXER (obj);
   gchar *cname = g_strdup_printf ("%s-compositor", GST_OBJECT_NAME (self));
@@ -408,9 +361,7 @@ ges_smart_mixer_constructed (GObject * obj)
   self->mixer =
       gst_element_factory_create (ges_get_compositor_factory (), cname);
   g_free (cname);
-  g_object_set (self->mixer, "background", 1, "emit-signals", TRUE, NULL);
-  g_signal_connect (self->mixer, "samples-selected",
-      G_CALLBACK (ges_smart_mixer_samples_selected_cb), self);
+  g_object_set (self->mixer, "background", 1, NULL);
 
   /* See https://gitlab.freedesktop.org/gstreamer/gstreamer/issues/310 */
   GST_FIXME ("Stop dropping allocation query when it is not required anymore.");
@@ -418,13 +369,10 @@ ges_smart_mixer_constructed (GObject * obj)
   g_object_set (identity, "drop-allocation", TRUE, NULL);
   g_assert (identity);
 
-  videoconvert = gst_element_factory_make ("videoconvert", NULL);
-  g_assert (videoconvert);
+  gst_bin_add_many (GST_BIN (self), self->mixer, identity, NULL);
+  gst_element_link (self->mixer, identity);
 
-  gst_bin_add_many (GST_BIN (self), self->mixer, identity, videoconvert, NULL);
-  gst_element_link_many (self->mixer, identity, videoconvert, NULL);
-
-  pad = gst_element_get_static_pad (videoconvert, "src");
+  pad = gst_element_get_static_pad (identity, "src");
   self->srcpad = gst_ghost_pad_new ("src", pad);
   gst_pad_set_active (self->srcpad, TRUE);
   gst_object_unref (pad);
@@ -445,7 +393,7 @@ ges_smart_mixer_class_init (GESSmartMixerClass * klass)
   gst_element_class_add_static_pad_template (element_class, &sink_template);
   gst_element_class_set_static_metadata (element_class, "GES Smart mixer",
       "Generic/Audio",
-      "Use mixer making use of GES information",
+      "Use mixer making use of GES informations",
       "Thibault Saunier <thibault.saunier@collabora.com>");
 
   element_class->request_new_pad = GST_DEBUG_FUNCPTR (_request_new_pad);
@@ -461,7 +409,7 @@ ges_smart_mixer_init (GESSmartMixer * self)
 {
   g_mutex_init (&self->lock);
   self->pads_infos = g_hash_table_new_full (g_direct_hash, g_direct_equal,
-      NULL, (GDestroyNotify) pad_infos_unref);
+      NULL, (GDestroyNotify) destroy_pad);
 }
 
 GstElement *

@@ -53,7 +53,7 @@ struct _GESSmartMixer
   GMutex lock;
 
   GstCaps *caps;
-  gboolean is_transition;
+  gboolean disable_zorder_alpha;
 
   gpointer _ges_reserved[GES_PADDING];
 };

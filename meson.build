@@ -1,6 +1,6 @@
 project('gst-editing-services', 'c',
-  version : '1.18.0',
-  meson_version : '>= 0.49',
+  version : '1.14.5',
+  meson_version : '>= 0.48',
   default_options : [ 'warning_level=1',
                       'buildtype=debugoptimized' ])
 
