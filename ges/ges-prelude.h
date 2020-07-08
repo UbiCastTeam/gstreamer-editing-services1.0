@@ -24,9 +24,9 @@
 
 #ifndef GES_API
 # ifdef BUILDING_GES
-#  define GES_API GST_API_EXPORT         /* from config.h */
+#  define GES_API extern __attribute__ ((visibility ("default")))
 # else
-#  define GES_API GST_API_IMPORT
+#  define GES_API extern
 # endif
 #endif
 

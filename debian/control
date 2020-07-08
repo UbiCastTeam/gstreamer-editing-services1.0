@@ -4,7 +4,7 @@ Priority: optional
 Maintainer: Maintainers of GStreamer packages <gstreamer-editing-services1.0@packages.debian.org>
 Uploaders: Sebastian Dröge <slomo@debian.org>
 Build-Depends: debhelper,
-               debhelper-compat (= 13),
+               debhelper-compat (= 12),
                dh-python,
                dpkg-dev (>= 1.15.1),
                meson (>= 0.48),
@@ -13,18 +13,18 @@ Build-Depends: debhelper,
                flex (>= 2.5.34),
                libxml2-dev,
                libglib2.0-dev (>= 2.44),
-               libgstreamer1.0-dev (>= 1.17.2),
-               libgstreamer-plugins-base1.0-dev (>= 1.17.2),
-               libgstreamer-plugins-bad1.0-dev (>= 1.17.2),
-               gstreamer1.0-plugins-base (>= 1.17.2),
+               libgstreamer1.0-dev (>= 1.14),
+               libgstreamer-plugins-base1.0-dev (>= 1.14),
+               libgstreamer-plugins-bad1.0-dev (>= 1.14),
+               gstreamer1.0-plugins-base (>= 1.14),
                gobject-introspection (>= 0.9.12-4~),
                libgirepository1.0-dev,
-               gir1.2-gstreamer-1.0 (>= 1.17.2),
-               gir1.2-gst-plugins-base-1.0 (>= 1.17.2),
-               gstreamer1.0-plugins-base (>= 1.17.2),
-               gstreamer1.0-x (>= 1.17.2),
-               gstreamer1.0-plugins-good (>= 1.17.2),
-               gstreamer1.0-plugins-bad (>= 1.17.2),
+               gir1.2-gstreamer-1.0 (>= 1.14),
+               gir1.2-gst-plugins-base-1.0 (>= 1.14),
+               gstreamer1.0-plugins-base (>= 1.14),
+               gstreamer1.0-x (>= 1.14),
+               gstreamer1.0-plugins-good (>= 1.14),
+               gstreamer1.0-plugins-bad (>= 1.14),
                python3-gi (>= 3.8),
                python-gi-dev (>= 3.8),
                python3-all-dev
@@ -39,8 +39,8 @@ Multi-Arch: same
 Section: libdevel
 Depends: ${misc:Depends},
          libges-1.0-0 (= ${binary:Version}),
-         libgstreamer-plugins-base1.0-dev (>= 1.17.2),
-         libgstreamer1.0-dev (>= 1.17.2),
+         libgstreamer-plugins-base1.0-dev (>= 1.14),
+         libgstreamer1.0-dev (>= 1.14),
          libglib2.0-dev (>= 2.44)
 Description: GStreamer editing services (development files)
  The GStreamer multimedia framework and the accompanying NLE set of
@@ -68,10 +68,10 @@ Architecture: any
 Section: libs
 Depends: ${shlibs:Depends},
          ${misc:Depends},
-         gstreamer1.0-plugins-base (>= 1.17.2),
-         gstreamer1.0-x (>= 1.17.2),
-         gstreamer1.0-plugins-good (>= 1.17.2),
-         gstreamer1.0-plugins-bad (>= 1.17.2)
+         gstreamer1.0-plugins-base (>= 1.14),
+         gstreamer1.0-x (>= 1.14),
+         gstreamer1.0-plugins-good (>= 1.14),
+         gstreamer1.0-plugins-bad (>= 1.14)
 Description: GStreamer editing services (shared library)
  The GStreamer multimedia framework and the accompanying NLE set of
  plugins for non-linear editing offer all the building blocks for:
@@ -156,9 +156,9 @@ Depends: ${python3:Depends},
          ${misc:Depends},
          python3-gi (>= 3.8),
          gir1.2-glib-2.0,
-         gir1.2-gstreamer-1.0 (>= 1.17.2),
-         gir1.2-gst-plugins-base-1.0 (>= 1.17.2),
-         gir1.2-ges-1.0 (>= 1.17.2)
+         gir1.2-gstreamer-1.0 (>= 1.14),
+         gir1.2-gst-plugins-base-1.0 (>= 1.14),
+         gir1.2-ges-1.0 (>= 1.14)
 Description: Python bindings for the GES library
  The GStreamer multimedia framework and the accompanying NLE set of
  plugins for non-linear editing offer all the building blocks for:
