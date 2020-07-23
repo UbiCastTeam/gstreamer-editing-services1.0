@@ -133,34 +133,39 @@ internal_event_func (GstPad * pad, GstObject * parent, GstEvent * event)
         GstCaps *new_caps;
         GstStructure *last_struct = gst_caps_get_structure (self->last_caps, 0);
 
-        if (gst_structure_get (last_struct, "codec_data", GST_TYPE_BUFFER,
-                &codec_data, NULL) && codec_data) {
-          gst_structure_set (gst_caps_get_structure (caps, 0), "codec_data",
-              GST_TYPE_BUFFER, codec_data, NULL);
+        if (gst_structure_has_name (last_struct, "video/x-vp8")
+            || gst_structure_has_name (last_struct, "video/x-vp9")) {
+          gst_caps_replace (&caps, self->last_caps);
+        } else {
+          if (gst_structure_get (last_struct, "codec_data", GST_TYPE_BUFFER,
+                  &codec_data, NULL) && codec_data) {
+            gst_structure_set (gst_caps_get_structure (caps, 0), "codec_data",
+                GST_TYPE_BUFFER, codec_data, NULL);
+          }
+
+          if (gst_structure_get (last_struct, "stream_header", GST_TYPE_BUFFER,
+                  &stream_header, NULL) && stream_header) {
+            gst_structure_set (gst_caps_get_structure (caps, 0),
+                "stream_header", GST_TYPE_BUFFER, stream_header, NULL);
+          }
+
+          new_caps = gst_caps_intersect (self->last_caps, caps);
+          if (!new_caps || gst_caps_is_empty (new_caps)) {
+            GST_ERROR_OBJECT (parent, "New caps from reencoder %" GST_PTR_FORMAT
+                " are not compatible with previous caps: %" GST_PTR_FORMAT,
+                caps, self->last_caps);
+
+            g_mutex_lock (&self->internal_flow_lock);
+            self->internal_flow = GST_FLOW_NOT_NEGOTIATED;
+            g_cond_signal (&self->internal_flow_cond);
+            g_mutex_unlock (&self->internal_flow_lock);
+
+            return FALSE;
+          }
+
+          gst_caps_unref (caps);
+          caps = new_caps;
         }
-
-        if (gst_structure_get (last_struct, "stream_header", GST_TYPE_BUFFER,
-                &stream_header, NULL) && stream_header) {
-          gst_structure_set (gst_caps_get_structure (caps, 0), "stream_header",
-              GST_TYPE_BUFFER, stream_header, NULL);
-        }
-
-        new_caps = gst_caps_intersect (self->last_caps, caps);
-        if (!new_caps || gst_caps_is_empty (new_caps)) {
-          GST_ERROR_OBJECT (parent, "New caps from reencoder %" GST_PTR_FORMAT
-              " are not compatible with previous caps: %" GST_PTR_FORMAT, caps,
-              self->last_caps);
-
-          g_mutex_lock (&self->internal_flow_lock);
-          self->internal_flow = GST_FLOW_NOT_NEGOTIATED;
-          g_cond_signal (&self->internal_flow_cond);
-          g_mutex_unlock (&self->internal_flow_lock);
-
-          return FALSE;
-        }
-
-        gst_caps_unref (caps);
-        caps = new_caps;
       }
       event = gst_event_new_caps (caps);
       self->last_caps = caps;
