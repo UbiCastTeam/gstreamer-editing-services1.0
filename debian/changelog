@@ -1,3 +1,9 @@
+gstreamer-editing-services1.0 (1.18.0-2+ubicast) unstable; urgency=medium
+
+  * Ubicast backports
+
+ -- Thibault Saunier <tsaunier@igalia.com>  Wed, 9 Nov 2020 13:29:02 -0400
+
 gstreamer-editing-services1.0 (1.18.0-2) unstable; urgency=medium
 
   * debian/rules:
