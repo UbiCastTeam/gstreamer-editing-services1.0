@@ -1,3 +1,9 @@
+gstreamer-editing-services1.0 (1.17.3+ubicast) unstable; urgency=medium
+
+  * Ubicast backports
+
+ -- Thibault Saunier <tsaunier@igalia.com>  Wed, 29 Jul 2018 13:51:02 +0300
+
 gstreamer-editing-services1.0 (1.17.2-1) experimental; urgency=medium
 
   * New upstream development release.
