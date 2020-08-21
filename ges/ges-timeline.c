@@ -230,6 +230,8 @@ struct _GESTimelinePrivate
   gboolean disposed;
 
   GstStreamCollection *stream_collection;
+
+  gboolean rendering_smartly;
 };
 
 /* private structure to contain our track-related information */
@@ -270,6 +272,7 @@ enum
   SNAPING_ENDED,
   SELECT_TRACKS_FOR_OBJECT,
   COMMITED,
+  SELECT_ELEMENT_TRACK,
   LAST_SIGNAL
 };
 
@@ -493,6 +496,7 @@ ges_timeline_handle_message (GstBin * bin, GstMessage * message)
     }
 
     if (amessage) {
+      gst_message_unref (message);
       gst_element_post_message (GST_ELEMENT_CAST (bin), amessage);
       return;
     }
@@ -841,6 +845,25 @@ ges_timeline_class_init (GESTimelineClass * klass)
       g_signal_new ("select-tracks-for-object", G_TYPE_FROM_CLASS (klass),
       G_SIGNAL_RUN_LAST, 0, _gst_array_accumulator, NULL, NULL,
       G_TYPE_PTR_ARRAY, 2, GES_TYPE_CLIP, GES_TYPE_TRACK_ELEMENT);
+
+  /**
+   * GESTimeline::select-element-track:
+   * @timeline: The #GESTimeline
+   * @clip: The clip that @track_element is being added to
+   * @track_element: The element being added
+   *
+   * Simplified version of #GESTimeline::select-tracks-for-object which only
+   * allows @track_element to be added to a single #GESTrack.
+   *
+   * Returns: (transfer full): A track to put @track_element into, or %NULL if
+   * it should be discarded.
+   *
+   * Since: 1.18
+   */
+  ges_timeline_signals[SELECT_ELEMENT_TRACK] =
+      g_signal_new ("select-element-track", G_TYPE_FROM_CLASS (klass),
+      G_SIGNAL_RUN_LAST, 0, NULL, NULL, NULL,
+      GES_TYPE_TRACK, 2, GES_TYPE_CLIP, GES_TYPE_TRACK_ELEMENT);
 
   /**
    * GESTimeline::commited:
@@ -1435,10 +1458,21 @@ _get_selected_tracks (GESTimeline * timeline, GESClip * clip,
 {
   guint i, j;
   GPtrArray *tracks = NULL;
+  GESTrack *track = NULL;
 
   g_signal_emit (G_OBJECT (timeline),
-      ges_timeline_signals[SELECT_TRACKS_FOR_OBJECT], 0, clip, track_element,
-      &tracks);
+      ges_timeline_signals[SELECT_ELEMENT_TRACK], 0, clip, track_element,
+      &track);
+
+  if (track) {
+    tracks = g_ptr_array_new ();
+
+    g_ptr_array_add (tracks, track);
+  } else {
+    g_signal_emit (G_OBJECT (timeline),
+        ges_timeline_signals[SELECT_TRACKS_FOR_OBJECT], 0, clip, track_element,
+        &tracks);
+  }
 
   if (tracks == NULL)
     tracks = g_ptr_array_new ();
@@ -2051,6 +2085,10 @@ timeline_add_element (GESTimeline * timeline, GESTimelineElement * element)
       ges_timeline_element_get_name (element), gst_object_ref (element));
 
   timeline_tree_track_element (timeline->priv->tree, element);
+  if (GES_IS_SOURCE (element)) {
+    ges_source_set_rendering_smartly (GES_SOURCE (element),
+        timeline->priv->rendering_smartly);
+  }
 
   return TRUE;
 }
@@ -2083,6 +2121,32 @@ GNode *
 timeline_get_tree (GESTimeline * timeline)
 {
   return timeline->priv->tree;
+}
+
+void
+ges_timeline_set_smart_rendering (GESTimeline * timeline,
+    gboolean rendering_smartly)
+{
+  if (rendering_smartly) {
+    GList *tmp;
+
+    for (tmp = timeline->tracks; tmp; tmp = tmp->next) {
+      if (ges_track_get_mixing (tmp->data)) {
+        GST_INFO_OBJECT (timeline, "Smart rendering will not"
+            " work as track %" GST_PTR_FORMAT " is doing mixing", tmp->data);
+      } else {
+        ges_track_set_smart_rendering (tmp->data, rendering_smartly);
+      }
+    }
+  }
+  timeline_tree_set_smart_rendering (timeline->priv->tree, rendering_smartly);
+  timeline->priv->rendering_smartly = rendering_smartly;
+}
+
+gboolean
+ges_timeline_get_smart_rendering (GESTimeline * timeline)
+{
+  return timeline->priv->rendering_smartly;
 }
 
 /**** API *****/

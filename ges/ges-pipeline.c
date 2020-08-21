@@ -442,37 +442,8 @@ static gboolean
 _track_is_compatible_with_profile (GESPipeline * self, GESTrack * track,
     GstEncodingProfile * prof)
 {
-  if (TRACK_COMPATIBLE_PROFILE (track->type, prof)) {
-    if (self->priv->mode == GES_PIPELINE_MODE_SMART_RENDER) {
-      GstCaps *ocaps, *rcaps;
-
-      GST_DEBUG ("Smart Render mode, setting input caps");
-      ocaps = gst_encoding_profile_get_input_caps (prof);
-      ocaps = gst_caps_make_writable (ocaps);
-      if (track->type == GES_TRACK_TYPE_AUDIO)
-        rcaps = gst_caps_new_empty_simple ("audio/x-raw");
-      else
-        rcaps = gst_caps_new_empty_simple ("video/x-raw");
-      gst_caps_append (ocaps, rcaps);
-      ges_track_set_caps (track, ocaps);
-      gst_caps_unref (ocaps);
-    } else {
-      GstCaps *caps = NULL;
-
-      /* Raw preview or rendering mode */
-      if (track->type == GES_TRACK_TYPE_VIDEO)
-        caps = gst_caps_new_empty_simple ("video/x-raw");
-      else if (track->type == GES_TRACK_TYPE_AUDIO)
-        caps = gst_caps_new_empty_simple ("audio/x-raw");
-
-      if (caps) {
-        ges_track_set_caps (track, caps);
-        gst_caps_unref (caps);
-      }
-    }
-
+  if (TRACK_COMPATIBLE_PROFILE (track->type, prof))
     return TRUE;
-  }
 
   return FALSE;
 }
@@ -1066,7 +1037,7 @@ ges_pipeline_set_timeline (GESPipeline * pipeline, GESTimeline * timeline)
  * result to
  * @profile: The encoding to use for rendering the #GESPipeline:timeline
  *
- * Specifies the encoding to be used by the pipeline to render its
+ * Specifies encoding setting to be used by the pipeline to render its
  * #GESPipeline:timeline, and where the result should be written to.
  *
  * This method **must** be called before setting the pipeline mode to
@@ -1105,31 +1076,53 @@ ges_pipeline_set_render_settings (GESPipeline * pipeline,
     g_list_free_full (tracks, gst_object_unref);
 
     for (; tmpprofiles; tmpprofiles = tmpprofiles->next) {
-      if ((GST_IS_ENCODING_AUDIO_PROFILE (tmpprofiles->data) && n_audiotracks))
-        n_audiotracks--;
-      else if ((GST_IS_ENCODING_VIDEO_PROFILE (tmpprofiles->data)
-              && n_videotracks))
-        n_videotracks--;
-      else
+      if (!gst_encoding_profile_is_enabled (tmpprofiles->data))
         continue;
+
+      if (GST_IS_ENCODING_AUDIO_PROFILE (tmpprofiles->data)) {
+        if (n_audiotracks) {
+          n_audiotracks--;
+        } else {
+          GST_INFO_OBJECT (pipeline, "No audio track but got an audio profile, "
+              " make it optional: %" GST_PTR_FORMAT, tmpprofiles);
+          gst_encoding_profile_set_presence (tmpprofiles->data, 0);
+
+          continue;
+        }
+      } else if (GST_IS_ENCODING_VIDEO_PROFILE (tmpprofiles->data)) {
+        if (n_videotracks) {
+          n_videotracks--;
+        } else {
+          GST_INFO_OBJECT (pipeline, "No video track but got a video profile, "
+              " make it optional: %" GST_PTR_FORMAT, tmpprofiles);
+          gst_encoding_profile_set_presence (tmpprofiles->data, 0);
+
+          continue;
+        }
+      } else {
+        continue;
+      }
 
       GST_DEBUG_OBJECT (pipeline, "Setting presence to 1!");
       gst_encoding_profile_set_single_segment (tmpprofiles->data, TRUE);
-      gst_encoding_profile_set_presence (tmpprofiles->data, 1);
+      if (gst_encoding_profile_get_presence (tmpprofiles->data) == 0)
+        gst_encoding_profile_set_presence (tmpprofiles->data, 1);
       gst_encoding_profile_set_allow_dynamic_output (tmpprofiles->data, FALSE);
     }
   }
 
   /* Clear previous URI sink if it existed */
-  /* FIXME : We should figure out if it was added to the pipeline,
-   * and if so, remove it. */
   if (pipeline->priv->urisink) {
-    gst_object_unref (pipeline->priv->urisink);
+    GstObject *sink_parent =
+        gst_object_get_parent (GST_OBJECT (pipeline->priv->urisink));
+    if (sink_parent == GST_OBJECT (pipeline))
+      gst_bin_remove (GST_BIN (pipeline), pipeline->priv->urisink);
     pipeline->priv->urisink = NULL;
+    gst_clear_object (&sink_parent);
   }
 
   pipeline->priv->urisink =
-      gst_element_make_from_uri (GST_URI_SINK, output_uri, "urisink", &err);
+      gst_element_make_from_uri (GST_URI_SINK, output_uri, NULL, &err);
   if (G_UNLIKELY (pipeline->priv->urisink == NULL)) {
     GST_ERROR_OBJECT (pipeline, "Couldn't not create sink for URI %s: '%s'",
         output_uri, ((err
@@ -1152,7 +1145,7 @@ ges_pipeline_set_render_settings (GESPipeline * pipeline,
     return FALSE;
   }
 
-  /* We got a referencer when getting back the profile */
+  /* We got a reference when getting back the profile */
   pipeline->priv->profile = profile;
 
   return TRUE;
@@ -1232,22 +1225,6 @@ ges_pipeline_set_mode (GESPipeline * pipeline, GESPipelineFlags mode)
   if ((pipeline->priv->mode &
           (GES_PIPELINE_MODE_RENDER | GES_PIPELINE_MODE_SMART_RENDER)) &&
       !(mode & (GES_PIPELINE_MODE_RENDER | GES_PIPELINE_MODE_SMART_RENDER))) {
-    GList *tmp;
-    GstCaps *caps;
-
-    for (tmp = pipeline->priv->timeline->tracks; tmp; tmp = tmp->next) {
-      GESTrackType type = GES_TRACK (tmp->data)->type;
-
-      if (type == GES_TRACK_TYPE_AUDIO)
-        caps = gst_caps_new_empty_simple ("audio/x-raw");
-      else if (type == GES_TRACK_TYPE_VIDEO)
-        caps = gst_caps_new_empty_simple ("video/x-raw");
-      else
-        continue;
-
-      ges_track_set_caps (GES_TRACK (tmp->data), caps);
-      gst_caps_unref (caps);
-    }
 
     /* Disable render bin */
     GST_DEBUG ("Disabling rendering bin");
@@ -1290,6 +1267,11 @@ ges_pipeline_set_mode (GESPipeline * pipeline, GESPipelineFlags mode)
 
     gst_element_link_pads_full (pipeline->priv->encodebin, "src",
         pipeline->priv->urisink, "sink", GST_PAD_LINK_CHECK_NOTHING);
+  }
+
+  if (pipeline->priv->timeline) {
+    ges_timeline_set_smart_rendering (pipeline->priv->timeline,
+        (mode & GES_PIPELINE_MODE_SMART_RENDER) != 0);
   }
 
   /* FIXUPS */

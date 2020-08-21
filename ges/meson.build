@@ -11,6 +11,7 @@ ges_sources = files([
     'ges-base-effect-clip.c',
     'ges-effect-clip.c',
     'ges-uri-clip.c',
+    'ges-uri-source.c',
     'ges-operation-clip.c',
     'ges-base-transition-clip.c',
     'ges-transition-clip.c',
@@ -143,10 +144,10 @@ version_data.set('GES_VERSION_MINOR', gst_version_minor)
 version_data.set('GES_VERSION_MICRO', gst_version_micro)
 version_data.set('GES_VERSION_NANO', gst_version_nano)
 
-configure_file(input : 'ges-version.h.in',
+ges_headers += [configure_file(input : 'ges-version.h.in',
   output : 'ges-version.h',
   install_dir : join_paths(get_option('includedir'), 'gstreamer-1.0/ges'),
-  configuration : version_data)
+  configuration : version_data)]
 
 install_headers(ges_headers, subdir : 'gstreamer-1.0/ges')
 

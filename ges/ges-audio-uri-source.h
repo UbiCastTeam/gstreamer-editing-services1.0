@@ -26,6 +26,7 @@
 
 G_BEGIN_DECLS
 
+typedef struct _GESUriSource GESUriSource;
 #define GES_TYPE_AUDIO_URI_SOURCE ges_audio_uri_source_get_type()
 GES_DECLARE_TYPE(AudioUriSource, audio_uri_source, AUDIO_URI_SOURCE);
 
@@ -42,7 +43,7 @@ struct _GESAudioUriSource {
 
   gchar *uri;
 
-  GESAudioUriSourcePrivate *priv;
+  GESUriSource *priv;
 
   /* Padding for API extension */
   gpointer _ges_reserved[GES_PADDING];
