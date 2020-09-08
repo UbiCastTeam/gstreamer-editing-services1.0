@@ -17,7 +17,7 @@ LDFLAGS += -Wl,-z,defs -Wl,-O1 -Wl,--as-needed
 conf_flags = --libdir=lib/$(DEB_HOST_MULTIARCH) --libexecdir=lib/$(DEB_HOST_MULTIARCH)/gstreamer1.0
 
 %:
-	dh $@ --buildsystem=meson --with python3
+	dh $@ --buildsystem=meson --with python3,gir
 
 override_dh_auto_configure:
 	dh_auto_configure -- --default-library shared $(conf_flags)
